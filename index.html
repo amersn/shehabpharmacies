@@ -6697,7 +6697,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
 .sh-push-hint .h-x{flex:0 0 auto;margin-inline-start:6px;background:rgba(255,255,255,.18);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:14px}
 .m>div{position:relative}
 .m>div>.m-x{position:absolute;top:8px;left:8px;z-index:9;width:32px;height:32px;min-width:32px;padding:0;margin:0;border-radius:50%;border:1px solid var(--line);background:var(--card,#fff);color:var(--fg,#111);font-size:20px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px #0002}
-.m>div>b:first-child,.m>div>.m-title{padding-left:38px;display:block}
+.m>div>b:first-of-type,.m>div>.m-title{padding-left:44px;display:block;min-height:26px}
 .ma-card{margin:12px 0!important}
 .ma-card+.ma-card{margin-top:12px!important}
 .ma-card label{display:block;margin-top:8px}
@@ -6711,6 +6711,8 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
 .sh-notify-btn{width:auto!important;margin-top:6px;font-size:12px;padding:7px 10px;color:#a40000;border-color:#f3b4b4}
 .sh-heart{position:absolute;top:8px;left:8px;z-index:5;width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.95);color:#cf3150;font-size:19px;line-height:1;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 3px 10px #0002}
 .offer-card,.item-card{position:relative}
+#guestSearchRes .card[data-id],#searchRes .card[data-id]{position:relative}
+#guestSearchRes .sh-heart,#searchRes .sh-heart{top:6px;left:6px;width:30px;height:30px;min-width:30px;font-size:17px}
 .sh-inquire-btn{margin-top:10px;width:100%;background:#e8f6ec!important;color:#12612c!important;border-color:#bfe3c9!important;font-weight:800}
 #guestHomeCats .sec-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .guest-hero{background:linear-gradient(135deg,#0b2a6f,#1D4FA8);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0}
@@ -6997,11 +6999,11 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
         return sco.apply(this,arguments);
       };
     }
-    var ord0=window.ordV||(typeof ordV==='function'?ordV:null);
-    if(typeof ord0==='function'){
-      window.ordV=function(){
-        if(!logged()){authPrompt('سجّل دخولك عشان تعمل أوردر أو تبعت روشتة.');return}
-        return ord0.apply(this,arguments);
+    var co=window.corder||(typeof corder==='function'?corder:null);
+    if(typeof co==='function'){
+      window.corder=function(b){
+        if(!logged()){authPrompt('سجّل دخولك (أو اعمل حساب) عشان نبعت الطلب.');return}
+        return co.apply(this,arguments);
       };
     }
   }catch(e){}
@@ -7077,7 +7079,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       if(!document.querySelector('#app'))return;
       var v=(typeof V==='undefined'?'':V)||'';
       if(v!=='home'&&v!=='off'&&v!=='search'&&v!=='sec'&&v!=='secItem'&&v!=='favorites'&&v!=='offer'&&v!=='guestHome'&&v!=='guestSec')return;
-      document.querySelectorAll('#app .offer-card[data-id],#app .ia-card[data-id],#app .sec-item[data-id]').forEach(function(card){
+      document.querySelectorAll('#app .offer-card[data-id],#app .ia-card[data-id],#app .sec-item[data-id],#guestSearchRes .card[data-id],#searchRes .card[data-id]').forEach(function(card){
         var id=card.getAttribute('data-id'); if(!id)return;
         var isOffer=card.classList.contains('offer-card')||card.classList.contains('ia-card');
         var o=isOffer?findOffer(id):null;
@@ -7222,7 +7224,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     try{localStorage.setItem('sh_guest','1')}catch(e){}
     var h='<div class="topbar"><div class="top-actions ta-r"><button class="g person" type="button" onclick="try{shGuestSearchV()}catch(e){}" aria-label="بحث">🔎</button></div><img class="lg lit" src="'+LOGO+'"><div class="top-actions ta-l"><button class="g person" type="button" onclick="try{authPrompt(\'سجل دخولك عشان تشوف إشعاراتك.\')}catch(e){}" aria-label="الإشعارات">🔔</button></div></div>'
       +'<div class="guest-hero"><b>أهلاً بيك في صيدليات شهاب 👋</b><small>بتتصفح كزائر — كل حاجة متاحة، وتسجيل الدخول مطلوب بس وقت إرسال الطلب.</small><button onclick="try{authPrompt()}catch(e){}">👤 دخول / حساب جديد</button></div>'
-      +'<div class="home-duo"><button class="duo qc" onclick="try{quickConsultV()}catch(e){}"><span class="em">🩺</span><span>استشارة سريعة</span></button><button class="duo ord" onclick="try{authPrompt(\'سجّل دخولك عشان تعمل أوردر أو تبعت روشتة.\')}catch(e){}"><span class="em">🛒</span><span>عمل أوردر أو تصوير الروشتة</span></button></div>'
+      +'<div class="home-duo"><button class="duo qc" onclick="try{quickConsultV()}catch(e){}"><span class="em">🩺</span><span>استشارة سريعة</span></button><button class="duo ord" onclick="try{window.ordV()}catch(e){}"><span class="em">🛒</span><span>عمل أوردر أو تصوير الروشتة</span></button></div>'
       +'<div class="row" style="align-items:center"><h2 style="margin:0">العروض</h2><button class="g" style="flex:0 0 auto;width:auto" onclick="try{shGuestSearchV(\'\')}catch(e){}">ابحث عن صنف</button></div>'
       +'<div class="hs" id="guestOffers"><div class="skel skel-card" style="height:180px"></div></div>'
       +'<div id="homeBanners"></div>'
@@ -7368,7 +7370,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       else if(t==='favs'){g?authPrompt('سجّل دخولك عشان تشوف المفضلة.'):favoritesV()}
       else if(t==='mine'){g?authPrompt('سجّل دخولك عشان تشوف طلباتك.'):(S.r==='customer'?mineV():listV())}
       else if(t==='profile'){g?authPrompt('سجّل دخولك عشان تدخل حسابك.'):profileV()}
-      else if(t==='fab'){g?authPrompt('سجّل دخولك عشان تعمل أوردر أو تبعت روشتة.'):(S.r==='customer'?ordV():addV())}
+      else if(t==='fab'){g?window.ordV():(S.r==='customer'?ordV():addV())}
     }catch(e){}
     try{navSync2()}catch(e){}
   }
@@ -7451,5 +7453,64 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     }
   }catch(e){}
   try{ if(logged())localStorage.removeItem('sh_guest') }catch(e){}
+})();
+</script>
+<script>
+/* ===== P1-4: one cart reachable for guests too (add from any product, login only at send) ===== */
+(function(){
+  'use strict';
+  function G(id){return document.getElementById(id)}
+  function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+  function toast2(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+  function domMeta(){
+    var m={};
+    try{var n=document.querySelector('#app .icard-name');if(n)m.t=String(n.textContent||'').trim()}catch(e){}
+    try{var p=document.querySelector('#app .icard-price .now');if(p)m.p=String(p.textContent||'').replace(/[^\d.,]/g,'')}catch(e){}
+    try{var im=document.querySelector('#app .icard-img img');if(im)m.ic=im.getAttribute('src')||''}catch(e){}
+    return m;
+  }
+  window.shCartAdd=function(id,meta){
+    id=String(id||''); if(!id)return;
+    meta=meta||{};
+    var dm=domMeta();
+    if(!meta.t)meta.t=dm.t||'';
+    if(!meta.p)meta.p=dm.p||'';
+    if(!meta.ic)meta.ic=dm.ic||'';
+    try{
+      var x=null; for(var i=0;i<CART.length;i++)if(String(CART[i].id)===id){x=CART[i];break}
+      if(x)x.qty=(Number(x.qty)||0)+1;
+      else CART.push({id:id,qty:1,t:meta.t||'',p:meta.p||'',ic:meta.ic||''});
+      cartPersist(); cartBadge();
+    }catch(e){}
+    toast2('تمت الإضافة للسلة ✔');
+    try{cartV()}catch(e){}
+  };
+  try{
+    var go0=window.__shGuestOrder;
+    window.__shGuestOrder=function(){
+      if(logged()){ return (typeof go0==='function')?go0.apply(this,arguments):null }
+      var id=window.__shGuestId;
+      if(id){ window.shCartAdd(id); return }
+      try{if(typeof authPrompt==='function')authPrompt()}catch(e){try{authV()}catch(_e){}}
+    };
+  }catch(e){}
+  try{
+    var wa0=window.sendCartWa;
+    if(typeof wa0==='function')window.sendCartWa=function(){
+      if(!logged()){try{if(typeof authPrompt==='function')authPrompt('سجّل دخولك (أو اعمل حساب) عشان نبعت الأوردر.')}catch(e){}return}
+      return wa0.apply(this,arguments);
+    };
+  }catch(e){}
+  /* hide the «اطلب الآن» prompt wording: the guest card now really adds to the cart */
+  try{
+    var mo=new MutationObserver(function(){
+      try{
+        var ap=G('app'); if(!ap)return;
+        var b=ap.querySelector('.guest-actions button'); 
+        if(b&&String(b.textContent||'').indexOf('اطلب الآن')>-1){b.textContent='🛒 أضف للسلة'}
+      }catch(e){}
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
 })();
 </script>
