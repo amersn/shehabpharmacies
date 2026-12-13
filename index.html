@@ -7501,6 +7501,13 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
 </script>
 <style>
 .sh-request-btn{margin:14px 0 8px;background:#eef4ff!important;color:#0b2a6f!important;border:1.5px solid #c9d7f2!important;font-weight:800}
+.sh-prog{display:flex;gap:4px;margin-top:10px}
+.sh-prog-s{flex:1 1 0;min-width:0;text-align:center;font-size:10px;color:#9aa6b8;line-height:1.3}
+.sh-prog-s i{display:block;height:4px;border-radius:3px;background:#e3e8f1;margin-bottom:4px}
+.sh-prog-s em{font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-prog-s.on i{background:#2e9e4f}
+.sh-prog-s.on em{color:#16532c;font-weight:700}
+.sh-prog-cancel{font-size:12px;color:#c62828;font-weight:700}
 </style>
 <script>
 /* ===== طلبات المستخدم: شيل كارت التواصل/النصايح + زرار «اطلب صنف مش موجود» في البحث + إصلاح البانرات + تغيير اسم الكود الترحيبي ===== */
@@ -7518,6 +7525,49 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       try{authV()}catch(e){}
     };
   }
+
+  /* orders: a compact progress stepper on every «طلباتي» card */
+  (function(){
+    var STEPS=['اتسجل','جاري التجهيز','في الطريق','تم التسليم'];
+    var PICK=['اتسجل','جاري التجهيز','جاهز للاستلام','تم التسليم'];
+    function stepOf(txt){
+      txt=String(txt||'');
+      if(/ملغي|مش متوفر/.test(txt))return -1;
+      if(/تم التسليم/.test(txt))return 3;
+      if(/خرج مع مندوب|في الطريق/.test(txt))return 2;
+      if(/موجود في الصيدلية|جاري التجهيز|تم الطلب/.test(txt))return 1;
+      return 0;
+    }
+    function paint(){
+      try{
+        if((typeof V==='undefined'?null:V)!=='mine')return;
+        var ls=G('ls'); if(!ls)return;
+        ls.querySelectorAll('.card[data-oid]').forEach(function(c){
+          if(c.getAttribute('data-prog'))return;
+          var chip=c.querySelector('.chip'); if(!chip)return;
+          var n=stepOf(chip.textContent);
+          var isPick=/استلام/.test(c.textContent||'');
+          var labels=isPick?PICK:STEPS;
+          var d=document.createElement('div');
+          d.className='sh-prog';
+          d.setAttribute('data-prog','1');
+          if(n<0){
+            d.innerHTML='<span class="sh-prog-cancel">الطلب ملغي</span>';
+          }else{
+            d.innerHTML=labels.map(function(l,i){
+              return '<span class="sh-prog-s'+(i<=n?' on':'')+'"><i></i><em>'+l+'</em></span>';
+            }).join('');
+          }
+          c.appendChild(d);
+        });
+      }catch(e){}
+    }
+    try{new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    var mv=window.mineV;
+    if(typeof mv==='function'){
+      window.mineV=function(){var r=mv.apply(this,arguments);setTimeout(paint,1200);setTimeout(paint,3000);return r};
+    }
+  })();
 
   /* 1) remove the injected home contact/tips card if it is still on screen */
   function killInfo(){
