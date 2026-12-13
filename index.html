@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>صيدليات شهاب</title><meta name="theme-color" content="#0b2a6f"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="صيدليات شهاب">
 <style>
@@ -47,7 +47,71 @@ html.dark .sheet-grab{background:var(--line)}.hs{padding:4px 0 10px}.hero-shell{
 .hp-coupon-chip small{font-weight:600;opacity:.9}
 @keyframes hpCouponLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html.dark .hp-coupon-chip{background:linear-gradient(180deg,#24457c,#16294d)}
-</style><script>(function(){try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&amp;family=El+Messiri:wght@500;600;700&amp;display=swap" rel="stylesheet"></head><body><div id="app"></div><script src="config.js"></script><script>
+</style><script>(function(){try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&amp;family=El+Messiri:wght@500;600;700&amp;display=swap" rel="stylesheet"></head><body><style>
+/* ===== شاشة بداية متحركة (إقلاع بارد فقط) ===== */
+#shSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#f4f7fb;transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.dark #shSplash{background:#0e1424}
+#shSplash.sh-out{opacity:0;pointer-events:none}
+#shSplash .sh-mark{width:min(46vw,190px);height:auto;overflow:visible}
+#shSplash .sh-s{transform-origin:110px 110px;animation:shSpinIn .85s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes shSpinIn{0%{transform:rotate(-170deg) scale(.25);opacity:0}60%{opacity:1}100%{transform:rotate(0) scale(1);opacity:1}}
+#shSplash .sh-snake{stroke-dasharray:430;stroke-dashoffset:430;animation:shDraw .95s ease .35s forwards}
+@keyframes shDraw{to{stroke-dashoffset:0}}
+#shSplash .sh-head{opacity:0;transform-origin:150px 38px;animation:shPop .35s ease 1.22s both}
+#shSplash .sh-leaf{opacity:0;transform-origin:158px 30px;animation:shPop .4s ease 1.05s both}
+@keyframes shPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+#shSplash .sh-name{font:800 34px/1.25 Almarai,system-ui,Tahoma,sans-serif;color:#0f3d91;margin-top:6px}
+html.dark #shSplash .sh-name{color:#bcd0ff}
+#shSplash .sh-name span{display:inline-block;opacity:0;animation:shWord .5s ease both}
+#shSplash .sh-name span:nth-child(1){animation-delay:1s}
+#shSplash .sh-name span:nth-child(2){animation-delay:1.16s}
+@keyframes shWord{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+#shSplash .sh-heart{width:30px;height:30px;margin:6px 0 2px;opacity:0;animation:shHeartIn .4s ease 1.3s both,shBeat .9s ease-in-out 1.7s infinite;transform-origin:center}
+@keyframes shHeartIn{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes shBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.22)}36%{transform:scale(1)}52%{transform:scale(1.14)}70%{transform:scale(1)}}
+#shSplash .sh-slogan{font:700 17px/1.4 Almarai,system-ui,Tahoma,sans-serif;color:#1e9e5a;opacity:0;animation:shWord .5s ease 1.42s both}
+@media (prefers-reduced-motion:reduce){
+#shSplash .sh-s,#shSplash .sh-snake,#shSplash .sh-head,#shSplash .sh-leaf,#shSplash .sh-name span,#shSplash .sh-heart,#shSplash .sh-slogan{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
+}
+</style><script>
+/* سبلاش متحرك: إقلاع بارد حقيقي بس — الاستعادة والروابط العميقة بتتخطاه */
+(function(){
+  try{
+    var q=location.search||'';
+    if(/[?&](o|i)=/.test(q))return;
+    var st=null;try{st=JSON.parse(localStorage.getItem('shehab_ui_state_v1')||'null')}catch(e){}
+    if(st&&st.t&&(Date.now()-Number(st.t))<12*60*60*1000)return;
+  }catch(e){}
+  var reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  var d=document.createElement('div');d.id='shSplash';d.setAttribute('role','img');d.setAttribute('aria-label','صيدليات شهاب — صحتك تهمنا');
+  d.innerHTML='<svg class="sh-mark" viewBox="0 0 220 220" aria-hidden="true">'
+    +'<defs><linearGradient id="shGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e9e5a"/><stop offset=".55" stop-color="#0f6fb8"/><stop offset="1" stop-color="#0f3d91"/></linearGradient></defs>'
+    +'<path class="sh-snake" d="M150 38 C118 12 60 22 56 58 C52 92 96 104 122 112 C152 121 170 138 161 165 C152 194 94 204 62 178" fill="none" stroke="#1e9e5a" stroke-width="9" stroke-linecap="round"/>'
+    +'<g class="sh-head"><circle cx="150" cy="38" r="10" fill="#1e9e5a"/><circle cx="153" cy="35" r="2.4" fill="#fff"/><path d="M159 31 l10 -7 M169 24 l-1 7 M169 24 l-7 1" stroke="#d64545" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>'
+    +'<g class="sh-s"><text x="110" y="152" text-anchor="middle" font-family="Almarai,system-ui,sans-serif" font-size="132" font-weight="800" fill="url(#shGrad)">S</text></g>'
+    +'<path class="sh-leaf" d="M158 34 C160 18 174 8 188 8 C188 24 178 36 162 38 C160 37 158 36 158 34 Z" fill="#1e9e5a" opacity=".9"/>'
+    +'</svg>'
+    +'<div class="sh-name"><span>صيدليات</span> <span>شهاب</span></div>'
+    +'<svg class="sh-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#1e9e5a"/></svg>'
+    +'<div class="sh-slogan">صحتك تهمنا</div>';
+  document.body.appendChild(d);
+  var t0=Date.now(),done=false;
+  var MIN=reduced?500:1750,MAX=reduced?900:2500;
+  function hide(){
+    if(done)return;done=true;
+    d.classList.add('sh-out');
+    setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},500);
+  }
+  d.addEventListener('click',hide);
+  var iv=setInterval(function(){
+    var app=document.getElementById('app');
+    var ready=app&&app.innerHTML&&app.innerHTML.length>50;
+    var el=Date.now()-t0;
+    if((ready&&el>=MIN)||el>=MAX){clearInterval(iv);hide()}
+  },100);
+  setTimeout(function(){clearInterval(iv);hide()},MAX+400);
+})();
+</script><div id="app"></div><script src="config.js"></script><script>
 const LOGO='https://amersn.github.io/shehabpharmacies/logo-transparent.png';
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){return{clear(){}}}})();
 const ST={new:['جديد','#2e9e4f'],unavailable:['مش متوفر','#d32f2f'],ordered:['تم الطلب وفي الطريق','#1e5fd6'],arrived:['موجود في الصيدلية','#f57c00'],delivering:['خرج مع مندوب التوصيل','#8a50d6'],done:['تم التسليم للعميل','#b0b7c3'],cancelled:['ملغي','#9e9e9e']};
