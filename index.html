@@ -7996,12 +7996,16 @@ button.g.missing-item-remove{font-size:18px!important;padding:8px!important}
       ov.querySelector('#bnCropCancel').addEventListener('click',function(){ov.remove();if(inp)inp.value=''});
       ov.querySelector('#bnCropOk').addEventListener('click',function(){
         try{
-          var s=s0*z,c=document.createElement('canvas');c.width=BW;c.height=BH;
-          var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,BW,BH);
-          ctx.drawImage(img,-x/s,-y/s,W/s,H/s,0,0,BW,BH);
-          var du=c.toDataURL('image/jpeg',.82);
-          if(du.length>900000)du=c.toDataURL('image/jpeg',.7);
-          if(du.length>900000)du=c.toDataURL('image/jpeg',.58);
+          /* Backend bannerSave rejects img.length>60000 chars — step size/quality down until safely under */
+          var s=s0*z,du='';
+          var ladder=[[1000,.78],[920,.72],[840,.66],[760,.6],[680,.55],[600,.5],[520,.45],[440,.4]];
+          for(var li=0;li<ladder.length;li++){
+            var ow=ladder[li][0],oh=Math.round(ow*BH/BW),c=document.createElement('canvas');c.width=ow;c.height=oh;
+            var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,ow,oh);
+            ctx.drawImage(img,-x/s,-y/s,W/s,H/s,0,0,ow,oh);
+            du=c.toDataURL('image/jpeg',ladder[li][1]);
+            if(du.length<=48000)break;
+          }
           window.__bnEditImg=du;
           var pv=document.getElementById('bnPrev');
           if(pv)pv.innerHTML='<img src="'+du+'" style="width:100%;object-fit:cover;border-radius:8px;margin-top:6px">';
@@ -8042,3 +8046,29 @@ button.g.missing-item-remove{font-size:18px!important;padding:8px!important}
 html.dark #of .hero-dot{background:#3a4665!important}
 html.dark #of .hero-dot.on{background:#7ea2e8!important}
 </style>
+<script>
+/* Banner admin: label current banners list clearly + scroll to form on edit (2026-12-13) */
+(function(){
+  var origV=window.bannersAdminV;
+  if(typeof origV==='function'){
+    window.bannersAdminV=function(){
+      origV();
+      try{
+        var list=document.getElementById('bnList');
+        if(list&&!document.getElementById('bnListHead')){
+          var h=document.createElement('h3');h.id='bnListHead';h.textContent='🗂️ البانرات الحالية — دوس ✏️ للتعديل أو 🗑️ للحذف';
+          h.style.cssText='margin:14px 0 6px;font-size:16px';
+          list.parentNode.insertBefore(h,list);
+        }
+      }catch(e){}
+    };
+  }
+  var origEdit=window.__bnEdit;
+  if(typeof origEdit==='function'){
+    window.__bnEdit=function(i){
+      origEdit(i);
+      try{var f=document.getElementById('bnForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+    };
+  }
+})();
+</script>
