@@ -8072,3 +8072,44 @@ html.dark #of .hero-dot.on{background:#7ea2e8!important}
   }
 })();
 </script>
+
+<style>
+/* ===== سلاسة سحب البانرات: snap مرن + توسط أول/آخر بانر ===== */
+#homeBanners>div:nth-child(2){
+  scroll-snap-type:x proximity!important;
+  scroll-padding-inline:7%;
+  padding-inline:7%!important;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:auto!important;
+  scrollbar-width:none;
+  touch-action:pan-x pan-y;
+}
+#homeBanners>div:nth-child(2)::-webkit-scrollbar{display:none}
+#homeBanners .card{
+  scroll-snap-align:center;
+  scroll-snap-stop:normal;
+  box-shadow:0 2px 8px rgba(11,42,111,.08)!important;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#homeBanners img{-webkit-user-drag:none;user-select:none;pointer-events:none}
+</style>
+<script>
+/* الحفاظ على مكان السحب لو البانرات اترسمت من جديد ببيانات محدثة */
+(function(){
+  var orig=window.__shDrawBanners;
+  if(typeof orig!=='function')return;
+  window.__shDrawBanners=async function(){
+    var box=document.getElementById('homeBanners');
+    var sc=box?box.querySelector(':scope>div:nth-child(2)'):null;
+    var keep=sc?sc.scrollLeft:null;
+    await orig();
+    if(keep!==null&&keep!==0){
+      var box2=document.getElementById('homeBanners');
+      var sc2=box2?box2.querySelector(':scope>div:nth-child(2)'):null;
+      if(sc2)sc2.scrollLeft=keep;
+    }
+  };
+})();
+</script>
