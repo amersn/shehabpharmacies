@@ -7292,7 +7292,8 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     q=String(q||'').trim();
     if(!q){box.innerHTML='';return}
     var rows=guestSearchRows(q);
-    var h=rows.length?rows.map(guestResultRow).join(''):'<div class="card"><b>مفيش نتائج لـ «'+E(q)+'».</b><br><small>ممكن يكون الصنف مش موجود حاليًا — اطلبه وهنعلمك أول ما يتوفر.</small><br><button class="g" style="margin-top:8px" onclick="try{requestItemV({item:\''+E(q).replace(/'/g,'')+'\',source:\'search\'})}catch(e){}">🔎 اطلب الصنف ده</button></div>';
+    var emptyHtml='<div class="card"><b>مفيش نتائج لـ «'+E(q)+'».</b><br><small>ممكن يكون الصنف مش موجود حاليًا — اطلبه وهنعلمك أول ما يتوفر.</small><br><button class="g" style="margin-top:8px" onclick="try{requestItemV({item:\''+E(q).replace(/'/g,'')+'\',source:\'search\'})}catch(e){}">🔎 اطلب الصنف ده</button></div>';
+    var h=rows.length?rows.map(guestResultRow).join(''):'';
     /* drug database */
     try{
       if(window.__sdReady&&typeof window.sdLocal==='function'){
@@ -7301,9 +7302,10 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
         if(drugs.length){
           h+='<div style="color:var(--muted);font-size:.8em;margin:8px 2px 2px">💊 أصناف الدواء</div>';
           h+=drugs.slice(0,10).map(function(d,i){return window.shDDRow({i:i,fn:'sdSearchPickD',t:d.ar||d.en,en:(d.ar&&d.en)?d.en:'',p:d.pr||''})}).join('');
-        }
+        }else if(!rows.length){h+=emptyHtml}
       }else if(typeof window.sdData==='function'&&!window.__sdLoading){
         window.__sdLoading=true;
+        if(!rows.length)h+='<div class="card"><small>جاري تحميل قاعدة الأدوية…</small></div>';
         window.sdData().then(function(){window.__sdReady=true;window.__sdLoading=false;var inp=G('guestSearchQ');runGuestSearch(inp?inp.value:q)}).catch(function(){window.__sdLoading=false;if(window.__sdReady!==true){setTimeout(function(){var inp=G('guestSearchQ');runGuestSearch(inp?inp.value:q)},4000)}});
       }
     }catch(e){}
