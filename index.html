@@ -71,8 +71,18 @@ let _last,_killed=false;for(let _i=0;_i<3;_i++){var _ac=null,_to=null;_killed=fa
 /* ---- perf: client-side memory + localStorage cache + retry ---- */
 const RC={};
 function lsGet(a){try{const s=localStorage.getItem('shc_'+a);if(!s)return null;const o=JSON.parse(s);return(o&&o.v!==undefined)?o:null}catch(e){return null}}
-function lsSet(a,o){try{const s=JSON.stringify(o);if(s&&s.length<2500000)localStorage.setItem('shc_'+a,s)}catch(e){}}
-function lsDel(a){try{localStorage.removeItem('shc_'+a)}catch(e){}}
+/* ---- IndexedDB cache لبيانات الرئيسية (صور base64 بتعدي حد localStorage) ---- */
+const __IDB_KEYS=['offers','sections','banners'];
+let __idbP=null;
+function __idbOpen(){if(__idbP)return __idbP;__idbP=new Promise(function(res){try{if(!window.indexedDB)return res(null);const r=indexedDB.open('shehab-home-cache',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)};r.onblocked=function(){res(null)}}catch(e){res(null)}});return __idbP}
+function __idbPut(k,v){if(__IDB_KEYS.indexOf(k)<0)return;__idbOpen().then(function(db){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}).catch(function(){})}
+function __idbDel(k){if(__IDB_KEYS.indexOf(k)<0)return;__idbOpen().then(function(db){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}).catch(function(){})}
+/* بصمة خفيفة لمعرفة هل البيانات اتغيرت فعلًا قبل إعادة الرسم */
+window.__shDataSig=function(v){try{if(!Array.isArray(v))return String(v);let h=v.length+'|';for(const x of v){if(!x)continue;h+=(x.id||'')+':'+(x.name||x.t||'')+':'+(x.p||'')+':'+((x.ic||x.img||'').length)+';';if(Array.isArray(x.items))for(const it of x.items)h+=(it.id||'')+':'+(it.t||'')+':'+(it.p||'')+':'+((it.ic||'').length)+','}return h}catch(e){return ''}};
+/* تحميل الكاش في الذاكرة أول ما التطبيق يفتح، ورسم فوري لو الرئيسية ظاهرة */
+__idbOpen().then(function(db){if(!db)return;__IDB_KEYS.forEach(function(k){try{const rq=db.transaction('kv','readonly').objectStore('kv').get(k);rq.onsuccess=function(){try{const ent=rq.result;if(ent&&ent.v!==undefined&&(!RC[k]||(ent.t||0)>(RC[k].t||0))){RC[k]=ent;try{if(document.getElementById('homeSections')&&typeof window.loadHomeSections==='function')window.loadHomeSections()}catch(e){}try{if(k==='offers'&&document.getElementById('of')&&typeof OF!=='undefined'&&!OF.length){OF=ent.v;drawHero()}}catch(e){}try{if(k==='banners'&&document.getElementById('homeBanners')&&window.__shDrawBanners)window.__shDrawBanners()}catch(e){}}}catch(e){}}}catch(e){}})}).catch(function(){});
+function lsSet(a,o){try{__idbPut(a,o)}catch(e){}try{const s=JSON.stringify(o);if(s&&s.length<2500000)localStorage.setItem('shc_'+a,s)}catch(e){}}
+function lsDel(a){try{__idbDel(a)}catch(e){}try{localStorage.removeItem('shc_'+a)}catch(e){}}
 function cGet(a){return RC[a]||lsGet(a)}
 function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');if(a=='mine'||a=='list'||a=='offers'||a=='sections')cls.push(a);if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
 function refreshMine(){bustCaches('mine');mineV()}
@@ -269,7 +279,7 @@ function shPushHint(){
 }
 async function notifV(){V='notify';app(`<h2>🔔 إشعارات الطلبات</h2><small>البريد اختياري. أضفه لو حابب توصلك رسالة عند تسجيل الطلب أو تحديث حالته. يمكنك ربط تيليجرام أيضًا.</small><input id="notifyEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني (اختياري)"><button onclick="saveNotifyEmail(this)">حفظ البريد</button><div id="ne" class="err"></div><hr><div id="tgstatus">جاري تحميل حالة تيليجرام…</div><button class="g" onclick="makeTelegramLink(this)">ربط حساب Telegram</button><p><a id="tgurl" hidden target="_blank" rel="noopener">افتح رابط الربط في Telegram واضغط Start</a></p><small>لا يمكن للبوت إرسال رسالة قبل أن تبدأه. كل رابط ربط صالح لعشر دقائق ولمرة واحدة.</small>`);try{const s=await call('settings');$('notifyEmail').value=s.email||'';$('tgstatus').textContent=s.telegram?'✅ Telegram مربوط بهذا الحساب':'Telegram غير مربوط'}catch(x){$('tgstatus').textContent=em(x)}}
 async function saveNotifyEmail(b){try{b.disabled=1;await call('setEmail',{email:$('notifyEmail').value});$('ne').textContent='تم حفظ البريد ✔'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}
-async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');if(ce){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero()}var _d=null;try{_d=await homeDataOnce()}catch(_e){}OF=(_d&&Array.isArray(_d.offers))?_d.offers:await callC('offers');if(HI>=featuredOffers().length)HI=0;drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
+async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');let _drew=false;if(ce&&ce.v&&ce.v.length){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero();_drew=true}var _d=null;try{_d=await homeDataOnce()}catch(_e){}const _nv=(_d&&Array.isArray(_d.offers))?_d.offers:await callC('offers');const _same=_drew&&window.__shDataSig&&__shDataSig(_nv)===__shDataSig(OF);OF=_nv;if(HI>=featuredOffers().length)HI=0;if(!_same)drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
 const featuredOffers=()=>OF.filter(o=>o.f);
 
 function heroInner(o,pri){return (o.ic?'<img src="'+esc(o.ic)+'" alt="" '+(pri?'fetchpriority="high"':'loading="lazy"')+' decoding="async">':'')+'<b>'+esc(o.t)+'</b>'+prices(o)+(o.x?'<small>'+esc(o.x)+'</small>':'')+'<div class="rating-note">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+(o.count||0)+' تقييم</div>'}
@@ -2155,7 +2165,8 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         try{ var so=cGet('offers'); if(so&&so.v&&so.v.length&&!OF.length){OF=so.v;got=true} }catch(e){}
         try{ var ssg=cGet('sections'); if(ssg&&ssg.v&&ssg.v.length&&!SEC_READY){SEC_CACHE=ssg.v;SEC_READY=true;got=true} }catch(e){}
         /* رسم فوري من الكاش قبل أي انتظار للخادم */
-        if(SEC_READY&&Array.isArray(SEC_CACHE)&&SEC_CACHE.length){renderHomeSections(box,SEC_CACHE);try{shSecChips(box,SEC_CACHE)}catch(e){}}
+        var _secDrawn=false;
+        if(SEC_READY&&Array.isArray(SEC_CACHE)&&SEC_CACHE.length){renderHomeSections(box,SEC_CACHE);_secDrawn=true;try{shSecChips(box,SEC_CACHE)}catch(e){}}
         if(OF.length){try{drawHero()}catch(e){}}
         if(!SEC_READY||!OF.length){
           try{
@@ -2165,12 +2176,12 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
               if(!gd)try{await new Promise(function(res){setTimeout(res,600)})}catch(e){}
             }
             if(gd&&typeof gd==='object'){
-              if(Array.isArray(gd.offers)&&gd.offers.length&&!OF.length){OF=gd.offers;got=true}
-              if(Array.isArray(gd.sections)&&gd.sections.length&&!SEC_READY){SEC_CACHE=gd.sections;SEC_READY=true;got=true}
+              if(Array.isArray(gd.offers)&&gd.offers.length&&!OF.length){OF=gd.offers;got=true;try{RC.offers={t:Date.now(),v:OF};lsSet('offers',RC.offers)}catch(e){}}
+              if(Array.isArray(gd.sections)&&gd.sections.length&&!SEC_READY){SEC_CACHE=gd.sections;SEC_READY=true;got=true;try{RC.sections={t:Date.now(),v:SEC_CACHE};lsSet('sections',RC.sections)}catch(e){}}
             }
           }catch(e){}
         }
-        if(SEC_READY&&Array.isArray(SEC_CACHE)&&SEC_CACHE.length){got=true;renderHomeSections(box,SEC_CACHE);try{shSecChips(box,SEC_CACHE)}catch(e){}}
+        if(SEC_READY&&Array.isArray(SEC_CACHE)&&SEC_CACHE.length){got=true;if(!_secDrawn){renderHomeSections(box,SEC_CACHE);try{shSecChips(box,SEC_CACHE)}catch(e){}}}
         if(got){ try{drawHero()}catch(e){} }
         if(!SEC_CACHE||!SEC_CACHE.length){
           box.innerHTML='<div class="card">سجّل دخول عشان تشوف كل الأقسام والمفضلة 👇</div><button class="g" onclick="authV()">🧾 دخول / حساب جديد</button>';
@@ -2193,10 +2204,12 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       try{ _d=(typeof window.__shHomeData==='function')?await window.__shHomeData():null }catch(_e){ _d=null }
       list=(_d&&Array.isArray(_d.sections))?_d.sections:await callC('sections')
     }catch(e){ var b0=G('homeSections'); if(b0&&!SEC_READY)b0.innerHTML=''; return }
-    SEC_CACHE=Array.isArray(list)?list:[];
+    var _newList=Array.isArray(list)?list:[];
+    var _same=SEC_READY&&window.__shDataSig&&__shDataSig(_newList)===__shDataSig(SEC_CACHE);
+    SEC_CACHE=_newList;
     SEC_READY=true;
-    var box2=G('homeSections'); if(box2)renderHomeSections(box2,SEC_CACHE);
-    try{ shSecChips(box2,SEC_CACHE) }catch(e){}
+    var box2=G('homeSections');
+    if(box2&&(!_same||!box2.querySelector('.sec-wrap'))){renderHomeSections(box2,SEC_CACHE);try{ shSecChips(box2,SEC_CACHE) }catch(e){}}
     favP.then(function(){ updateFavHearts() }).catch(function(){});
   }
   /* ---------- شريط الأقسام: chips أفقية فوق قايمة الأقسام ---------- */
@@ -5911,7 +5924,9 @@ window.__shDrawBanners=async function(){
   var box=document.getElementById('homeBanners');if(!box)return;
   if(V!=='home'){return}
   try{
-    var list=await callC('banners');
+    var _cached=null;try{var _ce=cGet('banners');if(_ce&&Array.isArray(_ce.v)&&_ce.v.length)_cached=_ce.v}catch(e){}
+    var list=_cached||await callC('banners');
+    if(_cached){callC('banners').then(function(fresh){try{if(Array.isArray(fresh)&&window.__shDataSig&&__shDataSig(fresh)!==__shDataSig(_cached))window.__shDrawBanners()}catch(e){}}).catch(function(){})}
     if(!Array.isArray(list))list=[];
     window.__SHB=list;
     if(!list.length){box.innerHTML='';return}
@@ -7838,4 +7853,63 @@ html.dark #nav{background:#131b30;border-color:#2c3b5f}
 .nav-item.active .lbl{display:block}
 /* Chips */
 .chip{border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+</style>
+<style>
+/* ===== Round 2 2026-12-13: smaller unified buttons + contrast (beats inline styles) ===== */
+/* Primary: one brand blue, white text, 42px everywhere */
+button:not(.g):not(.duo):not(.wa-glow):not(.rb-month):not(.rb-med):not(.nav-item):not(.nav-fab):not(.person):not(.theme-btn):not(.hero-arrow):not(.act):not(.fav-heart):not(.share-ico):not(.pweye):not(.notification-btn):not(.cart-btn):not(.sh-chip):not(.sec-more):not(.chip):not(.olv):not(.stars button){
+  min-height:42px!important;padding:10px 16px!important;font-size:14px!important;font-weight:700!important;
+  border-radius:12px!important;background:var(--b)!important;color:#fff!important;border:0!important;
+  box-shadow:0 3px 10px rgba(15,61,145,.16)!important;line-height:1.3!important}
+/* Secondary: soft tint, dark blue text (light bg -> dark text) */
+button.g:not(.sec-more):not(.sh-chip):not(.act):not(.fav-heart):not(.person):not(.olv):not(.chip):not(.theme-btn){
+  min-height:42px!important;padding:10px 16px!important;font-size:14px!important;font-weight:700!important;
+  border-radius:12px!important;background:var(--soft)!important;color:var(--btext)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;line-height:1.3!important}
+/* Intentional accents kept, unified into scheme */
+button.g[style*="#2e9e4f"],button[style*="#25D366"],button[style*="#25d366"]{background:#1e9e5a!important;color:#fff!important;border:0!important}
+button.g[style*="#c62828"]{background:#fdecec!important;color:#b3261e!important;border:1px solid #f3c2c0!important}
+html.dark button.g[style*="#c62828"]{background:#3a1d22!important;color:#ff9d97!important;border-color:#5c2b31!important}
+.wa-glow{min-height:42px!important;padding:11px 16px!important;font-size:14.5px!important;border-radius:12px!important;background:#1e9e5a!important;color:#fff!important;box-shadow:none!important;animation:none!important}
+/* Home duo tiles: smaller, same scheme (order=primary, consult=secondary) */
+.duo{min-height:76px!important;padding:10px 6px!important;font-size:13px!important;border-radius:14px!important;box-shadow:0 3px 10px rgba(15,61,145,.14)!important}
+.duo .em{font-size:22px!important}
+.duo.ord{background:var(--b)!important;color:#fff!important}
+.duo.qc{background:var(--soft)!important;color:var(--btext)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.home-duo2>button{min-height:42px!important;padding:10px 6px!important;font-size:13px!important;border-radius:12px!important;background:var(--soft)!important;color:var(--btext)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+/* Section titles: dark text on page bg (was dark text on dark gradient pill) */
+.sec-head h2,.sh-sec-title{background:none!important;color:var(--fg)!important;box-shadow:none!important;padding:2px 0!important;font-size:16px!important;font-weight:800!important}
+.sec-head h2::before{background:linear-gradient(180deg,var(--b),var(--accent))!important}
+.sec-more{min-height:34px!important;padding:6px 14px!important;font-size:12.5px!important;font-weight:700!important;border-radius:999px!important;background:var(--soft)!important;color:var(--btext)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.sh-chips .sh-chip{background:var(--card)!important;color:var(--fg)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;min-height:0!important;padding:0!important}
+.sh-chips .sh-chip span{color:var(--fg)!important}
+/* Inputs match button height */
+input,select,textarea{min-height:42px!important;padding:10px 14px!important;font-size:14.5px!important;border-radius:12px!important}
+.qty-mini input{min-height:38px!important;padding:7px 2px!important}
+/* Compact/icon buttons stay compact, contrast fixed */
+.nav-item,.nav-fab,.person,.notification-btn,.cart-btn{min-height:0!important;box-shadow:none!important}
+.qty-mini button{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;font-size:18px!important;background:var(--soft)!important;color:var(--btext)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.act{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;background:rgba(255,255,255,.95)!important;color:var(--b)!important;border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(15,42,92,.12)!important}
+html.dark .act{background:#1c2744!important;color:#bcd0ff!important}
+.acts .act,.acts .fav-heart{width:28px!important;height:28px!important;min-height:28px!important;padding:0!important}
+.fav-heart{min-height:0!important;padding:4px!important;background:transparent!important;color:#cf3150!important;border:0!important;box-shadow:none!important}
+.acts .fav-heart{background:rgba(255,255,255,.95)!important}
+html.dark .acts .fav-heart{background:#1c2744!important}
+.share-ico,.pweye,.olv{min-height:0!important;box-shadow:none!important}
+.theme-btn{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;padding:0!important;background:var(--soft)!important;color:var(--btext)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.hero-arrow{width:40px!important;height:44px!important;min-height:44px!important;padding:6px!important;background:var(--card)!important;color:var(--btext)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.stars button{min-height:0!important;padding:2px 4px!important;background:none!important;box-shadow:none!important}
+button:disabled{opacity:.55!important}
+</style>
+<style>
+/* Round 2b: special buttons keep their role */
+.hero-dot{width:8px!important;height:8px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#bcc7db!important;box-shadow:none!important}
+.hero-dot.on{width:22px!important;border-radius:5px!important;background:var(--b)!important}
+html.dark .hero-dot{background:#3a4665!important}
+button.lk{min-height:0!important;padding:6px!important;background:none!important;color:var(--btext)!important;border:0!important;box-shadow:none!important;font-weight:600!important;text-decoration:underline!important}
+button.qc-btn{min-height:42px!important;padding:10px 14px!important;background:var(--soft)!important;color:var(--fg)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-size:14px!important}
+button.shsh-app{min-height:42px!important;padding:10px 8px!important;color:#fff!important;box-shadow:none!important}
+button.shdev-btn{min-height:0!important;padding:12px 8px!important;background:var(--card)!important;color:var(--fg)!important;border:1.5px solid var(--line)!important;box-shadow:none!important}
+button.g.refresh-button{width:42px!important;height:42px!important;padding:9px!important}
+button.g.missing-item-remove{font-size:18px!important;padding:8px!important}
 </style>
