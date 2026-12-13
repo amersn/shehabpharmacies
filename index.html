@@ -7795,3 +7795,47 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   }
 })();
 </script>
+
+<style>
+/* ===== Professional design polish 2026-12-13 (CSS-only override layer) ===== */
+:root{--b:#0f3d91;--btext:#0f3d91;--bg:#f4f7fb;--bg2:#eef3f9;--fg:#16233b;--muted:#68788f;--card:#ffffff;--soft:#e9eff8;--soft2:#f7fafd;--line:#e0e8f2;--accent:#1e9e5a;--shadow:0 1px 3px rgba(15,42,92,.06),0 6px 18px rgba(15,42,92,.05)}
+html.dark{--btext:#bcd0ff;--bg:#0e1424;--bg2:#0b101f;--fg:#e8ecf5;--muted:#9aa6bf;--card:#151d33;--soft:#1c2744;--soft2:#161f36;--line:#2c3b5f;--shadow:0 1px 3px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.3)}
+body{background:var(--bg);color:var(--fg);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+/* Buttons: one primary, one secondary, consistent size */
+button{min-height:48px;padding:12px 18px;border-radius:12px;font-size:15px;font-weight:700;background:var(--b);color:#fff;border:0;box-shadow:0 4px 12px rgba(15,61,145,.18);transition:transform .12s,opacity .12s,background .12s;cursor:pointer}
+button:active{transform:scale(.99)}
+button.g{background:var(--soft);color:var(--btext);border:1px solid var(--line);box-shadow:none}
+button:disabled{opacity:.55;box-shadow:none}
+/* Small/icon buttons keep compact sizes */
+.nav-item,.nav-fab,.person,.hero-arrow,.qty-mini button,.stars button,.pweye,.cart-btn,.notification-btn{min-height:0;box-shadow:none}
+.qty-mini button{width:40px;min-width:40px;height:40px;padding:0;border-radius:10px;font-size:19px}
+.hero-arrow{width:42px;height:48px;padding:6px;border-radius:12px;background:var(--card);color:var(--btext);border:1px solid var(--line)}
+/* Inputs */
+input,select,textarea{min-height:48px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:15px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px rgba(15,61,145,.14)}
+.qty-mini input{min-height:40px;padding:7px 2px;border-radius:10px}
+/* Cards: white, hairline border, soft shadow, one radius */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.hero-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.sec-item.sec-sq{border-radius:14px}
+.sec-item.sec-sq .tile{border-radius:12px;border:1px solid var(--line)}
+/* Typography */
+h2{color:var(--fg);font-size:20px;font-weight:800;margin:14px 0 10px}
+.sec-head h2{font-size:17px;font-weight:800;color:var(--fg)}
+.sec-head h2::before{background:linear-gradient(180deg,var(--b),var(--accent))}
+small,.muted{color:var(--muted)}
+.offer-now{color:var(--accent)}
+/* Header */
+.topbar{background:var(--bg);border-bottom:1px solid var(--line)}
+/* Bottom nav: icon + label always visible, calm active state */
+#nav{height:66px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(15,42,92,.07)}
+html.dark #nav{background:#131b30;border-color:#2c3b5f}
+.nav-item{flex-direction:column;gap:2px;height:56px;padding:6px 2px;border-radius:14px;background:none;color:var(--muted);font-weight:700}
+.nav-item svg{width:24px;height:24px}
+.nav-item .lbl{display:block;position:static;transform:none;font-size:11px;line-height:1.2;white-space:nowrap}
+.nav-item.active{color:var(--btext);background:var(--soft)}
+.nav-item.active .icn{display:inline-flex}
+.nav-item.active .lbl{display:block}
+/* Chips */
+.chip{border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+</style>
