@@ -7913,3 +7913,116 @@ button.shdev-btn{min-height:0!important;padding:12px 8px!important;background:va
 button.g.refresh-button{width:42px!important;height:42px!important;padding:9px!important}
 button.g.missing-item-remove{font-size:18px!important;padding:8px!important}
 </style>
+<style>
+/* banner exact aspect 8:5 (1200x750) everywhere */
+#homeBanners img{aspect-ratio:8/5!important;max-height:none!important;object-fit:cover!important}
+#bnPrev img{aspect-ratio:8/5!important;max-height:none!important;object-fit:cover!important}
+.bn-size-note{display:block;background:var(--soft,#e9eff8);color:var(--fg,#16233b);border:1px solid var(--line,#e0e8f2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.7}
+.bn-crop-ov{position:fixed;inset:0;background:rgba(10,18,36,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}
+.bn-crop-box{background:var(--card,#fff);color:var(--fg,#16233b);border-radius:16px;padding:14px;width:min(94vw,540px);max-height:92vh;overflow:auto}
+.bn-crop-frame{position:relative;width:100%;aspect-ratio:8/5;overflow:hidden;border-radius:12px;background:#dfe7f2;touch-action:none;cursor:grab}
+.bn-crop-frame img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.bn-crop-btns{display:flex;gap:8px;margin-top:10px}
+.bn-crop-btns button{flex:1;min-height:42px!important}
+</style>
+<script>
+/* ===== قص صورة البانر على مقاس 1200×750 مع تحريك وتكبير ===== */
+(function(){
+  var BW=1200,BH=750;
+  function toast2(m,k){try{if(typeof toast==='function')toast(m,k)}catch(e){}}
+  /* inject size note above upload in admin form */
+  var origForm=window.__bnForm;
+  if(typeof origForm==='function'){
+    window.__bnForm=function(b,idx){
+      origForm(b,idx);
+      try{
+        var f=document.getElementById('bnForm');if(!f)return;
+        var inp=f.querySelector('input[type=file]');if(!inp)return;
+        var note=document.createElement('small');note.className='bn-size-note';
+        note.innerHTML='📐 <b>مقاس البانر: 1200 × 750 بكسل</b> (العرض × الارتفاع). لو صورتك مش على المقاس ده، هيتفتح لك محرر تقصّها على المقاس بالظبط وتحرّكها يمين وشمال وفوق وتحت لحد ما تظهر الجزء اللي عاوزه.';
+        inp.parentNode.insertBefore(note,inp);
+      }catch(e){}
+    };
+  }
+  function openCrop(src,inp){
+    var img=new Image();
+    img.onload=function(){
+      var ov=document.createElement('div');ov.className='bn-crop-ov';
+      ov.innerHTML='<div class="bn-crop-box"><b style="font-size:16px">✂️ قص صورة البانر (1200 × 750)</b>'
+        +'<small style="display:block;color:var(--muted,#68788f);margin:6px 0 10px;line-height:1.7">اسحب الصورة يمين وشمال وفوق وتحت عشان تظهر الجزء اللي عاوزه جوه الإطار، وكبّر بالمنزلق أو بصابعين.</small>'
+        +'<div class="bn-crop-frame" id="bnCropFrame"><img id="bnCropImg" alt=""></div>'
+        +'<label style="display:block;margin-top:10px">🔍 التكبير</label><input type="range" id="bnCropZoom" min="1" max="3" step="0.01" value="1" style="width:100%">'
+        +'<div class="bn-crop-btns"><button type="button" id="bnCropOk">✔ استخدم الصورة</button><button type="button" class="g" id="bnCropCancel">إلغاء</button></div></div>';
+      document.body.appendChild(ov);
+      var frame=ov.querySelector('#bnCropFrame'),im=ov.querySelector('#bnCropImg'),zoom=ov.querySelector('#bnCropZoom');
+      im.src=src;
+      var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+      var W=frame.clientWidth,H=frame.clientHeight;
+      var s0=Math.max(W/iw,H/ih),z=1,x=0,y=0;
+      function clamp(){
+        var s=s0*z,w=iw*s,h=ih*s;
+        x=Math.min(0,Math.max(W-w,x));y=Math.min(0,Math.max(H-h,y));
+      }
+      function draw(){
+        var s=s0*z;clamp();
+        im.style.width=(iw*s)+'px';im.style.height=(ih*s)+'px';
+        im.style.left=x+'px';im.style.top=y+'px';
+      }
+      function center(){var s=s0*z;x=(W-iw*s)/2;y=(H-ih*s)/2;draw()}
+      center();
+      function setZoom(nz,cx,cy){
+        nz=Math.min(3,Math.max(1,nz));
+        var sOld=s0*z,sNew=s0*nz;
+        cx=(cx==null?W/2:cx);cy=(cy==null?H/2:cy);
+        x=cx-(cx-x)*(sNew/sOld);y=cy-(cy-y)*(sNew/sOld);z=nz;zoom.value=String(z);draw();
+      }
+      zoom.addEventListener('input',function(){setZoom(parseFloat(zoom.value)||1)});
+      var pts={};
+      frame.addEventListener('pointerdown',function(e){frame.setPointerCapture(e.pointerId);pts[e.pointerId]={x:e.clientX,y:e.clientY}});
+      frame.addEventListener('pointermove',function(e){
+        if(!pts[e.pointerId])return;
+        var prev=pts[e.pointerId];pts[e.pointerId]={x:e.clientX,y:e.clientY};
+        var ids=Object.keys(pts);
+        if(ids.length===1){x+=e.clientX-prev.x;y+=e.clientY-prev.y;draw()}
+        else if(ids.length===2){
+          var a=pts[ids[0]],b=pts[ids[1]];
+          var d=Math.hypot(a.x-b.x,a.y-b.y);
+          if(frame._pd&&d>0){var r=frame.getBoundingClientRect();setZoom(z*(d/frame._pd),(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}
+          frame._pd=d;
+        }
+      });
+      function up(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)frame._pd=0}
+      frame.addEventListener('pointerup',up);frame.addEventListener('pointercancel',up);
+      ov.querySelector('#bnCropCancel').addEventListener('click',function(){ov.remove();if(inp)inp.value=''});
+      ov.querySelector('#bnCropOk').addEventListener('click',function(){
+        try{
+          var s=s0*z,c=document.createElement('canvas');c.width=BW;c.height=BH;
+          var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,BW,BH);
+          ctx.drawImage(img,-x/s,-y/s,W/s,H/s,0,0,BW,BH);
+          var du=c.toDataURL('image/jpeg',.82);
+          if(du.length>900000)du=c.toDataURL('image/jpeg',.7);
+          if(du.length>900000)du=c.toDataURL('image/jpeg',.58);
+          window.__bnEditImg=du;
+          var pv=document.getElementById('bnPrev');
+          if(pv)pv.innerHTML='<img src="'+du+'" style="width:100%;object-fit:cover;border-radius:8px;margin-top:6px">';
+          ov.remove();
+          toast2('الصورة اتقصت على مقاس البانر ✔','ok');
+        }catch(e){toast2('مقدرناش نقص الصورة — جرّب صورة تانية','bad')}
+      });
+    };
+    img.onerror=function(){toast2('مقدرناش نقرأ الصورة — جرّب صورة تانية','bad');if(inp)inp.value=''};
+    img.src=src;
+  }
+  /* replace upload handler: big photos now cropped+compressed instead of rejected */
+  window.__bnImg=function(inp){
+    try{
+      var f=inp.files&&inp.files[0];if(!f)return;
+      if(f.size>20*1024*1024){toast2('الصورة كبيرة جدًا — اختار صورة أصغر','bad');inp.value='';return}
+      var r=new FileReader();
+      r.onload=function(){openCrop(String(r.result||''),inp)};
+      r.onerror=function(){toast2('مقدرناش نقرأ الصورة — جرّب صورة تانية','bad')};
+      r.readAsDataURL(f);
+    }catch(e){toast2('حصلت مشكلة في الصورة','bad')}
+  };
+})();
+</script>
