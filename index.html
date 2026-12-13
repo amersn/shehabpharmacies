@@ -567,11 +567,14 @@ async function __shHasOrdered(){
   try{var ce=(typeof cGet==='function')?cGet('mine'):null;var L=ce&&ce.v;if(Array.isArray(L)&&L.some(function(o){return o&&o.s!=='cancelled'})){__shMarkOrdered();return true}}catch(e){}
   return local;
 }
-const homeBeforeCoupon=homeV;homeV=function(m){homeBeforeCoupon(m);clearInterval(COUPON_TIMER);call('couponsActive').then(async list=>{if(V!=='home')return;let e=$('homeCoupon');list=(list||[]).filter(x=>x&&x.code&&Number(x.percent)>0);const _ordered=list.some(x=>__shIsWelcomeCoupon(x))?await __shHasOrdered():false;if(V!=='home')return;list=__shFilterHomeCoupons(list,_ordered);if(!list.length){if(e)e.remove();return}
-if(!e){e=document.createElement('div');e.id='homeCoupon';e.className='card coupon-banner';$('of').before(e)}
+const homeBeforeCoupon=homeV;homeV=function(m){homeBeforeCoupon(m);clearInterval(COUPON_TIMER);const _gen=(window.__shCouponGen=(window.__shCouponGen||0)+1);call('couponsActive').then(async list=>{if(V!=='home'||_gen!==window.__shCouponGen)return;list=(list||[]).filter(x=>x&&x.code&&Number(x.percent)>0);const _seen={};list=list.filter(x=>{const c=String(x.code).trim().toUpperCase();if(_seen[c])return false;_seen[c]=1;return true});const _ordered=list.some(x=>__shIsWelcomeCoupon(x))?await __shHasOrdered():false;if(V!=='home'||_gen!==window.__shCouponGen)return;list=__shFilterHomeCoupons(list,_ordered);
+/* إعادة فحص بعد الانتظار: الرئيسية ممكن تكون اترسمت تاني أثناء فحص الطلبات */
+let _nodes=document.querySelectorAll('#homeCoupon');let e=_nodes[0]||null;for(let _i=1;_i<_nodes.length;_i++)_nodes[_i].remove();
+if(!list.length){if(e)e.remove();return}
+if(!e){const _of=$('of');if(!_of)return;e=document.createElement('div');e.id='homeCoupon';e.className='card coupon-banner';_of.before(e)}
 const chips=list.map(x=>{const d=x.end?Math.max(0,x.end-Date.now()):0;const t=d?' ⏳ '+String(Math.floor(d/3600000)).padStart(2,'0')+':'+String(Math.floor(d%3600000/60000)).padStart(2,'0')+':'+String(Math.floor(d%60000/1000)).padStart(2,'0'):'';const f=(x.first||x.once)?'<small style="display:block;font-size:11px;font-weight:600;color:#ffd166">🎬 على أول أوردر ليك</small>':'';return '<span class="hp-coupon-chip" data-code="'+esc(x.code)+'">🎟️ '+esc(x.percent)+'% خصم بكود <b>'+esc(x.code)+'</b>'+f+t+'</span>'});
 e.innerHTML='<div class="hp-coupon-track">'+chips.join('')+'</div>';
-const tr=e.querySelector('.hp-coupon-track');if(tr){const w=tr.scrollWidth;if(w&&w>e.clientWidth-16){tr.innerHTML+=tr.innerHTML;tr.style.animationDuration=Math.max(8,Math.round(w/28))+'s';tr.classList.add('go')}else{tr.style.justifyContent='center';tr.style.animation='none'}}}).catch(()=>{try{const e=$('homeCoupon');if(e)e.remove()}catch(_e){}})};
+const tr=e.querySelector('.hp-coupon-track');if(tr){const w=tr.scrollWidth;if(list.length>1&&w&&w>e.clientWidth-16){tr.innerHTML+=tr.innerHTML;tr.style.animationDuration=Math.max(8,Math.round(w/28))+'s';tr.classList.add('go')}else{tr.style.justifyContent='center';tr.style.animation='none';tr.classList.remove('go')}}}).catch(()=>{try{document.querySelectorAll('#homeCoupon').forEach(function(n){n.remove()})}catch(_e){}})};
 </script>
 <script>
 // Notification bell, device inbox, and opt-in prompt.
@@ -6031,11 +6034,17 @@ window.__shDrawBanners=async function(){
   if(V!=='home'){return}
   try{
     var _cached=null;try{var _ce=cGet('banners');if(_ce&&Array.isArray(_ce.v)&&_ce.v.length)_cached=_ce.v}catch(e){}
-    var list=_cached||await callC('banners');
-    if(_cached){callC('banners').then(function(fresh){try{if(Array.isArray(fresh)&&window.__shDataSig&&__shDataSig(fresh)!==__shDataSig(_cached))window.__shDrawBanners()}catch(e){}}).catch(function(){})}
+    var list=_cached||await call('banners');
+    if(_cached){call('banners').then(function(fresh){try{if(Array.isArray(fresh)&&fresh.length&&window.__shDataSig&&__shDataSig(fresh)!==__shDataSig(_cached))window.__shDrawBanners()}catch(e){}}).catch(function(){})}
     if(!Array.isArray(list))list=[];
-    window.__SHB=list;
-    if(!list.length){box.innerHTML='';try{delete box.dataset.bnSig}catch(e){}return}
+    if(list.length)window.__SHB=list;
+    if(!list.length){
+      /* قائمة فاضية/خطأ بيانات: ما نمسحش اللي ظاهر، ونعيد المحاولة مرات محدودة */
+      var _rt=Number(box.dataset.bnRetry||0);
+      if(_rt<3){box.dataset.bnRetry=String(_rt+1);setTimeout(function(){try{if(V==='home'&&document.getElementById('homeBanners')===box)window.__shDrawBanners()}catch(e){}},6000*(_rt+1))}
+      return;
+    }
+    try{delete box.dataset.bnRetry}catch(e){}
     var _sig='';try{_sig=(window.__shDataSig?__shDataSig(list):'')+list.map(function(b){return (b.t||'')+'|'+(b.lk||'')}).join(';')}catch(e){}
     if(_sig&&box.dataset.bnSig===_sig&&box.querySelector('.card'))return;
     var h='<div class="row" style="align-items:center"><h2 style="margin:0">✨ جديد عندنا</h2></div>';
@@ -6049,7 +6058,10 @@ window.__shDrawBanners=async function(){
     h+='</div>';
     box.innerHTML=h;
     try{box.dataset.bnSig=_sig}catch(e){}
-  }catch(e){try{box.innerHTML=''}catch(_e){}}
+  }catch(e){
+    /* خطأ تحميل: سيب آخر نسخة ظاهرة زي ما هي وحاول تاني، القسم ما يختفيش بصمت */
+    try{var _rt2=Number(box.dataset.bnRetry||0);if(_rt2<3){box.dataset.bnRetry=String(_rt2+1);setTimeout(function(){try{if(V==='home'&&document.getElementById('homeBanners')===box)window.__shDrawBanners()}catch(_e){}},6000*(_rt2+1))}}catch(_e){}
+  }
 };
 window.__bnOpen=function(i){
   var b=window.__SHB[i];if(!b)return;
@@ -7297,8 +7309,13 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   function guestBanners(){
     try{
       var box=G('homeBanners'); if(!box)return;
-      callC('banners').then(function(list){
-        if(!Array.isArray(list)||!list.length){box.innerHTML='';try{delete box.dataset.bnSig}catch(e){}return}
+      call('banners').then(function(list){
+        if(!Array.isArray(list)||!list.length){
+          var _grt=Number(box.dataset.bnRetry||0);
+          if(_grt<3){box.dataset.bnRetry=String(_grt+1);setTimeout(function(){try{if(document.getElementById('homeBanners')===box)guestBanners()}catch(e){}},6000*(_grt+1))}
+          return;
+        }
+        try{delete box.dataset.bnRetry}catch(e){}
         window.__SHB=list;
         var _gsig='';try{_gsig=(window.__shDataSig?__shDataSig(list):'')+list.map(function(b){return (b.t||'')+'|'+(b.lk||'')}).join(';')}catch(e){}
         if(_gsig&&box.dataset.bnSig===_gsig&&box.querySelector('.card'))return;
@@ -7312,7 +7329,9 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
         h+='</div>';
         box.innerHTML=h;
         try{box.dataset.bnSig=_gsig}catch(e){}
-      }).catch(function(){try{box.innerHTML=''}catch(e){}});
+      }).catch(function(){
+        try{var _grt2=Number(box.dataset.bnRetry||0);if(_grt2<3){box.dataset.bnRetry=String(_grt2+1);setTimeout(function(){try{if(document.getElementById('homeBanners')===box)guestBanners()}catch(e){}},6000*(_grt2+1))}}catch(e){}
+      });
     }catch(e){}
   }
   function offerOrGuest(id){try{if(isGuest()){window.__shGuestView('o'+id)}else{offerV(id)}}catch(e){}}
@@ -8754,7 +8773,21 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
         });
       }
       if(n>1&&!reduced)inst.autoTimer=setInterval(autoTick,BN_AUTO_MS);
-    }catch(e){/* leave original row untouched on failure */}
+    }catch(e){
+      /* فشل تهيئة السلايدر: ارجع لصف مرئي عادي قابل للسحب، البانرات ما تختفيش */
+      try{
+        var vp=box.querySelector('.sh-bn-viewport');
+        if(vp){
+          var trk=vp.querySelector('.sh-bn-track');
+          var plain=document.createElement('div');
+          plain.style.cssText='display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 8px';
+          if(trk){Array.prototype.slice.call(trk.querySelectorAll('.card[data-bn]:not([data-bn-clone])')).forEach(function(cd){cd.style.flex='0 0 86%';cd.style.width='';plain.appendChild(cd)})}
+          if(plain.children.length)vp.parentNode.replaceChild(plain,vp);
+          else vp.classList.remove('sh-bn-viewport');
+        }
+        if(current&&current.box===box)destroy(current);
+      }catch(_e){}
+    }
     enhancing=false;
   }
 
