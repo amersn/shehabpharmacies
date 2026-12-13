@@ -76,13 +76,13 @@ html.sh-warm #shSplash{display:none!important}
 #shSplash .sh-name span:nth-child(1){animation-delay:1.65s}
 #shSplash .sh-name span:nth-child(2){animation-delay:1.8s}
 @keyframes shWord{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
-#shSplash .sh-div{display:flex;align-items:center;gap:10px;margin:5px 0 2px;opacity:0;animation:shWord .45s ease 1.95s both}
+#shSplash .sh-div{display:flex;align-items:center;justify-content:center;gap:10px;height:34px;margin:10px 0 0;opacity:0;animation:shWord .45s ease 1.95s both}
 #shSplash .sh-div i{display:block;width:64px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#1e9e5a);transform-origin:left;animation:shLine .55s ease 1.95s both}
 #shSplash .sh-div i:last-child{background:linear-gradient(90deg,#1e9e5a,transparent);transform-origin:right}
 @keyframes shLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#shSplash .sh-heart{width:30px;height:30px;animation:shBeat .9s ease-in-out 2.1s infinite;transform-origin:center;filter:drop-shadow(0 2px 7px rgba(30,158,90,.5))}
+#shSplash .sh-heart{position:static;flex:0 0 auto;width:30px;height:30px;min-width:30px;padding:0;background:none;border:0;box-shadow:none;animation:shBeat .9s ease-in-out 2.1s infinite;transform-origin:center;filter:drop-shadow(0 2px 7px rgba(30,158,90,.5))}
 @keyframes shBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.24)}36%{transform:scale(1)}52%{transform:scale(1.15)}70%{transform:scale(1)}}
-#shSplash .sh-slogan{font:700 17px/1.4 Almarai,system-ui,Tahoma,sans-serif;color:#1e9e5a;opacity:0;animation:shWord .5s ease 2.1s both}
+#shSplash .sh-slogan{font:700 17px/1.5 Almarai,system-ui,Tahoma,sans-serif;color:#1e9e5a;margin-top:10px;opacity:0;animation:shWord .5s ease 2.1s both}
 @media (prefers-reduced-motion:reduce){
 #shSplash .sh-cup,#shSplash .sh-leaves,#shSplash .sh-name span,#shSplash .sh-div,#shSplash .sh-slogan{animation:none!important;opacity:1!important;transform:none!important}
 #shSplash .sh-swirl{animation:none!important;--shA:360deg}
