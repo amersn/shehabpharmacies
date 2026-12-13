@@ -5161,13 +5161,10 @@ html.dark .sh-push-hint{background:#1D4FA8}
       return _shLoadOPrev.apply(this,arguments);
   } }catch(e){}
   try{ var _shOrdPrev=ordV; ordV=function(){
-      var _lg=false; try{_lg=!!(typeof S!=='undefined'&&S&&S.t)}catch(e){}
-      if(!_lg){ try{window.__shGuestOrder&&window.__shGuestOrder()}catch(e){} return }
+      /* الزائر يشوف شاشة الطلب ويكتب طلبه — تسجيل الدخول مطلوب وقت الإرسال بس */
       return _shOrdPrev.apply(this,arguments);
   } }catch(e){}
   try{ var _shMoPrev=monthlyV; monthlyV=function(){
-      var _lg=false; try{_lg=!!(typeof S!=='undefined'&&S&&S.t)}catch(e){}
-      if(!_lg){ try{window.__shGuestOrder&&window.__shGuestOrder()}catch(e){} return }
       return _shMoPrev.apply(this,arguments);
   } }catch(e){}
   try{ var _shCartAddPrev=cartAdd; cartAdd=function(){
