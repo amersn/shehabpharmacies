@@ -6802,21 +6802,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       +'<div class="row"><button type="button" class="g" onclick="try{tipsV()}catch(e){}">💡 نصيحة الصيدلي</button><button type="button" class="g" onclick="try{requestItemV({source:\'missing\'})}catch(e){}">🔎 اطلب صنف مش موجود</button></div>'
       +'</div>';
   }
-  function injectHomeInfo(){
-    try{
-      if((typeof V==='undefined'?null:V)!=='home')return;
-      var ap=G('app'); if(!ap||G('shInfoCard'))return;
-      var host=G('homeSections');
-      var holder=document.createElement('div'); holder.innerHTML=infoHTML();
-      if(host&&host.parentNode)host.parentNode.insertBefore(holder,host); else ap.appendChild(holder);
-    }catch(e){}
-  }
-  try{
-    var hv=typeof homeV==='function'?homeV:null;
-    if(hv){homeV=function(){var r=hv.apply(this,arguments);setTimeout(injectHomeInfo,0);return r;};}
-  }catch(e){}
-
-  /* ---------- pharmacist tips ---------- */
+  /* home contact/tips card removed by request */
   window.tipsV=function(){
     V='tips';
     var tips=[
@@ -7230,7 +7216,6 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       +'<div id="homeBanners"></div>'
       +'<button class="wa-glow" onclick="try{shConsultWhatsApp()}catch(e){}">💬 استفسار واتساب</button>'
       +'<div class="home-duo2"><button class="rb-month" type="button" onclick="try{authPrompt(\'سجّل دخولك عشان تحفظ روشتتك الشهرية.\')}catch(e){}">🗓️ روشتتي الشهرية</button><button class="rb-med" type="button" onclick="try{medV()}catch(e){}">⏰ منبّه الدواء</button></div>'
-      +infoHTML()
       +'<div id="guestHomeCats">جاري تحميل الأقسام…</div>'
       +'<button class="g share-app-btn" onclick="try{shareApp()}catch(e){}">📤 مشاركة التطبيق</button>';
     try{app(h)}catch(e){return}
@@ -7512,5 +7497,117 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     });
     mo.observe(document.body,{childList:true,subtree:true});
   }catch(e){}
+})();
+</script>
+<style>
+.sh-request-btn{margin:14px 0 8px;background:#eef4ff!important;color:#0b2a6f!important;border:1.5px solid #c9d7f2!important;font-weight:800}
+</style>
+<script>
+/* ===== طلبات المستخدم: شيل كارت التواصل/النصايح + زرار «اطلب صنف مش موجود» في البحث + إصلاح البانرات + تغيير اسم الكود الترحيبي ===== */
+(function(){
+  'use strict';
+  function G(id){return document.getElementById(id)}
+  function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s)}}
+  function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+  function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+
+  /* 1) remove the injected home contact/tips card if it is still on screen */
+  function killInfo(){
+    try{var el=G('shInfoCard');if(el&&el.parentNode)el.parentNode.removeChild(el)}catch(e){}
+    try{var t=document.querySelector('.tips-card');if(t&&t.parentNode)t.parentNode.removeChild(t)}catch(e){}
+  }
+  try{new MutationObserver(killInfo).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  killInfo();
+
+  /* 2) «اطلب صنف مش موجود» at the bottom of the search screen */
+  function reqBtn(getQ){
+    var b=document.createElement('button');
+    b.type='button'; b.className='g sh-request-btn'; b.id='shReqBtn'; b.textContent='🔎 اطلب صنف مش موجود';
+    b.addEventListener('click',function(){
+      var q=''; try{q=getQ?getQ():''}catch(e){}
+      try{requestItemV({item:String(q||'').trim(),source:'search'})}catch(e){try{alert('جرّب تاني')}catch(_e){}}
+    });
+    return b;
+  }
+  function addToSearch(host, getQ){
+    try{
+      if(!host||G('shReqBtn'))return;
+      var b=reqBtn(getQ);
+      if(host.id==='guestSearchRes'&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);
+      else host.appendChild(b);
+    }catch(e){}
+  }
+  var gsv=window.shGuestSearchV;
+  if(typeof gsv==='function'){
+    window.shGuestSearchV=function(){
+      var r=gsv.apply(this,arguments);
+      setTimeout(function(){addToSearch(G('guestSearchRes'),function(){return (G('guestSearchQ')||{}).value||''})},350);
+      return r;
+    };
+  }
+  var sv=window.searchV;
+  if(typeof sv==='function'){
+    window.searchV=function(){
+      var r=sv.apply(this,arguments);
+      setTimeout(function(){addToSearch(G('app'),function(){return (G('searchQ')||{}).value||''})},450);
+      return r;
+    };
+  }
+
+  /* 3) banners admin: the save button used missing toast helpers */
+  try{
+    if(typeof window.bnTO!=='function')window.bnTO=window.bnbnTO;
+    if(typeof window.bnEM!=='function')window.bnEM=window.bnbnEM;
+    if(typeof bnTO==='undefined')try{window.bnTO=window.bnbnTO}catch(e){}
+    if(typeof bnEM==='undefined')try{window.bnEM=window.bnbnEM}catch(e){}
+  }catch(e){}
+
+  /* 4) rename the welcome coupon code */
+  function renameWelcome(){
+    var cur='WELCOME';
+    try{
+      var el=document.querySelector('#cpWelcome .cp-code');
+      if(el){var m=String(el.textContent||'').match(/:\s*([A-Za-z0-9_\-]+)/);if(m)cur=m[1]}
+    }catch(e){}
+    var nc=null;
+    try{nc=prompt('اسم الكود الترحيبي (حروف إنجليزية وأرقام، من 2 لـ 20 حرف):',cur)}catch(e){}
+    if(nc==null)return;
+    nc=String(nc).trim().toUpperCase();
+    if(nc.length<2){T('اكتب حرفين على الأقل','bad');return}
+    call('welcomeCfg',{code:nc}).then(function(){
+      T('تم تغيير اسم الكود الترحيبي ✔','ok');
+      try{bustCaches('coupons');bustCaches('homeCoupon');bustCaches('home');}catch(e){}
+      try{window.couponAdminV()}catch(e){}
+    }).catch(function(e){T((typeof em==='function'?em(e):String(e&&e.message||e)),'bad')});
+  }
+  var cav=window.couponAdminV;
+  if(typeof cav==='function'){
+    window.couponAdminV=async function(){
+      var r=await cav.apply(this,arguments);
+      setTimeout(function(){
+        try{
+          var box=G('cpWelcome');
+          if(box&&!G('cpRename')){
+            var b=document.createElement('button');
+            b.type='button';b.className='g';b.id='cpRename';b.textContent='✏️ تعديل اسم الكود';
+            b.addEventListener('click',renameWelcome);
+            var row=box.querySelector('.row');
+            (row||box).appendChild(b);
+          }
+        }catch(e){}
+      },450);
+      return r;
+    };
+  }
+
+  /* 5) guest home: re-apply the request button if the screen is rebuilt */
+  var ghv=window.shGuestHomeV;
+  if(typeof ghv==='function'){
+    window.shGuestHomeV=function(){
+      var r=ghv.apply(this,arguments);
+      setTimeout(killInfo,0);
+      return r;
+    };
+  }
 })();
 </script>
