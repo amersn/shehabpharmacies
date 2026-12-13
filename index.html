@@ -8818,3 +8818,69 @@ html.dark .sh-open-pill.is-closed{background:#3a1a18;color:#ff9d97;border-color:
   document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();fetchHours()}});
 })();
 </script>
+<style>
+.sh-tip-card{margin-top:10px;background:linear-gradient(135deg,#eef7ee,#eef3fb);border:1px solid #cfe3cf;border-radius:14px;padding:12px 14px;cursor:pointer;text-align:right}
+html.dark .sh-tip-card{background:#16241a;border-color:#2c4a33}
+.sh-tip-head{display:flex;align-items:center;gap:6px;font-weight:800;color:#146c43;font-size:14px}
+html.dark .sh-tip-head{color:#7fd6a4}
+.sh-tip-title{font-weight:700;margin-top:4px;font-size:15px}
+.sh-tip-body{margin-top:2px;color:var(--muted,#5a6b7a);font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-tip-card.expanded .sh-tip-body{-webkit-line-clamp:unset;overflow:visible}
+.sh-tip-hint{margin-top:6px;font-size:11px;color:#146c43;opacity:.75}
+html.dark .sh-tip-hint{color:#7fd6a4}
+</style>
+<script>
+/* ===== نصيحة الصيدلي: كارت سطرين تحت زرار مشاركة التطبيق ===== */
+(function(){
+  var FALLBACK=[
+    ['💊','خد الدواء في نفس الميعاد كل يوم','الالتزام بالمواعيد بيخلي مستوى الدواء في الدم ثابت، وده بيزود فاعليته ويقلل الأعراض الجانبية.'],
+    ['🍽️','قبل الأكل ولا بعده؟','بعض الأدوية لازم تتاخد على معدة فاضية (زي هرمون الغدة) وبعضها بعد الأكل (زي مضادات الالتهاب). راجع الصيدلي.'],
+    ['💧','مياه كفاية','اشرب كوباية مياه كاملة مع الدواء، ومتنامش بعد الدواء مباشرة لو بيسبب حموضة أو ارتجاع.'],
+    ['🧊','خزّن الدواء صح','بعيد عن الشمس والرطوبة، وشيل التاريخ القديم. الأنسولين وبعض القطرات لازم تكون في التلاجة.'],
+    ['🚫','متنمش أدوية من غير استشارة','خصوصًا المضادات الحيوية والمسكنات. الاستخدام الغلط بيضر الكلى والكبد وبيخلق مقاومة للمضادات.'],
+    ['🤰','لو حامل أو بترضعي','قولي للصيدلي قبل أي دواء. فيه بدائل آمنة كتير، ومش كل دواء ممنوع.'],
+    ['🩺','أعراض تستدعي طبيب فورًا','ضيق نفس، تورم في الوش، طفح جلدي واسع، أو إغماء بعد الدواء — اتصال فوري بالطبيب أو الإسعاف.']
+  ];
+  var tips=FALLBACK,idx=0,fetched=false;
+  function dayIdx(n){return Math.floor(Date.now()/86400000)%n}
+  idx=dayIdx(tips.length);
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function paint(card){
+    var t=tips[idx%tips.length];if(!t)return;
+    card.innerHTML='<div class="sh-tip-head">💡 نصيحة الصيدلي</div>'
+      +'<div class="sh-tip-title">'+esc(t[0]||'💡')+' '+esc(t[1])+'</div>'
+      +'<div class="sh-tip-body">'+esc(t[2])+'</div>'
+      +'<div class="sh-tip-hint">اضغط لنصيحة تانية ↻</div>';
+  }
+  function mount(){
+    var btns=document.querySelectorAll('.share-app-btn');
+    for(var i=0;i<btns.length;i++){
+      var b=btns[i];
+      if(b.nextElementSibling&&b.nextElementSibling.classList.contains('sh-tip-card'))continue;
+      var card=document.createElement('div');
+      card.className='sh-tip-card';card.setAttribute('role','button');card.setAttribute('aria-label','نصيحة الصيدلي');
+      paint(card);
+      card.addEventListener('click',function(){
+        var body=this.querySelector('.sh-tip-body');
+        var overflow=body&&body.scrollHeight>body.clientHeight+2;
+        if(overflow&&!this.classList.contains('expanded')){this.classList.add('expanded');return}
+        this.classList.remove('expanded');idx=(idx+1)%tips.length;paint(this);
+      });
+      b.parentNode.insertBefore(card,b.nextSibling);
+    }
+  }
+  function fetchTips(){
+    if(fetched)return;fetched=true;
+    try{if(typeof call==='function')call('tips').then(function(list){
+      if(Array.isArray(list)&&list.length){
+        var m=list.map(function(x){return[x.ic||'💡',x.t||'',x.b||'']}).filter(function(x){return x[1]});
+        if(m.length){tips=m;idx=dayIdx(tips.length);
+          var cards=document.querySelectorAll('.sh-tip-card');
+          for(var i=0;i<cards.length;i++)paint(cards[i]);}
+      }
+    }).catch(function(){})}catch(e){}
+  }
+  mount();fetchTips();
+  try{var mo=new MutationObserver(function(){mount()});mo.observe(document.getElementById('app')||document.body,{childList:true,subtree:true})}catch(e){}
+})();
+</script>
