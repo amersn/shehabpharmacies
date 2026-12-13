@@ -7584,7 +7584,9 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   if(typeof cav==='function'){
     window.couponAdminV=async function(){
       var r=await cav.apply(this,arguments);
-      setTimeout(function(){
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
         try{
           var box=G('cpWelcome');
           if(box&&!G('cpRename')){
@@ -7594,8 +7596,9 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
             var row=box.querySelector('.row');
             (row||box).appendChild(b);
           }
-        }catch(e){}
-      },450);
+          if(G('cpRename')||tries>24)clearInterval(iv);
+        }catch(e){if(tries>24)clearInterval(iv)}
+      },500);
       return r;
     };
   }
