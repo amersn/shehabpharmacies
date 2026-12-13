@@ -206,13 +206,23 @@ function loadShehabAuth(){
   SHEHAB_GAUTH_LOADING=task.catch(e=>{SHEHAB_GAUTH_LOADING=null;throw e});
   return SHEHAB_GAUTH_LOADING;
 }
-async function gAfter(idToken){
+
+function gIsWebView(){try{var ua=navigator.userAgent||'';return /;\s*wv\)/i.test(ua)||/\bwv\b/i.test(ua)||(/Android/i.test(ua)&&/Version\/[\d.]+/i.test(ua)&&!/Chrome\/[\d.]+ Mobile Safari/i.test(ua))}catch(e){return false}}
+function gErrMsg(e){var c=(e&&e.code)||'',m=(e&&e.message)||String(e||'');
+ if(c==='auth/unauthorized-domain'||/unauthorized-domain/i.test(m))return 'تسجيل الدخول بجوجل مش مفعّل على نطاق التطبيق ده لسه. لازم إضافة amersn.github.io في Firebase Console ← Authentication ← Settings ← Authorized domains.';
+ if(c==='auth/popup-blocked')return 'المتصفح منع نافذة جوجل. جرّب تاني أو افتح التطبيق من متصفح كروم.';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'اتقفلت نافذة جوجل قبل إتمام الدخول. جرّب تاني.';
+ if(c==='auth/network-request-failed')return 'مشكلة اتصال أثناء الدخول بجوجل. راجع النت وجرّب تاني.';
+ if(c==='auth/operation-not-allowed')return 'الدخول بجوجل مش مفعّل في إعدادات Firebase. فعّل Google من Authentication ← Sign-in method.';
+ return m||'تعذر تسجيل الدخول بجوجل، جرّب تاني.'}
+function gShowErr(e){var msg=gErrMsg(e);try{var el=$('e');if(el)el.textContent=msg}catch(_e){}try{if(typeof toast==='function')toast(msg,'bad')}catch(_e){}}
+async function gAfter(idToken){try{
   const x=await call('gauth',{idToken:idToken});
   if(x&&x.need==='phone'){S={t:'',n:x.name||'',r:'customer',ge:x.email,gid:idToken};try{LS.gn=x.name||'';LS.ge=x.email;LS.gid=idToken}catch(e){}
     gphoneV(x.email,x.name);return}
   if(x&&x.t){S={t:x.t,n:x.name,r:x.role};S.gid='';try{Object.assign(LS,S)}catch(e){};homeV();return}
   try{var elE=$('e');if(elE)elE.textContent='حصل خطأ غير متوقع'}catch(_e){}
-}
+}catch(e){gShowErr(e)}}
 /* One Tap (FedCM): نافذة جوجل الأصلية بقايمة الحسابات المحفوظة على الجهاز — من غير صفحة sign-in وبدون 400 */
 let GSI_READY=null,SH_GOTAP={done:false};
 function loadGsi(){
@@ -241,47 +251,61 @@ async function gOneTapStart(){
 async function gstart(b){
   if(b){b.disabled=true;b.textContent='⏳ جاري فتح جوجل…'}
   SH_GOTAP.done=false;
-  var wentRedirect=false;
+  var went=false;
+  const resetBtn=()=>{if(b){b.disabled=false;b.innerHTML='تسجيل الدخول بجوجل / Google'}};
   const doRedirect=async()=>{
-    if(SH_GOTAP.done||wentRedirect)return;
-    wentRedirect=true;
+    if(SH_GOTAP.done||went)return; went=true;
     try{
       const auth=await loadShehabAuth();
       try{sessionStorage.setItem('sh_gauth_pend','1')}catch(_e){}
+      try{localStorage.setItem('sh_gauth_pend','1')}catch(_e){}
       await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+    }catch(e){went=false;resetBtn();gShowErr(e)}
+  };
+  const doPopup=async()=>{
+    if(SH_GOTAP.done||went)return; went=true;
+    try{
+      const auth=await loadShehabAuth();
+      const res=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      const u=res&&res.user;
+      if(u){SH_GOTAP.done=true;await gAfter(await u.getIdToken());return}
+      throw new Error('جوجل ما رجّعش حساب. جرّب تاني.');
     }catch(e){
-      if(b){b.disabled=false;b.textContent='تسجيل الدخول بجوجل'}
-      try{TO(em(e),'bad')}catch(_e){}
+      went=false;
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){await doRedirect();return}
+      resetBtn();gShowErr(e);
     }
   };
+  /* APK/WebView: One Tap وFedCM غالبًا ما بيشتغلوش، والـpopup بيتمنع — redirect مباشرة */
+  if(gIsWebView()){await doRedirect();return}
   try{
     await gOneTapStart();
     google.accounts.id.prompt((n)=>{
       try{
-        if(n&&(n.isNotDisplayed()||n.isSkippedMoment())){if(!SH_GOTAP.done&&!wentRedirect)setTimeout(doRedirect,300)}
+        if(n&&(n.isNotDisplayed()||n.isSkippedMoment())){if(!SH_GOTAP.done&&!went)setTimeout(doPopup,300)}
       }catch(_e){}
     });
-    /* لو النافذة ما ظهرتش ولا اتحقّق خلال ثواني — نروح المسار العادي (redirect) */
-    setTimeout(()=>{if(!SH_GOTAP.done&&!wentRedirect)doRedirect()},4000);
+    setTimeout(()=>{if(!SH_GOTAP.done&&!went)doPopup()},3000);
     return;
   }catch(x){
-    await doRedirect();
-    if(b&&b.disabled){b.disabled=false;b.textContent='تسجيل الدخول بجوجل'}
+    await doPopup();
     return;
   }
-  /* unreachable */
 }
 async function gHandleRedirect(){
+  var pend=false;
+  try{pend=!!(sessionStorage.getItem('sh_gauth_pend')||localStorage.getItem('sh_gauth_pend'))}catch(_e){}
+  if(!pend)return;
+  try{sessionStorage.removeItem('sh_gauth_pend')}catch(_e){}
+  try{localStorage.removeItem('sh_gauth_pend')}catch(_e){}
   try{
-    if(!sessionStorage.getItem('sh_gauth_pend'))return;
-    sessionStorage.removeItem('sh_gauth_pend');
     const auth=await loadShehabAuth();
-    try{
-      const res=await auth.getRedirectResult();
-      const u=res&&res.user;
-      if(u){const tk=await u.getIdToken();await gAfter(tk);return}
-    }catch(_e){}
-  }catch(_e){}
+    const res=await auth.getRedirectResult();
+    const u=res&&res.user;
+    if(u){await gAfter(await u.getIdToken());return}
+    /* رجعنا من غير نتيجة: غالبًا تخزين المتصفح/WebView منع إتمام الـredirect أو النطاق غير مصرح */
+    gShowErr(new Error('رجعنا من جوجل من غير إتمام الدخول. لو بتستخدم التطبيق APK جرّب من متصفح كروم، ولو استمرت المشكلة يبقى لازم مراجعة Authorized domains في Firebase وإضافة amersn.github.io.'));
+  }catch(e){gShowErr(e)}
 }
 function gphoneV(email,name){
   V='gphone';
