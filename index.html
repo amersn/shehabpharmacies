@@ -3240,7 +3240,13 @@ html.dark .search-card img.ic{background:#141c30}
     q=String(q||'').trim();
     if(!q){ box.innerHTML=''; box.style.display='none'; return; }
     var needle=q.toLowerCase();
-    var res=allSearchItems().filter(function(x){ return String(x.t||'').toLowerCase().indexOf(needle)>-1; });
+    var _sc=(typeof window.__shMatchScore==='function')?window.__shMatchScore:null;
+    var res=allSearchItems();
+    if(_sc){ try{ res=res.map(function(x){ var s=0; try{ s=_sc({t:x.t,en:x.en||''},q)||0 }catch(e){ s=0 } return {x:x,s:(s>0?s:(String(x.t||'').toLowerCase().indexOf(needle)>-1?1:0))} })
+      .filter(function(o){return o.s>0})
+      .sort(function(a,b){return b.s-a.s})
+      .map(function(o){return o.x}) }catch(e){ res=res.filter(function(x){ return String(x.t||'').toLowerCase().indexOf(needle)>-1 }) } }
+    else res=res.filter(function(x){ return String(x.t||'').toLowerCase().indexOf(needle)>-1 });
     var res2=res.slice(0,10);
     window.__sdPRes=res2;
     function prow(x,i){
@@ -6979,14 +6985,25 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     var sco=window.sendCartOrder||(typeof sendCartOrder==='function'?sendCartOrder:null);
     if(typeof sco==='function'){
       window.sendCartOrder=function(b){
-        if(!logged()){authPrompt('سجّل دخولك (أو اعمل حساب) عشان نبعت الأوردر.');return}
+        if(!logged()){
+          try{localStorage.setItem('sh_after_login','cart')}catch(e){}
+          authPrompt('سجّل دخولك (أو اعمل حساب) عشان نبعت الأوردر.');return
+        }
         return sco.apply(this,arguments);
       };
     }
     var co=window.corder||(typeof corder==='function'?corder:null);
     if(typeof co==='function'){
       window.corder=function(b){
-        if(!logged()){authPrompt('سجّل دخولك (أو اعمل حساب) عشان نبعت الطلب.');return}
+        if(!logged()){
+          try{
+            var it=(document.getElementById('it')||{}).value||'';
+            var on=(document.getElementById('orderNotes')||{}).value||'';
+            if(String(it).trim())localStorage.setItem('sh_pending_order',JSON.stringify({it:it,notes:on,t:Date.now()}));
+            localStorage.setItem('sh_after_login','order');
+          }catch(e){}
+          authPrompt('سجّل دخولك (أو اعمل حساب) عشان نبعت الطلب.');return
+        }
         return co.apply(this,arguments);
       };
     }
@@ -7274,6 +7291,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     best=Math.max(against(t),against(en));
     return best;
   }
+  try{window.__shMatchScore=matchScore;window.__shNorm=norm}catch(e){}
   function guestSearchRows(q){
     var data=GB||{offers:[],sections:[]},out=[];
     (data.offers||[]).forEach(function(o){var s=matchScore({t:o.t},q);if(s>0)out.push({kind:'offer',id:o.id,t:o.t,p:o.p,w:o.w,ic:o.ic,q:o.q,score:s})});
@@ -7569,6 +7587,39 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       window.mineV=function(){var r=mv.apply(this,arguments);setTimeout(paint,1200);setTimeout(paint,3000);return r};
     }
   })();
+
+  /* 0-b) after login, resume whatever the guest was trying to send */
+  try{
+    var g0=window.go;
+    if(typeof g0==='function'){
+      window.go=async function(){
+        var r=await g0.apply(this,arguments);
+        try{
+          if(!logged())return r;
+          var what=localStorage.getItem('sh_after_login');
+          if(!what)return r;
+          localStorage.removeItem('sh_after_login');
+          if(what==='order'){
+            var pend=null;
+            try{pend=JSON.parse(localStorage.getItem('sh_pending_order')||'null')}catch(e){}
+            try{localStorage.removeItem('sh_pending_order')}catch(e){}
+            if(pend&&pend.t&&(Date.now()-pend.t<86400000)){
+              setTimeout(function(){
+                try{if(typeof ordV==='function')ordV()}catch(e){}
+                setTimeout(function(){
+                  try{var i=G('it');if(i)i.value=pend.it||''}catch(e){}
+                  try{var n=G('orderNotes');if(n)n.value=pend.notes||''}catch(e){}
+                },300);
+              },350);
+            }
+          }else if(what==='cart'){
+            setTimeout(function(){try{if(typeof cartV==='function')cartV()}catch(e){}},350);
+          }
+        }catch(e){}
+        return r;
+      };
+    }
+  }catch(e){}
 
   /* 1) remove the injected home contact/tips card if it is still on screen */
   function killInfo(){
