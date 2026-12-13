@@ -2386,7 +2386,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   }
   function shStarsHTML(mine){
     var on=Number(mine)||0,out='';
-    for(var n=5;n>=1;n--)out+='<button type="button" data-n="'+n+'" class="'+(n<=on?'on':'')+'" aria-label="'+n+' نجوم">★</button>';
+    for(var n=1;n<=5;n++)out+='<button type="button" data-n="'+n+'" class="'+(n<=on?'on':'')+'" aria-label="'+n+' نجوم">★</button>';
     return out;
   }
   function mkItemAct(label,fn){var b=document.createElement('button');b.type='button';b.className='g';b.textContent=label;b.addEventListener('click',function(e){e.stopPropagation();fn(b)});return b}
@@ -8133,4 +8133,11 @@ html.dark #of .hero-dot.on{background:#7ea2e8!important}
 /* العروض الكبيرة: المنتج فوق شريط الاسم والسعر مش تحته */
 .hero-slide .hero-img{padding:12px 12px 68px}
 .icard-img{padding:14px 14px 74px}
+</style>
+
+<style>
+/* التقييم بالنجوم: يتحسب من اليمين للشمال في كل الأصناف والعروض والتوصيل */
+.stars{direction:rtl;flex-direction:row!important;unicode-bidi:isolate}
+.rate-stars{direction:rtl;unicode-bidi:isolate}
+#drStars{direction:rtl;unicode-bidi:isolate}
 </style>
