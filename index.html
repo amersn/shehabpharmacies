@@ -8451,7 +8451,7 @@ html.dark #of .hero-dot.on{background:#7ea2e8!important}
   aspect-ratio:8/5!important;height:auto!important;object-fit:cover!important;
   pointer-events:none;-webkit-user-drag:none;user-select:none;
 }
-.sh-bn-dots{display:flex;justify-content:center;align-items:center;gap:5px;margin:2px 0 8px;min-height:6px}
+.sh-bn-dots{display:none!important}
 .sh-bn-dot{
   width:6px;height:6px;min-width:6px;min-height:6px;padding:0;margin:0;border:0;border-radius:50%;
   background:#c9d4e6;box-shadow:none;cursor:pointer;transition:width .25s ease,background .25s ease;
@@ -8537,19 +8537,9 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
       }
       items.forEach(function(it){track.appendChild(it)});
 
-      var dotsBox=null,dotEls=[];
-      if(n>1){
-        dotsBox=document.createElement('div');dotsBox.className='sh-bn-dots';
-        for(var d=0;d<n;d++){
-          var dot=document.createElement('button');
-          dot.type='button';dot.className='sh-bn-dot';
-          dot.setAttribute('aria-label','بانر '+(d+1));
-          (function(idx){dot.addEventListener('click',function(){goTo(idx,true)})})(d);
-          dotsBox.appendChild(dot);dotEls.push(dot);
-        }
-      }
+      /* لا نقاط مؤشر تحت «جديد عندنا» بطلب المستخدم */
+      var dotEls=[];
       row.parentNode.replaceChild(viewport,row);
-      if(dotsBox)viewport.parentNode.insertBefore(dotsBox,viewport.nextSibling);
 
       var inst={
         box:box,viewport:viewport,track:track,n:n,dead:false,
