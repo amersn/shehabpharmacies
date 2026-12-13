@@ -375,7 +375,7 @@ async function inst(){if(!DP)return;DP.prompt();await DP.userChoice;DP=null;cons
 if(!GS&&'serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* لو رجعنا من ريدِرَكت جوجل (تسجيل دخول بجوجل) عالج الناتج مهما كانت الشاشة */
 try{if(typeof gHandleRedirect==='function')gHandleRedirect()}catch(_ge){}
-(async()=>{if(!S.t){var _g=(function(){try{var q=location.search||'';var mo=q.match(/[?&]o=([^&]*)/);if(mo)return 'o'+decodeURIComponent(mo[1]);var mi=q.match(/[?&]i=([^&]*)/);if(mi)return 'i'+decodeURIComponent(mi[1]);}catch(e){}return ''})();if(_g){var _go=function(){try{(window.__shGuestView||authV)(_g)}catch(e){authV()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_go);else setTimeout(_go,0);return}return authV()}const _boot=async()=>{homeV();try{await homeDataOnce()}catch(x){var _sx='';try{_sx=String((x&&x.message)?x.message:x)}catch(e){};if(_sx.indexOf('تسجيل الدخول')>-1){out();return}var _ok3=false;for(var _k=0;_k<2&&!_ok3;_k++){await new Promise(function(z){setTimeout(z,1200*(_k+1))});try{await homeDataOnce();_ok3=true}catch(e){}}if(!_ok3){try{toast('حصلت مشكلة مؤقتة في الاتصال — اعمل سحب للتحديث أو افتح التطبيق تاني','bad')}catch(e){}}}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{_boot()});else _boot()})();
+(async()=>{if(!S.t){var _g=(function(){try{var q=location.search||'';var mo=q.match(/[?&]o=([^&]*)/);if(mo)return 'o'+decodeURIComponent(mo[1]);var mi=q.match(/[?&]i=([^&]*)/);if(mi)return 'i'+decodeURIComponent(mi[1]);}catch(e){}return ''})();if(_g){var _go=function(){try{(window.__shGuestView||authV)(_g)}catch(e){authV()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_go);else setTimeout(_go,0);return}return authV()}const _boot=async()=>{var _restored=false;try{_restored=!!(window.__shRestoreBoot&&window.__shRestoreBoot())}catch(e){}if(!_restored)homeV();try{await homeDataOnce()}catch(x){var _sx='';try{_sx=String((x&&x.message)?x.message:x)}catch(e){};if(_sx.indexOf('تسجيل الدخول')>-1){out();return}var _ok3=false;for(var _k=0;_k<2&&!_ok3;_k++){await new Promise(function(z){setTimeout(z,1200*(_k+1))});try{await homeDataOnce();_ok3=true}catch(e){}}if(!_ok3){try{toast('حصلت مشكلة مؤقتة في الاتصال — اعمل سحب للتحديث أو افتح التطبيق تاني','bad')}catch(e){}}}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{_boot()});else _boot()})();
 ;const CART_KEY=()=> 'shehab_cart_'+(S.t||'guest');let CART=(()=>{try{return JSON.parse(localStorage.getItem(CART_KEY())||'[]')}catch(e){return[]}})(),CART_MODE='';
 /* ===== الطلب الحر من زرار + واقف جوه السلة ===== */
 const CKEY=()=> 'shehab_custom_'+(S.t||'guest');
@@ -8141,3 +8141,174 @@ html.dark #of .hero-dot.on{background:#7ea2e8!important}
 .rate-stars{direction:rtl;unicode-bidi:isolate}
 #drStars{direction:rtl;unicode-bidi:isolate}
 </style>
+
+<script>
+/* ===== حفظ الشاشة الحالية واستعادتها بعد قفل التطبيق في الخلفية =====
+   أندرويد ممكن يقتل عملية الـPWA/APK؛ فبنحفظ الشاشة + مكان التمرير
+   ونرجع لهم على طول عند الفتح (من غير ما نعدي على الرئيسية/السبلاش).
+   السبلاش اللي بيظهر هو شاشة إطلاق أندرويد (manifest: خلفية بيضاء + أيقونة)
+   + #app الفاضي لحد ما السكربتات تتحمّل — مفيش عنصر سبلاش جوه الصفحة. */
+(function(){
+  'use strict';
+  var KEY='shehab_ui_state_v1', MAX_AGE=12*60*60*1000;
+  var restoring=false, lastSavedView='', saveTimer=0;
+  function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+  function role(){try{return logged()?String(S.r||'customer'):'guest'}catch(e){return 'guest'}}
+  function curView(){try{return String((typeof V!=='undefined'&&V)||'')}catch(e){return ''}}
+  function paramFor(v){
+    try{
+      if(v==='offer')return String(window.__shLastOfferId||'');
+      if(v==='sec')return String(window.__shLastSecId||'');
+      if(v==='secItem')return String(window.__shLastSecItemId||'');
+      if(v==='guestSec')return String(window.__shLastGuestSecId||'');
+      if(v==='guest')return String(window.__shGuestKind==='item'?'i':'o')+String(window.__shGuestId||'');
+      if(v==='search'){
+        var inp=document.getElementById('searchQ')||document.getElementById('guestSearchQ');
+        return String((inp&&inp.value)||window.__shLastSearch||'');
+      }
+    }catch(e){}
+    return '';
+  }
+  var SAVEABLE={home:1,guestHome:1,off:1,offer:1,sec:1,secItem:1,guestSec:1,guest:1,search:1,cart:1,mine:1,list:1,profile:1,favorites:1,monthly:1,ord:1,dd:1,notifications:1,notify:1,tips:1,adminDash:1,mydata:1,notifSettings:1};
+  var CLEAR_ON={auth:1,fp:1,rs:1,gphone:1,gcode:1};
+  function save(){
+    try{
+      var v=curView();
+      if(CLEAR_ON[v]){try{localStorage.removeItem(KEY)}catch(e){}lastSavedView='';return}
+      if(!SAVEABLE[v])return;
+      if(v==='adminDash'&&role()!=='manager')return;
+      var prev=null;
+      if(restoring){try{prev=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+      var st={
+        v:v, p:paramFor(v), role:role(),
+        y:restoring&&prev?Number(prev.y)||0:Math.round(window.scrollY||0),
+        t:Date.now()
+      };
+      localStorage.setItem(KEY,JSON.stringify(st));
+      lastSavedView=v;
+    }catch(e){}
+  }
+  function saveSoon(){if(saveTimer)return;saveTimer=setTimeout(function(){saveTimer=0;save()},250)}
+  /* التقاط باراميتر قسم الزائر (مش بيتحفظ في أي متغير جاهز) */
+  try{
+    var gsv=window.shGuestSectionV;
+    if(typeof gsv==='function')window.shGuestSectionV=function(id){
+      try{window.__shLastGuestSecId=String(id||'')}catch(e){}
+      return gsv.apply(this,arguments);
+    };
+  }catch(e){}
+  /* حفظ عند تغيير الشاشة */
+  try{
+    var appEl=document.getElementById('app');
+    if(appEl&&window.MutationObserver){
+      new MutationObserver(function(){
+        var v=curView();
+        if(v&&v!==lastSavedView)saveSoon();
+      }).observe(appEl,{childList:true});
+    }
+  }catch(e){}
+  try{window.addEventListener('scroll',saveSoon,{passive:true})}catch(e){}
+  try{document.addEventListener('visibilitychange',function(){if(document.hidden)save()})}catch(e){}
+  try{window.addEventListener('pagehide',save)}catch(e){}
+
+  function readState(){
+    try{
+      var st=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(!st||!st.v||!SAVEABLE[st.v])return null;
+      if(Date.now()-(Number(st.t)||0)>MAX_AGE)return null;
+      if(String(st.role||'')!==role())return null;
+      if(st.v==='adminDash'&&role()!=='manager')return null;
+      /* رابط عميق (?o= / ?i=) له الأولوية على الاستعادة */
+      if(/[?&][oi]=/.test(location.search||''))return null;
+      return st;
+    }catch(e){return null}
+  }
+  function applyScroll(y){
+    y=Number(y)||0; if(y<=0)return;
+    var done=false;
+    function stop(){done=true}
+    try{
+      window.addEventListener('touchstart',stop,{passive:true,once:true});
+      window.addEventListener('wheel',stop,{passive:true,once:true});
+    }catch(e){}
+    [0,80,250,600,1200].forEach(function(ms){
+      setTimeout(function(){
+        if(done)return;
+        try{window.scrollTo(0,y)}catch(e){}
+        if(ms===1200)restoring=false;
+      },ms);
+    });
+  }
+  function navigate(st){
+    var v=st.v,p=String(st.p||'');
+    try{
+      if(!logged()){
+        if(v==='guestHome'){window.shGuestHomeV();return true}
+        if(v==='guestSec'&&p){window.shGuestSectionV(p);return true}
+        if(v==='guest'&&p.length>1){window.__shGuestView(p);return true}
+        if(v==='search'){window.shGuestSearchV(p);return true}
+        if(v==='secItem'&&p&&typeof window.secItemV==='function'){window.secItemV(p);return true}
+        if(v==='cart'&&typeof cartV==='function'){cartV();return true}
+        if(v==='tips'&&typeof window.tipsV==='function'){window.tipsV();return true}
+        return false;
+      }
+      switch(v){
+        case 'home': homeV(); return true;
+        case 'off': offV(); return true;
+        case 'offer':
+          if(!p)return false;
+          if(typeof openOfferById==='function'){openOfferById(p);return true}
+          offerV(p,true); return true;
+        case 'sec': if(p&&typeof window.secScreenV==='function'){window.secScreenV(p);return true} return false;
+        case 'secItem': if(p&&typeof window.secItemV==='function'){window.secItemV(p);return true} return false;
+        case 'search': window.searchV(p); return true;
+        case 'cart': cartV(); return true;
+        case 'mine': if(role()==='customer')mineV(); else listV(); return true;
+        case 'list': listV(); return true;
+        case 'profile': profileV(); return true;
+        case 'favorites': favoritesV(); return true;
+        case 'monthly': monthlyV(); return true;
+        case 'ord': ordV(); return true;
+        case 'dd': ddV(); return true;
+        case 'notifications': notificationCenter(); return true;
+        case 'notify': notifV(); return true;
+        case 'tips': window.tipsV(); return true;
+        case 'adminDash': if(role()==='manager'){window.adminDashV();return true} return false;
+        case 'mydata': if(typeof window.myDataV==='function'){window.myDataV();return true} profileV(); return true;
+        case 'notifSettings': if(typeof window.notifSettingsV==='function'){window.notifSettingsV();return true} profileV(); return true;
+      }
+    }catch(e){return false}
+    return false;
+  }
+  function restore(){
+    var st=readState(); if(!st)return false;
+    restoring=true;
+    var ok=false;
+    try{ok=navigate(st)}catch(e){ok=false}
+    if(!ok){restoring=false;return false}
+    try{if(typeof navSync==='function')navSync()}catch(e){}
+    applyScroll(st.y);
+    if(!(Number(st.y)>0))setTimeout(function(){restoring=false},400);
+    /* طبقة «رئيسية الزائر» القديمة فيها تايمر ممكن يغطي الاستعادة؛ نرجع مرة لو حصل */
+    if(!logged()&&st.v!=='guestHome'){
+      [60,350].forEach(function(ms){
+        setTimeout(function(){
+          try{
+            var v=curView();
+            if(v==='guestHome'||v==='auth'){restoring=true;navigate(st);applyScroll(st.y)}
+          }catch(e){}
+        },ms);
+      });
+    }
+    return true;
+  }
+  /* مسجّل: _boot بينادي دي قبل homeV فمفيش وميض رئيسية/سبلاش */
+  window.__shRestoreBoot=restore;
+  /* زائر: الإقلاع راح authV/رئيسية الزائر خلاص أثناء التحميل؛ نستعيد فورًا */
+  if(!logged()){
+    var st0=readState();
+    if(st0&&st0.v!=='guestHome')restore();
+    else if(st0&&st0.v==='guestHome'&&Number(st0.y)>0){restoring=true;applyScroll(st0.y)}
+  }
+})();
+</script>
