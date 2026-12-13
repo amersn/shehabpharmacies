@@ -54,7 +54,7 @@ html.sh-warm #shSplash{display:none!important}
 @property --shA{syntax:'<angle>';initial-value:0deg;inherits:false}
 #shSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(120% 90% at 50% 38%,#ffffff 0%,#eef4fc 55%,#e2ecf9 100%);transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
 #shSplash.sh-out{opacity:0;pointer-events:none}
-#shSplash{animation:shAutoHide .45s ease 3.5s forwards}
+#shSplash{animation:shAutoHide .45s ease 5s forwards}
 @keyframes shAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 #shSplash .sh-stage{position:relative;width:min(64vw,268px);aspect-ratio:380/332}
 #shSplash .sh-stage::before{content:'';position:absolute;inset:-16% -12%;background:radial-gradient(50% 50% at 50% 50%,rgba(64,170,255,.34),rgba(46,204,140,.18) 55%,transparent 72%);filter:blur(14px);opacity:0;animation:shGlow 1.6s ease .5s both,shGlowPulse 1.8s ease-in-out 2.1s infinite}
@@ -97,7 +97,7 @@ html.sh-warm #shSplash{display:none!important}
   var reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   try{if(!(window.CSS&&CSS.registerProperty))d.classList.add('sh-nomask')}catch(e){d.classList.add('sh-nomask')}
   var t0=Date.now(),done=false;
-  var MIN=reduced?500:2300,MAX=reduced?900:3000;
+  var MIN=reduced?500:3800,MAX=reduced?900:4500;
   function hide(){
     if(done)return;done=true;
     d.classList.add('sh-out');
