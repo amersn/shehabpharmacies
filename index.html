@@ -7543,13 +7543,14 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
         if((typeof V==='undefined'?null:V)!=='mine')return;
         var ls=G('ls'); if(!ls)return;
         ls.querySelectorAll('.card[data-oid]').forEach(function(c){
-          if(c.getAttribute('data-prog'))return;
+          if(c.getAttribute('data-prog')||c.querySelector('.sh-prog'))return;
           var chip=c.querySelector('.chip'); if(!chip)return;
           var n=stepOf(chip.textContent);
           var isPick=/استلام/.test(c.textContent||'');
           var labels=isPick?PICK:STEPS;
           var d=document.createElement('div');
           d.className='sh-prog';
+          c.setAttribute('data-prog','1');
           d.setAttribute('data-prog','1');
           if(n<0){
             d.innerHTML='<span class="sh-prog-cancel">الطلب ملغي</span>';
