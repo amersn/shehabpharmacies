@@ -319,7 +319,7 @@ async function go(m){try{if(m=='up'&&$('w').value!==$('w2').value)throw 'كلم�
 if(m=='up'){Object.assign(d,{name:$('n').value,role:(($('r')&&$('r').value)||'customer'),code:($('cd')?$('cd').value:''),addr:$('ad').value,email:$('eml').value,confirmPass:$('w2').value,bday:(($('bd')&&$('bd').value)||'')});
 const x=await call('signup',d);if(x.status=='pending'){authV('in');$('e').textContent='تم التسجيل ✔ استنى موافقة المدير على حسابك';return}S={t:x.token,n:x.name,r:x.role};Object.assign(LS,S);homeV();return}
 const x=await call('login',d);S={t:x.token,n:x.name,r:x.role};Object.assign(LS,S);homeV()}catch(x){var elE=$('e');if(elE)elE.textContent=em(x);else{try{if(typeof toast==='function')toast(em(x),'bad')}catch(_e){}}}}async function shareApp(){try{if(navigator.share)await navigator.share({title:'صيدليات شهاب',url:location.href});else{await navigator.clipboard.writeText(location.href);alert('تم نسخ رابط التطبيق')}}catch(e){}}
-function homeV(m=''){V='home';const c=S.r=='customer';app(`<div class="topbar"><div class="top-actions ta-r"><button id="searchBtn" class="g person" type="button" onclick="searchV()" aria-label="بحث" title="بحث">🔎</button></div><img class="lg lit" src="${LOGO}"><div class="top-actions ta-l"><button class="g person notification-btn" type="button" onclick="notificationCenter()" aria-label="الإشعارات" title="الإشعارات">🔔<span id="notificationBadge" class="notification-badge" hidden></span></button></div></div><div class="greet-row"><h2 style="margin:0">أهلاً ${esc(S.n)} <small>(${RL[S.r]})</small></h2><button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي">${themeBtnHTML()}</button></div>${S.r==='manager'?'<button class="g admin-dash-btn" type="button" onclick="adminDashV()">🛠️ الإدارة</button>':''}<div style="color:#2e9e4f;font-weight:700">${m}</div><div class="home-duo"><button class="duo qc" onclick="quickConsultV()"><span class="em">🩺</span><span>استشارة سريعة</span></button><button class="duo ord" onclick="ordV()"><span class="em">🛒</span><span>عمل أوردر أو تصوير الروشتة</span></button></div><div class="row" style="align-items:center"><h2 style="margin:0">العروض</h2><button class="g" style="flex:0 0 auto;width:auto" onclick="offV()">مشاهدة جميع العروض</button></div><div class="hs" id="of">جاري التحميل…</div><div id="homeBanners"></div><button class="wa-glow" onclick="whatsapp()">💬 استفسار واتساب</button><div class="home-duo2"><button class="rb-month" type="button" onclick="${S.r!=='customer'?'monthlyAdminV()':'monthlyV()'}">${S.r!=='customer'?'🗓️ القوائم الشهرية':'🗓️ علاجي الشهري'}</button><button class="rb-med" type="button" onclick="medV()">⏰ منبّه الدواء</button></div><button id="ib" class="g" hidden onclick="inst()">📲 تثبيت التطبيق</button><small id="ih" hidden>لتثبيت التطبيق على الأيفون: اضغط زرار المشاركة ثم Add to Home Screen</small><button class="g share-app-btn" onclick="shareApp()">📤 مشاركة التطبيق</button><div id="homeSections"></div>`);try{secFastRender()}catch(e){}loadO();hint();try{shPushHint()}catch(e){}}
+function homeV(m=''){V='home';const c=S.r=='customer';app(`<div class="topbar"><div class="top-actions ta-r"><button id="searchBtn" class="g person" type="button" onclick="searchV()" aria-label="بحث" title="بحث">🔎</button></div><img class="lg lit" src="${LOGO}"><div class="top-actions ta-l"><button class="g person notification-btn" type="button" onclick="notificationCenter()" aria-label="الإشعارات" title="الإشعارات">🔔<span id="notificationBadge" class="notification-badge" hidden></span></button></div></div><div class="greet-row"><h2 style="margin:0">أهلاً ${esc(S.n)} <small>(${RL[S.r]})</small></h2><span class="sh-open-pill" data-sh-open></span></div>${S.r==='manager'?'<button class="g admin-dash-btn" type="button" onclick="adminDashV()">🛠️ الإدارة</button>':''}<div style="color:#2e9e4f;font-weight:700">${m}</div><div class="home-duo"><button class="duo qc" onclick="quickConsultV()"><span class="em">🩺</span><span>استشارة سريعة</span></button><button class="duo ord" onclick="ordV()"><span class="em">🛒</span><span>عمل أوردر أو تصوير الروشتة</span></button></div><div class="row" style="align-items:center"><h2 style="margin:0">العروض</h2><button class="g" style="flex:0 0 auto;width:auto" onclick="offV()">مشاهدة جميع العروض</button></div><div class="hs" id="of">جاري التحميل…</div><div id="homeBanners"></div><button class="wa-glow" onclick="whatsapp()">💬 استفسار واتساب</button><div class="home-duo2"><button class="rb-month" type="button" onclick="${S.r!=='customer'?'monthlyAdminV()':'monthlyV()'}">${S.r!=='customer'?'🗓️ القوائم الشهرية':'🗓️ علاجي الشهري'}</button><button class="rb-med" type="button" onclick="medV()">⏰ منبّه الدواء</button></div><button id="ib" class="g" hidden onclick="inst()">📲 تثبيت التطبيق</button><small id="ih" hidden>لتثبيت التطبيق على الأيفون: اضغط زرار المشاركة ثم Add to Home Screen</small><button class="g share-app-btn" onclick="shareApp()">📤 مشاركة التطبيق</button><div id="homeSections"></div>`);try{secFastRender()}catch(e){}loadO();hint();try{shPushHint()}catch(e){}}
 function shPushHint(){
  try{
   var btn=document.querySelector('.topbar .notification-btn');
@@ -2241,7 +2241,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       try{
         try{box.innerHTML=secSkeletonHTML()}catch(e){box.innerHTML='<div class="card">جاري تحميل العروض والأقسام…</div>'}
         var _gr=document.querySelector('.greet-row');
-        if(_gr)try{_gr.innerHTML='<h2 style="margin:0">مرحبًا بيك في صيدليات شهاب 👋</h2><button type="button" class="g" onclick="authV()">🧾 دخول / حساب جديد</button><button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي">'+themeBtnHTML()+'</button>'}catch(e){}
+        if(_gr)try{_gr.innerHTML='<h2 style="margin:0">مرحبًا بيك في صيدليات شهاب 👋</h2><button type="button" class="g" onclick="authV()">🧾 دخول / حساب جديد</button><span class="sh-open-pill" data-sh-open></span>'}catch(e){}
         var got=false;
         try{ var so=cGet('offers'); if(so&&so.v&&so.v.length&&!OF.length){OF=so.v;got=true} }catch(e){}
         try{ var ssg=cGet('sections'); if(ssg&&ssg.v&&ssg.v.length&&!SEC_READY){SEC_CACHE=ssg.v;SEC_READY=true;got=true} }catch(e){}
@@ -4263,6 +4263,7 @@ html.dark .switch input:focus-visible + .slider{outline-color:#bcd0ff}
       +'<div class="card set-row"><div class="set-lbl"><b>📳 اهتزاز أثناء الضغط</b><small>اهتزاز خفيف عند لمس الأزرار</small></div><label class="switch"><input type="checkbox" id="setVib"'+(vOn?' checked':'')+'><span class="slider"></span></label></div>'
       +'<div class="card set-row"><div class="set-lbl"><b>🌙 الوضع الليلي</b><small>مظهر داكن مريح للعين</small></div><label class="switch"><input type="checkbox" id="setDark"'+(darkOn?' checked':'')+'><span class="slider"></span></label></div>'
       +(staff?'<div class="card set-row"><div class="set-lbl"><b>🛵 زرار التوصيل للعملاء</b><small>لو مفعّل، العميل يقدر يختار «توصيل» وهو بيعمل أوردر. لو مقفول، يبان «استلام من الصيدلية» بس.</small></div><label class="switch"><input type="checkbox" id="setDelivery"'+(deliveryOn?' checked':'')+'><span class="slider"></span></label></div>':'')
+      +(S.r==='manager'?'<div class="card"><div class="set-lbl"><b>🕗 مواعيد الصيدلية</b><small>بتظهر للعملاء في الرئيسية «الصيدلية مفتوحة/مغلقة». الإغلاق بعد منتصف الليل عادي (مثال: فتح 08:00 وإغلاق 01:00 أو 03:00 صيفًا).</small></div><div style="display:flex;gap:8px;align-items:end;margin-top:8px"><label style="flex:1">الفتح<input type="time" id="setOpenT" dir="ltr"></label><label style="flex:1">الإغلاق<input type="time" id="setCloseT" dir="ltr"></label><button class="g" type="button" id="setHoursSave" style="width:auto;flex:0 0 auto">💾 حفظ</button></div><div class="err" id="setHoursErr"></div></div>':'')
       +'<button class="g" type="button" id="settingsNotifBtn">🔔 إعدادات الإشعارات</button>'
       +(staff?'<button class="g" type="button" id="settingsImgBtn">🖼️ إعداد صور الأصناف من جوجل</button>':'')
       +'<button class="g" type="button" id="settingsBack">⬅️ رجوع لحسابي</button>';
@@ -4278,6 +4279,17 @@ html.dark .switch input:focus-visible + .slider{outline-color:#bcd0ff}
         try{if(window.__shDeliverySet)window.__shDeliverySet(!on);dv.checked=!on}catch(e){}
         try{window.toast&&window.toast(typeof em==='function'?em(x):'تأكد من الاتصال بالإنترنت','err')}catch(e){}
       });
+    });
+    var _oh=get('setOpenT'),_ch=get('setCloseT'),_hb=get('setHoursSave');
+    if(_oh&&_ch){try{var _hh=(window.__shHours&&window.__shHours())||{open:'08:00',close:'01:00'};_oh.value=_hh.open;_ch.value=_hh.close}catch(e){}}
+    if(_hb)_hb.addEventListener('click',function(){
+      var o=_oh.value,c=_ch.value,er=get('setHoursErr');
+      if(!o||!c){if(er)er.textContent='اختار وقت الفتح والإغلاق';return}
+      _hb.disabled=true;
+      call('setHours',{open:o,close:c}).then(function(r){
+        try{if(window.__shHoursSet)window.__shHoursSet(r&&r.hours?r.hours:{open:o,close:c})}catch(e){}
+        if(er)er.textContent='';try{window.toast&&window.toast('تم حفظ مواعيد الصيدلية ✔','ok')}catch(e){}
+      }).catch(function(x){if(er)er.textContent=(typeof em==='function'?em(x):'تأكد من الاتصال بالإنترنت')}).finally(function(){_hb.disabled=false});
     });
     var snb=get('settingsNotifBtn');if(snb)snb.addEventListener('click',function(){try{window.notifSettingsV()}catch(e){}});
     var sib=get('settingsImgBtn');if(sib)sib.addEventListener('click',function(){try{imgCfgDialog()}catch(e){}});
@@ -7346,7 +7358,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     V='guestHome';
     try{localStorage.setItem('sh_guest','1')}catch(e){}
     var h='<div class="topbar"><div class="top-actions ta-r"><button class="g person" type="button" onclick="try{shGuestSearchV()}catch(e){}" aria-label="بحث">🔎</button></div><img class="lg lit" src="'+LOGO+'"><div class="top-actions ta-l"><button class="g person" type="button" onclick="try{authPrompt(\'سجل دخولك عشان تشوف إشعاراتك.\')}catch(e){}" aria-label="الإشعارات">🔔</button></div></div>'
-      +'<div class="guest-hero"><b>أهلاً بيك في صيدليات شهاب 👋</b><small>بتتصفح كزائر — كل حاجة متاحة، وتسجيل الدخول مطلوب بس وقت إرسال الطلب.</small><button onclick="try{authPrompt()}catch(e){}">👤 دخول / حساب جديد</button></div>'
+      +'<div class="guest-hero"><b>أهلاً بيك في صيدليات شهاب 👋</b><span class="sh-open-pill" data-sh-open style="margin:6px auto"></span><small>بتتصفح كزائر — كل حاجة متاحة، وتسجيل الدخول مطلوب بس وقت إرسال الطلب.</small><button onclick="try{authPrompt()}catch(e){}">👤 دخول / حساب جديد</button></div>'
       +'<div class="home-duo"><button class="duo qc" onclick="try{quickConsultV()}catch(e){}"><span class="em">🩺</span><span>استشارة سريعة</span></button><button class="duo ord" onclick="try{window.ordV()}catch(e){}"><span class="em">🛒</span><span>عمل أوردر أو تصوير الروشتة</span></button></div>'
       +'<div class="row" style="align-items:center"><h2 style="margin:0">العروض</h2><button class="g" style="flex:0 0 auto;width:auto" onclick="try{shGuestSearchV(\'\')}catch(e){}">ابحث عن صنف</button></div>'
       +'<div class="hs" id="guestOffers"><div class="skel skel-card" style="height:180px"></div></div>'
@@ -8752,5 +8764,54 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
     mo.observe(document.body,{childList:true,subtree:true});
   }catch(e){}
   queueScan();
+})();
+</script>
+<style>
+/* ===== شارة «الصيدلية مفتوحة/مغلقة» بدل زرار الوضع الليلي في الرئيسية ===== */
+.sh-open-pill{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-weight:800;font-size:13px;line-height:1.35;flex:0 0 auto;text-align:center}
+.sh-open-pill .sh-op-row{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sh-open-pill .sh-op-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.sh-open-pill.is-open{color:#146c43;border-color:#9fd8b4;background:#e9f8ee}
+.sh-open-pill.is-open .sh-op-dot{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:shOpPulse 1.8s ease-out infinite}
+.sh-open-pill.is-closed{color:#b42318;border-color:#f3b8b3;background:#fdf0ef}
+.sh-open-pill.is-closed .sh-op-dot{background:#e5484d;box-shadow:0 0 8px rgba(229,72,77,.7)}
+.sh-open-pill .sh-op-hrs{font-size:10.5px;font-weight:700;opacity:.75;white-space:nowrap}
+@keyframes shOpPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+html.dark .sh-open-pill.is-open{background:#123324;color:#7fd39a;border-color:#1f5c3a}
+html.dark .sh-open-pill.is-closed{background:#3a1a18;color:#ff9d97;border-color:#6e2b27}
+/* تصغير نص الترحيب في الرئيسية ~18% عشان ما يزحمش الشارة */
+.greet-row{gap:8px}.greet-row h2{font-size:1.12rem!important;line-height:1.4;flex:1 1 auto;min-width:0}
+.guest-hero b{font-size:1.05rem}
+@media (max-width:420px){.greet-row h2{font-size:1rem!important}.sh-open-pill{padding:5px 10px;font-size:12px}.sh-open-pill .sh-op-hrs{font-size:9.5px}}
+</style>
+<script>
+/* ===== مواعيد الصيدلية: افتراضي 08:00–01:00، المدير يعدّلها من إعدادات البرنامج ===== */
+(function(){
+  var DEF={open:'08:00',close:'01:00'},H=DEF;
+  try{var s=JSON.parse(localStorage.getItem('shehab_hours')||'null');if(s&&s.open&&s.close)H=s}catch(e){}
+  function valid(v){return /^\d{2}:\d{2}$/.test(String(v||''))}
+  window.__shHours=function(){return{open:H.open,close:H.close}};
+  window.__shHoursSet=function(h){if(h&&valid(h.open)&&valid(h.close)){H={open:h.open,close:h.close};try{localStorage.setItem('shehab_hours',JSON.stringify(H))}catch(e){}paint()}};
+  function mins(t){var p=String(t).split(':');return (+p[0])*60+(+p[1])}
+  function cairoNow(){try{var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false});var p=f.format(new Date()).split(':');return ((+p[0])%24)*60+(+p[1])}catch(e){var d=new Date();return d.getHours()*60+d.getMinutes()}}
+  function isOpen(){var n=cairoNow(),o=mins(H.open),c=mins(H.close);if(o===c)return true;if(c>o)return n>=o&&n<c;return n>=o||n<c}
+  function arNum(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+  function fmtT(t){var p=String(t).split(':'),h=+p[0],m=+p[1];var h12=h%12;if(h12===0)h12=12;
+    var per=h===0?'منتصف الليل':h<5?'بعد منتصف الليل':h<12?'صباحًا':h===12?'ظهرًا':h<18?'عصرًا':'مساءً';
+    if(h>0&&h<5)per='فجرًا';
+    return arNum(h12)+(m?':'+arNum(String(m).padStart(2,'0')):'')+' '+per}
+  function paint(){
+    var open=isOpen(),els=document.querySelectorAll('[data-sh-open]');
+    var html='<span class="sh-op-row"><span class="sh-op-dot"></span>'+(open?'الصيدلية مفتوحة':'الصيدلية مغلقة')+'</span><span class="sh-op-hrs">من '+fmtT(H.open)+' حتى '+fmtT(H.close)+'</span>';
+    for(var i=0;i<els.length;i++){els[i].className='sh-open-pill '+(open?'is-open':'is-closed');if(els[i].innerHTML!==html)els[i].innerHTML=html}
+  }
+  window.__shOpenPaint=paint;
+  /* جلب المواعيد من الخادم (عام، للزائر والمسجّل) — لو الباك إند لسه ما اتنشرش بيكمل بالافتراضي/المحفوظ */
+  function fetchHours(){try{if(typeof call==='function')call('pubHours',{}).then(function(r){if(r&&r.hours)window.__shHoursSet(r.hours)}).catch(function(){})}catch(e){}}
+  paint();fetchHours();
+  setInterval(paint,20000);
+  setInterval(fetchHours,300000);
+  try{var mo=new MutationObserver(function(){paint()});mo.observe(document.getElementById('app')||document.body,{childList:true,subtree:false})}catch(e){}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();fetchHours()}});
 })();
 </script>
