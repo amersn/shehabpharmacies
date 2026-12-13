@@ -6744,9 +6744,10 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     try{window.open(url,'_blank','noopener')}catch(e){try{location.href=url}catch(e2){}}
   }
   function authPrompt(msg){
-    try{alert(msg||'سجّل دخولك الأول (أو اعمل حساب جديد) عشان تقدر تكمل.')}catch(e){}
+    try{if(typeof toast==='function')toast(msg||'سجّل دخولك الأول (أو اعمل حساب جديد) عشان تقدر تكمل.','warn');else alert(msg||'سجّل دخولك الأول (أو اعمل حساب جديد) عشان تقدر تكمل.')}catch(e){}
     try{authV()}catch(e){}
   }
+  try{window.authPrompt=authPrompt}catch(e){}
   function userTitle(){
     try{var h=document.querySelector('#app h2');return h?String(h.textContent||'').trim():''}catch(e){return ''}
   }
@@ -7510,6 +7511,14 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s)}}
   function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
   function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+
+  /* 0) the guest «دخول / حساب جديد» button calls authPrompt from an inline handler */
+  if(typeof window.authPrompt!=='function'){
+    window.authPrompt=function(m){
+      try{if(typeof toast==='function')toast(m||'سجّل دخولك الأول (أو اعمل حساب جديد) عشان تقدر تكمل.','warn')}catch(e){}
+      try{authV()}catch(e){}
+    };
+  }
 
   /* 1) remove the injected home contact/tips card if it is still on screen */
   function killInfo(){
