@@ -272,8 +272,8 @@ async function saveNotifyEmail(b){try{b.disabled=1;await call('setEmail',{email:
 async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');if(ce){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero()}var _d=null;try{_d=await homeDataOnce()}catch(_e){}OF=(_d&&Array.isArray(_d.offers))?_d.offers:await callC('offers');if(HI>=featuredOffers().length)HI=0;drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
 const featuredOffers=()=>OF.filter(o=>o.f);
 
-function heroInner(o){return (o.ic?'<img src="'+esc(o.ic)+'" alt="" loading="lazy" decoding="async">':'')+'<b>'+esc(o.t)+'</b>'+prices(o)+(o.x?'<small>'+esc(o.x)+'</small>':'')+'<div class="rating-note">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+(o.count||0)+' تقييم</div>'}
-function drawHero(){const e=$('of');if(!e)return;const a=featuredOffers();if(!a.length){e.innerHTML='<div class="card">مفيش عروض مميزة حاليًا</div>';return}HI=(HI+a.length)%a.length;const o=a[HI],nx=a[(HI+1)%a.length];e.innerHTML='<div class="hero-stage" id="heroStage"><div class="hero-card hero-under" id="heroUnder">'+heroInner(nx)+'</div><div class="hero-card hero-top" id="heroCard" onclick="offerV(\''+esc(o.id)+'\')">'+heroInner(o)+'</div></div><div class="rating-note">'+(HI+1)+' / '+a.length+' · اسحب الكارت يمين أو شمال</div>';heroDrag()}
+function heroInner(o,pri){return (o.ic?'<img src="'+esc(o.ic)+'" alt="" '+(pri?'fetchpriority="high"':'loading="lazy"')+' decoding="async">':'')+'<b>'+esc(o.t)+'</b>'+prices(o)+(o.x?'<small>'+esc(o.x)+'</small>':'')+'<div class="rating-note">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+(o.count||0)+' تقييم</div>'}
+function drawHero(){const e=$('of');if(!e)return;const a=featuredOffers();if(!a.length){e.innerHTML='<div class="card">مفيش عروض مميزة حاليًا</div>';return}HI=(HI+a.length)%a.length;const o=a[HI],nx=a[(HI+1)%a.length];const _hk=o.id+'|'+(o.ic||'').length+'|'+HI;if(e.dataset.hk===_hk&&e.querySelector('#heroCard'))return;e.dataset.hk=_hk;e.innerHTML='<div class="hero-stage" id="heroStage"><div class="hero-card hero-under" id="heroUnder">'+heroInner(nx)+'</div><div class="hero-card hero-top" id="heroCard" onclick="offerV(\''+esc(o.id)+'\')">'+heroInner(o,1)+'</div></div><div class="rating-note">'+(HI+1)+' / '+a.length+' · اسحب الكارت يمين أو شمال</div>';heroDrag()}
 function heroDrag(){
   const st=$('heroStage'),top=$('heroCard'),under=$('heroUnder');
   if(!st||!top||!under)return;
@@ -654,7 +654,7 @@ h1,h2,h3,.sec-head h2,.lux-title{font-family:'El Messiri',Almarai,system-ui,Taho
 .card{border-radius:16px;box-shadow:0 12px 26px -22px rgba(11,42,111,.55)}
 .sec-head h2{display:flex;align-items:center;gap:8px;font-size:17px}
 .sec-head h2::before{content:'';width:4px;height:18px;border-radius:3px;background:linear-gradient(180deg,#E9D6A6,#C39A57);flex:0 0 auto}
-.sec-home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 2px}
+.sec-home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 2px}.sec-wrap{content-visibility:auto;contain-intrinsic-size:auto 240px}.sec-item .tile{background:var(--soft2,#eef2f9)}
 .sec-item.sec-sq{width:auto;min-width:0;padding:8px;gap:5px;border-radius:14px}
 .sec-item.sec-sq .tile{position:relative;aspect-ratio:1;border-radius:11px;background:#fff;border:1px solid var(--line,#e3e8f2);display:grid;place-items:center;padding:6px;overflow:hidden}
 .sec-item.sec-sq .tile img.ic{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}
@@ -2112,19 +2112,21 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       box.appendChild(hd);
       if(can){var ab=hd.querySelector('.sh-add-sec');if(ab)ab.addEventListener('click',function(){try{window.secAdminV()}catch(e){}})}
     }catch(e){}
-    (list||[]).forEach(function(sec){
-      if(!sec||!sec.items||!sec.items.length)return;
+    var _secs=(list||[]).filter(function(sec){return sec&&sec.items&&sec.items.length});
+    var _io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){_io.unobserve(en.target);var f=en.target._fill;if(f){en.target._fill=null;f()}}})},{rootMargin:'700px'}):null;
+    _secs.forEach(function(sec,_si){
       var wrap=document.createElement('div');wrap.className='sec-wrap';
       var head=document.createElement('div');head.className='sec-head';
-      head.innerHTML='<h2>'+(sec.img?('<img class="sec-ico" src="'+E(sec.img)+'" alt="'+E(sec.name||'')+'">'):'🗂️')+' '+E(sec.name||'')+'</h2>';
+      head.innerHTML='<h2>'+(sec.img?('<img class="sec-ico" loading="lazy" decoding="async" src="'+E(sec.img)+'" alt="'+E(sec.name||'')+'">'):'🗂️')+' '+E(sec.name||'')+'</h2>';
       var more=document.createElement('button');more.type='button';more.className='g sec-more';more.textContent='الكل';
       (function(sid){more.addEventListener('click',function(){secScreenV(sid)})})(sec.id);
       head.appendChild(more);
       wrap.appendChild(head);
       var row=document.createElement('div');row.className='sec-home-grid';
-      sec.items.slice(0,7).forEach(function(it){row.appendChild(secItemCard(it,sec.id,true))});
       wrap.appendChild(row);
       box.appendChild(wrap);
+      var _fill=function(){sec.items.slice(0,7).forEach(function(it){row.appendChild(secItemCard(it,sec.id,true))})};
+      if(_io&&_si>=2){wrap._fill=_fill;row.style.minHeight='150px';_io.observe(wrap)}else _fill();
     });
   }
   function updateFavHearts(){
@@ -5913,7 +5915,7 @@ window.__shDrawBanners=async function(){
     h+='<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px">';
     list.forEach(function(b,i){
       h+='<div class="card" data-bn="'+i+'" style="flex:0 0 86%;scroll-snap-align:center;overflow:hidden;padding:0;cursor:pointer;margin:0;border-radius:14px" onclick="__bnOpen('+i+')">'
-        +(b.img?'<img src="'+esc(b.img)+'" alt="" style="width:100%;display:block;object-fit:cover;max-height:200px;border-radius:0">':'')
+        +(b.img?'<img loading="lazy" decoding="async" src="'+esc(b.img)+'" alt="" style="width:100%;display:block;object-fit:cover;max-height:200px;border-radius:0;background:var(--soft2)">':'')
         +(b.t?'<div style="padding:10px 12px;font-weight:700;white-space:pre-line">'+esc(b.t)+'</div>':'')
         +'</div>';
     });
@@ -7173,7 +7175,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
         var h='<div class="row" style="align-items:center"><h2 style="margin:0">✨ جديد عندنا</h2></div><div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px">';
         list.forEach(function(b,i){
           h+='<div class="card" data-bn="'+i+'" style="flex:0 0 86%;scroll-snap-align:center;overflow:hidden;padding:0;cursor:pointer;margin:0;border-radius:14px" onclick="__bnOpen('+i+')">'
-            +(b.img?'<img src="'+E(b.img)+'" alt="" style="width:100%;display:block;object-fit:cover;max-height:200px;border-radius:0">':'')
+            +(b.img?'<img loading="lazy" decoding="async" src="'+E(b.img)+'" alt="" style="width:100%;display:block;object-fit:cover;max-height:200px;border-radius:0;background:var(--soft2)">':'')
             +(b.t?'<div style="padding:10px 12px;font-weight:700;white-space:pre-line">'+E(b.t)+'</div>':'')
             +'</div>';
         });
