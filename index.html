@@ -4625,6 +4625,7 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
       +it('🗂️','الأصناف','كل الأصناف اللي اتعملت — بحث وتعديل ونقل لأكتر من قسم','itemsAdminV')
       +it('🗂️','إدارة الأقسام','أقسام العروض وأصنافها — قائمة أو كانبان','secAdminV')
       +it('🖼️','بانرات الرئيسية','صور وكتابات ولينك مخفي — العميل يكرب عليه يروح للينك','bannersAdminV')
+      +it('💡','نصايح الصيدلي','اكتب وعدّل النصايح اللي بتظهر للعملاء والزوار','tipsAdminV')
       +it('🛵','مناطق التوصيل','رسوم توصيل وأقل قيمة لكل منطقة','zonesAdminV')
       +it('📜','سجل التعديلات','مين عمل إيه وامتى — آخر 150 حركة','auditAdminV')
       +it('🗓️','القوائم الشهرية','قوائم علاج العملاء','monthlyAdminV')
@@ -4672,6 +4673,8 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
             else if(f==='shipCouponV'&&window.shipCouponV)window.shipCouponV();
             else if(f==='imgCfg'&&window.__shImgCfg)window.__shImgCfg();
             else if(f==='settingsV'&&window.settingsV)window.settingsV();
+            else if(f==='tipsAdminV'&&window.tipsAdminV)window.tipsAdminV();
+            else if(f==='bannersAdminV'&&window.bannersAdminV)window.bannersAdminV();
           }catch(e){TO(EM(e),'bad')}
         });
       })(its[i]);
@@ -6800,16 +6803,14 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   function infoHTML(){
     return '<div class="sh-info-card" id="shInfoCard">'
       +'<b style="font-size:15px">📍 صيدليات شهاب</b>'
-      +'<div style="margin-top:6px"><b>العنوان:</b> <button type="button" class="g" style="width:auto;display:inline-block;padding:3px 10px;font-size:12px" onclick="try{shehabAddress()}catch(e){}">افتح الموقع على الخريطة 🗺️</button></div>'
+      +'<div style="margin-top:6px"><b>العنوان:</b> سماليج – تلا – المنوفية <button type="button" class="g" style="width:auto;display:inline-block;padding:3px 10px;font-size:12px" onclick="try{shehabAddress()}catch(e){}">افتح الموقع على الخريطة 🗺️</button></div>'
       +'<div style="margin-top:4px"><b>ساعات العمل:</b> '+HOURS+'</div>'
-      +'<div style="margin-top:4px"><b>تليفون الصيدلية:</b> <a href="tel:+20'+PHARM.slice(2)+'" dir="ltr">'+PHARM+'</a></div>'
+      +'<div style="margin-top:4px"><b>تليفون الصيدلية:</b> <a href="tel:+'+PHARM+'" dir="ltr">0'+PHARM.slice(2)+'</a></div>'
       +'<div class="row"><button type="button" class="g" onclick="try{tipsV()}catch(e){}">💡 نصيحة الصيدلي</button><button type="button" class="g" onclick="try{requestItemV({source:\'missing\'})}catch(e){}">🔎 اطلب صنف مش موجود</button></div>'
       +'</div>';
   }
   /* home contact/tips card removed by request */
-  window.tipsV=function(){
-    V='tips';
-    var tips=[
+  var SH_TIPS_FALLBACK=[
       ['💊','خد الدواء في نفس الميعاد كل يوم','الالتزام بالمواعيد بيخلي مستوى الدواء في الدم ثابت، وده بيزود فاعليته ويقلل الأعراض الجانبية.'],
       ['🍽️','قبل الأكل ولا بعده؟','بعض الأدوية لازم تتاخد على معدة فاضية (زي هرمون الغدة) وبعضها بعد الأكل (زي مضادات الالتهاب). راجع الصيدلي.'],
       ['💧','مياه كفاية','اشرب كوباية مياه كاملة مع الدواء، ومتنامش بعد الدواء مباشرة لو بيسبب حموضة أو ارتجاع.'],
@@ -6818,13 +6819,26 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       ['🤰','لو حامل أو بترضعي','قولي للصيدلي قبل أي دواء. فيه بدائل آمنة كتير، ومش كل دواء ممنوع.'],
       ['🩺','أعراض تستدعي طبيب فورًا','ضيق نفس، تورم في الوش، طفح جلدي واسع، أو إغماء بعد الدواء — اتصال فوري بالطبيب أو الإسعاف.']
     ];
+  function renderTips(tips){
     var h='<h2>💡 نصايح الصيدلي</h2><small>معلومات صحية عامة — مش بديل عن استشارة طبيب أو صيدلي.</small>';
     tips.forEach(function(t){
-      h+='<div class="card" style="margin-top:10px"><b>'+t[0]+' '+E(t[1])+'</b><div style="margin-top:5px;color:var(--muted);font-size:14px;line-height:1.6">'+E(t[2])+'</div></div>';
+      h+='<div class="card" style="margin-top:10px"><b>'+E(t[0]||'💡')+' '+E(t[1])+'</b><div style="margin-top:5px;color:var(--muted);font-size:14px;line-height:1.6">'+E(t[2])+'</div></div>';
     });
     h+='<button class="g" style="margin-top:12px" onclick="try{shConsultWhatsApp(\'السلام عليكم، عندي استفسار عن نصيحة الصيدلي.\')}catch(e){}">💬 اسأل الصيدلي على واتساب</button>';
     h+='<button class="g" onclick="try{(typeof V!==\'undefined\'&&guestFlag()&&!logged())?shGuestHomeV():homeV()}catch(e){}">⬅️ رجوع</button>';
     try{app(h)}catch(e){}
+    try{navSync()}catch(e){}
+  }
+  window.tipsV=function(){
+    V='tips';
+    renderTips(SH_TIPS_FALLBACK);
+    /* نصايح من الباك إند لو متاحة (تبويب Tips) — والثابتة احتياطي لو الباك إند لسه متحدّثش */
+    try{
+      call('tips').then(function(list){
+        if(V!=='tips'||!Array.isArray(list)||!list.length)return;
+        renderTips(list.map(function(x){return [x.ic||'💡',x.t||'',x.b||'']}).filter(function(x){return x[1]}));
+      }).catch(function(){});
+    }catch(e){}
   };
 
   /* ---------- request unavailable item (P4) ---------- */
@@ -7361,8 +7375,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     nav.appendChild(fab);
     var gap=document.createElement('span');gap.className='nav-gap';nav.appendChild(gap);
     var staff=false;try{staff=!!(typeof S!=='undefined'&&S&&S.r&&S.r!=='customer')}catch(e){}
-    if(staff)nav.appendChild(navItem('mine','🧾','الطلبات'));
-    else nav.appendChild(navItem('favs','❤️','المفضلة'));
+    nav.appendChild(navItem('mine',staff?'🧾':'📦','الطلبات'));
     nav.appendChild(navItem('profile','👤','حسابي'));
     document.body.appendChild(nav);
   }
@@ -7381,15 +7394,15 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   }
   function navSync2(){
     var n=G('nav'); if(!n)return;
-    var show=logged()||guestFlag();
+    var show=true; /* الشريط يظهر من أول فتح حتى للزائر */
     var v=(typeof V==='undefined'?'':V)||'';
     if(v==='auth'||v==='fp'||v==='rs'||v==='guest')show=false;
     n.hidden=!show;
     if(!show)return;
-    var map={home:'home',guestHome:'home',off:'home',offer:'home',search:'search',dd:'search',sec:'search',secItem:'search',guestSec:'search',favorites:'favs',profile:'profile',mine:'profile',cart:'home',monthly:'profile',tips:'profile'};
-    try{ if(typeof S!=='undefined'&&S&&S.r&&S.r!=='customer'){map.mine='mine';map.list='mine';} }catch(e){}
+    var map={home:'home',guestHome:'home',off:'home',offer:'home',search:'search',dd:'search',sec:'search',secItem:'search',guestSec:'search',favorites:'profile',profile:'profile',mine:'mine',list:'mine',cart:'home',monthly:'profile',tips:'home'};
     var active=map[v]||'home';
     n.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-t')===active)});
+    try{var _mb=n.querySelector('[data-t="mine"] .lbl');if(_mb)_mb.textContent=(logged()&&typeof S!=='undefined'&&S.r==='customer')?'طلباتي':'الطلبات'}catch(e){}
   }
   try{
     buildNav2();
@@ -7451,6 +7464,55 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       };
     }
   }catch(e){}
+
+
+  /* ---------- إدارة نصايح الصيدلي (المدير) ---------- */
+  window.tipsAdminV=function(){
+    try{if(!(typeof S!=='undefined'&&S&&S.r==='manager')){try{toast('الصفحة دي للمدير فقط','bad')}catch(e){}return}}catch(e){}
+    V='tipsAdmin';
+    try{app('<div class="list-head"><h2>💡 نصايح الصيدلي</h2></div><small>النصايح دي بتظهر للعملاء والزوار من زرار «نصيحة الصيدلي». لو مفيش نصايح محفوظة، التطبيق بيعرض النصايح الافتراضية.</small><div id="tipList" style="margin-top:8px">جاري التحميل…</div><div class="card" id="tipForm" style="margin-top:10px"></div><button class="g" style="margin-top:12px" onclick="try{adminDashV()}catch(e){}">⬅️ رجوع للإدارة</button>')}catch(e){}
+    window.__tipLoad();
+    try{navSync()}catch(e){}
+  };
+  window.__tipLoad=async function(){
+    var box=G('tipList');if(!box)return;
+    var list=[];
+    try{list=await call('tipsAdmin')}catch(e){box.innerHTML='<div class="card">مش قادر أجيب النصايح من الباك إند — اتأكد إن كود Apps Script الجديد اتنشر. ('+E(typeof em==='function'?em(e):String(e&&e.message||e))+')</div>';window.__tipForm(null);return}
+    if(!Array.isArray(list))list=[];
+    window.__SHTIPS=list;
+    box.innerHTML=list.length?list.map(function(t,i){
+      return '<div class="card" style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="font-size:22px">'+E(t.ic||'💡')+'</div><div style="flex:1;min-width:0"><b style="display:block">'+E(t.t)+'</b><small style="display:block;color:var(--muted)">'+E(t.b)+'</small></div>'
+        +'<button type="button" class="g" style="width:auto;padding:6px 10px" onclick="__tipEdit('+i+')">✏️</button>'
+        +'<button type="button" class="g" style="width:auto;padding:6px 10px" onclick="__tipDel('+i+')">🗑️</button></div>';
+    }).join(''):'<div class="card">مفيش نصايح محفوظة لسه — التطبيق بيعرض الافتراضية. ضيف أول نصيحة من الفورم اللي تحت.</div>';
+    window.__tipForm(null);
+  };
+  window.__tipEdit=function(i){var t=(window.__SHTIPS||[])[i];if(t)window.__tipForm(t)};
+  window.__tipDel=async function(i){
+    var t=(window.__SHTIPS||[])[i];if(!t)return;
+    if(!confirm('تحذف النصيحة دي؟'))return;
+    try{await call('tipDel',{id:t.id});try{toast('اتحذفت ✔','ok')}catch(e){}window.__tipLoad()}
+    catch(e){try{toast(typeof em==='function'?em(e):'حصل خطأ','bad')}catch(_e){}}
+  };
+  window.__tipForm=function(t){
+    var f=G('tipForm');if(!f)return;
+    f.innerHTML='<b>'+(t?'✏️ تعديل نصيحة':'➕ نصيحة جديدة')+'</b>'
+      +'<label>الأيقونة (إيموجي)</label><input id="tipIc" maxlength="8" value="'+E(t?t.ic||'💡':'💡')+'">'
+      +'<label>العنوان</label><input id="tipT" maxlength="120" value="'+E(t?t.t:'')+'" placeholder="مثال: خد الدواء في نفس الميعاد">'
+      +'<label>النصيحة</label><textarea id="tipB" rows="3" maxlength="600" placeholder="اكتب النصيحة ببساطة…">'+E(t?t.b:'')+'</textarea>'
+      +'<label>الترتيب (رقم — الأصغر يظهر الأول)</label><input id="tipSort" type="number" step="1" value="'+E(t?String(t.sort||0):'0')+'">'
+      +'<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="tipSave" class="g" style="flex:1">💾 حفظ</button>'+(t?'<button type="button" class="g" style="width:auto" onclick="__tipForm(null)">إلغاء</button>':'')+'</div>';
+    G('tipSave').addEventListener('click',async function(ev){
+      var b=ev.target;b.disabled=true;
+      try{
+        var title=G('tipT').value.trim(),body=G('tipB').value.trim();
+        if(title.length<2||body.length<2){try{toast('اكتب العنوان والنصيحة','bad')}catch(e){}b.disabled=false;return}
+        await call('tipSave',{id:t?t.id:'',ic:G('tipIc').value.trim()||'💡',t:title,b:body,sort:Number(G('tipSort').value)||0});
+        try{toast('اتحفظت ✔','ok')}catch(e){}
+        window.__tipLoad();
+      }catch(e){try{toast(typeof em==='function'?em(e):'حصل خطأ — اتأكد إن الباك إند اتحدّث','bad')}catch(_e){}b.disabled=false}
+    });
+  };
 
   /* ---------- boot: first visit = browse as guest, not a login wall (P3-10) ---------- */
   try{
