@@ -9679,10 +9679,19 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         }catch(e){try{T('الرقم: '+PAY_NUM)}catch(_e){}}
       });
       line.appendChild(num);line.appendChild(cp);
+      info.appendChild(line);
+      if(cur==='instapay'){
+        var ip=document.createElement('a');
+        ip.href='https://ipn.eg/S/amersn100/instapay/3sAda5';
+        ip.target='_blank';ip.rel='noopener noreferrer';
+        ip.textContent='ادفع على انستا باي';
+        ip.style.cssText='display:block;text-align:center;margin-top:10px;border-radius:12px;padding:12px;font-weight:800;text-decoration:none;background:#5b2d8e!important;color:#fff!important';
+        info.appendChild(ip);
+      }
       var note=document.createElement('small');
       note.style.cssText='display:block;margin-top:6px;color:var(--muted,#7b8495);line-height:1.6';
       note.textContent='حوّل على الرقم ده بـ'+window.__payLabel(cur)+' وبعدين أكد الطلب.';
-      info.appendChild(line);info.appendChild(note);
+      info.appendChild(note);
     }
     PAY_OPTS.forEach(function(o){
       var b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('data-pay-opt',o[0]);
