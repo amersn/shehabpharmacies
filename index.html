@@ -10255,3 +10255,44 @@ try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:tru
 setInterval(scan,900);scan();
 })();
 </script>
+<style id="sh-nav-active-final">
+/* Bottom nav: label only on active tab */
+#nav .nav-item .lbl{display:none!important}
+#nav .nav-item.active .lbl{display:block!important;position:static!important;transform:none!important;font-size:11px!important;line-height:1.2!important;white-space:nowrap!important}
+#nav .nav-item.active .icn{display:inline-flex!important}
+#nav .nav-item{flex-direction:column!important;gap:2px!important}
+</style>
+<script>
+/* Bottom nav active sync: search screen highlights البحث, not الرئيسية */
+(function(){
+function cur(){
+ var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+ var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',search:'search',dd:'search',sec:'search',secItem:'search',guestSec:'search',mine:'mine',list:'mine',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
+ /* DOM first: V can stay 'home' after later layers open search */
+ try{
+   if(document.getElementById('searchQ')||document.getElementById('guestSearchQ'))return 'search';
+ }catch(e){}
+ if(map[v])return map[v];
+ try{
+   var h=document.querySelector('#app h2');var t=h?String(h.textContent||'').trim():'';
+   if(t==='بحث'||t.indexOf('قسم الأدوية')>-1)return 'search';
+   if(t.indexOf('حسابي')>-1)return 'profile';
+   if(t.indexOf('طلباتي')>-1||t.indexOf('الطلبات')>-1)return 'mine';
+ }catch(e){}
+ return 'home';
+}
+function sync(){
+ var n=document.getElementById('nav');if(!n||n.hidden)return;
+ var a=cur();
+ n.querySelectorAll('.nav-item').forEach(function(b){
+   var on=b.getAttribute('data-t')===a;
+   if(b.classList.contains('active')!==on)b.classList.toggle('active',on);
+ });
+}
+var _t=null;
+try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(sync,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener('click',function(){setTimeout(sync,80);setTimeout(sync,350)},true);
+setInterval(sync,700);sync();
+window.__shNavSyncFinal=sync;
+})();
+</script>
