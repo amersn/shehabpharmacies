@@ -9854,10 +9854,9 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         var duo=document.querySelector('.home-duo');
         if(duo){
           var row=document.createElement('div');row.id='svcHomeBtns';
-          row.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0';
+          row.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0';
           [['🧾 تسعير روشتة',function(){svcQuoteGo()}],
            ['🔎 حجز صنف ناقص',function(){svcReserveV()}],
-           ['🗓️ العلاج الشهري',function(){try{if(typeof S!=='undefined'&&S&&S.r&&S.r!=='customer'&&window.monthlyAdminV)monthlyAdminV();else monthlyV()}catch(e){monthlyV()}}],
            ['⏰ منبه الدوا',function(){medV()}]
           ].forEach(function(it){
             var b=mkBtn(it[0],it[1],'g');
@@ -9895,7 +9894,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         if(sendC&&sendC.parentNode&&sendC.parentNode.lastElementChild!==sendC)sendC.parentNode.appendChild(sendC);
       }
       /* حسابي: خدمات + ملف صحي */
-      if(v==='profile'&&logged()&&!G('svcProfileBtns')){
+      if(false&&v==='profile'&&logged()&&!G('svcProfileBtns')){
         var box=G('profile')||G('app');
         if(box){
           var wrap=document.createElement('div');wrap.id='svcProfileBtns';
@@ -10214,7 +10213,7 @@ html.dark .rate-stars button.on,html.dark .stars button.on,html.dark #drStars bu
 </script>
 
 <style>
-#svcHomeBtns{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:12px 0!important}
+#svcHomeBtns{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:12px 0!important}
 #svcHomeBtns>button{height:72px!important;padding:8px 2px!important;border-radius:16px!important;font-size:12px!important;font-weight:800!important;line-height:1.4!important;background:#fff!important;color:#0f3d91!important;border:1px solid #dbe6f7!important;box-shadow:0 8px 20px -14px rgba(15,61,145,.45)!important}
 html.dark #svcHomeBtns>button{background:#16213a!important;color:#dbe7ff!important;border-color:#2b3a5f!important}
 #profileFilesBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -10226,8 +10225,7 @@ html.dark #svcHomeBtns>button{background:#16213a!important;color:#dbe7ff!importa
 (function(){
 function G(id){return document.getElementById(id)}
 function role(){try{return (typeof S!=='undefined'&&S&&S.r)?S.r:''}catch(e){return ''}}
-function scan(){
- try{
+var _busy=false;function scan(){if(_busy)return;_busy=true;try{
   var v=(typeof V!=='undefined')?V:'';
   if(v!=='profile')return;
   var p=G('profile')||G('app');if(!p)return;
@@ -10250,8 +10248,8 @@ function scan(){
     var a=p.querySelectorAll('button');
     for(var i=0;i<a.length;i++){if(String(a[i].textContent||'').indexOf(t)>-1&&!(wrap2&&wrap2.contains(a[i])))a[i].remove()}
   });
-  var lo=G('pfLogout');if(lo&&lo.parentNode)lo.parentNode.appendChild(lo);
- }catch(e){}
+  var lo=G('pfLogout');if(lo&&lo.parentNode&&lo.parentNode.lastElementChild!==lo)lo.parentNode.appendChild(lo);
+ }catch(e){}finally{_busy=false}
 }
 try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(scan,900);scan();
