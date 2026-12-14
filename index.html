@@ -10186,3 +10186,20 @@ fix();
 /* السحب لتحت على الشاشات المفتوحة يعمل تحديث عادي، لكن جوه البوب أب/الشيت يقفل بس */
 .m,#shBotPop.open,#imgZoom,[id$="Modal"],.sheet{overscroll-behavior:contain}
 </style>
+
+<style id="sh-final-stars-icon">
+/* Final override: beats global blue-button layer */
+button#shBotFab{background:transparent!important;background-color:transparent!important;border:2.5px solid #146c43!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(20,108,67,.25)!important;padding:0!important;min-height:0!important;width:58px!important;height:58px!important;overflow:visible!important}
+button#shBotFab img{border-radius:50%!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;background:transparent!important}
+button#shBotFab .sh-bot-dot{position:absolute!important;top:-2px!important;right:-2px!important;width:15px!important;height:15px!important;border-radius:50%!important;background:#22c55e!important;border:2.5px solid #fff!important;z-index:3!important}
+.sh-bot-head img{border-radius:50%!important;background:transparent!important}
+.rate-stars,.stars,#drStars{direction:rtl!important;unicode-bidi:isolate!important;display:flex!important;gap:2px!important}
+.rate-stars button,.stars button,#drStars button{background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:2px 3px!important;margin:0!important;font-size:34px!important;line-height:1!important;cursor:pointer!important;color:transparent!important;-webkit-text-stroke:1.6px #c3cad8!important;text-stroke:1.6px #c3cad8}
+.rate-stars button.on,.stars button.on,#drStars button.on{color:#e8a33d!important;-webkit-text-stroke:1.6px #e8a33d!important;background:transparent!important}
+html.dark .rate-stars button,html.dark .stars button,html.dark #drStars button{-webkit-text-stroke-color:#5a6b8a!important}
+html.dark .rate-stars button.on,html.dark .stars button.on,html.dark #drStars button.on{color:#e8a33d!important;-webkit-text-stroke-color:#e8a33d!important}
+</style>
+<script>
+/* Delivery stars: toggle .on class instead of inline color so outline/gold CSS applies */
+(function(){var mo=new MutationObserver(function(){document.querySelectorAll('#drStars button').forEach(function(b){if(b.__shStar)return;b.__shStar=1;b.addEventListener('click',function(){var sel=Number(b.getAttribute('data-s'));document.querySelectorAll('#drStars button').forEach(function(x){x.classList.toggle('on',Number(x.getAttribute('data-s'))<=sel);x.style.color=''})})})});try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+</script>
