@@ -1287,7 +1287,7 @@ function ddOrder(i,qty){
   try{var _dr3=$('ddr');if(_dr3){_dr3.innerHTML='';_dr3.style.display='none'}}catch(e){}
   try{ddCardQTY=1;var _qi=$('ddQtyIn');if(_qi)_qi.value='1'}catch(e){}
   try{sdPendingRender()}catch(e){}
-  try{cartToast('طلب دواء','اتضاف للسلة ✔ — عدّل الكمية من الكارت أو ابحث على صنف تاني')}catch(e){}
+  try{cartToast('طلب دواء','تم الإضافة للسلة ✓')}catch(e){}
 }
 try{window.ddV=ddV;window.ddSearch=ddSearch;window.ddOrder=ddOrder;window.ddLoad=ddLoad}catch(e){}
 try{var cbBase=cartBadge;cartBadge=function(){cbBase();navCount()}}catch(e){}
@@ -2250,7 +2250,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       w.innerHTML='';
       if(q<1){
         var b=document.createElement('button');b.type='button';b.className='g qty-add';b.style.flex='1';b.textContent=label||'🛒 طلب المنتج';
-        b.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,1);render();TO('تمت الإضافة للسلة ✔','ok')});
+        b.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,1);render();TO('تم الإضافة للسلة ✓','ok')});
         w.appendChild(b);return;
       }
       var minus=document.createElement('button');minus.type='button';minus.className='g';minus.textContent='−';
@@ -2400,7 +2400,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   /* ---------- 5) home store sections ---------- */
     var SEC_ICONS={share:ICON,image:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>',cart:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>'};
   function secAct(icon,title,fn){var b=document.createElement('button');b.type='button';b.className='g act';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=icon;b.addEventListener('click',fn);return b}
-  function secItemAddCart(it){try{var x=(typeof findCart==='function')?findCart(String(it.id)):null;var q=x?(Number(x.qty)||0):0;cartUpsert(String(it.id),{t:it.t,p:it.p,ic:it.ic},q+1);if(typeof TO==='function')TO('تمت الإضافة للسلة ✔','ok')}catch(e){}}
+  function secItemAddCart(it){try{var x=(typeof findCart==='function')?findCart(String(it.id)):null;var q=x?(Number(x.qty)||0):0;cartUpsert(String(it.id),{t:it.t,p:it.p,ic:it.ic},q+1);if(typeof TO==='function')TO('تم الإضافة للسلة ✓','ok')}catch(e){}}
   function secItemCard(it,secId,compact){
     var el=document.createElement('div');el.className='sec-item'+(compact?' sec-sq':'');el.setAttribute('data-id',String(it.id));
     if(compact){
@@ -5920,7 +5920,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
     }).join('\n');
     if(window.ccSet)ccSet({item:line,image:(cur&&cur.image)||'',audio:(cur&&cur.audio)||'',notes:notes||(cur&&cur.notes)||'',mode:(cur&&cur.mode)||'',addr:(cur&&cur.addr)||'',ddItems:list});
     try{cartBadge()}catch(e){}
-    try{cartToast('طلب دواء','اتضاف للسلة ✔ — تقدر تبحث على صنف تاني')}catch(e){}
+    try{cartToast('طلب دواء','تم الإضافة للسلة ✓')}catch(e){}
     try{sdClose()}catch(e){}
     try{sdPendingRender()}catch(e){}
   };
@@ -6196,7 +6196,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
       var line=list.map(function(x){var l2=x.ar||x.en;if(x.en)l2+='\n'+x.en;if(x.pr)l2+=' - '+x.pr+' ج';if(x.qty>1)l2+=' × '+x.qty;if(x.unit&&x.unit!=='علبة')l2+=' '+x.unit;return l2}).join('\n');
       if(typeof ccSet==='function')ccSet({item:line,image:(C&&C.image)||'',audio:(C&&C.audio)||'',notes:(C&&C.notes)||'',mode:(C&&C.mode)||'',addr:(C&&C.addr)||'',ddItems:list});
       cartBadge();
-      try{cartToast(ar||en,'اتضاف للسلة ✔')}catch(e){}
+      try{cartToast(ar||en,'تم الإضافة للسلة ✓')}catch(e){}
     }catch(e){}
     try{window.__sdRerun&&window.__sdRerun()}catch(e){}
   };
@@ -6274,7 +6274,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
       var line=list.map(function(x){var l2=x.ar||x.en;if(x.en)l2+='\n'+x.en;if(x.pr)l2+=' - '+x.pr+' ج';if(x.qty>1)l2+=' × '+x.qty;if(x.unit&&x.unit!=='علبة')l2+=' '+x.unit;return l2}).join('\n');
       if(typeof ccSet==='function')ccSet({item:line,image:(C&&C.image)||'',audio:(C&&C.audio)||'',notes:(C&&C.notes)||'',mode:(C&&C.mode)||'',addr:(C&&C.addr)||'',ddItems:list});
       cartBadge();
-      try{cartToast(ar||en,'اتضاف للسلة ✔ — عدّل الكمية أو ابحث على صنف تاني')}catch(e){}
+      try{cartToast(ar||en,'تم الإضافة للسلة ✓')}catch(e){}
     }catch(e){}
     try{window.__sdCardQTY=1;var el=document.getElementById('sdCardQtyIn');if(el)el.value='1'}catch(e){}
     try{var box=document.getElementById('searchRes');if(box){box.innerHTML='';box.style.display='none'}}catch(e){}
@@ -6293,7 +6293,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
       if(x)x.qty=(+x.qty||0)+1;
       else CART.push({id:String(id),qty:1,t:t||'',p:(p==null?'':p),w:(w==null?'':w),ic:ic||''});
       cartPersist();cartBadge();
-      try{cartToast(t||'الصنف','اتضاف للسلة ✔')}catch(e){}
+      try{cartToast(t||'الصنف','تم الإضافة للسلة ✓')}catch(e){}
     }catch(e){}
     try{window.__sdRerun&&window.__sdRerun()}catch(e){}
   };
@@ -6910,7 +6910,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       if(cur)cur.qty=q;else CART.push({id:String(x.id),qty:q,t:x.t||'',p:x.p??'',ic:x.ic||''});
       try{cartPersist()}catch(e){}
       try{cartBadge()}catch(e){}
-      try{cartToast(x.t||'الصنف','اتضاف للسلة ✔')}catch(e){}
+      try{cartToast(x.t||'الصنف','تم الإضافة للسلة ✓')}catch(e){}
     }catch(e){}
     hideList(['searchRes']);
     var sel=document.getElementById('sdSel');if(sel)sel.innerHTML='';
@@ -6962,7 +6962,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     hideList(['ddr']);
     var sel=document.getElementById('ddSel');if(sel)sel.innerHTML='';
     try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
-    try{cartToast(ar||en,'اتضاف للسلة ✔ — عدّل الكمية من الكارت أو ابحث على صنف تاني')}catch(e){}
+    try{cartToast(ar||en,'تم الإضافة للسلة ✓')}catch(e){}
   };
 })();
 </script>
@@ -7999,7 +7999,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       else CART.push({id:id,qty:1,t:meta.t||'',p:meta.p||'',ic:meta.ic||''});
       cartPersist(); cartBadge();
     }catch(e){}
-    toast2('تمت الإضافة للسلة ✔');
+    toast2('تم الإضافة للسلة ✓');
     try{cartV()}catch(e){}
   };
   try{
@@ -9363,7 +9363,7 @@ function qtyBar(it,getVar){
     w.innerHTML="";
     if(q<1){var b=document.createElement("button");b.type="button";b.className="g qty-add";b.style.flex="1";
       b.textContent="🛒 أضف للسلة"+(variant?" — "+variant.n:"");
-      b.onclick=function(e){e.stopPropagation();setQty(it,variant,1);render();try{TO("تمت الإضافة للسلة ✔","ok")}catch(_e){}};
+      b.onclick=function(e){e.stopPropagation();setQty(it,variant,1);render();try{TO("تم الإضافة للسلة ✓","ok")}catch(_e){}};
       w.appendChild(b);return}
     var minus=document.createElement("button");minus.type="button";minus.className="g";minus.textContent="−";
     minus.onclick=function(e){e.stopPropagation();setQty(it,variant,q-1);render()};
