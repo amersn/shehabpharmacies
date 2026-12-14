@@ -832,6 +832,12 @@ html.dark .sec-head h2,html.dark .sec-head h3{color:#bcd0ff}
 .rate-stars button{color:#d8dde8!important;background:none!important;box-shadow:none!important}
 .rate-stars button.on{color:#e8a33d!important}
 </style>
+<style>
+/* نجوم التقييم: باهتة قبل التقييم، والمختارة بس دهبي — من اليمين للشمال */
+.rate-stars,.stars,#drStars{direction:rtl!important;unicode-bidi:isolate;display:flex;gap:2px;justify-content:flex-start}
+.rate-stars button,.stars button,#drStars button{width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:2px 3px!important;margin:0!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#d8dde8!important;font-size:32px!important;line-height:1!important;cursor:pointer}
+.rate-stars button.on,.stars button.on{color:#e8a33d!important;background:transparent!important}
+</style>
 </body></html>
 
 <script>
