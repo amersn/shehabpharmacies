@@ -10303,3 +10303,38 @@ setInterval(sync,700);sync();
 window.__shNavSyncFinal=sync;
 })();
 </script>
+
+<style>
+#shHardRefresh{width:46px;height:46px;border-radius:50%;padding:4px;flex:0 0 auto;font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+#shHardRefresh:active{transform:rotate(-40deg)}
+</style>
+<script>
+(function(){
+async function shHardRefresh(){
+ if(!confirm('مسح الكاش وعمل تحديث كامل للبرنامج؟\nتسجيل الدخول والسلة مش هيتمسحوا.'))return;
+ var b=document.getElementById('shHardRefresh'); if(b){b.disabled=true;b.textContent='…';}
+ try{ if(window.caches){var ks=await caches.keys(); await Promise.all(ks.map(function(k){return caches.delete(k)}));} }catch(e){}
+ try{ if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){return r.unregister()}));} }catch(e){}
+ try{ if(window.indexedDB&&indexedDB.deleteDatabase)indexedDB.deleteDatabase('shehab-home-cache'); }catch(e){}
+ try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('shc_')===0||k==='shehab_ui_state_v1')localStorage.removeItem(k); }); }catch(e){}
+ try{ sessionStorage.removeItem('shehab_alive'); }catch(e){}
+ var u=new URL(location.href); u.searchParams.set('v',Date.now()); u.hash='home'; location.replace(u.toString());
+}
+window.shHardRefresh=shHardRefresh;
+function add(){
+ try{
+  if(typeof S==='undefined'||!S||S.r!=='manager')return;
+  var tb=document.querySelector('#app .topbar'); if(!tb||document.getElementById('shHardRefresh'))return;
+  var host=tb.querySelector('.ta-l')||tb;
+  var b=document.createElement('button');
+  b.id='shHardRefresh'; b.className='g person'; b.type='button';
+  b.title='مسح الكاش وتحديث كامل'; b.setAttribute('aria-label','مسح الكاش وتحديث كامل');
+  b.textContent='⟳'; b.onclick=shHardRefresh;
+  host.insertBefore(b,host.firstChild);
+ }catch(e){}
+}
+var t=null;
+try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(add,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+add(); setInterval(add,1500);
+})();
+</script>
