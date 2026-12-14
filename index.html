@@ -7519,7 +7519,10 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
         var o=isOffer?findOffer(id):null;
         var title=o?o.t:(ITEMT[String(id)]||'');
         if(!title){try{var tn=card.querySelector('.icard-name,.t,b');title=tn?String(tn.textContent||'').trim():''}catch(e){}}
-        if(!card.querySelector('.sh-heart')&&!card.querySelector('.fav-heart')){
+        /* الرئيسية: كروت الأقسام من غير قلب مفضلة — زرار السلة موجود في الكارت وبيضيف على طول */
+        if(v==='home'&&card.classList.contains('sec-item')){
+          card.querySelectorAll('.sh-heart,.fav-heart').forEach(function(h){h.remove()});
+        }else if(!card.querySelector('.sh-heart')&&!card.querySelector('.fav-heart')){
           if(isGuest()||(()=>{try{return S.r==='customer'}catch(e){return false}})())card.appendChild(heartFor(id,isOffer?'offer':'item'));
         }
         addStock(card,id,title);
