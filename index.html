@@ -10203,3 +10203,145 @@ html.dark .rate-stars button.on,html.dark .stars button.on,html.dark #drStars bu
 /* Delivery stars: toggle .on class instead of inline color so outline/gold CSS applies */
 (function(){var mo=new MutationObserver(function(){document.querySelectorAll('#drStars button').forEach(function(b){if(b.__shStar)return;b.__shStar=1;b.addEventListener('click',function(){var sel=Number(b.getAttribute('data-s'));document.querySelectorAll('#drStars button').forEach(function(x){x.classList.toggle('on',Number(x.getAttribute('data-s'))<=sel);x.style.color=''})})})});try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}})();
 </script>
+<style id="sh-restructure-20261214">
+#svcHomeBtns{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;margin:12px 0!important}
+#svcHomeBtns>button{height:78px!important;padding:10px 4px!important;border-radius:18px!important;font-size:13px!important;font-weight:800!important;line-height:1.45!important;background:#fff!important;color:#0f3d91!important;border:1px solid #dbe6f7!important;box-shadow:0 8px 20px -14px rgba(15,61,145,.45)!important}
+html.dark #svcHomeBtns>button{background:#16213a!important;color:#dbe7ff!important;border-color:#2b3a5f!important}
+.myfiles-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.myfiles-grid>button{min-height:104px;border-radius:20px!important;padding:14px 8px!important;font-size:15px!important;font-weight:900!important;line-height:1.5;background:#fff!important;color:#0f3d91!important;border:1px solid #dbe6f7!important;box-shadow:0 10px 24px -18px rgba(15,61,145,.5)!important}
+.myfiles-grid>button small{display:block;font-size:12px;font-weight:700;color:#667;margin-top:4px}
+html.dark .myfiles-grid>button{background:#16213a!important;color:#dbe7ff!important;border-color:#2b3a5f!important}
+#staffFilesBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#staffFilesBtns>button{margin:0!important;min-height:58px;border-radius:16px!important;font-weight:800}
+#staffFilesBtns #ptCard{grid-column:1/-1;margin:0}
+</style>
+<script>
+/* ===== إعادة ترتيب 2026-12-14: إدارة/رئيسية/ملفاتي ===== */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function role(){try{return (typeof S!=='undefined'&&S&&S.r)?S.r:''}catch(e){return ''}}
+function isStaff(){var r=role();return r==='manager'||r==='pharmacist'||r==='assistant'||r==='admin'}
+function isCust(){return role()==='customer'}
+function byText(root,txt){if(!root)return null;var a=root.querySelectorAll('button');for(var i=0;i<a.length;i++){if(String(a[i].textContent||'').indexOf(txt)>-1)return a[i]}return null}
+
+window.myFilesV=function(){
+  try{V='myfiles'}catch(e){}
+  var h='<div class="list-head"><h2>📁 ملفاتي</h2></div>'
+    +'<div class="myfiles-grid">'
+    +'<button type="button" id="mfPoints">⭐ نقاط الولاء<small id="mfPtsTxt">جاري التحميل…</small></button>'
+    +'<button type="button" id="mfMonthly">🗓️ علاجي الشهري<small>قائمة علاجك كل شهر</small></button>'
+    +'<button type="button" id="mfMeasure">📈 قياساتي<small>ضغط وسكر ووزن</small></button>'
+    +'<button type="button" id="mfHealth">❤️ ملفي الصحي<small>أدوية مزمنة وحساسية</small></button>'
+    +'</div>'
+    +'<button class="g" type="button" id="mfOrders">📦 طلباتي</button>';
+  try{app(h)}catch(e){var a=G('app');if(a)a.innerHTML=h}
+  G('mfMonthly').addEventListener('click',function(){try{monthlyV()}catch(e){}});
+  G('mfMeasure').addEventListener('click',function(){try{window.svcMeasureV()}catch(e){}});
+  G('mfHealth').addEventListener('click',function(){try{window.svcHealthV()}catch(e){}});
+  G('mfOrders').addEventListener('click',function(){try{mineV()}catch(e){}});
+  var pb=G('mfPoints'),pt=G('mfPtsTxt');
+  try{call('loyaltyGet').then(function(d){
+    if(!pt)return;
+    var pts=Number(d&&d.points)||0,step=Number(d&&d.step||100)||100;
+    pt.textContent='رصيدك '+pts+' نقطة'+(pts>=step?' — دوس للتحويل لكود خصم':'');
+    if(pts>=step)pb.addEventListener('click',function(){
+      pb.disabled=true;
+      call('pointsRedeem',{}).then(function(r){
+        try{localStorage.setItem('shehab_pts_code',r.code)}catch(e){}
+        pt.textContent='كودك: '+r.code+' — خصم '+r.percent+'%';
+        try{toast('تم تحويل نقاطك لكود خصم ✔','ok')}catch(e){}
+      }).catch(function(x){pb.disabled=false;try{toast(em(x),'bad')}catch(e){}});
+    });
+  }).catch(function(){if(pt)pt.textContent='تعذر تحميل النقاط'})}catch(e){}
+  try{navSync()}catch(e){}
+};
+
+/* العميل: زرار الطلبات تحت بقى ملفاتي */
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('#nav [data-t="mine"]'):null;
+  if(b&&isCust()){ev.preventDefault();ev.stopPropagation();window.myFilesV()}
+},true);
+
+function scan(){
+  try{
+    var v=(typeof V!=='undefined')?V:'';
+    /* شريط التنقل */
+    var mine=document.querySelector('#nav [data-t="mine"]');
+    if(mine){
+      var lbl=mine.querySelector('.lbl'),icn=mine.querySelector('.icn');
+      if(isCust()){if(lbl)lbl.textContent='ملفاتي';if(icn)icn.textContent='📁';
+        if(v==='myfiles'||v==='monthly')mine.classList.add('active');}
+      else if(isStaff()){if(lbl)lbl.textContent='الطلبات';if(icn)icn.textContent='🧾'}
+    }
+    /* الرئيسية: كود الخصم تحت رسالة الترحيب + شيل العلاج الشهري من الصف */
+    if(v==='home'){
+      var cp=G('homeCoupon'),gr=document.querySelector('.greet-row');
+      if(cp&&gr&&gr.nextElementSibling!==cp)gr.insertAdjacentElement('afterend',cp);
+      var row=G('svcHomeBtns');
+      if(row){var mb=byText(row,'العلاج الشهري');if(mb)mb.remove()}
+    }
+    /* إعدادات البرنامج: شيل التوصيل والمواعيد وصور جوجل */
+    if(v==='settings'){
+      ['setDelivery','settingsImgBtn'].forEach(function(id){var e=G(id);if(e){var c=e.closest('.card')||e;c.remove()}});
+      var hc=document.querySelector('.sh-hours-card');if(hc)hc.remove();
+    }
+    /* الإدارة: مواعيد الصيدلية هنا، وشيل صور جوجل والقوائم الشهرية (بقت في حسابي) */
+    if(v==='adminDash'){
+      var appBox=G('app');
+      ['صور الأصناف من جوجل','القوائم الشهرية'].forEach(function(t){var b=byText(appBox,t);if(b)b.remove()});
+      if(appBox&&!G('admHoursCard')){
+        var card=document.createElement('div');card.className='card sh-hours-card';card.id='admHoursCard';
+        card.innerHTML='<div class="set-lbl"><b>🕗 مواعيد الصيدلية</b><small>بتظهر للعملاء في الرئيسية «الصيدلية مفتوحة/مغلقة».</small></div>'
+          +'<div class="sh-hours-fields"><label>وقت الفتح<input type="time" id="admOpenT" dir="ltr"></label>'
+          +'<label>وقت الإغلاق<input type="time" id="admCloseT" dir="ltr"></label></div>'
+          +'<button class="g sh-hours-save" type="button" id="admHoursSave">💾 حفظ المواعيد</button><div class="err" id="admHoursErr"></div>';
+        var back=G('admBack');
+        if(back)back.insertAdjacentElement('beforebegin',card);else appBox.appendChild(card);
+        try{var hh=(window.__shHours&&window.__shHours())||{open:'08:00',close:'01:00'};G('admOpenT').value=hh.open;G('admCloseT').value=hh.close}catch(e){}
+        G('admHoursSave').addEventListener('click',function(){
+          var o=G('admOpenT').value,c=G('admCloseT').value,er=G('admHoursErr'),btn=this;
+          if(!o||!c){er.textContent='اختار وقت الفتح والإغلاق';return}
+          btn.disabled=true;
+          call('setHours',{open:o,close:c}).then(function(r){
+            try{if(window.__shHoursSet)window.__shHoursSet(r&&r.hours?r.hours:{open:o,close:c})}catch(e){}
+            er.textContent='';try{toast('تم حفظ مواعيد الصيدلية ✔','ok')}catch(e){}
+          }).catch(function(x){er.textContent=em(x)}).finally(function(){btn.disabled=false});
+        });
+      }
+    }
+    /* حسابي */
+    if(v==='profile'){
+      var p=G('profile')||G('app');if(!p)return;
+      var svc=G('svcProfileBtns');if(svc)svc.remove();
+      if(isCust()){
+        var pt=G('ptCard');if(pt)pt.remove();
+        ['علاجي الشهري','ملفي الصحي','سجل قياساتي'].forEach(function(t){var b=byText(p,t);if(b)b.remove()});
+      }else if(isStaff()){
+        var anchor=G('myDataBtn');
+        if(anchor&&!G('staffFilesBtns')){
+          var wrap=document.createElement('div');wrap.id='staffFilesBtns';
+          wrap.innerHTML='<button class="g" type="button" id="sfMonthly">🗓️ القوائم الشهرية</button>'
+            +'<button class="g" type="button" id="sfMeasure">📈 قياساتي</button>'
+            +'<button class="g" type="button" id="sfHealth">❤️ ملفي الصحي</button>';
+          anchor.insertAdjacentElement('afterend',wrap);
+          G('sfMonthly').addEventListener('click',function(){try{monthlyAdminV()}catch(e){}});
+          G('sfMeasure').addEventListener('click',function(){try{window.svcMeasureV()}catch(e){}});
+          G('sfHealth').addEventListener('click',function(){try{window.svcHealthV()}catch(e){}});
+        }
+        var wrap2=G('staffFilesBtns'),pt2=G('ptCard');
+        if(wrap2&&pt2&&pt2.parentNode!==wrap2)wrap2.insertBefore(pt2,wrap2.children[1]||null);
+        /* شيل أي تكرار قديم بره الحاوية */
+        ['القوائم الشهرية','علاجي الشهري','ملفي الصحي','سجل قياساتي'].forEach(function(t){
+          var a=p.querySelectorAll('button');
+          for(var i=0;i<a.length;i++){if(String(a[i].textContent||'').indexOf(t)>-1&&!(wrap2&&wrap2.contains(a[i])))a[i].remove()}
+        });
+        var lo=G('pfLogout');if(lo&&lo.parentNode)lo.parentNode.appendChild(lo);
+      }
+    }
+  }catch(e){}
+}
+try{new MutationObserver(function(){scan()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(scan,900);scan();
+})();
+</script>
