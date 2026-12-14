@@ -525,9 +525,103 @@ const ipick=async i=>{if(i.files[0]){IC=await icn(i.files[0]);$('op').innerHTML=
 function offE(id){IC=undefined;const o=OF.find(x=>x.id==id)||{},m=document.createElement('div');m.className='m';m.id='md';m.innerHTML=`<div><b>${id?'تعديل العرض':'عرض جديد'}</b><input id="ot" placeholder="عنوان العرض" value="${esc(o.t)}"><input id="oprice" type="number" min="0" step="0.01" placeholder="السعر الحالي بالجنيه" value="${esc(o.p)}"><input id="ooldprice" type="number" min="0" step="0.01" placeholder="السعر قبل الخصم (اختياري)" value="${esc(o.w)}"><textarea id="ox" rows="4" placeholder="المواصفات والتفاصيل (اختياري)">${esc(o.x)}</textarea><label class="featured-toggle"><input id="ofeatured" type="checkbox" ${o.f?'checked':''}> إظهار العرض في الشاشة الرئيسية</label><small>صورة المنتج (اختياري)</small><div class="row" style="align-items:center"><span id="op" style="flex:0 0 auto">${ico(o)}</span><input type="file" accept="image/*" onchange="ipick(this)"><button class="g" style="flex:0 0 auto;width:auto" onclick="IC='';$('op').innerHTML=''">إزالة</button></div><div class="err" id="er"></div><small id="tgPub" style="display:block;margin:4px 0"></small><button onclick="osave('${esc(id||'')}',this)">حفظ</button>${id?`<button class="g" onclick="odel('${esc(id)}',this)">حذف العرض</button>`:''}${id?`<button class="g" type="button" onclick="tgPublishOffer(this,'${esc(id)}')">📤 انشر على القناة</button>`:''}<button class="g" onclick="$('md').remove()">إغلاق</button></div>`;document.body.appendChild(m)}async function osave(id,b){try{const p=$('oprice').value,w=$('ooldprice').value;if(p&&w&&Number(w)<=Number(p))throw 'السعر قبل الخصم لازم يكون أكبر من السعر الحالي';b.disabled=1;await call('osave',{id,ti:$('ot').value,tx:$('ox').value,price:p,oldPrice:w,ic:IC,featured:$('ofeatured').checked});$('md').remove();OF=await callC('offers');if(V=='off')drawO();drawHero()}catch(x){$('er').textContent=em(x);b.disabled=0}}
 async function odel(id,b){if(!confirm('تحذف العرض؟'))return;try{b.disabled=1;await call('odel',{id});$('md').remove();OF=await callC('offers');drawO()}catch(x){$('er').textContent=em(x);b.disabled=0}}
 
-function ordV(){V='ord';MD='';ORDER_IMAGE='';ORDER_AUDIO='';app(`<h2>طلب أصناف</h2><small>اكتب أسماء الأصناف والكميات، أو أرفق صورة الروشتة أو تسجيلًا صوتيًا.</small><textarea id="it" rows="5" placeholder="مثال: بنادول اكسترا - 2 شريط"></textarea><div class="media-buttons"><button class="g" onclick="$('orderCamera').click()">📷 تصوير الروشتة</button><button class="g" onclick="$('orderUpload').click()">🖼️ رفع صورة</button></div><input id="orderCamera" type="file" accept="image/*" capture="environment" hidden onchange="pickOrderImage(this)"><input id="orderUpload" type="file" accept="image/*" hidden onchange="pickOrderImage(this)"><div id="orderPreview"></div><button type="button" class="g" onclick="toggleOrderRecording(this)">🎙️ سجل بصوتك</button><button type="button" class="g" onclick="$('orderAudioUpload').click()">⬆️ ارفع تسجيل صوتي جاهز</button><input id="orderAudioUpload" type="file" accept="audio/*,.m4a,.mp3,.ogg,.oga,.wav,.webm,.aac,.amr,.3gp" hidden onchange="pickOrderAudio(this)"><div id="voiceState"></div><textarea id="orderNotes" rows="2" placeholder="أضف ملاحظات للطلب (اختياري)"></textarea><div class="row"><button id="b1" class="g" onclick="mode('delivery')"${DELIVERY_ON?'':' hidden'}>🛵 توصيل</button><button id="b2" class="g" onclick="mode('pickup')">🏪 استلام من الصيدلية</button></div><div id="orderAddrWrap" style="display:none"><label for="orderAddr">📍 عنوان التوصيل</label><input id="orderAddr" maxlength="500" placeholder="اكتب عنوان التوصيل بالتفصيل"><small>ده العنوان المسجّل في حسابك، وتقدر تعدّله لهذا الطلب فقط.</small><div id="cartZoneWrap"></div></div><div class="err" id="e"></div><button onclick="corder(this)">إرسال الطلب</button>`);loadOrderAddr();if(!DELIVERY_ON)try{mode('pickup')}catch(e){}try{ccSyncOrdV()}catch(_co){}}
+function ordV(){V='ord';MD='';ORDER_IMAGE='';ORDER_AUDIO='';app(`<h2>طلب أصناف</h2><small>اكتب أسماء الأصناف والكميات، أو أرفق صورة الروشتة أو تسجيلًا صوتيًا.</small><textarea id="it" rows="5" placeholder="مثال: بنادول اكسترا - 2 شريط"></textarea><div class="media-buttons"><button type="button" class="g" onclick="openOrderCamera()">📷 تصوير الروشتة</button><button class="g" onclick="$('orderUpload').click()">🖼️ رفع صورة</button></div><input id="orderCamera" type="file" accept="image/*" capture="environment" hidden onchange="pickOrderImage(this)"><input id="orderUpload" type="file" accept="image/*" hidden onchange="pickOrderImage(this)"><div id="orderPreview"></div><button type="button" class="g" onclick="toggleOrderRecording(this)">🎙️ سجل بصوتك</button><button type="button" class="g" onclick="$('orderAudioUpload').click()">⬆️ ارفع تسجيل صوتي جاهز</button><input id="orderAudioUpload" type="file" accept="audio/*,.m4a,.mp3,.ogg,.oga,.wav,.webm,.aac,.amr,.3gp" hidden onchange="pickOrderAudio(this)"><div id="voiceState"></div><textarea id="orderNotes" rows="2" placeholder="أضف ملاحظات للطلب (اختياري)"></textarea><div class="row"><button id="b1" class="g" onclick="mode('delivery')"${DELIVERY_ON?'':' hidden'}>🛵 توصيل</button><button id="b2" class="g" onclick="mode('pickup')">🏪 استلام من الصيدلية</button></div><div id="orderAddrWrap" style="display:none"><label for="orderAddr">📍 عنوان التوصيل</label><input id="orderAddr" maxlength="500" placeholder="اكتب عنوان التوصيل بالتفصيل"><small>ده العنوان المسجّل في حسابك، وتقدر تعدّله لهذا الطلب فقط.</small><div id="cartZoneWrap"></div></div><div class="err" id="e"></div><button onclick="corder(this)">إرسال الطلب</button>`);loadOrderAddr();if(!DELIVERY_ON)try{mode('pickup')}catch(e){}try{ccSyncOrdV()}catch(_co){}}
 let ORDER_IMAGE='',ORDER_AUDIO='',ORDER_RECORDER,ORDER_AUDIO_CHUNKS=[];
 function pickOrderImage(input){const f=input.files&&input.files[0];if(!f)return;try{input.value=''}catch(e){}const box=$('orderPreview'),err=$('e');if(f.size>14*1024*1024){if(err)err.textContent='الصورة كبيرة جدًا — صوّرها تاني بجودة أقل';return}if(err)err.textContent='';if(box)box.innerHTML='<small>⏳ جاري تجهيز الصورة…</small>';const r=new FileReader();r.onload=()=>{const src=String(r.result||'');const done=du=>{ORDER_IMAGE=du;if(box)box.innerHTML='<div class="order-shot"><img src="'+du+'" alt="صورة الروشتة"><button type="button" class="g" id="orderImgDel">❌ شيل الصورة</button></div>';const d=$('orderImgDel');if(d)d.addEventListener('click',removeOrderImage)};try{const i=new Image();i.onload=()=>{try{const k=Math.min(1,1400/Math.max(i.width||1,i.height||1)),w=Math.max(1,Math.round((i.width||1400)*k)),h=Math.max(1,Math.round((i.height||1400)*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(i,0,0,w,h);let du=c.toDataURL('image/jpeg',.72);if(du.length>4200000)du=c.toDataURL('image/jpeg',.6);done(du)}catch(e){done(src)}};i.onerror=()=>done(src);i.src=src}catch(e){done(src)}};r.onerror=()=>{if(err)err.textContent='مقدرناش نقرأ الصورة — جرّب صورة تانية'};r.readAsDataURL(f)}
+/* ===== كاميرا الروشتة جوه الصفحة =====
+   الـAPK (WebView) بيتجاهل capture="environment" وبيفتح منتقي ملفات،
+   فبنفتح الكاميرا الخلفية بـgetUserMedia ونعرضها في overlay.
+   لو الكاميرا اترفضت/مش متاحة، البديل هو نفس input الملفات القديم. */
+let ORDER_CAM_STREAM=null,ORDER_CAM_OPENING=false;
+function stopOrderCamera(){
+  try{if(ORDER_CAM_STREAM)ORDER_CAM_STREAM.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}
+  ORDER_CAM_STREAM=null;ORDER_CAM_OPENING=false;
+  const ov=$('orderCamOverlay');if(ov)ov.remove();
+  try{document.body.style.overflow=''}catch(e){}
+}
+function orderCameraFallback(){
+  stopOrderCamera();
+  const i=$('orderCamera');if(i)i.click();
+}
+function orderCameraError(ov,msg){
+  const st=ov&&ov.querySelector('#orderCamState'),cap=ov&&ov.querySelector('#orderCamCapture'),fb=ov&&ov.querySelector('#orderCamFallback');
+  if(st){st.style.display='flex';st.querySelector('div').textContent=msg}
+  if(cap)cap.style.display='none';
+  if(fb)fb.style.display='';
+}
+async function openOrderCamera(){
+  if($('orderCamOverlay')||ORDER_CAM_OPENING)return;
+  /* من غير getUserMedia أصلًا: روح لمنتقي الملفات في نفس الدوسة */
+  if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){orderCameraFallback();return}
+  ORDER_CAM_OPENING=true;
+  const ov=document.createElement('div');
+  ov.id='orderCamOverlay';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-label','تصوير الروشتة');
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;font-family:inherit';
+  ov.innerHTML=
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(0,0,0,.55)">'+
+      '<b style="font-size:18px">📷 صوّر الروشتة</b>'+
+      '<button type="button" id="orderCamClose" aria-label="إغلاق الكاميرا" style="width:42px!important;height:42px!important;min-height:42px!important;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.18)!important;color:#fff!important;font-size:20px!important;line-height:1!important;padding:0!important;margin:0!important">✕</button>'+
+    '</div>'+
+    '<div style="position:relative;flex:1;min-height:0;background:#111;overflow:hidden">'+
+      '<video id="orderCamVideo" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>'+
+      '<div style="position:absolute;inset:7% 6%;border:2px dashed rgba(255,255,255,.85);border-radius:18px;pointer-events:none"></div>'+
+      '<div id="orderCamState" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(0,0,0,.45)"><div style="font-size:17px;line-height:1.7">جاري فتح الكاميرا…</div></div>'+
+    '</div>'+
+    '<div style="padding:16px;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:12px">'+
+      '<small style="color:#fff!important;opacity:.92">حط الروشتة جوه الإطار وخلي الكلام واضح</small>'+
+      '<button type="button" id="orderCamCapture" aria-label="التقط الصورة" disabled style="width:76px!important;height:76px!important;min-height:76px!important;border-radius:50%!important;border:5px solid #fff!important;background:#1e9e5a!important;color:#fff!important;font-size:30px!important;line-height:1!important;padding:0!important;margin:0!important;opacity:.45">📷</button>'+
+      '<button type="button" id="orderCamFallback" class="g" style="display:none;width:100%;max-width:420px">🖼️ اختر صورة من الجهاز بدل الكاميرا</button>'+
+    '</div>';
+  document.body.appendChild(ov);
+  try{document.body.style.overflow='hidden'}catch(e){}
+  ov.querySelector('#orderCamClose').addEventListener('click',stopOrderCamera);
+  ov.querySelector('#orderCamFallback').addEventListener('click',orderCameraFallback);
+  const video=ov.querySelector('#orderCamVideo'),cap=ov.querySelector('#orderCamCapture'),st=ov.querySelector('#orderCamState');
+  cap.addEventListener('click',()=>{
+    try{
+      const vw=video.videoWidth||0,vh=video.videoHeight||0;
+      if(!vw||!vh)return;
+      const k=Math.min(1,1400/Math.max(vw,vh)),w=Math.max(1,Math.round(vw*k)),h=Math.max(1,Math.round(vh*k));
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(video,0,0,w,h);
+      let du=c.toDataURL('image/jpeg',.72);
+      if(du.length>4200000)du=c.toDataURL('image/jpeg',.6);
+      ORDER_IMAGE=du;
+      const box=$('orderPreview'),err=$('e');
+      if(err)err.textContent='';
+      if(box){box.innerHTML='<div class="order-shot"><img src="'+du+'" alt="صورة الروشتة"><button type="button" class="g" id="orderImgDel">❌ شيل الصورة</button></div>';
+        const d=$('orderImgDel');if(d)d.addEventListener('click',removeOrderImage)}
+      stopOrderCamera();
+      try{if(box)box.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+    }catch(e){orderCameraError(ov,'مقدرناش نلتقط الصورة — جرّب تاني أو اختر صورة من الجهاز.')}
+  });
+  try{
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+    catch(e1){
+      if(e1&&(e1.name==='OverconstrainedError'||e1.name==='NotFoundError'||e1.name==='DevicesNotFoundError'))
+        stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+      else throw e1;
+    }
+    if(!document.body.contains(ov)){try{stream.getTracks().forEach(t=>t.stop())}catch(e){}ORDER_CAM_OPENING=false;return}
+    ORDER_CAM_STREAM=stream;ORDER_CAM_OPENING=false;
+    video.srcObject=stream;
+    stream.getVideoTracks().forEach(t=>{t.onended=()=>{if($('orderCamOverlay'))orderCameraError(ov,'الكاميرا وقفت — جرّب تاني أو اختر صورة من الجهاز.')}});
+    const ready=()=>{if(st)st.style.display='none';cap.disabled=false;cap.style.opacity='1'};
+    video.addEventListener('loadedmetadata',ready,{once:true});
+    video.addEventListener('canplay',ready,{once:true});
+    try{await video.play()}catch(e){}
+    if(video.readyState>=2)ready();
+  }catch(e){
+    ORDER_CAM_OPENING=false;
+    const n=(e&&e.name)||'';
+    const denied=n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError';
+    orderCameraError(ov,denied
+      ?'إذن الكاميرا مش مسموح للتطبيق. اسمح بالكاميرا من إعدادات الموبايل ← التطبيقات ← صيدليات شهاب ← الأذونات، أو اختر صورة من الجهاز.'
+      :'مقدرناش نفتح الكاميرا من جوه التطبيق — اختر صورة من الجهاز بدل كده.');
+  }
+}
 function ccClearAtt(k){try{var C=(typeof ccGet==='function')?ccGet():null;if(C){var o={};for(var p in C)o[p]=C[p];o[k]='';ccSet(o)}}catch(e){}}
 function removeOrderImage(){ORDER_IMAGE='';ccClearAtt('image');try{if($('orderUpload'))$('orderUpload').value='';if($('orderCamera'))$('orderCamera').value=''}catch(e){}try{if($('orderPreview'))$('orderPreview').innerHTML=''}catch(e){}try{if($('e'))$('e').textContent=''}catch(e){}}
 let ORDER_AUDIO_URL='';
