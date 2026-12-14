@@ -10081,3 +10081,90 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
   [0,60,350,900,2500,5000].forEach(function(ms){setTimeout(boot,ms)});
 })();
 </script>
+
+<script>
+/* ===== بوت المساعدة الموجه: أيقونة عائمة شمال فوق السلة + إدارة ===== */
+(function(){
+var DEF=[{id:'search',t:'أدور على دوا',b:'اكتب اسم الدوا في البحث وهنوريك المتاح وسعره.',act:'search',on:1},{id:'quote',t:'أبعت روشتة وأعرف سعرها',b:'صوّر الروشتة وابعتها، وهنسعّرها لك قبل ما تأكد الطلب.',act:'quote',on:1},{id:'reserve',t:'صنف ناقص أحجزه',b:'اكتب اسم الصنف الناقص وهنبلغك أول ما يوصل.',act:'reserve',on:1},{id:'offers',t:'العروض والتوصيل',b:'شوف عروض النهاردة، والتوصيل متاح من سماليج لحد تلا.',act:'offers',on:1},{id:'pharmacist',t:'أكلم الصيدلي',b:'هحولك واتساب الصيدلي على طول.',act:'whatsapp',on:1}];
+var choices=DEF;
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var css=document.createElement('style');css.textContent=
+'#shBotFab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 140px);z-index:55;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:linear-gradient(145deg,#0f3d91,#146c43);box-shadow:0 8px 22px #0b2a6f66;padding:4px;cursor:pointer;min-height:0!important}'+
+'#shBotFab img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}'+
+'#shBotFab .sh-bot-dot{position:absolute;top:-2px;inset-inline-end:-2px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2px solid #fff}'+
+'#shBotPop{position:fixed;inset:0;z-index:90;background:#0b2a6f55;display:none;align-items:flex-end;justify-content:center}'+
+'#shBotPop.open{display:flex}.sh-bot-card{background:var(--card,#fff);color:var(--tx,#14213d);width:min(520px,100%);max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px}'+
+'.sh-bot-head{display:flex;align-items:center;gap:12px}.sh-bot-head img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;border:2px solid #e6ecf5}'+
+'.sh-bot-choice{display:block;width:100%;text-align:right;margin:10px 0;padding:14px;border-radius:16px;border:1px solid #e6ecf5;background:#f4f7fb;color:#14213d;font-weight:800;min-height:0!important}'+
+'.sh-bot-resp{background:#eef6ff;border-radius:14px;padding:12px;margin:10px 0;line-height:1.8}'+
+'html.dark .sh-bot-card{background:#16233c;color:#eef3ff}html.dark .sh-bot-choice{background:#1d2f4f;color:#eef3ff;border-color:#2c4468}';
+document.head.appendChild(css);
+var fab=document.createElement('button');fab.id='shBotFab';fab.type='button';fab.title='تحب أساعدك بإيه؟';fab.setAttribute('aria-label','مساعد صيدليات شهاب');
+fab.innerHTML='<img alt="" src="'+(typeof LOGO!=='undefined'?LOGO:'logo-transparent.png')+'"><span class="sh-bot-dot"></span>';
+var pop=document.createElement('div');pop.id='shBotPop';
+function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+function sync(){var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}fab.style.display=(logged()&&v!=='cart')?'block':'none'}
+function route(act){
+  pop.classList.remove('open');
+  try{
+    if(act==='search'&&window.searchV)window.searchV();
+    else if(act==='quote'&&window.ordV)window.ordV();
+    else if(act==='reserve'&&window.svcReserveV)window.svcReserveV();
+    else if(act==='offers'&&window.offV)window.offV();
+    else if(act==='whatsapp'&&window.whatsapp)window.whatsapp();
+  }catch(e){}
+}
+function openPop(){
+  var html='<div class="sh-bot-card"><div class="sh-bot-head"><img alt="" src="'+(typeof LOGO!=='undefined'?LOGO:'logo-transparent.png')+'"><div><h3 style="margin:0">تحب أساعدك بإيه؟</h3><small>لو بتدور على علاج اسأل شهاب</small></div></div><div id="shBotResp"></div>';
+  choices.filter(function(c){return c.on}).forEach(function(c,i){html+='<button type="button" class="sh-bot-choice" data-i="'+i+'">'+E(c.t)+'</button>'});
+  html+='<button type="button" class="g" id="shBotClose">إغلاق</button></div>';
+  pop.innerHTML=html;pop.classList.add('open');
+  pop.querySelector('#shBotClose').onclick=function(){pop.classList.remove('open')};
+  pop.onclick=function(e){if(e.target===pop)pop.classList.remove('open')};
+  var vis=choices.filter(function(c){return c.on});
+  pop.querySelectorAll('.sh-bot-choice').forEach(function(btn){btn.onclick=function(){
+    var c=vis[Number(btn.getAttribute('data-i'))];if(!c)return;
+    var r=pop.querySelector('#shBotResp');
+    r.innerHTML='<div class="sh-bot-resp">'+E(c.b||'')+(c.act&&c.act!=='text'?'<br><button type="button" id="shBotGo" style="margin-top:8px">يلا بينا</button>':'')+'</div>';
+    var go=pop.querySelector('#shBotGo');if(go)go.onclick=function(){route(c.act)};
+  }});
+}
+fab.onclick=openPop;
+function mount(){if(!document.body)return;document.body.appendChild(fab);document.body.appendChild(pop);sync();
+  try{call('botChoices').then(function(l){if(Array.isArray(l)&&l.length)choices=l}).catch(function(){})}catch(e){}
+  setInterval(sync,1200);
+}
+if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
+/* إدارة البوت */
+window.botAdminV=async function(){
+  try{V='botAdmin'}catch(e){}
+  app('<div class="list-head"><h2>🤖 مساعد شهاب</h2></div><small>اختار إيه يظهر للعميل، وعدّل الرد، أو ضيف اختيار جديد.</small><div id="botAdm">جاري التحميل…</div><button class="g" onclick="adminDashV()">⬅️ رجوع للإدارة</button>');
+  var list;
+  try{list=await call('botChoicesAdmin')}catch(e){list=choices}
+  if(!Array.isArray(list)||!list.length)list=DEF;
+  var acts=[['search','بحث عن دوا'],['quote','تسعير روشتة'],['reserve','حجز صنف ناقص'],['offers','العروض'],['whatsapp','واتساب الصيدلي'],['text','رد نصي بس']];
+  function draw(){
+    var box=document.getElementById('botAdm');if(!box)return;
+    box.innerHTML=list.map(function(c,i){
+      return '<div class="card"><label>العنوان</label><input id="bt'+i+'" value="'+E(c.t)+'"><label>الرد</label><textarea id="bb'+i+'" rows="2">'+E(c.b||'')+'</label></textarea><label>الفعل</label><select id="ba'+i+'">'+acts.map(function(a){return '<option value="'+a[0]+'"'+(c.act===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select><label class="featured-toggle"><input type="checkbox" id="bo'+i+'"'+(c.on?' checked':'')+'> ظاهر للعميل</label><div class="row"><button data-save="'+i+'">حفظ</button><button class="g" data-del="'+i+'">حذف</button></div></div>';
+    }).join('')+'<div class="card"><h3>➕ اختيار جديد</h3><label>العنوان</label><input id="btNew"><label>الرد</label><textarea id="bbNew" rows="2"></textarea><label>الفعل</label><select id="baNew">'+acts.map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>'}).join('')+'</select><button id="botAdd">إضافة</button></div>';
+    box.querySelectorAll('[data-save]').forEach(function(b){b.onclick=async function(){var i=Number(b.getAttribute('data-save'));try{list=await call('botChoiceSave',{id:list[i].id,t:document.getElementById('bt'+i).value,b:document.getElementById('bb'+i).value,act:document.getElementById('ba'+i).value,on:document.getElementById('bo'+i).checked});choices=list;draw();try{toast('اتحفظ ✔','ok')}catch(e){}}catch(x){alert(String(x))}}});
+    box.querySelectorAll('[data-del]').forEach(function(b){b.onclick=async function(){var i=Number(b.getAttribute('data-del'));if(!confirm('أحذف الاختيار ده؟'))return;try{list=await call('botChoiceDel',{id:list[i].id});choices=list;draw()}catch(x){alert(String(x))}}});
+    document.getElementById('botAdd').onclick=async function(){try{list=await call('botChoiceSave',{t:document.getElementById('btNew').value,b:document.getElementById('bbNew').value,act:document.getElementById('baNew').value,on:true});choices=list;draw()}catch(x){alert(String(x))}};
+  }
+  draw();
+};
+/* زرار في لوحة الإدارة */
+var _admObs=new MutationObserver(function(){
+  try{
+    if(typeof V==='undefined'||V!=='adminDash')return;
+    var box=document.getElementById('app');if(!box||document.getElementById('botAdmBtn'))return;
+    var b=document.createElement('button');b.id='botAdmBtn';b.className='g';b.textContent='🤖 مساعد شهاب — اختيارات وردود البوت';
+    b.onclick=function(){window.botAdminV()};
+    var back=document.getElementById('admBack');if(back)box.insertBefore(b,back);else box.appendChild(b);
+  }catch(e){}
+});
+try{_admObs.observe(document.body,{childList:true,subtree:true})}catch(e){}
+})();
+</script>
+
