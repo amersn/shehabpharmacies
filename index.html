@@ -9656,6 +9656,15 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     box.appendChild(t);
     var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
     var info=document.createElement('div');info.style.cssText='margin-top:10px;display:none';
+    function waBtn(cur){
+      var wa=document.createElement('a');
+      var txt='السلام عليكم، حوّلت مبلغ الطلب عن طريق '+window.__payLabel(cur)+'، وهبعت صورة تأكيد التحويل هنا.';
+      wa.href='https://wa.me/201101030743?text='+encodeURIComponent(txt);
+      wa.target='_blank';wa.rel='noopener noreferrer';
+      wa.textContent='ابعت صورة تأكيد التحويل واتساب';
+      wa.style.cssText='display:block;text-align:center;border-radius:12px;padding:12px;margin-top:8px;font-weight:800;text-decoration:none;background:#1e9e5a!important;color:#fff!important';
+      return wa;
+    }
     function draw(){
       var cur=window.__paySel();
       row.querySelectorAll('button').forEach(function(b){
@@ -9676,6 +9685,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         ipNote.style.cssText='display:block;margin-top:6px;color:var(--muted,#7b8495);line-height:1.6';
         ipNote.textContent='ادفع من الرابط وبعدين أكد الطلب.';
         info.appendChild(ipNote);
+        info.appendChild(waBtn(cur));
         return;
       }
       var line=document.createElement('div');
@@ -9697,6 +9707,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       note.style.cssText='display:block;margin-top:6px;color:var(--muted,#7b8495);line-height:1.6';
       note.textContent='حوّل على الرقم ده بـ'+window.__payLabel(cur)+' وبعدين أكد الطلب.';
       info.appendChild(note);
+      info.appendChild(waBtn(cur));
     }
     PAY_OPTS.forEach(function(o){
       var b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('data-pay-opt',o[0]);
