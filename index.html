@@ -344,19 +344,27 @@ async function gPairStart(b){
     var x=await call('pairStart',{});
     if(!x||!x.code)throw new Error('تعذر تجهيز رابط الدخول، جرّب تاني.');
     var url='https://amersn.github.io/shehabpharmacies/?pair='+encodeURIComponent(x.code);
+    /* افتح المتصفح فورًا من غير أي شاشة وسيطة، وبعدها شاشة الانتظار */
+    var _opened=gPairOpenExternal(url);
     V='pairwait';
-    app('<img class="lg" src="'+LOGO+'"><h2>تسجيل الدخول بجوجل</h2>'
-      +'<small>هيفتح المتصفح دلوقتي، سجّل دخولك بجوجل هناك وبعدين ارجع للتطبيق هنا — هنسجّلك تلقائيًا. الرابط صالح 5 دقائق.</small>'
+    app('<img class="lg" src="'+LOGO+'"><h2>جاري تسجيل الدخول</h2>'
+      +'<small>سجّل دخولك بجوجل في المتصفح، وبعدين ارجع للتطبيق هنا — هنسجّلك تلقائيًا. الرابط صالح 5 دقائق.</small>'
       +'<div class="err" id="e"></div>'
-      +'<button id="pairOpen">🌐 فتح المتصفح</button>'
-      +'<button class="g" id="pairCopy">📋 نسخ رابط الدخول</button>'
+      +'<div id="pairFb" style="display:none"><button id="pairOpen">🌐 فتح المتصفح</button>'
+      +'<button class="g" id="pairCopy">📋 نسخ رابط الدخول</button></div>'
       +'<small id="pairSt">⏳ مستنيين إتمام الدخول في المتصفح…</small>'
       +'<button class="g" onclick="gPairCancel()">إلغاء</button>');
     var ob=$('pairOpen');if(ob)ob.onclick=function(){gPairOpenExternal(url)};
     var cb=$('pairCopy');if(cb)cb.onclick=function(){try{navigator.clipboard.writeText(url);cb.textContent='✅ اتنسخ — الصقه في كروم'}catch(e){cb.textContent=url}};
-    var _opened=false;
-    try{if(window.ShehabAndroid&&typeof ShehabAndroid.openInBrowser==='function'){ShehabAndroid.openInBrowser(url);_opened=true}}catch(e){}
-    if(!_opened){var _st=$('pairSt');if(_st)_st.textContent='دوس «فتح المتصفح» وسجّل بجوجل هناك، وبعدين ارجع هنا — مستنيينك…'}
+    /* بديل النسخ يظهر بس لو المتصفح مفتحش: الصفحة ما اتخفتش خلال ثانيتين */
+    var _went=false;
+    var _vis=function(){if(document.visibilityState==='hidden')_went=true};
+    document.addEventListener('visibilitychange',_vis);
+    setTimeout(function(){
+      document.removeEventListener('visibilitychange',_vis);
+      if(!_went&&V==='pairwait'){var fb=$('pairFb');if(fb)fb.style.display='';
+        var _st=$('pairSt');if(_st)_st.textContent='المتصفح مفتحش تلقائيًا — دوس «فتح المتصفح» أو انسخ الرابط والصقه في كروم، وبعدين ارجع هنا…'}}
+    ,2000);
     var tries=0;
     clearInterval(SH_PAIR_TIMER);
     SH_PAIR_TIMER=setInterval(async function(){
@@ -950,7 +958,7 @@ function monthlyRender(){var box=q('mList');if(!box)return;var l=MON||[];var c=q
 async function monthlyDel(i){var it=MON[i];if(!it)return;if(MON_SERVER&&it.id){try{await call('monthlyRemove',{id:it.id})}catch(x){toast(em(x),'bad');return}}MON.splice(i,1);if(!MON_SERVER)monthlyLocalSave(MON);monthlyRender();toast('اتحذف من القائمة','ok')}
 async function monthlyAdd(){var nm=q('mName'),n=String(nm&&nm.value||'').trim(),u=q('mUnit')?q('mUnit').value:'علبة',qv=Math.floor(Number((q('mQty')&&q('mQty').value)||1)),btn=q('mAdd');if(!n){q('mErr').textContent='اكتب اسم الصنف الأول';return}if(!(qv>=1&&qv<=999)){q('mErr').textContent='راجع الكمية (من 1 لـ 999)';return}try{btn.disabled=true;var row={n:n,u:u,q:qv};if(MON_SERVER){row=await call('monthlyAdd',{name:n,unit:u,qty:qv})}MON.push({id:(row&&row.id)||'',n:(row&&row.n)||n,u:(row&&row.u)||u,q:Number((row&&row.q)||qv)});if(!MON_SERVER)monthlyLocalSave(MON);nm.value='';var qq=q('mQty');if(qq)qq.value='1';q('mErr').textContent='';monthlyRender();toast('اتضاف للقائمة ✔','ok')}catch(x){q('mErr').textContent=em(x)}finally{btn.disabled=false}}
 async function monthlyLoadItems(){try{var l=await call('monthlyList');MON_SERVER=true;return (Array.isArray(l)?l:[]).map(function(x){return{id:String(x.id||''),n:x.n,u:x.u,q:Number(x.q)||1}})}catch(e){MON_SERVER=false;return monthlyLocalLoad()}}
-function monthlyV(){V='monthly';app(`<div class='list-head'><h2>🗓️ علاجي الشهري</h2><span class='chip' id='mCount'>0</span></div><small>سجّل علاجك الشهري (الاسم + الوحدة + الكمية) وهيتحفظ على حسابك وتشوفه الصيدلية — وتقدر تطلبه في أي وقت.</small><div class='card'><label>اسم الصنف</label><input id='mName' maxlength='120' placeholder='مثال: كونكور 5 مجم'><div class='row' style='align-items:flex-end'><div><label>الوحدة</label><select id='mUnit'><option value='علبة'>علبة</option><option value='شريط'>شريط</option></select></div><div><label>الكمية</label><input id='mQty' type='number' min='1' max='999' step='1' value='1' inputmode='numeric'></div></div><button id='mAdd'>➕ إضافة للقائمة</button><div class='err' id='mErr'></div></div><div id='mList'>جاري التحميل…</div><button class='g' onclick='profileV()'>⬅️ رجوع لحسابي</button>`);q('mAdd').addEventListener('click',function(){monthlyAdd()});q('mName').addEventListener('keydown',function(ev){if(ev.key==='Enter')monthlyAdd()});navSync();(async function(){MON=await monthlyLoadItems();monthlyRender()})()}
+function monthlyV(){V='monthly';app(`<div class='list-head'><h2>🗓️ علاجي الشهري</h2><span class='chip' id='mCount'>0</span></div><small>سجّل علاجك الشهري (الاسم + الوحدة + الكمية) وهيتحفظ على حسابك وتشوفه الصيدلية — وتقدر تطلبه في أي وقت.</small><div class='card'><label class="svc-lbl">اسم الصنف</label><input id='mName' maxlength='120' placeholder='مثال: كونكور 5 مجم'><div class='row' style='align-items:flex-end'><div><label>الوحدة</label><select id='mUnit'><option value='علبة'>علبة</option><option value='شريط'>شريط</option></select></div><div><label>الكمية</label><input id='mQty' type='number' min='1' max='999' step='1' value='1' inputmode='numeric'></div></div><button id='mAdd'>➕ إضافة للقائمة</button><div class='err' id='mErr'></div></div><div id='mList'>جاري التحميل…</div><button class='g' onclick='profileV()'>⬅️ رجوع لحسابي</button>`);q('mAdd').addEventListener('click',function(){monthlyAdd()});q('mName').addEventListener('keydown',function(ev){if(ev.key==='Enter')monthlyAdd()});navSync();(async function(){MON=await monthlyLoadItems();monthlyRender()})()}
 /* ---- القوائم الشهرية للصيدلية (للموظفين) ---- */
 async function monthlyAdminOrder(c,b){if(!c)return;var item=(c.items||[]).map(function(it){return it.n+' — '+it.u+' × '+it.q}).join('\n');if(!item)return;if(!confirm('أعمل أوردر بالأصناف دي للعميل '+(c.name||c.phone)+'؟'))return;try{b.disabled=true;b.textContent='جاري الإرسال…';await call('add',{item:item,cust:c.name||c.phone,cph:c.phone});toast('اتعمل أوردر جديد ✔','ok');setTimeout(function(){try{listV()}catch(e){}},700)}catch(x){toast(em(x),'bad');b.disabled=false;b.textContent='🛒 عمل أوردر'}}
 function monthlyAdminRender(list){var box=q('mAll');if(!box)return;if(!list.length){box.innerHTML=`<div class='card'>مفيش قوائم شهرية مسجّلة لحد الآن.</div>`;return}box.innerHTML=list.map(function(c,i){return `<div class='card'><b>${esc(c.name||'عميل')}</b><div class='rating-note'>${esc(c.phone)} · ${(c.items||[]).length} صنف</div>${(c.items||[]).map(function(it){return `<div class='rating-note'>• ${esc(it.n)} — ${esc(it.u)} × ${it.q}</div>`}).join('')}<button class='g' data-i='${i}' data-act='order'>🛒 عمل أوردر</button></div>`}).join('');var bs=box.querySelectorAll('[data-act="order"]');for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){monthlyAdminOrder(list[Number(this.getAttribute('data-i'))],this)})}
@@ -7103,10 +7111,10 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     var m=document.createElement('div'); m.className='m'; m.id='shReqItem';
     m.innerHTML='<div class="sh-request-form"><b class="m-title" style="font-size:17px">🔎 اطلب الصنف ده</b>'
       +'<small>لو الصنف مش موجود أو خلص، اكتب بياناتك وهنبعتلك أول ما يتوفر — أو نكلمك ونشوف البديل.</small>'
-      +'<label>اسم الصنف</label><input id="shReqItemName" maxlength="160" value="'+E(pre)+'" placeholder="مثال: بنادول اكسترا">'
+      +'<label class="svc-lbl">اسم الصنف</label><input id="shReqItemName" maxlength="160" value="'+E(pre)+'" placeholder="مثال: بنادول اكسترا">'
       +'<label>اسمك</label><input id="shReqName" maxlength="80" placeholder="الاسم">'
       +'<label>رقم الموبايل</label><input id="shReqPhone" type="tel" maxlength="20" inputmode="tel" placeholder="مثال: 01000000000">'
-      +'<label>ملاحظات (اختياري)</label><input id="shReqNote" maxlength="200" placeholder="الكمية أو أي تفاصيل">'
+      +'<label class="svc-lbl">ملاحظات (اختياري)</label><input id="shReqNote" maxlength="200" placeholder="الكمية أو أي تفاصيل">'
       +'<div class="err" id="shReqErr"></div>'
       +'<button type="button" onclick="try{shSendRequest(this)}catch(e){}">📩 ابعت الطلب للصيدلية</button>'
       +'<div id="shReqDone"></div>'
@@ -9310,8 +9318,11 @@ scan();
 .svc-cod{background:#e9f7ee;border:1.5px solid #bfe6cc;color:#14532d;border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:700}
 html.dark .svc-cod{background:#123b25;color:#7dffb8;border-color:#1d5c3a}
 .svc-slots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.svc-slot{border:1.5px solid var(--line,#e6ecf5);background:var(--card,#fff);border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}
-.svc-slot.on{background:#0f3d91;color:#fff;border-color:#0f3d91}
+#app button.svc-slot{width:auto!important;flex:1 1 28%;border:1.5px solid var(--line,#e6ecf5);background:var(--soft,#eef2fb)!important;color:#0f3d91!important;border-radius:12px;padding:9px 6px;font-weight:800;cursor:pointer}
+.svc-lbl{display:block;margin:14px 0 6px;font-weight:800}
+.svc-chip{display:inline-block;background:#eef2fb;color:#0f3d91;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;margin-top:4px}
+html.dark .svc-chip{background:#1a2440;color:#bcd0ff}
+#app button.svc-slot.on{background:#0f3d91!important;color:#fff!important;border-color:#0f3d91}
 .svc-row{display:flex;gap:8px;margin-top:8px}
 .svc-row button{flex:1}
 .svc-banner{position:fixed;top:12px;right:12px;left:12px;z-index:99999;background:#0f3d91;color:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-weight:700;cursor:pointer}
@@ -9401,8 +9412,8 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     try{V='services'}catch(e){}
     app('<div class="list-head"><h2>🔎 حجز صنف ناقص</h2></div>'
       +'<small>اكتب اسم الصنف، وأول ما يوصل الصيدلية هنبعتلك تنبيه هنا وعلى إشعارات التطبيق.</small>'
-      +'<label>اسم الصنف</label><input id="svcResItem" maxlength="160" placeholder="مثال: اسم الدواء والتركيز">'
-      +'<label>ملاحظات (اختياري)</label><input id="svcResNote" maxlength="200" placeholder="الكمية أو أي تفاصيل">'
+      +'<label class="svc-lbl">اسم الصنف</label><input id="svcResItem" maxlength="160" placeholder="مثال: اسم الدواء والتركيز">'
+      +'<label class="svc-lbl">ملاحظات (اختياري)</label><input id="svcResNote" maxlength="200" placeholder="الكمية أو أي تفاصيل">'
       +'<div class="err" id="svcResErr"></div>'
       +'<button onclick="svcReserveSend(this)">احجز الصنف</button>'
       +'<h3>حجوزاتي</h3><div id="svcResList">جاري التحميل…</div>'
@@ -9415,7 +9426,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       var L=await call('myReserves');
       var lbl={waiting:'⏳ مستني يوصل',new:'⏳ مستني يوصل',available:'✅ وصل ومتوفر',done:'✔ تم الاستلام',cancelled:'ملغي'};
       box.innerHTML=(L||[]).map(function(x){
-        return '<div class="card"><b>'+E(x.item)+'</b><br><span class="chip">'+E(lbl[x.st]||x.st)+'</span>'
+        return '<div class="card"><b>'+E(x.item)+'</b><br><span class="svc-chip">'+E(lbl[x.st]||x.st)+'</span>'
           +(x.note?'<br><small>'+E(x.note)+'</small>':'')
           +(['waiting','new','available'].indexOf(x.st)>-1?'<div class="svc-row"><button class="g" onclick="svcReserveCancel(\''+E(x.id)+'\',this)">إلغاء الحجز</button></div>':'')
           +'</div>';
@@ -9454,7 +9465,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       var lbl={waiting:'⏳ مستني',new:'⏳ مستني',available:'✅ متوفر',done:'✔ تم',cancelled:'ملغي'};
       box.innerHTML=(L||[]).map(function(x){
         var st=x.st||'new';
-        return '<div class="card"><b>'+E(x.item)+'</b> <span class="chip">'+E(lbl[st]||st)+'</span>'
+        return '<div class="card"><b>'+E(x.item)+'</b> <span class="svc-chip">'+E(lbl[st]||st)+'</span>'
           +'<br><small>'+E(x.name)+' — <span dir="ltr">'+E(x.phone)+'</span>'+(x.note?' · '+E(x.note):'')+'</small>'
           +(['waiting','new'].indexOf(st)>-1?'<div class="svc-row"><button onclick="svcReserveSet(\''+E(x.id)+'\',\'available\',this)">✅ وصل ومتوفر</button><button class="g" onclick="svcReserveSet(\''+E(x.id)+'\',\'cancelled\',this)">إلغاء</button></div>':'')
           +(st==='available'?'<div class="svc-row"><button class="g" onclick="svcReserveSet(\''+E(x.id)+'\',\'done\',this)">✔ العميل استلم</button></div>':'')
@@ -9478,14 +9489,14 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     var slots=['10:00','12:00','14:00','16:00','18:00','20:00','22:00'];
     app('<div class="list-head"><h2>🩺 قياس ضغط وسكر</h2></div>'
       +'<small>احجز ميعاد في فرع سماليج. السعر بيتحدد في الفرع، والدفع هناك نقدًا.</small>'
-      +'<label>الخدمة</label><select id="svcBookSvc"><option>قياس ضغط</option><option>قياس سكر</option><option>قياس وزن وطول</option></select>'
-      +'<label>اليوم</label><input id="svcBookDay" type="date" min="'+iso(today)+'" max="'+iso(max)+'" value="'+iso(today)+'">'
-      +'<label>الميعاد</label><div class="svc-slots">'+slots.map(function(s){
+      +'<label class="svc-lbl">الخدمة</label><select id="svcBookSvc"><option>قياس ضغط</option><option>قياس سكر</option><option>قياس وزن وطول</option></select>'
+      +'<label class="svc-lbl">اليوم</label><input id="svcBookDay" type="date" min="'+iso(today)+'" max="'+iso(max)+'" value="'+iso(today)+'">'
+      +'<label class="svc-lbl">الميعاد</label><div class="svc-slots">'+slots.map(function(s){
           var lbl=(+s.slice(0,2)>12?(+s.slice(0,2)-12)+':00 مساءً':s+' صباحًا');
           return '<button type="button" class="svc-slot" data-slot="'+s+'" onclick="svcPickSlot(this)">'+lbl+'</button>';
         }).join('')+'</div>'
-      +'<label>رقم التليفون</label><input id="svcBookPhone" inputmode="tel" maxlength="15" placeholder="01xxxxxxxxx">'
-      +'<label>ملاحظات (اختياري)</label><input id="svcBookNote" maxlength="300" placeholder="مثال: قياس سكر صايم">'
+      +'<label class="svc-lbl">رقم التليفون</label><input id="svcBookPhone" inputmode="tel" maxlength="15" placeholder="01xxxxxxxxx">'
+      +'<label class="svc-lbl">ملاحظات (اختياري)</label><input id="svcBookNote" maxlength="300" placeholder="مثال: قياس سكر صايم">'
       +'<div class="err" id="svcBookErr"></div>'
       +'<button onclick="svcBookSend(this)">احجز الميعاد</button>'
       +'<h3>حجوزاتي</h3><div id="svcBookList">جاري التحميل…</div>'
@@ -9503,7 +9514,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       var L=await call('myBookings');
       var lbl={new:'⏳ بانتظار التأكيد',confirmed:'✅ متأكد',done:'✔ تم',cancelled:'ملغي'};
       box.innerHTML=(L||[]).map(function(x){
-        return '<div class="card"><b>'+E(x.service)+'</b> <span class="chip">'+E(lbl[x.st]||x.st)+'</span>'
+        return '<div class="card"><b>'+E(x.service)+'</b> <span class="svc-chip">'+E(lbl[x.st]||x.st)+'</span>'
           +'<br><small>'+E(x.day)+' — الساعة '+E(x.time)+(x.note?' · '+E(x.note):'')+'</small>'
           +(['new','confirmed'].indexOf(x.st)>-1?'<div class="svc-row"><button class="g" onclick="svcBookCancel(\''+E(x.id)+'\',this)">إلغاء الحجز</button></div>':'')
           +'</div>';
@@ -9539,7 +9550,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       var L=await call('bookingsAdmin');
       var lbl={new:'⏳ جديد',confirmed:'✅ متأكد',done:'✔ تم',cancelled:'ملغي'};
       box.innerHTML=(L||[]).slice().reverse().map(function(x){
-        return '<div class="card"><b>'+E(x.service)+'</b> <span class="chip">'+E(lbl[x.st]||x.st)+'</span>'
+        return '<div class="card"><b>'+E(x.service)+'</b> <span class="svc-chip">'+E(lbl[x.st]||x.st)+'</span>'
           +'<br><small>'+E(x.day)+' — '+E(x.time)+' · '+E(x.name)+' — <span dir="ltr">'+E(x.phone)+'</span>'+(x.note?' · '+E(x.note):'')+'</small>'
           +((x.chronic||x.allergy)?'<div class="svc-health">❤️ ملف صحي: '+(x.chronic?'أدوية مزمنة: '+E(x.chronic)+' ':'')+(x.allergy?'· حساسية: '+E(x.allergy):'')+'</div>':'')
           +(x.st==='new'?'<div class="svc-row"><button onclick="svcBookSet(\''+E(x.id)+'\',\'confirmed\',this)">✅ تأكيد</button><button class="g" onclick="svcBookSet(\''+E(x.id)+'\',\'cancelled\',this)">إلغاء</button></div>':'')
@@ -9559,8 +9570,8 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     try{V='services'}catch(e){}
     app('<div class="list-head"><h2>❤️ ملفي الصحي</h2></div>'
       +'<small>اكتب أدويتك المزمنة وأي حساسية عندك. الصيدلي هيشوفها مع طلبك عشان يراجع التعارضات قبل الصرف. البيانات دي سرية ومش بتظهر غير لطاقم الصيدلية.</small>'
-      +'<label>الأدوية المزمنة</label><textarea id="svcChronic" rows="3" maxlength="500" placeholder="مثال: كونكور 5 مجم — قرص صباحًا"></textarea>'
-      +'<label>حساسية من أدوية أو أكل</label><textarea id="svcAllergy" rows="2" maxlength="500" placeholder="مثال: حساسية من البنسلين"></textarea>'
+      +'<label class="svc-lbl">الأدوية المزمنة</label><textarea id="svcChronic" rows="3" maxlength="500" placeholder="مثال: كونكور 5 مجم — قرص صباحًا"></textarea>'
+      +'<label class="svc-lbl">حساسية من أدوية أو أكل</label><textarea id="svcAllergy" rows="2" maxlength="500" placeholder="مثال: حساسية من البنسلين"></textarea>'
       +'<div class="err" id="svcHealthErr"></div>'
       +'<button onclick="svcHealthSave(this)">حفظ الملف الصحي</button>'
       +'<button class="g" style="margin-top:10px" onclick="svcV()">رجوع للخدمات</button>');
