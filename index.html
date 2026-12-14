@@ -10426,3 +10426,76 @@ button.sh-sym-btn>*,.sh-close-x>*,#shHardRefresh>*{margin:0!important;line-heigh
  tag();
 })();
 </script>
+
+<style>
+/* ===== السلة: صفحة منبثقة من تحت (الشكل المعتمد) ===== */
+#app .sh-cart-back{position:fixed;inset:0;z-index:70;background:rgba(8,25,64,.55);overflow:hidden}
+#app .sh-cart-back .sh-cart-prev{position:absolute;inset:0;overflow:hidden;opacity:.55;filter:saturate(.8);pointer-events:none;padding:14px}
+#app .sh-cart-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:560px;margin:0 auto;max-height:93dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg,#f4f7fd);border-radius:26px 26px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(8,25,64,.35);animation:shCartUp .28s ease-out;box-sizing:border-box}
+@keyframes shCartUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+#app .sh-cart-grab{width:52px;height:6px;border-radius:99px;background:#c3cede;margin:6px auto 12px;touch-action:none;cursor:grab}
+#app .sh-cart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .sh-cart-head h2{margin:0;font-size:30px;color:#0f3d91}
+#app .sh-cart-count{background:#e3ecfd;color:#0f3d91;font-weight:800;border-radius:99px;padding:5px 14px;font-size:14px;white-space:nowrap}
+#app .sh-cart-sub{color:var(--muted,#7b8495);margin:4px 0 12px;font-size:14px}
+#app .sh-cart-sheet #cartLines>.card,#app .sh-cart-sheet #cartLines>div{border-radius:18px!important;padding:14px!important;margin:10px 0!important;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);box-shadow:0 2px 10px rgba(15,61,145,.06)}
+#app .sh-cart-sheet #cartEstimate{background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:18px;padding:14px;margin:12px 0;font-size:16px}
+#app .sh-cart-sheet button[onclick^="sendCartOrder"]{position:sticky;bottom:0;width:100%;background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;border-radius:16px;padding:16px;font-size:19px;font-weight:900;box-shadow:0 -6px 18px rgba(244,247,253,.9)}
+body.sh-cart-open{overflow:hidden}
+</style>
+<script>
+(function(){
+ try{
+  var baseCartV=cartV;
+  cartV=function(){
+   var prevHTML='',prevV='';
+   try{prevV=(typeof V!=='undefined')?V:'';var a0=document.getElementById('app');if(a0&&prevV!=='cart')prevHTML=a0.innerHTML}catch(e){}
+   var r=baseCartV.apply(this,arguments);
+   try{build(prevHTML,prevV)}catch(e){}
+   return r;
+  };
+  function build(prevHTML,prevV){
+   var appEl=document.getElementById('app');if(!appEl||appEl.querySelector('.sh-cart-sheet'))return;
+   var back=document.createElement('div');back.className='sh-cart-back';
+   if(prevHTML){var pv=document.createElement('div');pv.className='sh-cart-prev';pv.innerHTML=prevHTML;back.appendChild(pv)}
+   var sheet=document.createElement('div');sheet.className='sh-cart-sheet';
+   while(appEl.firstChild)sheet.appendChild(appEl.firstChild);
+   appEl.appendChild(back);appEl.appendChild(sheet);
+   document.body.classList.add('sh-cart-open');
+   /* العنوان: السلة بس + عدد الأصناف */
+   var h2=sheet.querySelector('h2');
+   var head=document.createElement('div');head.className='sh-cart-head';
+   var grab=document.createElement('div');grab.className='sh-cart-grab';grab.title='اسحب لأسفل للإغلاق';
+   var count=document.createElement('span');count.className='sh-cart-count';
+   if(h2){h2.textContent='السلة';head.appendChild(h2)}
+   head.appendChild(count);
+   var sub=document.createElement('div');sub.className='sh-cart-sub';sub.textContent='راجع طلبك قبل ما تبعته، واسحب لتحت للإغلاق';
+   sheet.insertBefore(sub,sheet.firstChild);sheet.insertBefore(head,sheet.firstChild);sheet.insertBefore(grab,sheet.firstChild);
+   function updCount(){var n=0;try{n=(CART||[]).reduce(function(s,x){return s+(Number(x.qty)||0)},0);var C=(typeof ccGet==='function')?ccGet():null;((C&&C.ddItems)||[]).forEach(function(y){n+=Math.max(1,+y.qty||1)})}catch(e){}var _t=n?(n+' صنف'):'فاضية';if(count.textContent!==_t)count.textContent=_t}
+   updCount();
+   try{new MutationObserver(updCount).observe(sheet,{childList:true,subtree:true,characterData:true})}catch(e){}
+   /* ترتيب العناصر: أول زرارين، الأصناف، الكوبون، الملخص، التوصيل/الاستلام، الملاحظات، الدفع، الإرسال أخيرًا */
+   function q(s){return sheet.querySelector(s)}
+   var firstRow=null;sheet.querySelectorAll('button').forEach(function(b){if((b.getAttribute('onclick')||'').indexOf('tplOpen')>-1)firstRow=b.parentNode});
+   var coupon=q('#couponCode');coupon=coupon?coupon.closest('.profile-field')||coupon.parentNode:null;
+   var modeBtn=q('#cmDelivery')||q('#cmPickup');var modeRow=modeBtn?modeBtn.parentNode:null;
+   var notes=q('#cartNotes');var notesLabel=q('label[for="cartNotes"]');
+   var order=[firstRow,q('#cartLines'),coupon,q('#cartEstimate'),modeRow,q('#cartAddrWrap'),notesLabel,notes,q('#cartWaBtn'),q('#cartPay'),q('#svcCod'),q('#cartError'),q('button[onclick^="sendCartOrder"]')];
+   order.forEach(function(el){if(el&&el.parentNode===sheet)sheet.appendChild(el)});
+   /* السحب لتحت للإغلاق */
+   var startY=null,dy=0;
+   function close(){document.body.classList.remove('sh-cart-open');if(prevV&&prevV!=='cart'){try{history.back();return}catch(e){}}try{homeV()}catch(e){}}
+   grab.addEventListener('pointerdown',function(e){startY=e.clientY;dy=0;try{grab.setPointerCapture(e.pointerId)}catch(_e){}});
+   grab.addEventListener('pointermove',function(e){if(startY===null)return;dy=Math.max(0,e.clientY-startY);sheet.style.transform='translateY('+dy+'px)'});
+   function endDrag(){if(startY===null)return;startY=null;if(dy>110){sheet.style.transition='transform .2s';sheet.style.transform='translateY(100%)';setTimeout(close,190)}else{sheet.style.transform=''}dy=0}
+   grab.addEventListener('pointerup',endDrag);grab.addEventListener('pointercancel',endDrag);
+   back.addEventListener('click',close);
+  }
+  /* اسم السلة في كل الزراير */
+  function rename(){document.querySelectorAll('[aria-label*="سلة العروض"],[title*="سلة العروض"]').forEach(function(el){['aria-label','title'].forEach(function(a){var v=el.getAttribute(a);if(v)el.setAttribute(a,v.replace('سلة العروض','السلة'))})});
+   if(!document.querySelector('.sh-cart-sheet'))document.body.classList.remove('sh-cart-open')}
+  try{new MutationObserver(rename).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','title']})}catch(e){}
+  rename();
+ }catch(e){}
+})();
+</script>
