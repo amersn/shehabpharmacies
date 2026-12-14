@@ -9848,8 +9848,9 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         var send=document.querySelector('#app button[onclick^="corder"]');
         if(send&&!G('svcQuoteBtn')){
           var qb=mkBtn('🧾 اطلب تسعير الأول قبل التأكيد',function(b){svcQuoteSend(b)},'g');
-          qb.id='svcQuoteBtn';qb.style.cssText='width:100%;margin-top:8px;font-weight:800';
-          send.insertAdjacentElement('beforebegin',qb);
+          qb.id='svcQuoteBtn';qb.style.cssText='width:100%;margin:8px 0;font-weight:800;background:#5b21b6!important;color:#fff!important;border-color:#5b21b6!important';
+          var modeRow=(G('b1')||G('b2')||{}).parentNode;
+          if(modeRow)modeRow.insertAdjacentElement('beforebegin',qb);else send.insertAdjacentElement('beforebegin',qb);
           var cod=document.createElement('div');cod.id='svcPayOrd';
           send.insertAdjacentElement('beforebegin',cod);payMount(cod);
         }
