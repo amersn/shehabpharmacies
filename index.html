@@ -9558,7 +9558,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       +'<div class="err" id="svcResErr"></div>'
       +'<button onclick="svcReserveSend(this)">احجز الصنف</button>'
       +'<h3>حجوزاتي</h3><div id="svcResList">جاري التحميل…</div>'
-      +'<button class="g" style="margin-top:10px" onclick="svcV()">رجوع للخدمات</button>');
+      +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
     svcResLoad();
   };
   async function svcResLoad(){
@@ -9596,7 +9596,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     try{V='requests'}catch(e){}
     app('<div class="list-head"><h2>🔎 طلبات الأصناف الناقصة</h2></div>'
       +'<small>لما الصنف يوصل علّمه «متوفر» والعميل هيتنبه فورًا.</small><div id="svcReqList">جاري التحميل…</div>'
-      +'<button class="g" style="margin-top:10px" onclick="svcV()">رجوع للخدمات</button>');
+      +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
     svcReqLoad();
   };
   async function svcReqLoad(){
@@ -9641,7 +9641,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       +'<div class="err" id="svcBookErr"></div>'
       +'<button onclick="svcBookSend(this)">احجز الميعاد</button>'
       +'<h3>حجوزاتي</h3><div id="svcBookList">جاري التحميل…</div>'
-      +'<button class="g" style="margin-top:10px" onclick="svcV()">رجوع للخدمات</button>');
+      +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
     try{call('profile').then(function(u){var p=G('svcBookPhone');if(p&&u&&u.phone)p.value=u.phone}).catch(function(){})}catch(e){}
     svcBookLoad();
   };
@@ -9682,7 +9682,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     if(!isStaffR()){T('للطاقم فقط','bad');return}
     try{V='bookings'}catch(e){}
     app('<div class="list-head"><h2>🩺 حجوزات القياس</h2></div><div id="svcBkList">جاري التحميل…</div>'
-      +'<button class="g" style="margin-top:10px" onclick="svcV()">رجوع للخدمات</button>');
+      +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
     svcBkLoad();
   };
   async function svcBkLoad(){
@@ -9715,7 +9715,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       +'<label class="svc-lbl">حساسية من أدوية أو أكل</label><textarea id="svcAllergy" rows="2" maxlength="500" placeholder="مثال: حساسية من البنسلين"></textarea>'
       +'<div class="err" id="svcHealthErr"></div>'
       +'<button onclick="svcHealthSave(this)">حفظ الملف الصحي</button>'
-      +'<button class="g" style="margin-top:10px" onclick="svcV()">رجوع للخدمات</button>');
+      +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
     call('healthGet').then(function(h){
       if(G('svcChronic'))G('svcChronic').value=(h&&h.chronic)||'';
       if(G('svcAllergy'))G('svcAllergy').value=(h&&h.allergy)||'';
@@ -9862,7 +9862,6 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
           row.style.cssText='display:flex;gap:8px;margin:10px 0';
           [['🧾 تسعير روشتة',function(){svcQuoteGo()}],
            ['🔎 حجز صنف ناقص',function(){svcReserveV()}],
-           ['❤️ ملفي الصحي',function(){svcHealthV()}]
           ].forEach(function(it){
             var b=mkBtn(it[0],it[1],'g');
             b.style.cssText='flex:1;min-width:0;padding:10px 4px;font-weight:800;font-size:13.5px;line-height:1.35';
@@ -9903,9 +9902,11 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         var box=G('profile')||G('app');
         if(box){
           var wrap=document.createElement('div');wrap.id='svcProfileBtns';
-          wrap.appendChild(mkBtn('🩺 خدمات الصيدلية',function(){svcV()}));
           wrap.appendChild(mkBtn('❤️ ملفي الصحي (أدوية مزمنة وحساسية)',function(){svcHealthV()}));
-          box.appendChild(wrap);
+          wrap.appendChild(mkBtn('🩺 قياس ضغط وسكر',function(){svcBookV()}));
+          var fav=box.querySelector('button[onclick^="favoritesV"]');
+          if(fav)fav.insertAdjacentElement('afterend',wrap);else box.appendChild(wrap);
+          var lo=G('pfLogout'); if(lo&&lo.parentNode)lo.parentNode.appendChild(lo);
         }
       }
       /* لوحة الإدارة: حجوزات + أصناف ناقصة */
