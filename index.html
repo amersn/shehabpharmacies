@@ -9857,12 +9857,12 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         if(duo){
           var row=document.createElement('div');row.id='svcHomeBtns';
           row.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0';
-          [['تسعير روشتة',function(){svcQuoteGo()}],
-           ['حجز صنف ناقص',function(){svcReserveV()}],
-           ['منبه الدوا',function(){medV()}]
+          [['تسعير\nروشتة',function(){svcQuoteGo()}],
+           ['حجز صنف\nناقص',function(){svcReserveV()}],
+           ['منبه\nالدوا',function(){medV()}]
           ].forEach(function(it){
             var b=mkBtn(it[0],it[1],'g');
-            b.style.cssText='min-width:0;height:66px;padding:8px 2px;font-weight:800;font-size:12px;line-height:1.35;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center';
+            b.style.cssText='min-width:0;height:78px;padding:8px 2px;font-weight:800;font-size:16px;line-height:1.45;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line';
             row.appendChild(b);
           });
           duo.insertAdjacentElement('afterend',row);
@@ -10216,7 +10216,7 @@ html.dark .rate-stars button.on,html.dark .stars button.on,html.dark #drStars bu
 
 <style>
 #svcHomeBtns{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:12px 0!important}
-#svcHomeBtns>button{height:72px!important;padding:8px 2px!important;border-radius:16px!important;font-size:12px!important;font-weight:800!important;line-height:1.4!important;background:#fff!important;color:#0f3d91!important;border:1px solid #dbe6f7!important;box-shadow:0 8px 20px -14px rgba(15,61,145,.45)!important}
+#svcHomeBtns>button{height:78px!important;padding:8px 2px!important;border-radius:16px!important;font-size:16px!important;font-weight:800!important;line-height:1.45!important;white-space:pre-line!important;background:#fff!important;color:#0f3d91!important;border:1px solid #dbe6f7!important;box-shadow:0 8px 20px -14px rgba(15,61,145,.45)!important}
 html.dark #svcHomeBtns>button{background:#16213a!important;color:#dbe7ff!important;border-color:#2b3a5f!important}
 #profileFilesBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 #profileFilesBtns>button{margin:0!important;min-height:58px;border-radius:16px!important;font-weight:800}
