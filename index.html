@@ -90,8 +90,10 @@ html.sh-warm #shSplash{display:none!important}
 #shSplash .sh-heart,#shSplash .sh-stage::before{animation:none!important;opacity:1!important}
 }
 /* تحصين السبلاش: لا تظهر شاشة الدخول/اللوجو الكامل تحت الطبقات، ولا تكسر قواعد img اللاحقة المحاذاة */
-#shSplash{background:radial-gradient(120% 90% at 50% 38%,#ffffff 0%,#eef4fc 55%,#e2ecf9 100%)!important;opacity:1}
-#shSplash.sh-out{opacity:0!important}
+#shSplash{background:#eef4fc!important;opacity:1!important;z-index:2147483647!important;transition:none!important;animation:none!important}
+#shSplash.sh-out{display:none!important}
+/* لوجو الشاشة اللي تحت السبلاش ما يبانش أثناء وجوده (كان بيظهر كصندوق أبيض فوق الاسم على الموبايل) */
+body:has(>#shSplash) #app .lg{visibility:hidden!important}
 /* app visible under opaque splash; never hide app */
 #shSplash .sh-stage{flex:0 0 auto!important;width:min(64vw,268px)!important;aspect-ratio:380/332!important}
 #shSplash .sh-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
@@ -107,7 +109,7 @@ html.sh-warm #shSplash{display:none!important}
   function hide(){
     if(done)return;done=true;
     d.classList.add('sh-out');
-    setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},500);
+    if(d.parentNode)d.parentNode.removeChild(d);
   }
   d.addEventListener('click',hide);
   var iv=setInterval(function(){
