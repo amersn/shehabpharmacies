@@ -6001,11 +6001,11 @@ html.dark .sh-push-hint{background:#1D4FA8}
       });
     });
   }
-  /* ===== استيراد ملف أصناف الصيدلية (Excel/CSV) → استبدال قاعدة جوجل شيت ===== */
+  /* ===== استيراد ملف أصناف الصيدلية (Excel/CSV) → دمج فقط: إضافة الجديد وتحديث الأسعار، من غير حذف ===== */
   window.ddImportV=function(){
     try{V='ddImport'}catch(e){}
     app('<h2>⬆️ رفع ملف أصناف الصيدلية</h2>'
-      +'<small>اختار ملف الأصناف المصدّر من برنامج الصيدلية (Excel أو CSV). بعد الاستيراد، البيانات هتبقى هي قاعدة البحث وقسم الأدوية بدل اللي موجود.</small>'
+      +'<small>اختار ملف الأصناف المصدّر من برنامج الصيدلية (Excel أو CSV). الاستيراد بيضيف الأصناف الجديدة ويحدّث أسعار الموجودة بس — أي صنف مش موجود في الملف هيفضل زي ما هو ومش هيتمسح.</small>'
       +'<input id="ddFile" type="file" accept=".xlsx,.xls,.csv,text/csv">' 
       +'<div id="ddImpPrev"></div>'
       +'<div class="err" id="ddImpMsg"></div>');
@@ -6078,7 +6078,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
         +'<label>عمود الاسم الإنجليزي</label><select id="ddColEn">'+opts()+'</select>'
         +'<label>عمود الاسم العربي</label><select id="ddColAr">'+opts()+'</select>'
         +'<label>عمود السعر</label><select id="ddColPr">'+opts()+'</select>'
-        +'<button type="button" class="g" style="width:auto;background:#2e9e4f;color:#fff" onclick="ddImpGo()">⬆️ ابدأ الاستيراد (يستبدل القاعدة)</button>'
+        +'<button type="button" class="g" style="width:auto;background:#2e9e4f;color:#fff" onclick="ddImpGo()">⬆️ ابدأ الاستيراد (إضافة وتحديث بس)</button>'
         +'</div>';
       [['ddColEn',g[0]],['ddColAr',g[1]],['ddColPr',g[2]]].forEach(function(p2){var el=G2(p2[0]);if(el&&p2[1]!=null)el.value=String(p2[1])});
       if(msg)msg.textContent='';
@@ -6103,12 +6103,12 @@ html.dark .sh-push-hint{background:#1D4FA8}
     }
     if(!list.length){if(msg)msg.textContent='مفيش صفوف صالحة في الملف';return}
     if(msg)msg.textContent='جاري الاستيراد… 0 من '+list.length;
-    var CH=1500,sent=0;
+    var CH=1500,sent=0,totAdded=0,totUpdated=0;
     try{
       for(var off=0;off<list.length;off+=CH){
         var batch=list.slice(off,off+CH);
-        var mode=(off===0)?'replace':'append';
-        var r2=await call('ddImport',{rows:batch,mode:mode});
+        var r2=await call('ddImport',{rows:batch,mode:'merge'});
+        if(r2){totAdded+=+r2.added||0;totUpdated+=+r2.updated||0}
         sent+=batch.length;
         if(msg)msg.textContent='جاري الاستيراد… '+sent+' من '+list.length;
       }
@@ -6122,7 +6122,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
     }catch(e){}
     try{SD_DATA=null;SD_DTF=null}catch(e){}
     try{DD_DATA=null;DD_LOAD=null}catch(e){}
-    if(msg)msg.textContent='✅ اكتمل الاستيراد: '+sent+' صنف — قاعدة البحث اتحدثت';
+    if(msg)msg.textContent='✅ اكتمل الاستيراد: اتضاف '+totAdded+' صنف جديد، واتحدّث '+totUpdated+' صنف موجود — ومفيش حاجة اتمسحت';
   };
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
