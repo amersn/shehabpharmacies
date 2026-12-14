@@ -817,6 +817,17 @@ async function notificationCenter(){V='notifications';app('<h2>🔔 الإشعا
 async function markNoticeRead(id){try{const db=await noticeDb(),tx=db.transaction('items','readwrite'),s=tx.objectStore('items'),r=s.get(id);r.onsuccess=()=>{if(r.result)s.put({...r.result,read:true})};await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});db.close();notificationCenter();refreshNotificationBadge()}catch(e){}}
 async function markAllNoticesRead(){try{const rows=await listPushNotifications(),db=await noticeDb(),tx=db.transaction('items','readwrite'),s=tx.objectStore('items');rows.forEach(x=>s.put({...x,read:true}));await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});db.close();notificationCenter();refreshNotificationBadge()}catch(e){}}
 </script>
+<style id="sh-premium-sections">
+.sec-head h2,.sec-head h3{font-size:19px;font-weight:900;color:#0f3d91}
+.sec-more{background:#fff!important;color:#0f3d91!important;border:1px solid #e6ecf5!important;border-radius:999px!important;font-weight:800;box-shadow:none!important}
+.sec-item{border-radius:20px!important;border:1px solid #e6ecf5!important;box-shadow:0 10px 24px -18px rgba(15,61,145,.35)!important;background:#fff!important;padding:10px!important}
+.sec-item img{background:#f2f6fd;border-radius:14px;object-fit:contain!important}
+.sec-item .p,.sec-item b{color:#0f3d91}
+.sec-sq{border-radius:18px!important;border:1px solid #e6ecf5!important;background:#fff!important;box-shadow:0 10px 24px -20px rgba(15,61,145,.4)!important}
+.sec-screen-head{border-radius:20px!important}
+html.dark .sec-item,html.dark .sec-sq{background:#16213a!important;border-color:#26355c!important}
+html.dark .sec-head h2,html.dark .sec-head h3{color:#bcd0ff}
+</style>
 </body></html>
 
 <script>
