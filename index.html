@@ -10648,3 +10648,102 @@ html.dark .sh-sug-price{color:#dbe7ff}
  }catch(e){}
 })();
 </script>
+
+<style id="sh-cart-items">
+/* ===== كروت أصناف السلة: موحّدة مضغوطة (الشكل المعتمد) ===== */
+#app .sh-cart-sheet #cartLines>.card{border:1.5px solid var(--line,#e6ecf5)!important;border-radius:18px!important}
+#app #cartLines>.card.sh-ci{position:relative;display:flex;gap:12px;align-items:stretch;padding:12px!important;margin:10px 0!important;background:var(--card,#fff);box-shadow:0 2px 10px rgba(15,61,145,.06);box-sizing:border-box}
+.sh-ci-thumb{flex:0 0 62px;width:62px;min-height:72px;border:1.5px solid var(--line,#e6ecf5);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px}
+html.dark .sh-ci-thumb{background:#fff}
+.sh-ci-thumb img{width:100%;height:100%;max-height:86px;object-fit:contain;display:block}
+.sh-ci-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding-inline-end:30px}
+.sh-ci-main b{font-size:16.5px;font-weight:900;color:#0f3d91;line-height:1.45;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html.dark .sh-ci-main b{color:#dbe7ff}
+.sh-ci-main small{color:var(--muted,#7b8495);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-ci-bottom{display:flex;align-items:center;gap:10px;margin-top:8px}
+.sh-ci-qty{direction:ltr;display:inline-flex;align-items:center;background:#e3ecfd;border:none!important;border-radius:999px;padding:2px 6px!important;flex:0 0 auto}
+html.dark .sh-ci-qty{background:#1c2744}
+.sh-ci-qty .row{display:flex;align-items:center;gap:0;margin:0!important}
+.sh-ci-qty button{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;border:none!important;background:transparent!important;box-shadow:none!important;color:#0f3d91!important;font-size:19px!important;font-weight:900;padding:0!important;margin:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+html.dark .sh-ci-qty button{color:#bcd0ff!important}
+.sh-ci-qty input{width:38px!important;min-width:38px!important;border:none!important;background:transparent!important;text-align:center;font-weight:900;font-size:16px;color:#0f3d91;padding:4px 0!important;margin:0!important;-moz-appearance:textfield;appearance:textfield}
+html.dark .sh-ci-qty input{color:#dbe7ff}
+.sh-ci-qty input::-webkit-outer-spin-button,.sh-ci-qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sh-ci-price{margin-inline-start:auto;color:#1e9e5a!important;font-weight:900;font-size:20px;white-space:nowrap;text-align:end;flex:0 0 auto!important}
+#app #cartLines>.card.sh-ci>button.sh-ci-del{position:absolute;top:10px;inset-inline-end:10px;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border-radius:50%!important;border:none!important;background:#fdecec!important;color:#d32f2f!important;padding:0!important;margin:0!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
+#app #cartLines>.card.sh-ci>button.sh-ci-del svg{width:17px;height:17px}
+</style>
+<script>
+(function(){
+ try{
+  function fmtPrice(t){
+   var m=String(t||'').match(/([\d,]+\.?\d*)\s*ج/);
+   if(!m)return t;
+   var n=parseFloat(m[1].replace(/,/g,''));
+   if(!isFinite(n))return t;
+   return (Math.round(n*100)%100===0?String(Math.round(n)):n.toFixed(2))+' ج';
+  }
+  function imgFor(title){
+   try{
+    var lists=[];
+    if(typeof CART!=='undefined')lists.push(CART);
+    if(typeof OF!=='undefined')lists.push(OF);
+    for(var i=0;i<lists.length;i++)for(var j=0;j<lists[i].length;j++){
+     var x=lists[i][j];
+     if(x&&x.t&&title.indexOf(x.t)===0&&x.ic)return x.ic;
+    }
+   }catch(e){}
+   return '';
+  }
+  function fix(card){
+   if(card.dataset.shCi)return;
+   var inp=card.querySelector('input[type="number"]');
+   var title=card.querySelector('b');
+   if(!inp||!title)return;
+   card.dataset.shCi='1';
+   card.classList.add('sh-ci');
+   card.removeAttribute('style');
+   /* زرار الحذف: اللي فيه أيقونة سلة */
+   var del=null;
+   card.querySelectorAll('button').forEach(function(b){if(b.querySelector('svg'))del=b});
+   /* شريط الكمية: أقرب حاوية فيها الإدخال والأزرار */
+   var qty=inp.closest('.qty-widget')||inp.parentNode;
+   /* السعر: آخر عنصر نصه فيه ج */
+   var price=null;
+   card.querySelectorAll('span,small').forEach(function(s){
+    if(s.children.length===0&&/ج/.test(s.textContent||''))price=s;
+   });
+   var sub=null;
+   card.querySelectorAll('small').forEach(function(s){if(s!==price&&!sub)sub=s});
+   /* الصورة */
+   var thumb=document.createElement('div');thumb.className='sh-ci-thumb';
+   var ic=imgFor(title.textContent.trim());
+   if(ic&&/^(data:|https?:)/.test(ic)){
+    var im=document.createElement('img');im.src=ic;im.alt='';im.loading='lazy';thumb.appendChild(im);
+   }else{
+    thumb.textContent=(ic&&ic.length<=4)?ic:'💊';
+   }
+   var main=document.createElement('div');main.className='sh-ci-main';
+   main.appendChild(title);
+   if(sub)main.appendChild(sub);
+   var bottom=document.createElement('div');bottom.className='sh-ci-bottom';
+   qty.classList.add('sh-ci-qty');qty.removeAttribute('style');
+   bottom.appendChild(qty);
+   if(price){price.classList.add('sh-ci-price');price.removeAttribute('style');price.textContent=fmtPrice(price.textContent);bottom.appendChild(price)}
+   main.appendChild(bottom);
+   /* إعادة البناء مع الحفاظ على ترتيب الأزرار في DOM: كمية ثم حذف */
+   while(card.firstChild)card.removeChild(card.firstChild);
+   card.appendChild(thumb);
+   card.appendChild(main);
+   if(del){del.classList.add('sh-ci-del');del.removeAttribute('style');del.setAttribute('aria-label','إلغاء الصنف');card.appendChild(del)}
+  }
+  function scan(){
+   var box=document.getElementById('cartLines');if(!box)return;
+   box.querySelectorAll(':scope>.card').forEach(fix);
+  }
+  var _t=null;
+  try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(scan,40)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  scan();
+ }catch(e){}
+})();
+</script>
