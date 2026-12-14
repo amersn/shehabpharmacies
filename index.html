@@ -132,7 +132,7 @@ const GS=!!(window.google&&google.script&&google.script.run);
 const call=async(a,o={})=>{const b=JSON.stringify({a,t:S.t,...o});
 if(GS)return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{r=JSON.parse(r);r.ok?(bustCaches(a),ok(r.data)):no(r.err)}).withFailureHandler(e=>no(new Error(e&&e.message?e.message:String(e||'فشل تنفيذ الطلب في Apps Script')))).api(b));
 if(typeof API=='undefined'||API.includes('PASTE'))throw 'رابط الخادم لسه ما اتحطش في ملف config.js';
-let _last,_killed=false;for(let _i=0;_i<3;_i++){var _ac=null,_to=null;_killed=false;try{const _opt={method:'POST',body:b};if(typeof AbortController!=='undefined'){_ac=new AbortController();_opt.signal=_ac.signal;_to=setTimeout(function(){_killed=true;try{_ac.abort()}catch(e){}},30000)}const r=await(await fetch(API,_opt)).json();if(!r.ok)throw r.err;bustCaches(a);return r.data}catch(_x){if(typeof _x==='string')throw _x;_last=_x;if(_killed)throw 'السيرفر أخد وقت طويل في الرد — حاول تاني';await new Promise(z=>setTimeout(z,400*(_i+1)))}finally{if(_to)clearTimeout(_to)}}throw _last};
+let _last,_killed=false;for(let _i=0;_i<3;_i++){var _ac=null,_to=null;_killed=false;try{const _opt={method:'POST',body:b};if(typeof AbortController!=='undefined'){_ac=new AbortController();_opt.signal=_ac.signal;_to=setTimeout(function(){_killed=true;try{_ac.abort()}catch(e){}},30000)}const r=await(await fetch(API,_opt)).json();if(!r.ok)throw r.err;bustCaches(a);return r.data}catch(_x){if(typeof _x==='string')throw _x;if(!/^(homeData|offers|sections|banners|mine|list|profile|inbox|couponsActive|loyaltyGet|pubBrowse|pubItem|tips|pubHours|pairStatus|pairStart|diag|dRateMine|favorites|healthGet|myReserves|myBookings|pushStatus|sectionsAdmin)$/.test(a))throw _x;_last=_x;if(_killed)throw 'السيرفر أخد وقت طويل في الرد — حاول تاني';await new Promise(z=>setTimeout(z,400*(_i+1)))}finally{if(_to)clearTimeout(_to)}}throw _last};
 /* ---- perf: client-side memory + localStorage cache + retry ---- */
 const RC={};
 function lsGet(a){try{const s=localStorage.getItem('shc_'+a);if(!s)return null;const o=JSON.parse(s);return(o&&o.v!==undefined)?o:null}catch(e){return null}}
@@ -173,7 +173,7 @@ window.__shHomeData=homeDataOnce;
 window.__shBustHome=function(){__homeP=null;__homePT=0};
 
 const fmt=(t,o)=>new Date(t).toLocaleString('ar-EG',o);
-const out=()=>{LS.clear();S={t:'',n:'',r:''};try{if(window.__shResetCatalog)window.__shResetCatalog()}catch(e){};try{if(window.__shBustHome)window.__shBustHome()}catch(e){};authV()};let OF=[],MD='',IC,DP,HI=0,ORIGIN='home';
+const out=()=>{try{['t','n','r','gid','gn','ge','gph','sh_guest','sh_order_status'].forEach(k=>localStorage.removeItem(k))}catch(e){}S={t:'',n:'',r:''};try{if(window.__shResetCatalog)window.__shResetCatalog()}catch(e){};try{if(window.__shBustHome)window.__shBustHome()}catch(e){};authV()};let OF=[],MD='',IC,DP,HI=0,ORIGIN='home';
 const ed=()=>S.r=='manager'||S.r=='pharmacist',ef=e=>fmt(e,{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});const rc=()=>{const v=$('r').value;$('ad').hidden=v!='customer';$('ed').hidden=!['customer','manager','pharmacist'].includes(v);$('cd').hidden=v!='manager'};
 const EYE_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.5 6.1A11 11 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17.8 17.8 0 0 1-3.4 4.2M6.4 7.6A17.5 17.5 0 0 0 2 12s3.6 6.5 10 6.5a10.7 10.7 0 0 0 3.7-.6"/><path d="M9.6 9.9a3.2 3.2 0 0 0 4.4 4.5"/></svg>';
@@ -220,7 +220,7 @@ function gErrMsg(e){var c=(e&&e.code)||'',m=(e&&e.message)||String(e||'');
 function gShowErr(e){var msg=gErrMsg(e);try{var el=$('e');if(el)el.textContent=msg}catch(_e){}try{if(typeof toast==='function')toast(msg,'bad')}catch(_e){}}
 async function gAfter(idToken){try{
   const x=await call('gauth',{idToken:idToken});
-  if(x&&x.need==='phone'){S={t:'',n:x.name||'',r:'customer',ge:x.email,gid:idToken};try{LS.gn=x.name||'';LS.ge=x.email;LS.gid=idToken}catch(e){}
+  if(x&&x.need==='phone'){S={t:'',n:x.name||'',r:'customer',ge:x.email,gn:x.name||'',gid:idToken};try{['t','n','r','gid','gn','ge'].forEach(k=>localStorage.removeItem(k))}catch(e){}
     gphoneV(x.email,x.name);return}
   if(x&&x.t){S={t:x.t,n:x.name,r:x.role};S.gid='';try{Object.assign(LS,S)}catch(e){};if(await gPairMaybeComplete())return;homeV();return}
   try{var elE=$('e');if(elE)elE.textContent='حصل خطأ غير متوقع'}catch(_e){}
@@ -342,16 +342,17 @@ async function gPairMaybeComplete(){
   return true;
 }
 function gPairOpenExternal(url){
+  /* فتح المتصفح الخارجي من WebView الـAPK: محاولات متتابعة، وكل محاولة
+     تتلغي لو الصفحة اختفت (يعني المتصفح فتح فعلًا) عشان ما نفتحش مرتين.
+     ملحوظة صريحة: لو الـwrapper بيبلع كل الـschemes وwindow.open،
+     مفيش حل من الصفحة — لازم openInBrowser في إعادة بناء الـAPK. */
   try{if(window.ShehabAndroid&&typeof ShehabAndroid.openInBrowser==='function'){ShehabAndroid.openInBrowser(url);return true}}catch(e){}
-  /* intent كامل: VIEW + BROWSABLE + fallback، من غير package إجباري عشان يشتغل لو كروم مش الافتراضي */
-  try{
-    var u=url.replace(/^https:\/\//,'');
-    location.href='intent://'+u+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(url)+';end';
-    return true;
-  }catch(e){}
-  try{var w=window.open(url,'_blank');if(w)return true}catch(e){}
-  try{var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return true}catch(e){}
-  return false;
+  var u=url.replace(/^https:\/\//,'');
+  /* محاولة واحدة بس: intent لكروم. المحاولات القديمة (schemes بديلة وwindow.open
+     ورابط _blank) كانت بتحمّل صفحة الربط جوه الـWebView نفسه فتضيع الجلسة/يدخل زائر.
+     لو الـwrapper بلع الـintent، أزرار النسخ/الفتح اليدوي بتظهر في شاشة الانتظار. */
+  try{location.href='intent://'+u+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end'}catch(e){}
+  return true;
 }
 function gPairGenCode(){try{var a=new Uint8Array(32);crypto.getRandomValues(a);return Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return (Date.now().toString(16)+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2)).slice(0,64)}}
 function gPairStart(b){
@@ -443,7 +444,7 @@ async function gcodeS(b){
     homeV();
   }catch(e){try{$('e').textContent=em(e)}catch(_e){}b.disabled=0}
 }
-function authV(m='in'){V='auth';const u=m=='up';if(!u&&!gIsWebView()){try{gHandleRedirect()}catch(_ge){}}app(`<img class="lg" src="${LOGO}"><div class="row"><button class="${u?'g':''}" onclick="authV('in')">دخول</button><button class="${u?'':'g'}" onclick="authV('up')">حساب جديد</button></div>${u?`<input id="r" type="hidden" value="customer"><small>التسجيل للعملاء — حسابات الصيدلية بتتعمل من الإدارة.</small><input id="n" placeholder="الاسم ثنائي">`:''}<input id="p" type="tel" placeholder="رقم التليفون">${u?`<input id="ad" placeholder="العنوان"><input id="bd" type="date" placeholder="عيد الميلاد (اختياري)"><div id="ed"><input id="eml" type="email" autocomplete="email" placeholder="البريد الإلكتروني (اختياري لتحديثات الطلب)"></div><input id="cd" type="password" hidden placeholder="كود المدير السري">`:''}${PW('w','الباسورد')}${u?PW('w2','تأكيد كلمة السر'):''}<div class="err" id="e"></div><button onclick="go('${m}')">${u?'تسجيل':'دخول'}</button>${u?'':gBtnHTML()}<button class="g" onclick="shGuestBrowse()">👀 تصفح كزائر</button>${u?'':'<button class="lk" onclick="fpV()">نسيت كلمة السر؟</button><button class="g" onclick="whatsapp()"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="vertical-align:-3px"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> تواصل عبر واتساب</button><small>هتفتح المحادثة برسالة جاهزة وتقدر تراجعها قبل الإرسال</small>'}`)}
+function authV(m='in'){V='auth';const u=m=='up';if(!u&&!gIsWebView()){try{gHandleRedirect()}catch(_ge){}}app(`<img class="lg" src="${LOGO}"><div class="row"><button class="${u?'g':''}" onclick="authV('in')">دخول</button><button class="${u?'':'g'}" onclick="authV('up')">حساب جديد</button></div>${u?`<input id="r" type="hidden" value="customer"><small>التسجيل للعملاء — حسابات الصيدلية بتتعمل من الإدارة.</small><input id="n" placeholder="الاسم ثنائي">`:''}<input id="p" type="tel" placeholder="رقم التليفون">${u?`<input id="ad" placeholder="العنوان"><input id="bd" type="date" placeholder="عيد الميلاد (اختياري)"><div id="ed"><input id="eml" type="email" autocomplete="email" placeholder="البريد الإلكتروني (اختياري لتحديثات الطلب)"></div><input id="cd" type="password" hidden placeholder="كود المدير السري">`:''}${PW('w','الباسورد')}${u?PW('w2','تأكيد كلمة السر'):''}<div class="err" id="e"></div><button onclick="go('${m}')">${u?'تسجيل':'دخول'}</button>${u?'':gBtnHTML()}${u?'':'<button class="lk" onclick="fpV()">نسيت كلمة السر؟</button><button class="g" onclick="whatsapp()"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" style="vertical-align:-3px"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> تواصل عبر واتساب</button><small>هتفتح المحادثة برسالة جاهزة وتقدر تراجعها قبل الإرسال</small>'}`)}
 async function go(m){try{if(m=='up'&&$('w').value!==$('w2').value)throw 'كلمتا السر غير متطابقتين';const d={phone:$('p').value,pass:$('w').value};
 if(m=='up'){Object.assign(d,{name:$('n').value,role:(($('r')&&$('r').value)||'customer'),code:($('cd')?$('cd').value:''),addr:$('ad').value,email:$('eml').value,confirmPass:$('w2').value,bday:(($('bd')&&$('bd').value)||'')});
 const x=await call('signup',d);if(x.status=='pending'){authV('in');$('e').textContent='تم التسجيل ✔ استنى موافقة المدير على حسابك';return}S={t:x.token,n:x.name,r:x.role};Object.assign(LS,S);homeV();return}
@@ -533,10 +534,10 @@ let ORDER_AUDIO_URL='';
 function sdStopMicStream(stream){try{(stream&&stream.getTracks?stream.getTracks():[]).forEach(t=>{try{t.stop()}catch(e){}})}catch(e){}}
 function removeOrderAudio(){ORDER_AUDIO='';ccClearAtt('audio');try{if(ORDER_AUDIO_URL)URL.revokeObjectURL(ORDER_AUDIO_URL)}catch(e){}ORDER_AUDIO_URL='';try{if($('orderAudioCapture'))$('orderAudioCapture').value=''}catch(e){}try{if($('orderAudioUpload'))$('orderAudioUpload').value=''}catch(e){}try{if($('voiceState'))$('voiceState').innerHTML=''}catch(e){}}
 function pickOrderAudio(input){const f=input&&input.files&&input.files[0];try{if(input)input.value=''}catch(e){}if(!f)return;const vs=$('voiceState');if(typeof ORDER_RECORDER!=='undefined'&&ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'){if(vs)vs.textContent='انهي التسجيل الحالي الأول، وبعدين ارفع تسجيل تاني';return}const ext=(String(f.name||'').split('.').pop()||'').toLowerCase();const mimeByExt={m4a:'audio/mp4',mp3:'audio/mpeg',ogg:'audio/ogg',oga:'audio/ogg',wav:'audio/wav',webm:'audio/webm',aac:'audio/aac',amr:'audio/amr','3gp':'audio/3gpp'};if(f.size>3*1024*1024){if(vs)vs.textContent='التسجيل أكبر من 3 ميجابايت — سجّل أقصر أو اختار ملف أصغر';return}if(f.type&&f.type.indexOf('audio/')!==0&&!mimeByExt[ext]){if(vs)vs.textContent='الملف ده مش ملف صوتي — اختار تسجيل صوتي';return}if(vs)vs.textContent='⏳ جاري تجهيز التسجيل…';const r=new FileReader();r.onload=()=>{let du=String(r.result||'');const mime=mimeByExt[ext]||f.type||'audio/mpeg';if(/^data:(application\/octet-stream)?;base64,/i.test(du))du=du.replace(/^data:[^;]*;base64,/i,'data:'+mime+';base64,');ORDER_AUDIO=du;try{if(ORDER_AUDIO_URL)URL.revokeObjectURL(ORDER_AUDIO_URL)}catch(e){}ORDER_AUDIO_URL='';try{ORDER_AUDIO_URL=URL.createObjectURL(f)}catch(e){}if(vs){vs.innerHTML='';const au=document.createElement('audio');au.controls=true;au.preload='metadata';au.style.cssText='width:100%;margin:8px 0';au.src=ORDER_AUDIO_URL||du;const ok=document.createElement('div');ok.textContent='✅ التسجيل جاهز للإرسال';const del=document.createElement('button');del.type='button';del.className='g';del.textContent='❌ شيل التسجيل';del.onclick=removeOrderAudio;vs.appendChild(au);vs.appendChild(ok);vs.appendChild(del)}};r.onerror=()=>{if(vs)vs.textContent='مقدرناش نقرأ التسجيل — جرّب ملف تاني'};r.readAsDataURL(f)}
-window.sdGetMicStream=async function(){try{if(navigator.permissions&&navigator.permissions.query){const p=await navigator.permissions.query({name:'microphone'});window.SHEHAB_MIC_PERM=p.state;const vs=document.getElementById('voiceState');if(vs&&p.state==='denied')vs.textContent='إذن الميكروفون مرفوض حاليًا — اسمح به من إعدادات التطبيق/المتصفح ثم جرب تاني.'}}catch(e){}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const e=new Error('unsupported');e.name='UnsupportedError';throw e}return navigator.mediaDevices.getUserMedia({audio:true})};
+window.sdGetMicStream=function(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const e=new Error('unsupported');e.name='UnsupportedError';return Promise.reject(e)}return navigator.mediaDevices.getUserMedia({audio:true})};
 window.sdPickRecMime=function(){try{var M=window.MediaRecorder;if(!M||!M.isTypeSupported)return '';var ls=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/aac','audio/ogg;codecs=opus'];for(var i=0;i<ls.length;i++){try{if(M.isTypeSupported(ls[i]))return ls[i]}catch(e){}}}catch(e){}return ''};
 window.sdRecErr=function(e){try{const n=String((e&&e.name)||'').replace(/[^A-Za-z]/g,'');const inApk=!!window.ShehabAndroid;const suffix=' أو ارفع تسجيل صوتي جاهز من الزرار اللي تحت.';if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return (inApk?'إذن الميكروفون مش مسموح للتطبيق. افتح إعدادات الموبايل ← التطبيقات ← صيدليات شهاب ← الأذونات ← الميكروفون واسمح به، وبعدين جرب تاني. لو الإذن مسموح أصلًا، فالمشكلة غالبًا في نسخة الـAPK نفسها ومش هتتصلح من صفحة الويب.':'إذن الميكروفون مرفوض أو لسه ما اتوافقش عليه. اسمح بالميكروفون للموقع من إعدادات المتصفح وجرب تاني.')+suffix;if(n==='NotReadableError'||n==='TrackStartError')return 'التطبيق مقدرش يفتح الميكروفون ('+n+'). ممكن يكون مشغول بمكالمة أو تسجيل تاني، وممكن يكون إذن الميكروفون داخل نسخة الـAPK مش مفعّل أصلًا. اقفل أي مكالمة/تسجيل وجرب مرة كمان؛ لو فضلت كده فده غالبًا حدّ في التطبيق نفسه.'+suffix;if(n==='AbortError')return 'فتح الميكروفون اتلغى قبل ما التسجيل يبدأ. جرب تاني.'+suffix;if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'مفيش ميكروفون متاح للصفحة على الجهاز ده.'+suffix;if(n==='OverconstrainedError')return 'إعدادات الصوت المطلوبة مش مدعومة على الجهاز، حتى بعد إعادة المحاولة بإعدادات أبسط.'+suffix;if(n==='MicTimeoutError')return 'الميكروفون ما ردش في الوقت المناسب. لو ظهر طلب إذن وافق عليه، وبعدين جرب تاني.'+suffix;if(n==='InsecureContextError'||!window.isSecureContext)return 'التسجيل المباشر محتاج اتصال آمن HTTPS.'+suffix;if(n==='UnsupportedError'||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(navigator.getUserMedia||navigator.webkitGetUserMedia))return 'المتصفح/الـWebView ده مش بيعرّض الميكروفون للصفحة أصلًا.'+suffix;if(n==='MediaRecorderUnsupportedError'||!window.MediaRecorder)return 'الجهاز ده مش بيدعم التسجيل من جوه الصفحة.'+suffix;if(n==='InvalidStateError')return 'التسجيل ما بدأش بسبب حالة الميكروفون الحالية. استنى ثواني وجرب تاني.'+suffix;return 'تعذر بدء التسجيل'+(n?' ('+n+')':'')+' — جرب تاني.'+suffix}catch(_e){return 'تعذر بدء التسجيل — جرب تاني، أو ارفع تسجيل صوتي جاهز.'}};
-async function toggleOrderRecording(b){try{if(ORDER_RECORDER&&ORDER_RECORDER.state==='recording'){ORDER_RECORDER.stop();b.textContent='🎙️ سجل بصوتك';return}const stream=await navigator.mediaDevices.getUserMedia({audio:true});ORDER_AUDIO_CHUNKS=[];var _mt=(window.sdPickRecMime?window.sdPickRecMime():'');ORDER_RECORDER=_mt?new MediaRecorder(stream,{mimeType:_mt}):new MediaRecorder(stream);ORDER_RECORDER.ondataavailable=e=>{if(e.data.size)ORDER_AUDIO_CHUNKS.push(e.data)};ORDER_RECORDER.onstop=()=>{const blob=new Blob(ORDER_AUDIO_CHUNKS,{type:ORDER_RECORDER.mimeType||'audio/webm'});stream.getTracks().forEach(t=>t.stop());if(blob.size>3*1024*1024){$('voiceState').textContent='التسجيل أكبر من 3 ميجابايت';return}const r=new FileReader();r.onload=()=>{ORDER_AUDIO=r.result;$('voiceState').textContent='✅ التسجيل جاهز للإرسال'};r.readAsDataURL(blob)};ORDER_RECORDER.start();b.textContent='⏹️ إيقاف التسجيل'}catch(e){$('voiceState').textContent=(window.sdRecErr?window.sdRecErr(e):'تعذر بدء التسجيل')}}
+async function _deadCoreToggleOrderRecording(b){try{if(ORDER_RECORDER&&ORDER_RECORDER.state==='recording'){ORDER_RECORDER.stop();b.textContent='🎙️ سجل بصوتك';return}const stream=await navigator.mediaDevices.getUserMedia({audio:true});ORDER_AUDIO_CHUNKS=[];var _mt=(window.sdPickRecMime?window.sdPickRecMime():'');ORDER_RECORDER=_mt?new MediaRecorder(stream,{mimeType:_mt}):new MediaRecorder(stream);ORDER_RECORDER.ondataavailable=e=>{if(e.data.size)ORDER_AUDIO_CHUNKS.push(e.data)};ORDER_RECORDER.onstop=()=>{const blob=new Blob(ORDER_AUDIO_CHUNKS,{type:ORDER_RECORDER.mimeType||'audio/webm'});stream.getTracks().forEach(t=>t.stop());if(blob.size>3*1024*1024){$('voiceState').textContent='التسجيل أكبر من 3 ميجابايت';return}const r=new FileReader();r.onload=()=>{ORDER_AUDIO=r.result;$('voiceState').textContent='✅ التسجيل جاهز للإرسال'};r.readAsDataURL(blob)};ORDER_RECORDER.start();b.textContent='⏹️ إيقاف التسجيل'}catch(e){$('voiceState').textContent=(window.sdRecErr?window.sdRecErr(e):'تعذر بدء التسجيل')}}
 const mode=x=>{MD=x;$('b1').className=x=='delivery'?'':'g';$('b2').className=x=='pickup'?'':'g';const w=$('orderAddrWrap');if(w)w.style.display=x=='delivery'?'':'none'};
 async function corder(b){try{const item=$('it').value.trim(),notes=$('orderNotes').value.trim();if(!item&&!ORDER_IMAGE&&!ORDER_AUDIO)throw 'اكتب الأصناف أو أرفق صورة أو تسجيلًا';if(!MD)throw 'اختار توصيل أو استلام من الصيدلية';b.disabled=1;b.textContent='جاري الإرسال…';ccSet({item,image:ORDER_IMAGE,audio:ORDER_AUDIO,notes,mode:MD,addr:($('orderAddr')?$('orderAddr').value.trim():'')});NAV_REPLACE=true;cartV();try{cartToast('اتضاف طلبك للسلة ✔','تقدر تضيف عروض وأصناف تانية معاه وتحسب كل حاجة في أوردر واحد')}catch(_t){}}catch(x){$('e').textContent=em(x);b.disabled=0;b.textContent='إرسال الطلب'}}
 function ccSyncOrdV(){var C=null;try{C=ccGet()}catch(e){}if(!C)return;var _i=$('it');if(_i)_i.value=String(C.item||'');var _n=$('orderNotes');if(_n)_n.value=String(C.notes||'');ORDER_IMAGE=C.image||'';ORDER_AUDIO=C.audio||'';if(C.image){var pv=$('orderPreview');if(pv)pv.innerHTML='<div class="order-shot"><img src="'+C.image+'" alt="صورة الروشتة"><button type="button" class="g" onclick="removeOrderImage()">❌ شيل الصورة</button></div>'}if(C.audio){var vs=$('voiceState');if(vs)vs.innerHTML='<small>🎙️ التسجيل محفوظ في السلة — سجّل تاني لو عايز تستبدله</small><button type="button" class="g" onclick="removeOrderAudio()">❌ شيل التسجيل</button>'}}
@@ -732,7 +733,6 @@ let SHEHAB_REC_STREAM=null,SHEHAB_REC_TIMER=null,SHEHAB_REC_SECONDS=0;
 window.toggleOrderRecording=async function(b){if(window.SHEHAB_REC_STARTING)return;try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'){ORDER_RECORDER.stop();b.textContent='🎙️ سجل بصوتك';return}if(!window.isSecureContext){const e=new Error('insecure');e.name='InsecureContextError';throw e}if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(navigator.getUserMedia||navigator.webkitGetUserMedia)){const e=new Error('unsupported');e.name='UnsupportedError';throw e}if(!window.MediaRecorder){const e=new Error('unsupported');e.name='MediaRecorderUnsupportedError';throw e}sdStopMicStream(SHEHAB_REC_STREAM);SHEHAB_REC_STREAM=null;window.SHEHAB_REC_STARTING=true;b.disabled=true;b.textContent='⏳ جاري فتح الميكروفون…';try{SHEHAB_REC_STREAM=await window.sdGetMicStream();if(b&&b.isConnected===false){sdStopMicStream(SHEHAB_REC_STREAM);SHEHAB_REC_STREAM=null;const e=new Error('aborted');e.name='AbortError';throw e}}finally{window.SHEHAB_REC_STARTING=false;b.disabled=false}ORDER_AUDIO_CHUNKS=[];SHEHAB_REC_SECONDS=0;var _mt2=(window.sdPickRecMime?window.sdPickRecMime():'');try{ORDER_RECORDER=_mt2?new MediaRecorder(SHEHAB_REC_STREAM,{mimeType:_mt2}):new MediaRecorder(SHEHAB_REC_STREAM)}catch(_ce){ORDER_RECORDER=new MediaRecorder(SHEHAB_REC_STREAM)}ORDER_RECORDER.ondataavailable=e=>{if(e.data.size)ORDER_AUDIO_CHUNKS.push(e.data)};ORDER_RECORDER.onerror=()=>{try{SHEHAB_REC_STREAM?.getTracks().forEach(t=>t.stop())}catch(_e){}SHEHAB_REC_STREAM=null;clearInterval(SHEHAB_REC_TIMER);SHEHAB_REC_TIMER=null;b.textContent='🎙️ سجل بصوتك';const vs=$('voiceState');if(vs)vs.textContent='حصلت مشكلة أثناء التسجيل — جرب تاني، أو ارفع تسجيل صوتي جاهز.'};ORDER_RECORDER.onstop=()=>{clearInterval(SHEHAB_REC_TIMER);SHEHAB_REC_TIMER=null;try{SHEHAB_REC_STREAM?.getTracks().forEach(t=>t.stop())}catch(_e){}SHEHAB_REC_STREAM=null;const blob=new Blob(ORDER_AUDIO_CHUNKS,{type:ORDER_RECORDER.mimeType||'audio/webm'});if(!blob.size){ORDER_AUDIO='';const vs=$('voiceState');if(vs)vs.textContent='التسجيل طلع فاضي — جرب تاني، أو ارفع تسجيل صوتي جاهز';return}if(blob.size>3*1024*1024){ORDER_AUDIO='';const vs=$('voiceState');if(vs)vs.textContent='التسجيل أكبر من 3 ميجابايت — سجّل أقصر من كده';return}const r=new FileReader();r.onload=()=>{ORDER_AUDIO=r.result;const vs=$('voiceState');if(vs)vs.innerHTML='<audio controls preload="metadata" style="width:100%;margin:8px 0" src="'+URL.createObjectURL(blob)+'"></audio><div>✅ التسجيل جاهز للإرسال</div><button type="button" class="g" onclick="removeOrderAudio()">❌ شيل التسجيل</button>'};r.readAsDataURL(blob)};ORDER_RECORDER.start();const vs0=$('voiceState');if(vs0)vs0.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);padding:8px;border-radius:10px"><span id="voiceRecStatus">🔴 جاري التسجيل</span><strong id="voiceRecTime" dir="ltr">00:00</strong><button type="button" class="g" style="width:auto;margin:0" onclick="togglePauseOrderRecording(this)">⏸ إيقاف مؤقت</button></div>';SHEHAB_REC_TIMER=setInterval(()=>{if(ORDER_RECORDER?.state==='recording'){SHEHAB_REC_SECONDS++;const t=$('voiceRecTime');if(t)t.textContent=String(Math.floor(SHEHAB_REC_SECONDS/60)).padStart(2,'0')+':'+String(SHEHAB_REC_SECONDS%60).padStart(2,'0')}},1000);b.textContent='⏹️ إنهاء التسجيل'}catch(e){window.SHEHAB_REC_STARTING=false;try{b.disabled=false;b.textContent='🎙️ سجل بصوتك'}catch(_e){}try{SHEHAB_REC_STREAM?.getTracks().forEach(t=>t.stop())}catch(_e){}SHEHAB_REC_STREAM=null;const vs=$('voiceState');if(vs)vs.textContent=(window.sdRecErr?window.sdRecErr(e):'تعذر بدء التسجيل')}};
 function sdReleaseMicOnLeave(){try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'){ORDER_RECORDER.stop();return}}catch(e){}sdStopMicStream(SHEHAB_REC_STREAM);SHEHAB_REC_STREAM=null;clearInterval(SHEHAB_REC_TIMER);SHEHAB_REC_TIMER=null}
 window.addEventListener('pagehide',sdReleaseMicOnLeave);
-document.addEventListener('visibilitychange',function(){if(document.hidden)sdReleaseMicOnLeave()});
 try{new MutationObserver(function(){try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'&&!document.getElementById('voiceState'))sdReleaseMicOnLeave()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.togglePauseOrderRecording=function(b){if(!ORDER_RECORDER)return;if(ORDER_RECORDER.state==='recording'){ORDER_RECORDER.pause();b.textContent='▶️ استكمال التسجيل';const s=$('voiceRecStatus');if(s)s.textContent='⏸ التسجيل متوقف مؤقتًا'}else if(ORDER_RECORDER.state==='paused'){ORDER_RECORDER.resume();b.textContent='⏸ إيقاف مؤقت';const s=$('voiceRecStatus');if(s)s.textContent='🔴 جاري التسجيل'}};
 // Manager-only recipient settings for order and status notifications.
@@ -9646,12 +9646,20 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     try{
       var v=(typeof V!=='undefined')?V:'';
       /* الرئيسية: زرار الخدمات */
-      if(v==='home'&&logged()&&!G('svcHomeBtn')){
+      if(v==='home'&&logged()&&!G('svcHomeBtns')){
         var duo=document.querySelector('.home-duo');
         if(duo){
-          var hb=mkBtn('🩺 خدمات الصيدلية: تسعير روشتة · قياس ضغط وسكر · حجز صنف',function(){svcV()},'g');
-          hb.id='svcHomeBtn';hb.style.cssText='width:100%;margin:10px 0;font-weight:800';
-          duo.insertAdjacentElement('afterend',hb);
+          var row=document.createElement('div');row.id='svcHomeBtns';
+          row.style.cssText='display:flex;gap:8px;margin:10px 0';
+          [['🧾 تسعير روشتة',function(){svcQuoteGo()}],
+           ['🔎 حجز صنف ناقص',function(){svcReserveV()}],
+           ['❤️ ملفي الصحي',function(){svcHealthV()}]
+          ].forEach(function(it){
+            var b=mkBtn(it[0],it[1],'g');
+            b.style.cssText='flex:1;min-width:0;padding:10px 4px;font-weight:800;font-size:13.5px;line-height:1.35';
+            row.appendChild(b);
+          });
+          duo.insertAdjacentElement('afterend',row);
         }
       }
       /* شاشة الطلب: تسعير قبل التأكيد + دفع عند الاستلام */
@@ -9798,5 +9806,57 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
   setInterval(svcPoll,45000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')svcPoll()});
   setTimeout(svcPoll,4000);
+})();
+</script>
+
+<script>
+/* ===== إلغاء وضع الزائر نهائيًا: الدخول إجباري (تليفون/جوجل/حساب جديد) =====
+   طبقة أخيرة فوق كل الطبقات القديمة: بتمسح جلسة الزائر المحفوظة،
+   وبتحوّل أي طريق زائر قديم لشاشة الدخول، والرئيسية بعد الدخول بس.
+   المسجّلين (عميل/طاقم/مدير) ما بيتأثروش لأن الشرط على وجود توكن. */
+(function(){
+  'use strict';
+  function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+  /* مسح جلسة/بيانات الزائر القديمة */
+  try{
+    localStorage.removeItem('sh_guest');
+    localStorage.removeItem('shehab_guest_browse');
+    localStorage.removeItem('shehab_cart_guest');
+    localStorage.removeItem('shehab_custom_guest');
+    if(!logged())localStorage.removeItem('shehab_ui_state_v1');
+  }catch(e){}
+  function toAuth(){try{localStorage.removeItem('sh_guest')}catch(e){}
+    try{if(typeof authV==='function')authV()}catch(e){}}
+  /* طرق الزائر القديمة كلها بقت شاشة دخول (أو رئيسية لو مسجّل) */
+  ['shGuestBrowse','shGuestHomeV','shGuestSectionV','shGuestSearchV','__shGuestView','__shGuestOrder'].forEach(function(n){
+    window[n]=function(){if(logged()){try{homeV()}catch(e){}}else toAuth()};
+  });
+  /* بوابة: أي شاشة داخلية من غير توكن ترجع للدخول */
+  ['homeV','searchV','ordV','cartV','offV','offerV','mineV','listV','profileV','favoritesV','monthlyV','medV','ddV'].forEach(function(n){
+    var fn=window[n];
+    if(typeof fn!=='function'||fn.__shAuthGate)return;
+    var gated=function(){if(!logged()){toAuth();return}return fn.apply(this,arguments)};
+    gated.__shAuthGate=1;window[n]=gated;
+  });
+  var nav0=window.navGo;
+  window.navGo=function(t){if(!logged()){toAuth();return}if(typeof nav0==='function')return nav0.apply(this,arguments)};
+  /* إخفاء شريط التنقل وسلة الزائر على شاشات الدخول */
+  function chrome(){
+    var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+    var authScreen=!logged()||v==='auth'||v==='fp'||v==='rs'||v==='gphone'||v==='gcode'||v==='pairwait'||v==='pairdone';
+    try{var n=document.getElementById('nav');if(n)n.hidden=authScreen}catch(e){}
+    try{var w=document.getElementById('cartFabWrap');if(w&&!logged())w.hidden=true}catch(e){}
+  }
+  var _ct=null;try{new MutationObserver(function(){clearTimeout(_ct);_ct=setTimeout(chrome,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  /* الإقلاع: من غير توكن = شاشة دخول، مهما كانت الشاشة المستعادة/الرابط العميق */
+  function boot(){
+    chrome();
+    if(logged())return;
+    var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+    if(v==='auth'||v==='fp'||v==='rs'||v==='gphone'||v==='gcode'||v==='pairwait'||v==='pairdone')return;
+    toAuth();
+  }
+  boot();
+  [0,60,350,900,2500,5000].forEach(function(ms){setTimeout(boot,ms)});
 })();
 </script>
