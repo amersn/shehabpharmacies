@@ -810,7 +810,7 @@ const homeBeforeCoupon=homeV;homeV=function(m){homeBeforeCoupon(m);clearInterval
 /* إعادة فحص بعد الانتظار: الرئيسية ممكن تكون اترسمت تاني أثناء فحص الطلبات */
 let _nodes=document.querySelectorAll('#homeCoupon');let e=_nodes[0]||null;for(let _i=1;_i<_nodes.length;_i++)_nodes[_i].remove();
 if(!list.length){if(e)e.remove();return}
-if(!e){const _of=$('of');if(!_of)return;e=document.createElement('div');e.id='homeCoupon';e.className='card coupon-banner';_of.before(e)}
+if(!e){e=document.createElement('div');e.id='homeCoupon';e.className='card coupon-banner';const _gr=document.querySelector('.greet-row');if(_gr)_gr.after(e);else{const _of=$('of');if(!_of)return;_of.before(e)}}else{const _gr2=document.querySelector('.greet-row');if(_gr2&&e.previousElementSibling!==_gr2)_gr2.after(e)}
 const chips=list.map(x=>{const d=x.end?Math.max(0,x.end-Date.now()):0;const t=d?' ⏳ '+String(Math.floor(d/3600000)).padStart(2,'0')+':'+String(Math.floor(d%3600000/60000)).padStart(2,'0')+':'+String(Math.floor(d%60000/1000)).padStart(2,'0'):'';const f=(x.first||x.once)?'<small style="display:block;font-size:11px;font-weight:600;color:#ffd166">🎬 على أول أوردر ليك</small>':'';return '<span class="hp-coupon-chip" data-code="'+esc(x.code)+'">🎟️ '+esc(x.percent)+'% خصم بكود <b>'+esc(x.code)+'</b>'+f+t+'</span>'});
 e.innerHTML='<div class="hp-coupon-track">'+chips.join('')+'</div>';
 const tr=e.querySelector('.hp-coupon-track');if(tr){const w=tr.scrollWidth;if(list.length>1&&w&&w>e.clientWidth-16){tr.innerHTML+=tr.innerHTML;tr.style.animationDuration=Math.max(8,Math.round(w/28))+'s';tr.classList.add('go')}else{tr.style.justifyContent='center';tr.style.animation='none';tr.classList.remove('go')}}}).catch(()=>{try{document.querySelectorAll('#homeCoupon').forEach(function(n){n.remove()})}catch(_e){}})};
@@ -4553,8 +4553,6 @@ html.dark .sh-hours-card .set-lbl small{color:#9aa7c0}
     var html='<h2>⚙️ إعدادات البرنامج</h2>'
       +'<div class="card set-row"><div class="set-lbl"><b>📳 اهتزاز أثناء الضغط</b><small>اهتزاز خفيف عند لمس الأزرار</small></div><label class="switch"><input type="checkbox" id="setVib"'+(vOn?' checked':'')+'><span class="slider"></span></label></div>'
       +'<div class="card set-row"><div class="set-lbl"><b>🌙 الوضع الليلي</b><small>مظهر داكن مريح للعين</small></div><label class="switch"><input type="checkbox" id="setDark"'+(darkOn?' checked':'')+'><span class="slider"></span></label></div>'
-      +(staff?'<div class="card set-row"><div class="set-lbl"><b>🛵 زرار التوصيل للعملاء</b><small>لو مفعّل، العميل يقدر يختار «توصيل» وهو بيعمل أوردر. لو مقفول، يبان «استلام من الصيدلية» بس.</small></div><label class="switch"><input type="checkbox" id="setDelivery"'+(deliveryOn?' checked':'')+'><span class="slider"></span></label></div>':'')
-      +(S.r==='manager'?'<div class="card sh-hours-card"><div class="set-lbl"><b>🕗 مواعيد الصيدلية</b><small>بتظهر للعملاء في الرئيسية «الصيدلية مفتوحة/مغلقة». الإغلاق بعد منتصف الليل عادي (مثال: فتح 08:00 وإغلاق 01:00 أو 03:00 صيفًا).</small></div><div class="sh-hours-fields"><label for="setOpenT">وقت الفتح<input type="time" id="setOpenT" dir="ltr"></label><label for="setCloseT">وقت الإغلاق<input type="time" id="setCloseT" dir="ltr"></label></div><button class="g sh-hours-save" type="button" id="setHoursSave">💾 حفظ المواعيد</button><div class="err" id="setHoursErr"></div></div>':'')
       +'<button class="g" type="button" id="settingsNotifBtn">🔔 إعدادات الإشعارات</button>'
       +(staff?'<button class="g" type="button" id="settingsImgBtn">🖼️ إعداد صور الأصناف من جوجل</button>':'')
       +'<button class="g" type="button" id="settingsBack">⬅️ رجوع لحسابي</button>';
@@ -5041,6 +5039,7 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
       +it('📣','إرسال إشعار للعملاء','إشعار بعرض لكل عملاء التطبيق','broadcastV')
       +'<h3 class="adm-h">⚙️ النظام</h3>'
       +'<div class="card set-row"><div class="set-lbl"><b>🛵 زرار التوصيل للعملاء</b><small>لو مقفول: العميل يشوف «استلام من الصيدلية» بس.</small></div><label class="switch"><input type="checkbox" id="admDelivery"'+(don?' checked':'')+'><span class="slider"></span></label></div>'
+      +'<div class="card sh-hours-card"><div class="set-lbl"><b>🕗 مواعيد الصيدلية</b><small>بتظهر للعملاء في الرئيسية «الصيدلية مفتوحة/مغلقة». الإغلاق بعد منتصف الليل عادي.</small></div><div class="sh-hours-fields"><label for="admOpenT">وقت الفتح<input type="time" id="admOpenT" dir="ltr"></label><label for="admCloseT">وقت الإغلاق<input type="time" id="admCloseT" dir="ltr"></label></div><button class="g sh-hours-save" type="button" id="admHoursSave">💾 حفظ المواعيد</button><div class="err" id="admHoursErr"></div></div>'
       +it('🗄️','النسخ الاحتياطي','نسخة على Google Drive + سجل العمليات','backupV')
       +it('🔔','إعدادات الإشعارات','مستلمو الإشعارات والبريد','notifSettingsV')
       +it('🖼️','صور الأصناف من جوجل','مفتاح SerpApi لصور الأصناف','imgCfg')
@@ -5093,6 +5092,9 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
         });
       }catch(e){}
     });
+    var _ao=G('admOpenT'),_ac=G('admCloseT'),_ah=G('admHoursSave');
+    if(_ao&&_ac){try{var _hh=(window.__shHours&&window.__shHours())||{open:'08:00',close:'01:00'};_ao.value=_hh.open;_ac.value=_hh.close}catch(e){}}
+    if(_ah)_ah.addEventListener('click',function(){var o=_ao.value,c=_ac.value,er=G('admHoursErr');if(!o||!c){if(er)er.textContent='اختار وقت الفتح والإغلاق';return}_ah.disabled=true;call('setHours',{open:o,close:c}).then(function(r){try{if(window.__shHoursSet)window.__shHoursSet(r&&r.hours?r.hours:{open:o,close:c})}catch(e){}if(er)er.textContent='';TO('تم حفظ مواعيد الصيدلية ✔','ok')}).catch(function(x){if(er)er.textContent=EM(x)}).finally(function(){_ah.disabled=false})});
     var bk=G('admBack');
     if(bk)bk.addEventListener('click',function(){try{homeV()}catch(e){}});
     try{if(typeof navSync==='function')navSync()}catch(e){}
