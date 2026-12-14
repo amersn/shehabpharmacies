@@ -10246,6 +10246,11 @@ var _busy=false;function scan(){if(_busy)return;_busy=true;try{
   }
   var wrap2=G('profileFilesBtns'),pt=G('ptCard');
   if(wrap2&&pt&&pt.parentNode!==wrap2)wrap2.insertBefore(pt,wrap2.firstChild);
+  /* الأصناف المفضلة جنب ملفي الصحي، بنفس حجم الزرارين اللي فوقهم */
+  if(wrap2){
+    var fav=p.querySelector('button[onclick*="favoritesV"]');
+    if(fav&&fav.parentNode!==wrap2){var hl=G('pfHealth');if(hl)wrap2.insertBefore(fav,hl);else wrap2.appendChild(fav)}
+  }
   ['القوائم الشهرية','علاجي الشهري','ملفي الصحي','سجل قياساتي'].forEach(function(t){
     var a=p.querySelectorAll('button');
     for(var i=0;i<a.length;i++){if(String(a[i].textContent||'').indexOf(t)>-1&&!(wrap2&&wrap2.contains(a[i])))a[i].remove()}
