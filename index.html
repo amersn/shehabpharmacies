@@ -2448,13 +2448,25 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     }
     return s;
   }
+  function allSectionsV(list){
+    V='allsec'; run('<h2>🗂️ كل الأقسام</h2><div id="allSecGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0"></div><button class="g" type="button" onclick="homeV()">⬅️ رجوع للرئيسية</button>');
+    var g=G('allSecGrid'); if(!g)return;
+    (list||SEC_CACHE||[]).filter(function(x){return x&&x.items&&x.items.length}).forEach(function(sec){
+      var c=document.createElement('button');c.type='button';c.className='g';
+      c.style.cssText='display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:18px;font-weight:800';
+      c.innerHTML=(sec.img?('<img loading="lazy" src="'+E(sec.img)+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:14px">'):'<span style="font-size:34px">🗂️</span>')+'<span>'+E(sec.name||'')+'</span>';
+      c.addEventListener('click',function(){secScreenV(sec.id)});
+      g.appendChild(c);
+    });
+  }
   function renderHomeSections(box,list){
     box.innerHTML='';
     try{
       var hd=document.createElement('div');hd.className='sh-sec-hdr row';
       var can=(typeof isStaff==='function')&&isStaff();
-      hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ جميع الأقسام</h2>'+(can?'<button type="button" class="g sh-add-sec" title="إضافة قسم جديد">＋ إضافة قسم</button>':'');
+      hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ كل الأقسام</h2>'+(can?'<button type="button" class="g sh-add-sec" title="إضافة قسم جديد">＋ إضافة قسم</button>':'');
       box.appendChild(hd);
+      var _t=hd.querySelector('.sh-sec-title');if(_t){_t.style.cursor='pointer';_t.addEventListener('click',function(){allSectionsV(list)})}
       if(can){var ab=hd.querySelector('.sh-add-sec');if(ab)ab.addEventListener('click',function(){try{window.secAdminV()}catch(e){}})}
     }catch(e){}
     var _secs=(list||[]).filter(function(sec){return sec&&sec.items&&sec.items.length});
@@ -2463,6 +2475,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       var wrap=document.createElement('div');wrap.className='sec-wrap';
       var head=document.createElement('div');head.className='sec-head';
       head.innerHTML='<h2>'+(sec.img?('<img class="sec-ico" loading="lazy" decoding="async" src="'+E(sec.img)+'" alt="'+E(sec.name||'')+'">'):'🗂️')+' '+E(sec.name||'')+'</h2>';
+      (function(sid){var _h=head.querySelector('h2');if(_h){_h.style.cursor='pointer';_h.addEventListener('click',function(){secScreenV(sid)})}})(sec.id);
       var more=document.createElement('button');more.type='button';more.className='g sec-more';more.textContent='الكل';
       (function(sid){more.addEventListener('click',function(){secScreenV(sid)})})(sec.id);
       head.appendChild(more);
