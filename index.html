@@ -10341,3 +10341,59 @@ try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(add,80)}).obser
 add(); setInterval(add,1500);
 })();
 </script>
+
+<style>
+/* الشيتات المنبثقة: من غير زرار X، القفل بالسحب لتحت بس */
+.m .sh-close-x,#shBotPop .sh-bot-x,#shBotPop .sh-close-x{display:none!important}
+.m>div>.swipe-handle,.sh-bot-card>.swipe-handle{width:46px;height:5px;border-radius:3px;background:#c9d2e6;margin:2px auto 12px;flex:0 0 auto;touch-action:none;cursor:grab}
+html.dark .m>div>.swipe-handle,html.dark .sh-bot-card>.swipe-handle{background:#3a4a6b}
+.sh-bot-card{transition:transform .18s ease}
+.sh-bot-card.dragging{transition:none}
+</style>
+<script>
+/* الشيتات اللي بتتسحب لتحت: شيل X وخلي القفل بالسحب بس، والمقبض يفضل */
+(function(){
+function dragClose(container,panel,closeFn){
+  if(!container||!panel||panel.__shDragOnly)return; panel.__shDragOnly=1;
+  var sy=0,dy=0,on=false;
+  function start(y){sy=y;dy=0;on=(panel.scrollTop||0)<=0;panel.classList.add('dragging');try{if(window.shPullLock)window.shPullLock(true)}catch(e){}}
+  function move(y,ev){if(!on)return;dy=Math.max(0,y-sy);if(dy>0){panel.style.transform='translateY('+dy+'px)';if(ev&&ev.cancelable)ev.preventDefault()}}
+  function end(){if(!on)return;on=false;panel.classList.remove('dragging');try{if(window.shPullLock)window.shPullLock(false)}catch(e){}
+    if(dy>90){panel.style.transform='translateY(110%)';setTimeout(closeFn,170)}else{panel.style.transform=''}dy=0}
+  container.addEventListener('touchstart',function(e){if(e.touches.length===1)start(e.touches[0].clientY)},{passive:true});
+  container.addEventListener('touchmove',function(e){if(e.touches.length===1)move(e.touches[0].clientY,e)},{passive:false});
+  container.addEventListener('touchend',end);container.addEventListener('touchcancel',end);
+  var h=panel.querySelector('.swipe-handle,.sheet-grab');
+  if(h){h.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;start(e.clientY);try{h.setPointerCapture(e.pointerId)}catch(_e){}});
+    h.addEventListener('pointermove',function(e){if(e.pointerType!=='touch')move(e.clientY,e)});
+    h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);}
+}
+function fixSheet(m){
+  var panel=m.firstElementChild; if(!panel)return;
+  panel.querySelectorAll('.sh-close-x').forEach(function(b){b.remove()});
+  if(!panel.querySelector('.swipe-handle,.sheet-grab')){
+    var h=document.createElement('div');h.className='swipe-handle';h.title='اسحب لأسفل للإغلاق';
+    panel.insertBefore(h,panel.firstChild);
+  }
+  dragClose(m,panel,function(){try{m.remove()}catch(e){}});
+}
+function fixBot(){
+  var pop=document.getElementById('shBotPop'); if(!pop)return;
+  var card=pop.querySelector('.sh-bot-card'); if(!card)return;
+  card.querySelectorAll('.sh-bot-x,.sh-close-x').forEach(function(b){b.remove()});
+  if(!card.querySelector('.swipe-handle')){
+    var h=document.createElement('div');h.className='swipe-handle';h.title='اسحب لأسفل للإغلاق';
+    card.insertBefore(h,card.firstChild);
+  }
+  dragClose(pop,card,function(){pop.classList.remove('open');card.style.transform=''});
+}
+var _busy=false;
+function scan(){if(_busy)return;_busy=true;try{
+  document.querySelectorAll('.m').forEach(fixSheet);
+  fixBot();
+}catch(e){} _busy=false}
+var _t=null;
+try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(scan,40)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+scan();
+})();
+</script>
