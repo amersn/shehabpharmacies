@@ -9857,9 +9857,9 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         if(duo){
           var row=document.createElement('div');row.id='svcHomeBtns';
           row.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0';
-          [['🧾 تسعير روشتة',function(){svcQuoteGo()}],
-           ['🔎 حجز صنف ناقص',function(){svcReserveV()}],
-           ['⏰ منبه الدوا',function(){medV()}]
+          [['تسعير روشتة',function(){svcQuoteGo()}],
+           ['حجز صنف ناقص',function(){svcReserveV()}],
+           ['منبه الدوا',function(){medV()}]
           ].forEach(function(it){
             var b=mkBtn(it[0],it[1],'g');
             b.style.cssText='min-width:0;height:66px;padding:8px 2px;font-weight:800;font-size:12px;line-height:1.35;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center';
