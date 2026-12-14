@@ -4947,7 +4947,7 @@ html.dark button.share-app-btn{box-shadow:0 8px 16px -8px #000}
     }
   }
   function topY(){try{return window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0}catch(e){return 0}}
-  function inModal(){try{return !!document.querySelector('.m')||!!document.getElementById('imgZoom')}catch(e){return false}}
+  function inModal(){try{return !!document.querySelector('.m,#shBotPop.open,#imgZoom,.sheet,[id$="Modal"]')}catch(e){return false}}
   document.addEventListener('touchstart',function(ev){
     if(busy)return;var t=ev.touches&&ev.touches[0];if(!t)return;
     if(inModal()||topY()>2){pulling=false;return}
@@ -10198,7 +10198,6 @@ fix();
 })();
 </script>
 <style>
-/* منع السحب لتحت من عمل تحديث/إعادة تحميل، مع بقاء السكرول العادي */
-html,body{overscroll-behavior-y:none;overscroll-behavior:none}
-body{-webkit-overflow-scrolling:touch}
+/* السحب لتحت على الشاشات المفتوحة يعمل تحديث عادي، لكن جوه البوب أب/الشيت يقفل بس */
+.m,#shBotPop.open,#imgZoom,[id$="Modal"],.sheet{overscroll-behavior:contain}
 </style>
