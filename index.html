@@ -9749,24 +9749,31 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
           duo.insertAdjacentElement('afterend',row);
         }
       }
-      /* شاشة الطلب: تسعير قبل التأكيد + دفع عند الاستلام */
-      if(v==='ord'&&!G('svcQuoteBtn')){
+      /* شاشة الطلب: تسعير + دفع قبل الإرسال، و«إرسال الطلب» آخر زرار تحت */
+      if(v==='ord'){
         var send=document.querySelector('#app button[onclick^="corder"]');
-        if(send){
+        if(send&&!G('svcQuoteBtn')){
           var qb=mkBtn('🧾 اطلب تسعير الأول قبل التأكيد',function(b){svcQuoteSend(b)},'g');
           qb.id='svcQuoteBtn';qb.style.cssText='width:100%;margin-top:8px;font-weight:800';
-          send.insertAdjacentElement('afterend',qb);
+          send.insertAdjacentElement('beforebegin',qb);
           var cod=document.createElement('div');cod.id='svcPayOrd';
-          qb.insertAdjacentElement('afterend',cod);payMount(cod);
+          send.insertAdjacentElement('beforebegin',cod);payMount(cod);
         }
+        var eOrd=G('e');
+        if(send&&eOrd&&eOrd.nextElementSibling!==send)send.insertAdjacentElement('beforebegin',eOrd);
+        if(send&&send.parentNode&&send.parentNode.lastElementChild!==send)send.parentNode.appendChild(send);
       }
-      /* السلة: دفع عند الاستلام واضح قبل الإرسال */
-      if(v==='cart'&&!G('svcCod')){
-        var pay=G('cartPay'), err=G('cartError');
-        var cod2=document.createElement('div');cod2.id='svcCod';
-        if(pay)pay.insertAdjacentElement('afterend',cod2);
-        else if(err)err.insertAdjacentElement('beforebegin',cod2);
-        payMount(cod2);
+      /* السلة: دفع قبل الإرسال، و«إرسال الطلب» آخر زرار تحت */
+      if(v==='cart'){
+        if(!G('svcCod')){
+          var pay=G('cartPay'), err=G('cartError');
+          var cod2=document.createElement('div');cod2.id='svcCod';
+          if(pay)pay.insertAdjacentElement('afterend',cod2);
+          else if(err)err.insertAdjacentElement('beforebegin',cod2);
+          payMount(cod2);
+        }
+        var sendC=document.querySelector('#app button[onclick^="sendCartOrder"]');
+        if(sendC&&sendC.parentNode&&sendC.parentNode.lastElementChild!==sendC)sendC.parentNode.appendChild(sendC);
       }
       /* حسابي: خدمات + ملف صحي */
       if(v==='profile'&&logged()&&!G('svcProfileBtns')){
