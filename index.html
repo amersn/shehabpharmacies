@@ -316,77 +316,96 @@ async function gHandleRedirect(){
    المتصفح يسلّم الجلسة للسيرفر مربوطة بالكود، والتطبيق يلتقطها بالاستطلاع. الكود 5 دقائق ومرة واحدة. */
 let SH_PAIR_TIMER=null;
 function gPairCodeFromUrl(){try{var m=/[?&]pair=([A-Za-z0-9]{32,})/.exec(location.search||'');return m?m[1]:''}catch(e){return ''}}
-function gPairStore(){var c=gPairCodeFromUrl();if(c){try{sessionStorage.setItem('sh_pair',c)}catch(e){}
+function gPairSave(c){try{sessionStorage.setItem('sh_pair',c)}catch(e){}try{localStorage.setItem('sh_pair',c);localStorage.setItem('sh_pair_at',String(Date.now()))}catch(e){}}
+function gPairRead(){var c='';try{c=sessionStorage.getItem('sh_pair')||''}catch(e){}
+  if(!c){try{var at=Number(localStorage.getItem('sh_pair_at')||0);if(Date.now()-at<300000)c=localStorage.getItem('sh_pair')||'';else{localStorage.removeItem('sh_pair');localStorage.removeItem('sh_pair_at')}}catch(e){}}
+  return c}
+function gPairClear(){try{sessionStorage.removeItem('sh_pair')}catch(e){}try{localStorage.removeItem('sh_pair');localStorage.removeItem('sh_pair_at')}catch(e){}}
+function gPairStore(){var c=gPairCodeFromUrl();if(c){gPairSave(c);
   try{var u=new URL(location.href);u.searchParams.delete('pair');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
-  try{return sessionStorage.getItem('sh_pair')||''}catch(e){return c}}
+  return gPairRead()||c}
 async function gPairMaybeComplete(){
-  var code='';try{code=sessionStorage.getItem('sh_pair')||''}catch(e){}
+  var code=gPairRead();
   if(!code||!S.t)return false;
-  try{
-    await call('pairComplete',{code:code});
-    try{sessionStorage.removeItem('sh_pair')}catch(e){}
-    V='pairdone';
-    app('<img class="lg" src="'+LOGO+'"><h2>✅ تم تسجيل الدخول</h2><small>ارجع لتطبيق صيدليات شهاب وهتلاقي نفسك مسجّل دخول. تقدر تقفل الصفحة دي.</small><button onclick="homeV()">متابعة هنا في المتصفح</button>');
-    return true;
-  }catch(e){try{sessionStorage.removeItem('sh_pair')}catch(_e){}return false}
+  for(var i=0;i<6;i++){
+    try{
+      await call('pairComplete',{code:code});
+      gPairClear();try{localStorage.removeItem('sh_guest')}catch(e){}
+      V='pairdone';
+      app('<img class="lg" src="'+LOGO+'"><h2>✅ تم تسجيل الدخول</h2><small>ارجع لتطبيق صيدليات شهاب وهتلاقي نفسك مسجّل دخول. تقدر تقفل الصفحة دي.</small><button onclick="homeV()">متابعة هنا في المتصفح</button>');
+      return true;
+    }catch(e){await new Promise(function(z){setTimeout(z,1500)})}
+  }
+  /* فشل الربط: ما نمسحش الكود، ونعرض إعادة محاولة بدل الدخول الصامت */
+  V='pairdone';
+  app('<img class="lg" src="'+LOGO+'"><h2>⚠️ ما قدرناش نربط التطبيق</h2><small>انت مسجّل دخول هنا في المتصفح، بس ربط التطبيق ما كملش. دوس إعادة المحاولة، ولو استمرت ارجع للتطبيق واطلب رابط جديد.</small><button onclick="gPairMaybeComplete()">إعادة محاولة الربط</button><button class="g" onclick="homeV()">متابعة هنا في المتصفح</button>');
+  return true;
 }
 function gPairOpenExternal(url){
   try{if(window.ShehabAndroid&&typeof ShehabAndroid.openInBrowser==='function'){ShehabAndroid.openInBrowser(url);return true}}catch(e){}
-  /* محاولة فتح كروم مباشرة من WebView */
-  try{location.href='intent://'+url.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return true}catch(e){}
-  try{window.open(url,'_blank')}catch(e){}
+  /* intent كامل: VIEW + BROWSABLE + fallback، من غير package إجباري عشان يشتغل لو كروم مش الافتراضي */
+  try{
+    var u=url.replace(/^https:\/\//,'');
+    location.href='intent://'+u+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+    return true;
+  }catch(e){}
+  try{var w=window.open(url,'_blank');if(w)return true}catch(e){}
+  try{var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return true}catch(e){}
   return false;
 }
-async function gPairStart(b){
-  var html=b?b.innerHTML:'';
-  if(b){b.disabled=true;b.textContent='⏳ جاري تجهيز رابط الدخول…'}
-  try{
-    var x=await call('pairStart',{});
-    if(!x||!x.code)throw new Error('تعذر تجهيز رابط الدخول، جرّب تاني.');
-    var url='https://amersn.github.io/shehabpharmacies/?pair='+encodeURIComponent(x.code);
-    /* افتح المتصفح فورًا من غير أي شاشة وسيطة، وبعدها شاشة الانتظار */
-    var _opened=gPairOpenExternal(url);
-    V='pairwait';
-    app('<img class="lg" src="'+LOGO+'"><h2>جاري تسجيل الدخول</h2>'
-      +'<small>سجّل دخولك بجوجل في المتصفح، وبعدين ارجع للتطبيق هنا — هنسجّلك تلقائيًا. الرابط صالح 5 دقائق.</small>'
-      +'<div class="err" id="e"></div>'
-      +'<div id="pairFb" style="display:none"><button id="pairOpen">🌐 فتح المتصفح</button>'
-      +'<button class="g" id="pairCopy">📋 نسخ رابط الدخول</button></div>'
-      +'<small id="pairSt">⏳ مستنيين إتمام الدخول في المتصفح…</small>'
-      +'<button class="g" onclick="gPairCancel()">إلغاء</button>');
-    var ob=$('pairOpen');if(ob)ob.onclick=function(){gPairOpenExternal(url)};
-    var cb=$('pairCopy');if(cb)cb.onclick=function(){try{navigator.clipboard.writeText(url);cb.textContent='✅ اتنسخ — الصقه في كروم'}catch(e){cb.textContent=url}};
-    /* بديل النسخ يظهر بس لو المتصفح مفتحش: الصفحة ما اتخفتش خلال ثانيتين */
-    var _went=false;
-    var _vis=function(){if(document.visibilityState==='hidden')_went=true};
-    document.addEventListener('visibilitychange',_vis);
-    setTimeout(function(){
-      document.removeEventListener('visibilitychange',_vis);
-      if(!_went&&V==='pairwait'){var fb=$('pairFb');if(fb)fb.style.display='';
-        var _st=$('pairSt');if(_st)_st.textContent='المتصفح مفتحش تلقائيًا — دوس «فتح المتصفح» أو انسخ الرابط والصقه في كروم، وبعدين ارجع هنا…'}}
-    ,2000);
-    var tries=0;
-    clearInterval(SH_PAIR_TIMER);
-    SH_PAIR_TIMER=setInterval(async function(){
-      tries++;
-      if(tries>150){gPairCancel();gShowErr(new Error('انتهت مهلة الربط. جرّب تسجيل الدخول بجوجل تاني.'));return}
-      try{
-        var r=await call('pairStatus',{code:x.code});
-        if(r&&r.st==='done'&&r.t){
-          clearInterval(SH_PAIR_TIMER);
-          S={t:r.t,n:r.name,r:r.role};S.gid='';
-          try{Object.assign(LS,S)}catch(e){}
-          homeV();
-        }else if(r&&r.st==='expired'){
-          clearInterval(SH_PAIR_TIMER);authV();
-          gShowErr(new Error('انتهت صلاحية رابط الربط. جرّب تاني.'));
-        }
-      }catch(e){/* استطلاع: تجاهل أخطاء الشبكة المؤقتة */}
-    },2000);
-  }catch(e){
-    if(b){b.disabled=false;b.innerHTML=html||'تسجيل الدخول بجوجل / Google'}
-    gShowErr(e);
-  }
+function gPairGenCode(){try{var a=new Uint8Array(32);crypto.getRandomValues(a);return Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return (Date.now().toString(16)+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2)).slice(0,64)}}
+function gPairStart(b){
+  /* الكود يتولد هنا والمتصفح يفتح فورًا في نفس دوسة المستخدم (قبل أي طلب شبكة)
+     عشان الـWebView ما يمنعش الفتح، والتسجيل عند السيرفر يحصل بعدها مباشرة */
+  var code=gPairGenCode();
+  var url='https://amersn.github.io/shehabpharmacies/?pair='+encodeURIComponent(code);
+  gPairOpenExternal(url);
+  V='pairwait';
+  app('<img class="lg" src="'+LOGO+'"><h2>جاري تسجيل الدخول</h2>'
+    +'<small>سجّل دخولك بجوجل في المتصفح، وبعدين ارجع للتطبيق هنا — هنسجّلك تلقائيًا. الرابط صالح 5 دقائق.</small>'
+    +'<div class="err" id="e"></div>'
+    +'<div id="pairFb" style="display:none"><button id="pairOpen">🌐 فتح المتصفح</button>'
+    +'<button class="g" id="pairCopy">📋 نسخ رابط الدخول</button></div>'
+    +'<small id="pairSt">⏳ مستنيين إتمام الدخول في المتصفح…</small>'
+    +'<button class="g" onclick="gPairCancel()">إلغاء</button>');
+  var ob=$('pairOpen');if(ob)ob.onclick=function(){gPairOpenExternal(url)};
+  var cb=$('pairCopy');if(cb)cb.onclick=function(){try{navigator.clipboard.writeText(url);cb.textContent='✅ اتنسخ — الصقه في كروم'}catch(e){cb.textContent=url}};
+  var _went=false;
+  var _vis=function(){if(document.visibilityState==='hidden')_went=true};
+  document.addEventListener('visibilitychange',_vis);
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',_vis);
+    if(!_went&&V==='pairwait'){var fb=$('pairFb');if(fb)fb.style.display='';
+      var _st=$('pairSt');if(_st)_st.textContent='المتصفح مفتحش تلقائيًا — دوس «فتح المتصفح» أو انسخ الرابط والصقه في كروم، وبعدين ارجع هنا…'}
+  },2500);
+  /* تسجيل الكود عند السيرفر (المتصفح بياخد وقت في الدخول، فمفيش سباق) */
+  var _reg=false;
+  var _register=function(){return call('pairStart',{code:code}).then(function(){_reg=true}).catch(function(){})};
+  _register();
+  var tries=0,_busy=false,_done=false;
+  clearInterval(SH_PAIR_TIMER);
+  SH_PAIR_TIMER=setInterval(async function(){
+    if(_busy||_done)return; /* ممنوع تداخل الاستطلاع: رد متأخر كان بيلغي دخول ناجح */
+    tries++;
+    if(tries>150){gPairCancel();gShowErr(new Error('انتهت مهلة الربط. جرّب تسجيل الدخول بجوجل تاني.'));return}
+    _busy=true;
+    try{
+      if(!_reg)await _register();
+      var r=await call('pairStatus',{code:code});
+      if(_done)return;
+      if(r&&r.st==='done'&&r.t){
+        _done=true;clearInterval(SH_PAIR_TIMER);
+        S={t:r.t,n:r.name,r:r.role};S.gid='';
+        try{LS.setItem('t',S.t);LS.setItem('n',S.n);LS.setItem('r',S.r);localStorage.removeItem('sh_guest')}catch(e){}
+        try{call('pairAck',{code:code}).catch(function(){})}catch(e){}
+        homeV();
+      }else if(r&&r.st==='expired'&&tries>10){
+        _done=true;clearInterval(SH_PAIR_TIMER);authV();
+        gShowErr(new Error('انتهت صلاحية رابط الربط. جرّب تاني.'));
+      }
+    }catch(e){/* استطلاع: تجاهل أخطاء الشبكة المؤقتة */}
+    _busy=false;
+  },2000);
 }
 function gPairCancel(){clearInterval(SH_PAIR_TIMER);authV()}
 function gphoneV(email,name){
@@ -555,7 +574,7 @@ if(!GS&&'serviceWorker'in navigator&&location.protocol=='https:'){(function(){va
 /* لو رجعنا من ريدِرَكت جوجل (تسجيل دخول بجوجل) عالج الناتج مهما كانت الشاشة */
 try{gPairStore()}catch(_pe){}
 try{if(gIsWebView()){sessionStorage.removeItem('sh_gauth_pend');localStorage.removeItem('sh_gauth_pend')}else if(typeof gHandleRedirect==='function')gHandleRedirect()}catch(_ge){}
-try{if(!gIsWebView())setTimeout(function(){var _pc='';try{_pc=sessionStorage.getItem('sh_pair')||''}catch(e){}if(_pc&&S.t)gPairMaybeComplete();else if(_pc){authV();var _e=$('e');if(_e)_e.textContent='سجّل دخولك بجوجل عشان نربط حسابك بالتطبيق.'}},800)}catch(_pe2){}
+try{if(!gIsWebView())setTimeout(function(){var _pc=gPairRead();if(_pc&&S.t)gPairMaybeComplete();else if(_pc){authV();var _e=$('e');if(_e)_e.textContent='سجّل دخولك بجوجل عشان نربط حسابك بالتطبيق.'}},800)}catch(_pe2){}
 (async()=>{if(!S.t){var _g=(function(){try{var q=location.search||'';var mo=q.match(/[?&]o=([^&]*)/);if(mo)return 'o'+decodeURIComponent(mo[1]);var mi=q.match(/[?&]i=([^&]*)/);if(mi)return 'i'+decodeURIComponent(mi[1]);}catch(e){}return ''})();if(_g){var _go=function(){try{(window.__shGuestView||authV)(_g)}catch(e){authV()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_go);else setTimeout(_go,0);return}return authV()}const _boot=async()=>{var _restored=false;try{_restored=!!(window.__shRestoreBoot&&window.__shRestoreBoot())}catch(e){}if(!_restored)homeV();try{await homeDataOnce()}catch(x){var _sx='';try{_sx=String((x&&x.message)?x.message:x)}catch(e){};if(_sx.indexOf('تسجيل الدخول')>-1){out();return}var _ok3=false;for(var _k=0;_k<2&&!_ok3;_k++){await new Promise(function(z){setTimeout(z,1200*(_k+1))});try{await homeDataOnce();_ok3=true}catch(e){}}if(!_ok3){try{toast('حصلت مشكلة مؤقتة في الاتصال — اعمل سحب للتحديث أو افتح التطبيق تاني','bad')}catch(e){}}}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{_boot()});else _boot()})();
 ;const CART_KEY=()=> 'shehab_cart_'+(S.t||'guest');let CART=(()=>{try{return JSON.parse(localStorage.getItem(CART_KEY())||'[]')}catch(e){return[]}})(),CART_MODE='';
 /* ===== الطلب الحر من زرار + واقف جوه السلة ===== */
