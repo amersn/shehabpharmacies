@@ -132,7 +132,7 @@ const GS=!!(window.google&&google.script&&google.script.run);
 const call=async(a,o={})=>{const b=JSON.stringify({a,t:S.t,...o});
 if(GS)return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{r=JSON.parse(r);r.ok?(bustCaches(a),ok(r.data)):no(r.err)}).withFailureHandler(e=>no(new Error(e&&e.message?e.message:String(e||'فشل تنفيذ الطلب في Apps Script')))).api(b));
 if(typeof API=='undefined'||API.includes('PASTE'))throw 'رابط الخادم لسه ما اتحطش في ملف config.js';
-let _last,_killed=false;for(let _i=0;_i<3;_i++){var _ac=null,_to=null;_killed=false;try{const _opt={method:'POST',body:b};if(typeof AbortController!=='undefined'){_ac=new AbortController();_opt.signal=_ac.signal;_to=setTimeout(function(){_killed=true;try{_ac.abort()}catch(e){}},30000)}const r=await(await fetch(API,_opt)).json();if(!r.ok)throw r.err;bustCaches(a);return r.data}catch(_x){if(typeof _x==='string')throw _x;if(!/^(homeData|offers|sections|banners|mine|list|profile|inbox|couponsActive|loyaltyGet|pubBrowse|pubItem|tips|pubHours|pairStatus|pairStart|diag|dRateMine|favorites|healthGet|myReserves|myBookings|pushStatus|sectionsAdmin)$/.test(a))throw _x;_last=_x;if(_killed)throw 'السيرفر أخد وقت طويل في الرد — حاول تاني';await new Promise(z=>setTimeout(z,400*(_i+1)))}finally{if(_to)clearTimeout(_to)}}throw _last};
+let _last,_killed=false;for(let _i=0;_i<3;_i++){var _ac=null,_to=null;_killed=false;try{const _opt={method:'POST',body:b};if(typeof AbortController!=='undefined'){_ac=new AbortController();_opt.signal=_ac.signal;_to=setTimeout(function(){_killed=true;try{_ac.abort()}catch(e){}},30000)}const r=await(await fetch(API,_opt)).json();if(!r.ok)throw r.err;bustCaches(a);return r.data}catch(_x){if(typeof _x==='string')throw _x;if(!/^(homeData|offers|sections|banners|mine|list|profile|inbox|couponsActive|loyaltyGet|pubBrowse|pubItem|tips|pubHours|pairStatus|pairStart|diag|dRateMine|favorites|healthGet|myReserves|measList|pushStatus|sectionsAdmin)$/.test(a))throw _x;_last=_x;if(_killed)throw 'السيرفر أخد وقت طويل في الرد — حاول تاني';await new Promise(z=>setTimeout(z,400*(_i+1)))}finally{if(_to)clearTimeout(_to)}}throw _last};
 /* ---- perf: client-side memory + localStorage cache + retry ---- */
 const RC={};
 function lsGet(a){try{const s=localStorage.getItem('shc_'+a);if(!s)return null;const o=JSON.parse(s);return(o&&o.v!==undefined)?o:null}catch(e){return null}}
@@ -9478,7 +9478,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
 </style>
 <script>
 /* ===== خدمات إضافية: تسعير روشتة، إعادة طلب للسلة، حجز صنف ناقص،
-        قياس ضغط/سكر، ملف صحي، دفع عند الاستلام، متابعة حالة الطلب ===== */
+        سجل قياسات، ملف صحي، دفع عند الاستلام، متابعة حالة الطلب ===== */
 (function(){
   'use strict';
   function G(id){return document.getElementById(id)}
@@ -9503,12 +9503,11 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       +'<div class="svc-grid">'
       +'<div class="svc-card" onclick="svcQuoteGo()"><span class="ic">🧾</span><b>تسعير روشتة</b><small>ارفع الروشتة واعرف الإجمالي قبل ما تأكد</small></div>'
       +'<div class="svc-card" onclick="svcReserveV()"><span class="ic">🔎</span><b>حجز صنف ناقص</b><small>احجز صنف مش موجود وننبهك لما يوصل</small></div>'
-      +'<div class="svc-card" onclick="svcBookV()"><span class="ic">🩺</span><b>قياس ضغط وسكر</b><small>احجز ميعاد في الفرع</small></div>'
+      +'<div class="svc-card" onclick="svcMeasureV()"><span class="ic">📈</span><b>سجل قياساتي</b><small>سجّل ضغطك وسكرك ووزنك وتابعهم</small></div>'
       +'<div class="svc-card" onclick="svcHealthV()"><span class="ic">❤️</span><b>ملفي الصحي</b><small>أدويتك المزمنة وحساسيتك</small></div>'
       +'</div>'
       +'<button class="g" onclick="mineV()">📦 طلباتي وحالة كل طلب</button>'
       +(staff?'<h3>للطاقم</h3><button class="g" onclick="listV()">🧾 طلبات التسعير والطلبات</button>'
-        +'<button class="g" onclick="svcBookingsAdminV()">🩺 حجوزات القياس</button>'
         +'<button class="g" onclick="svcRequestsAdminV()">🔎 طلبات الأصناف الناقصة</button>':'')
       +'<button class="g" style="margin-top:10px" onclick="homeV()">🏠 الرئيسية</button>';
     app(h);
@@ -9625,89 +9624,70 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     catch(x){T(EM(x),'bad');btn.disabled=false}
   };
 
-  /* ---------- 5) حجز قياس ضغط/سكر ---------- */
-  var svcSlot='';
-  window.svcBookV=function(){
+  /* ---------- 5) سجل قياسات شخصي: ضغط/سكر/وزن ---------- */
+  window.svcMeasureV=function(){
     if(!logged()){needLogin();return}
     try{V='services'}catch(e){}
-    svcSlot='';
-    var today=new Date(), max=new Date(Date.now()+30*86400000);
+    var today=new Date();
     function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-    var slots=['10:00','12:00','14:00','16:00','18:00','20:00','22:00'];
-    app('<div class="list-head"><h2>🩺 قياس ضغط وسكر</h2></div>'
-      +'<small>احجز ميعاد في فرع سماليج. السعر بيتحدد في الفرع، والدفع هناك نقدًا.</small>'
-      +'<label class="svc-lbl">الخدمة</label><select id="svcBookSvc"><option>قياس ضغط</option><option>قياس سكر</option><option>قياس وزن وطول</option></select>'
-      +'<label class="svc-lbl">اليوم</label><input id="svcBookDay" type="date" min="'+iso(today)+'" max="'+iso(max)+'" value="'+iso(today)+'">'
-      +'<label class="svc-lbl">الميعاد</label><div class="svc-slots">'+slots.map(function(s){
-          var lbl=(+s.slice(0,2)>12?(+s.slice(0,2)-12)+':00 مساءً':s+' صباحًا');
-          return '<button type="button" class="svc-slot" data-slot="'+s+'" onclick="svcPickSlot(this)">'+lbl+'</button>';
-        }).join('')+'</div>'
-      +'<label class="svc-lbl">رقم التليفون</label><input id="svcBookPhone" inputmode="tel" maxlength="15" placeholder="01xxxxxxxxx">'
-      +'<label class="svc-lbl">ملاحظات (اختياري)</label><input id="svcBookNote" maxlength="300" placeholder="مثال: قياس سكر صايم">'
-      +'<div class="err" id="svcBookErr"></div>'
-      +'<button onclick="svcBookSend(this)">احجز الميعاد</button>'
-      +'<h3>حجوزاتي</h3><div id="svcBookList">جاري التحميل…</div>'
+    var hours=''; for(var i=1;i<=12;i++)hours+='<option value="'+i+'">'+i+'</option>';
+    app('<div class="list-head"><h2>📈 سجل قياساتي</h2></div>'
+      +'<small>سجّل قياسك بنفسك وتابع قراءاتك يوم بيوم. السجل خاص بيك ومش بيظهر لحد تاني.</small>'
+      +'<label class="svc-lbl">نوع القياس</label><select id="svcMeasType" onchange="svcMeasTypeCh()"><option>ضغط</option><option>سكر</option><option>وزن</option></select>'
+      +'<div id="svcMeasBp"><label class="svc-lbl">الضغط (العلوي / السفلي)</label><div class="svc-row"><input id="svcMeasSys" inputmode="numeric" maxlength="3" placeholder="120"><input id="svcMeasDia" inputmode="numeric" maxlength="3" placeholder="80"></div></div>'
+      +'<div id="svcMeasOne" style="display:none"><label class="svc-lbl" id="svcMeasOneLbl">القيمة</label><input id="svcMeasVal" inputmode="decimal" maxlength="8" placeholder="مثال: 110"></div>'
+      +'<label class="svc-lbl">اليوم</label><input id="svcMeasDay" type="date" max="'+iso(today)+'" value="'+iso(today)+'">'
+      +'<label class="svc-lbl">الوقت</label><div class="svc-row"><select id="svcMeasPeriod"><option>صباحًا</option><option>عصرًا</option><option>مساءً</option></select><select id="svcMeasHour">'+hours+'</select></div>'
+      +'<label class="svc-lbl">ملاحظات (اختياري)</label><input id="svcMeasNote" maxlength="200" placeholder="مثال: صايم / بعد الأكل / بعد الدواء">'
+      +'<div class="err" id="svcMeasErr"></div>'
+      +'<button onclick="svcMeasSend(this)">💾 حفظ القياس</button>'
+      +'<h3>قياساتي السابقة</h3><div id="svcMeasList">جاري التحميل…</div>'
       +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
-    try{call('profile').then(function(u){var p=G('svcBookPhone');if(p&&u&&u.phone)p.value=u.phone}).catch(function(){})}catch(e){}
-    svcBookLoad();
+    svcMeasLoad();
   };
-  window.svcPickSlot=function(btn){
-    svcSlot=btn.getAttribute('data-slot');
-    document.querySelectorAll('.svc-slot').forEach(function(b){b.classList.toggle('on',b===btn)});
+  window.svcBookV=window.svcMeasureV;
+  window.svcMeasTypeCh=function(){
+    var t=(G('svcMeasType')||{}).value||'ضغط';
+    if(G('svcMeasBp'))G('svcMeasBp').style.display=(t==='ضغط')?'':'none';
+    if(G('svcMeasOne'))G('svcMeasOne').style.display=(t==='ضغط')?'none':'';
+    if(G('svcMeasOneLbl'))G('svcMeasOneLbl').textContent=(t==='سكر')?'قياس السكر (مجم/ديسيلتر)':'الوزن (كجم)';
+    if(G('svcMeasVal'))G('svcMeasVal').placeholder=(t==='سكر')?'مثال: 110':'مثال: 75.5';
   };
-  async function svcBookLoad(){
-    var box=G('svcBookList'); if(!box)return;
+  async function svcMeasLoad(){
+    var box=G('svcMeasList'); if(!box)return;
     try{
-      var L=await call('myBookings');
-      var lbl={new:'⏳ بانتظار التأكيد',confirmed:'✅ متأكد',done:'✔ تم',cancelled:'ملغي'};
+      var L=await call('measList');
+      var ic={'ضغط':'🩸','سكر':'🍬','وزن':'⚖️'};
       box.innerHTML=(L||[]).map(function(x){
-        return '<div class="card"><b>'+E(x.service)+'</b> <span class="svc-chip">'+E(lbl[x.st]||x.st)+'</span>'
-          +'<br><small>'+E(x.day)+' — الساعة '+E(x.time)+(x.note?' · '+E(x.note):'')+'</small>'
-          +(['new','confirmed'].indexOf(x.st)>-1?'<div class="svc-row"><button class="g" onclick="svcBookCancel(\''+E(x.id)+'\',this)">إلغاء الحجز</button></div>':'')
-          +'</div>';
-      }).join('')||'مفيش حجوزات لسه';
+        var unit=x.type==='سكر'?' مجم/ديسيلتر':(x.type==='وزن'?' كجم':'');
+        return '<div class="card"><b>'+(ic[x.type]||'📈')+' '+E(x.type)+': <span dir="ltr">'+E(x.value)+'</span>'+unit+'</b>'
+          +'<br><small>'+E(x.day)+' — '+E(x.period)+' الساعة '+E(x.hour)+(x.note?' · '+E(x.note):'')+'</small>'
+          +'<div class="svc-row"><button class="g" onclick="svcMeasDel(\''+E(x.id)+'\',this)">🗑️ حذف</button></div></div>';
+      }).join('')||'لسه ما سجلتش قياسات — سجّل أول قياس من فوق 👆';
     }catch(x){box.textContent=EM(x)}
   }
-  window.svcBookSend=async function(btn){
+  window.svcMeasSend=async function(btn){
     try{
-      if(!svcSlot)throw 'اختار الميعاد';
+      var type=G('svcMeasType').value, value='';
+      if(type==='ضغط'){
+        var sys=((G('svcMeasSys')||{}).value||'').trim(), dia=((G('svcMeasDia')||{}).value||'').trim();
+        if(!sys||!dia)throw 'اكتب الضغط العلوي والسفلي';
+        value=sys+'/'+dia;
+      }else{
+        value=((G('svcMeasVal')||{}).value||'').trim();
+        if(!value)throw 'اكتب قيمة القياس';
+      }
       btn.disabled=true;
-      await call('bookCreate',{service:G('svcBookSvc').value,day:G('svcBookDay').value,time:svcSlot,
-        phone:(G('svcBookPhone')||{}).value||'',note:((G('svcBookNote')||{}).value||'').trim()});
-      T('اتسجل الحجز ✔ هنأكده من التطبيق','ok');
-      svcBookLoad();
-    }catch(x){var e=G('svcBookErr');if(e)e.textContent=EM(x);T(EM(x),'bad')}
+      await call('measAdd',{type:type,day:G('svcMeasDay').value,period:G('svcMeasPeriod').value,hour:G('svcMeasHour').value,value:value,note:((G('svcMeasNote')||{}).value||'').trim()});
+      T('اتحفظ القياس ✔','ok');
+      if(G('svcMeasNote'))G('svcMeasNote').value='';
+      svcMeasLoad();
+    }catch(x){var e=G('svcMeasErr');if(e)e.textContent=EM(x);T(EM(x),'bad')}
     finally{btn.disabled=false}
   };
-  window.svcBookCancel=async function(id,btn){
-    if(!confirm('تلغي الحجز؟'))return;
-    try{btn.disabled=true;await call('bookCancel',{id:id});T('اتلغى الحجز','ok');svcBookLoad()}
-    catch(x){T(EM(x),'bad');btn.disabled=false}
-  };
-  window.svcBookingsAdminV=function(){
-    if(!isStaffR()){T('للطاقم فقط','bad');return}
-    try{V='bookings'}catch(e){}
-    app('<div class="list-head"><h2>🩺 حجوزات القياس</h2></div><div id="svcBkList">جاري التحميل…</div>'
-      +'<button class="g" style="margin-top:10px" onclick="profileV()">رجوع لحسابي</button>');
-    svcBkLoad();
-  };
-  async function svcBkLoad(){
-    var box=G('svcBkList'); if(!box)return;
-    try{
-      var L=await call('bookingsAdmin');
-      var lbl={new:'⏳ جديد',confirmed:'✅ متأكد',done:'✔ تم',cancelled:'ملغي'};
-      box.innerHTML=(L||[]).slice().reverse().map(function(x){
-        return '<div class="card"><b>'+E(x.service)+'</b> <span class="svc-chip">'+E(lbl[x.st]||x.st)+'</span>'
-          +'<br><small>'+E(x.day)+' — '+E(x.time)+' · '+E(x.name)+' — <span dir="ltr">'+E(x.phone)+'</span>'+(x.note?' · '+E(x.note):'')+'</small>'
-          +((x.chronic||x.allergy)?'<div class="svc-health">❤️ ملف صحي: '+(x.chronic?'أدوية مزمنة: '+E(x.chronic)+' ':'')+(x.allergy?'· حساسية: '+E(x.allergy):'')+'</div>':'')
-          +(x.st==='new'?'<div class="svc-row"><button onclick="svcBookSet(\''+E(x.id)+'\',\'confirmed\',this)">✅ تأكيد</button><button class="g" onclick="svcBookSet(\''+E(x.id)+'\',\'cancelled\',this)">إلغاء</button></div>':'')
-          +(x.st==='confirmed'?'<div class="svc-row"><button class="g" onclick="svcBookSet(\''+E(x.id)+'\',\'done\',this)">✔ تم القياس</button></div>':'')
-          +'</div>';
-      }).join('')||'مفيش حجوزات';
-    }catch(x){box.textContent=EM(x)}
-  }
-  window.svcBookSet=async function(id,st,btn){
-    try{btn.disabled=true;await call('bookSet',{id:id,st:st});T('تم التحديث والعميل اتنبه ✔','ok');svcBkLoad()}
+  window.svcMeasDel=async function(id,btn){
+    if(!confirm('تحذف القياس ده؟'))return;
+    try{btn.disabled=true;await call('measDel',{id:id});T('اتحذف القياس','ok');svcMeasLoad()}
     catch(x){T(EM(x),'bad');btn.disabled=false}
   };
 
@@ -9911,7 +9891,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         if(box){
           var wrap=document.createElement('div');wrap.id='svcProfileBtns';
           wrap.appendChild(mkBtn('❤️ ملفي الصحي (أدوية مزمنة وحساسية)',function(){svcHealthV()}));
-          wrap.appendChild(mkBtn('🩺 قياس ضغط وسكر',function(){svcBookV()}));
+          wrap.appendChild(mkBtn('📈 سجل قياساتي (ضغط/سكر/وزن)',function(){svcMeasureV()}));
           var fav=box.querySelector('button[onclick^="favoritesV"]');
           if(fav)fav.insertAdjacentElement('afterend',wrap);else box.appendChild(wrap);
           var lo=G('pfLogout'); if(lo&&lo.parentNode)lo.parentNode.appendChild(lo);
@@ -9922,7 +9902,6 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         var ab=G('admBack'), appBox=G('app');
         if(appBox){
           var aw=document.createElement('div');aw.id='svcAdminBtns';
-          aw.appendChild(mkBtn('🩺 حجوزات قياس ضغط وسكر',function(){svcBookingsAdminV()}));
           aw.appendChild(mkBtn('🔎 طلبات الأصناف الناقصة',function(){svcRequestsAdminV()}));
           if(ab)ab.insertAdjacentElement('beforebegin',aw);else appBox.appendChild(aw);
         }
