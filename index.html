@@ -6161,7 +6161,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v45'};
+  window.appVersion=function(){return 'v46'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -10871,14 +10871,17 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
 /* ===== الأصناف + كورسات علاج (v44) ===== */
 #profileFilesBtns:not(:has(#pfOrders))::after{content:'';grid-column:1/-1;min-height:116px;border-radius:16px;background:#0f3d91;opacity:.12}
 #profileFilesBtns #pfOrders{grid-column:1/-1;min-height:116px;background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important;font-size:20px;font-weight:900;border-radius:16px}
-.sh-items-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.sh-items-duo>button{min-height:118px;border-radius:20px;font-size:19px;font-weight:900;line-height:1.5;padding:14px 8px}
+.sh-items-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;width:100%;box-sizing:border-box}
+.sh-items-duo>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;max-width:100%;min-height:112px;border-radius:20px;font-size:18px;font-weight:900;line-height:1.45;padding:14px 8px;margin:0;box-sizing:border-box;overflow:hidden;text-align:center;white-space:normal;overflow-wrap:break-word}
+.sh-items-duo>button svg{width:26px;height:26px;flex:0 0 auto}
 .sh-items-duo .sh-duo-sec{background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important}
 .sh-items-duo .sh-duo-course{background:#137a3f!important;color:#fff!important;border-color:#137a3f!important}
-.sh-items-duo small{display:block;font-size:12.5px;font-weight:800;opacity:1;color:#fff;margin-top:4px}
+.sh-items-duo small{display:block;max-width:100%;font-size:12px;font-weight:800;opacity:.95;color:#fff;margin:0;line-height:1.55;text-align:center;white-space:normal;overflow-wrap:break-word}
 #shItemsSections{scroll-margin-top:16px}
-.sh-sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.sh-sec-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:18px;font-weight:800;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);color:var(--fg,#171A1F);cursor:pointer}
+.sh-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;width:100%;box-sizing:border-box}
+.sh-sec-grid>.card,.sh-sec-grid>.skeleton-holder{grid-column:1/-1;margin:0;min-height:0;padding:14px;box-sizing:border-box}
+.sh-sec-grid .skel-card{height:64px;margin:8px 0 0}
+.sh-sec-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;max-width:100%;min-height:128px;padding:14px 8px;margin:0;box-sizing:border-box;overflow:hidden;text-align:center;line-height:1.45;border-radius:18px;font-weight:800;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);color:var(--fg,#171A1F);cursor:pointer}
 .sh-sec-tile img{width:64px;height:64px;object-fit:cover;border-radius:14px}
 .sh-sec-tile .sh-sec-ico{font-size:34px;line-height:1}
 .sh-sec-tile small{color:#475569;font-weight:800}html.dark .sh-sec-tile small{color:#cbd5e1}
@@ -10888,7 +10891,7 @@ html.dark .sh-course-btn{background:#16213a!important;color:#eaf1ff!important;bo
 .sh-course-btn small{display:block;font-size:13px;font-weight:800;color:#334155;margin-top:5px;line-height:1.6}
 .sh-course-desc{color:#1e293b;white-space:pre-line;line-height:1.9;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:18px;padding:16px;margin:12px 0}
 #shCourseAddAll{width:100%;min-height:58px;background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;border-radius:16px;font-size:17px;font-weight:900;margin:6px 0 14px}
-.sh-course-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.sh-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0;width:100%;box-sizing:border-box}
 .sh-course-card{background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:16px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
 .sh-course-img{height:104px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:34px}
 .sh-course-img img{max-width:100%;max-height:100%;object-fit:contain}
@@ -10975,8 +10978,8 @@ body.sh-items-open #app{padding-bottom:190px!important}
     try{V='items'}catch(e){}
     app('<div class="list-head"><h2>🗂️ الأصناف</h2></div>'
       +'<div class="sh-items-duo">'
-      +'<button type="button" class="sh-duo-sec" id="shDuoSec">🗂️ أقسام الصيدلية<small>كل أقسام وأصناف الصيدلية</small></button>'
-      +'<button type="button" class="sh-duo-course" id="shDuoCourse">💊 كورسات علاج<small>تخسيس · نحافة · فيتامينات</small></button>'
+      +'<button type="button" class="sh-duo-sec" id="shDuoSec"><span>🗂️ أقسام الصيدلية</span><small>كل أقسام وأصناف الصيدلية</small></button>'
+      +'<button type="button" class="sh-duo-course" id="shDuoCourse"><span>💊 كورسات علاج</span><small>تخسيس · نحافة · فيتامينات</small></button>'
       +'</div>'
       +'<div id="shItemsSections" hidden><h3 style="margin:14px 2px 0">أقسام الصيدلية</h3><div class="sh-sec-grid" id="shSecGrid"><div class="card">جاري التحميل…</div></div></div>');
     var secBtn=G('shDuoSec'),courseBtn=G('shDuoCourse'),panel=G('shItemsSections');
