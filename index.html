@@ -6161,7 +6161,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v46'};
+  window.appVersion=function(){return 'v47'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -11247,6 +11247,56 @@ body.sh-items-open #app{padding-bottom:190px!important}
   document.addEventListener('click',function(){setTimeout(scan,90);setTimeout(scan,380)},true);
   setInterval(scan,900);
   scan();
+ }catch(e){}
+})();
+</script>
+
+<style id="sh-cart-stable-qty">
+/* v47: الزائد والناقص من غير اهتزاز الكارت */
+#cartLines>.card.sh-ci{transform:none!important;transition:none!important;animation:none!important;contain:layout paint}
+#cartLines .sh-ci-qty{width:104px;min-width:104px;max-width:104px;height:34px;box-sizing:border-box;justify-content:space-between}
+#cartLines .sh-ci-qty button{transform:none!important;transition:none!important;animation:none!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cartLines .sh-ci-qty button:active{transform:none!important}
+#cartLines .sh-ci-qty input{font-variant-numeric:tabular-nums}
+#cartLines .sh-ci-price{min-width:76px;font-variant-numeric:tabular-nums}
+#cartLines .sh-ci-thumb{height:68px;min-height:68px;max-height:68px}
+</style>
+<script>
+(function(){
+ try{
+  function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return Number.isFinite(n)?n:NaN}
+  function unit(x){
+   var o=null;try{o=(typeof OF!=='undefined'&&OF)?OF.find(function(v){return String(v.id)===String(x.id)}):null}catch(e){}
+   var raw=(x.variant&&x.p!=null&&x.p!=='')?x.p:((o&&o.p!=null&&o.p!=='')?o.p:x.p);
+   return num(raw);
+  }
+  function totals(){
+   var sum=0,known=true;
+   (CART||[]).forEach(function(x){var p=unit(x);if(Number.isFinite(p))sum+=p*(Number(x.qty)||1);else known=false});
+   try{var C=(typeof ccGet==='function')?ccGet():{};((C&&C.ddItems)||[]).forEach(function(y){var p=num(y.pr);if(Number.isFinite(p)&&p>0)sum+=p*Math.max(1,+y.qty||1)})}catch(e){}
+   var est=document.getElementById('cartEstimate');
+   if(est)est.textContent='الإجمالي: '+sum.toFixed(2)+' جنيه'+(known?'':' (تقريبي — بيتأكد من الصيدلية)');
+   try{if(window.__cartPay)window.__cartPay()}catch(e){}
+  }
+  document.addEventListener('click',function(ev){
+   var b=ev.target&&ev.target.closest?ev.target.closest('#cartLines .sh-ci-qty button'):null;
+   if(!b)return;
+   var row=b.closest('[data-sh-cart-idx]');if(!row||typeof CART==='undefined')return;
+   var idx=Number(row.dataset.shCartIdx),x=CART[idx];if(!x)return;
+   var t=(b.textContent||'').trim(),d=(t==='+'||t==='＋')?1:((t==='−'||t==='-')?-1:0);
+   if(!d)return;
+   var q=(Number(x.qty)||1)+d;
+   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+   if(q<1){CART.splice(idx,1);try{cartPersist()}catch(e){}try{cartRender()}catch(e){}try{cartBadge()}catch(e){}return}
+   x.qty=q;
+   var inp=row.querySelector('.sh-ci-qty input');if(inp)inp.value=String(q);
+   var price=row.querySelector('.sh-ci-price'),p=unit(x);
+   if(price&&Number.isFinite(p))price.textContent=(Math.round(p*q*100)%100===0?String(Math.round(p*q)):(p*q).toFixed(2))+' ج';
+   try{if(typeof APPLIED_COUPON!=='undefined'&&APPLIED_COUPON){APPLIED_COUPON=null;var cs=document.getElementById('couponState');if(cs)cs.textContent='اتغيرت الكميات؛ اضغط تطبيق الكود مرة ثانية'}}catch(e){}
+   try{cartPersist()}catch(e){}
+   try{cartBadge()}catch(e){}
+   totals();
+  },true);
  }catch(e){}
 })();
 </script>
