@@ -6161,7 +6161,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v2.1'};
+  window.appVersion=function(){return 'v45'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -10697,6 +10697,7 @@ html.dark .sh-sug-price{color:#dbe7ff}
    });
    updateBar();
   }
+  try{var _ns=window.navSync;if(typeof _ns==='function'&&!_ns.__shItems){var _wrapped=function(){var r=_ns.apply(this,arguments);transformNav();syncNav();return r};_wrapped.__shItems=1;window.navSync=_wrapped}}catch(e){}
   var _t=null;
   function scan(){clearTimeout(_t);_t=setTimeout(function(){try{enhance()}catch(e){}},60)}
   try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
@@ -10868,29 +10869,30 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
 
 <style id="sh-items-courses">
 /* ===== الأصناف + كورسات علاج (v44) ===== */
+#profileFilesBtns:not(:has(#pfOrders))::after{content:'';grid-column:1/-1;min-height:116px;border-radius:16px;background:#0f3d91;opacity:.12}
 #profileFilesBtns #pfOrders{grid-column:1/-1;min-height:116px;background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important;font-size:20px;font-weight:900;border-radius:16px}
 .sh-items-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .sh-items-duo>button{min-height:118px;border-radius:20px;font-size:19px;font-weight:900;line-height:1.5;padding:14px 8px}
 .sh-items-duo .sh-duo-sec{background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important}
 .sh-items-duo .sh-duo-course{background:#137a3f!important;color:#fff!important;border-color:#137a3f!important}
-.sh-items-duo small{display:block;font-size:12.5px;font-weight:700;opacity:.9;margin-top:4px}
+.sh-items-duo small{display:block;font-size:12.5px;font-weight:800;opacity:1;color:#fff;margin-top:4px}
 #shItemsSections{scroll-margin-top:16px}
 .sh-sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .sh-sec-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:18px;font-weight:800;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);color:var(--fg,#171A1F);cursor:pointer}
 .sh-sec-tile img{width:64px;height:64px;object-fit:cover;border-radius:14px}
 .sh-sec-tile .sh-sec-ico{font-size:34px;line-height:1}
-.sh-sec-tile small{color:var(--muted,#7b8495);font-weight:700}
+.sh-sec-tile small{color:#475569;font-weight:800}html.dark .sh-sec-tile small{color:#cbd5e1}
 .sh-course-list{display:grid;gap:12px;margin:14px 0}
 .sh-course-btn{min-height:92px;border-radius:20px;background:#fff!important;color:#0f3d91!important;border:1.5px solid #dbe6f7!important;font-size:20px;font-weight:900;text-align:right;padding:16px}
-html.dark .sh-course-btn{background:#16213a!important;color:#dbe7ff!important;border-color:#2b3a5f!important}
-.sh-course-btn small{display:block;font-size:13px;font-weight:700;color:var(--muted,#7b8495);margin-top:5px;line-height:1.6}
-.sh-course-desc{white-space:pre-line;line-height:1.9;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:18px;padding:16px;margin:12px 0}
+html.dark .sh-course-btn{background:#16213a!important;color:#eaf1ff!important;border-color:#2b3a5f!important}html.dark .sh-course-btn small{color:#cbd5e1}
+.sh-course-btn small{display:block;font-size:13px;font-weight:800;color:#334155;margin-top:5px;line-height:1.6}
+.sh-course-desc{color:#1e293b;white-space:pre-line;line-height:1.9;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:18px;padding:16px;margin:12px 0}
 #shCourseAddAll{width:100%;min-height:58px;background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;border-radius:16px;font-size:17px;font-weight:900;margin:6px 0 14px}
 .sh-course-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .sh-course-card{background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:16px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
 .sh-course-img{height:104px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:34px}
 .sh-course-img img{max-width:100%;max-height:100%;object-fit:contain}
-.sh-course-name{font-size:13.5px;font-weight:800;line-height:1.5;min-height:40px}
+.sh-course-name{color:#1e293b;font-size:13.5px;font-weight:800;line-height:1.5;min-height:40px}
 .sh-course-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
 .sh-course-price{font-weight:900;color:#0f3d91}
 html.dark .sh-course-price{color:#dbe7ff}
@@ -10903,6 +10905,9 @@ html.dark .sh-course-price{color:#dbe7ff}
 .sh-pick-row img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:9px}
 .sh-pick-row input{width:22px;height:22px;flex:0 0 auto}
 .sh-pick-row .grow{flex:1;min-width:0}
+html.dark .sh-course-desc,html.dark .sh-course-name{color:#eaf1ff}
+body.sh-items-open #app{padding-bottom:190px!important}
+.sh-course-admin-row small,.sh-pick-row small{color:#475569;font-weight:700}html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
 </style>
 <script>
 /* ===== الأصناف + كورسات علاج (v44) =====
@@ -10934,11 +10939,13 @@ html.dark .sh-course-price{color:#dbe7ff}
       return _sections;
     }).catch(function(){return _sections||[]});
   }
+  var OLD_COURSES={'كورس برد':DEFAULT_COURSES[0],'كورس البرد':DEFAULT_COURSES[0],'كورس قولون':DEFAULT_COURSES[1],'كورس القولون':DEFAULT_COURSES[1],'كورس حموضة':DEFAULT_COURSES[2],'كورس الحموضة':DEFAULT_COURSES[2]};
+  function normCourses(list){return (Array.isArray(list)?list:[]).map(function(c){var d=OLD_COURSES[String(c&&c.name||'').trim()];return d?Object.assign({},c,{name:d.name,desc:d.desc,sort:d.sort}):c})}
   function loadCourses(force){
     if(_courses&&!force)return Promise.resolve(_courses);
     if(!loggedIn())return Promise.resolve(DEFAULT_COURSES);
     return call('courses').then(function(l){
-      _courses=(Array.isArray(l)&&l.length)?l:DEFAULT_COURSES;
+      _courses=(Array.isArray(l)&&l.length)?normCourses(l):DEFAULT_COURSES;
       return _courses;
     }).catch(function(){return _courses||DEFAULT_COURSES});
   }
@@ -11068,7 +11075,7 @@ html.dark .sh-course-price{color:#dbe7ff}
       +'<button class="g" type="button" onclick="adminDashV()">⬅️ رجوع للإدارة</button>');
     var nb=G('shCourseNew');if(nb)nb.addEventListener('click',function(){courseEditor(null)});
     call('coursesAdmin').then(function(list){
-      _courses=null;
+      list=normCourses(list);_courses=null;
       var box=G('shCourseAdminList');if(!box)return;
       box.innerHTML='';
       (list||[]).forEach(function(c){
@@ -11187,6 +11194,7 @@ html.dark .sh-course-price{color:#dbe7ff}
     var nav=G('nav');if(!nav||nav.hidden)return;
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
     var map={items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile'};
+    try{document.body.classList.toggle('sh-items-open',!!map[v]&&map[v]==='items')}catch(e){}
     if(!map[v])return;
     nav.querySelectorAll('.nav-item').forEach(function(b){
       b.classList.toggle('active',b.getAttribute('data-t')===map[v]);
@@ -11232,7 +11240,7 @@ html.dark .sh-course-price{color:#dbe7ff}
   function scan(){
     transformNav();addOrdersBtn();addAdminBtn();syncNav();
   }
-  try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{new MutationObserver(function(){scan()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('click',function(){setTimeout(scan,90);setTimeout(scan,380)},true);
   setInterval(scan,900);
   scan();
