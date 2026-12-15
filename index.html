@@ -6758,7 +6758,8 @@ window.__bnDel=async function(i){
       try{
         (CART||[]).forEach(function(x){
           var o=(typeof OF!=='undefined'&&OF)?OF.find(function(v){return String(v.id)===String(x.id)}):null;
-          var pp=o?Number(String(o.p==null?'':o.p).replace(',','.')):NaN;
+          var raw=(x.variant&&x.p!=null&&x.p!=='')?x.p:((o&&o.p!=null&&o.p!=='')?o.p:x.p);
+          var pp=Number(String(raw==null?'':raw).replace(',','.'));
           if(Number.isFinite(pp))sum+=pp*(Number(x.qty)||1);else any=false;
         });
       }catch(e){}
