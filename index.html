@@ -10804,3 +10804,64 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
  }catch(e){}
 })();
 </script>
+<script>
+/* ===== إصلاح حفظ السلة وحذف صنف السلة (v43) =====
+   حفظ السلة كان بيستخدم prompt() الأصلية، وهي مش بتظهر في WebView التطبيق
+   ولا في بعض المتصفحات فالحفظ كان بيقف ساكت. دلوقتي شاشة داخلية.
+   حذف الصنف: معالج مباشر بيلقط زرار الحذف ويمسح سطر الصنف نفسه بالفهرس
+   (آمن مع المقاسات) بدل الاعتماد على ربط قديم ممكن يتلخبط مع إعادة الرسم. */
+(function(){
+ try{
+  var st=document.createElement('style');
+  st.textContent='#cartLines button[aria-label="إلغاء الصنف"]{pointer-events:auto!important;position:relative;z-index:5;cursor:pointer}';
+  document.head.appendChild(st);
+
+  document.addEventListener('click',function(ev){
+   var b=ev.target&&ev.target.closest?ev.target.closest('#cartLines button[aria-label="إلغاء الصنف"]'):null;
+   if(!b)return;
+   var row=b.closest('[data-sh-cart-idx]');
+   if(!row||typeof CART==='undefined')return;
+   var idx=Number(row.dataset.shCartIdx);
+   if(!(idx>=0&&idx<CART.length))return;
+   ev.preventDefault();ev.stopPropagation();
+   CART.splice(idx,1);
+   try{cartPersist()}catch(e){}
+   try{cartRender()}catch(e){}
+   try{cartBadge()}catch(e){}
+   try{TO('اتشال من السلة ✓','ok')}catch(e){}
+  },true);
+
+  window.tplSaveCur=function(){
+   if(typeof S==='undefined'||!S||S.r!=='customer'){TO('للعملاء فقط','bad');return}
+   var items=[];
+   try{items=(CART||[]).map(function(x){return{id:String(x.id),qty:Number(x.qty)||1,t:x.t||'',variant:x.variant||''}})}catch(e){}
+   if(!items.length){TO('السلة فاضية — حط أصناف الأول','bad');return}
+   var old=document.getElementById('tplSaveM');if(old)old.remove();
+   var m=document.createElement('div');m.className='m';m.id='tplSaveM';
+   m.innerHTML='<div><div class="swipe-handle" title="اسحب لأسفل للإغلاق"></div>'
+    +'<b>💾 احفظ السلة كطلب</b>'
+    +'<small style="display:block;margin:4px 0;color:var(--muted,#667)">هيتسجل '+items.length+' صنف تقدر ترجعهم للسلة بضغطة واحدة.</small>'
+    +'<label for="tplSaveName">اسم الطلب المحفوظ</label>'
+    +'<input id="tplSaveName" maxlength="60" placeholder="مثال: أوردر الشهر">'
+    +'<button type="button" id="tplSaveGo" class="g" style="width:100%;margin-top:10px">حفظ الطلب</button>'
+    +'<small style="display:block;text-align:center;color:#667;margin-top:6px">اسحب لأسفل للإغلاق</small></div>';
+   document.body.appendChild(m);
+   try{if(typeof attachSwipeClose==='function')attachSwipeClose(m)}catch(e){}
+   var inp=m.querySelector('#tplSaveName'),go=m.querySelector('#tplSaveGo');
+   setTimeout(function(){try{inp.focus()}catch(e){}},80);
+   async function save(){
+    var nm=String(inp.value||'').trim();
+    if(!nm){TO('اكتب اسم للطلب المحفوظ','bad');try{inp.focus()}catch(e){}return}
+    go.disabled=true;go.textContent='جاري الحفظ…';
+    try{
+     await call('tplAdd',{name:nm,items:items});
+     m.remove();
+     TO('الطلب اتسجل ✔','ok');
+    }catch(e){TO(EM(e),'bad');go.disabled=false;go.textContent='حفظ الطلب'}
+   }
+   go.addEventListener('click',save);
+   inp.addEventListener('keydown',function(ev){if(ev.key==='Enter')save()});
+  };
+ }catch(e){}
+})();
+</script>
