@@ -6141,7 +6141,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v52'};
+  window.appVersion=function(){return 'v53'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -7943,13 +7943,13 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   window.__tipToggle=async function(btn){var on=!window.__SHTIPS_ON;if(btn){btn.disabled=true;btn.textContent='جاري الحفظ…'}try{await call('tipsToggle',{on:on});try{toast(on?'اتشغلت النصايح ✔':'اتقفلت النصايح ✔','ok')}catch(e){}window.__tipLoad()}catch(e){try{toast(typeof em==='function'?em(e):'حصل خطأ','bad')}catch(_e){}window.__tipLoad()}};
   window.__tipSeedDefaults=async function(btn){
     if((window.__SHTIPS||[]).length)return;
-    if(!confirm('تستورد النصايح الافتراضية السبع وتحفظها عشان تقدر تعدّلها؟'))return;
+    var ok=true;
+    try{ok=window.shConfirm?await window.shConfirm('تستورد النصايح الافتراضية السبع وتحفظها عشان تقدر تعدّلها؟'):confirm('تستورد النصايح الافتراضية السبع وتحفظها عشان تقدر تعدّلها؟')}catch(e){ok=true}
+    if(!ok)return;
     if(btn){btn.disabled=true;btn.textContent='جاري الاستيراد…'}
     try{
-      for(var i=0;i<SH_TIPS_FALLBACK.length;i++){
-        var t=SH_TIPS_FALLBACK[i];
-        await call('tipSave',{id:'',ic:t[0]||'💡',t:t[1],b:t[2],sort:i+1});
-      }
+      await call('tipsSeed',{list:SH_TIPS_FALLBACK.map(function(t,i){return{ic:t[0]||'💡',ttl:t[1],b:t[2],sort:i+1}})});
+
       try{toast('اتستوردت النصايح الافتراضية ✔','ok')}catch(e){}
       window.__tipLoad();
     }catch(e){
@@ -7977,7 +7977,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       try{
         var title=G('tipT').value.trim(),body=G('tipB').value.trim();
         if(title.length<2||body.length<2){try{toast('اكتب العنوان والنصيحة','bad')}catch(e){}b.disabled=false;return}
-        await call('tipSave',{id:t?t.id:'',ic:G('tipIc').value.trim()||'💡',t:title,b:body,sort:Number(G('tipSort').value)||0});
+        await call('tipSave',{id:t?t.id:'',ic:G('tipIc').value.trim()||'💡',ttl:title,b:body,sort:Number(G('tipSort').value)||0});
         try{toast('اتحفظت ✔','ok')}catch(e){}
         window.__tipLoad();
       }catch(e){try{toast(typeof em==='function'?em(e):'حصل خطأ — اتأكد إن الباك إند اتحدّث','bad')}catch(_e){}b.disabled=false}
@@ -11506,8 +11506,8 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
 })();
 </script>
 
-<style id="sh-no-copy-v52">
-/* v52: منع تحديد/نسخ أي كلام في الأبلكيشن، ما عدا خانات الكتابة */
+<style id="sh-no-copy-v53">
+/* v53: منع تحديد/نسخ أي كلام في الأبلكيشن، ما عدا خانات الكتابة */
 html,body,body *{-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 body input,body textarea,body [contenteditable="true"],body [contenteditable=""]{-webkit-user-select:text!important;-moz-user-select:text!important;-ms-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 body img{-webkit-user-drag:none}
