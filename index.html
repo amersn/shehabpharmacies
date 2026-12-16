@@ -1323,7 +1323,7 @@ function track(){var tr=sl.firstElementChild;return tr&&tr.classList.contains('h
 function paint(dx){var tr=track();if(!tr)return;tr.style.transition='none';tr.style.transform='translate3d(calc(-100% - 10px + '+dx+'px),0,0)'}
 function queue(dx){lastDx=dx;if(raf)return;raf=requestAnimationFrame(function(){raf=0;if(down)paint(lastDx)})}
 function velocity(now){while(samples.length>1&&now-samples[0].t>110)samples.shift();if(samples.length<2)return 0;var a=samples[0],b=samples[samples.length-1];return b.t>a.t?(b.x-a.x)/(b.t-a.t):0}
-function settle(dx,v){var tr=track();if(!tr){HSL.paused=false;return}var w=sl.clientWidth||360,proj=dx+v*190,go=Math.abs(proj)>Math.max(52,w*.16)||Math.abs(v)>.42,dir=proj<0?1:-1;var target=go?(dir>0?-(w+10):(w+10)):0,remain=Math.abs(target-dx),dur=Math.round(Math.max(170,Math.min(380,remain/Math.max(.75,Math.abs(v)))));tr.style.transition='transform '+dur+'ms cubic-bezier(.22,.61,.36,1)';tr.style.transform='translate3d(calc(-100% - 10px + '+target+'px),0,0)';HSL.paused=true;clearTimeout(HSL.pt);if(go){heroMoved=99;var n=(window.__heroList||[]).length;if(n>1)HSL.i=(HSL.i+dir+n)%n;setTimeout(function(){heroPaint(0);heroMarkDots()},dur+20)}HSL.pt=setTimeout(function(){HSL.paused=false},dur+650)}
+function settle(dx,v){var tr=track();if(!tr){HSL.paused=false;return}var w=sl.clientWidth||360,proj=dx+v*190,go=Math.abs(proj)>Math.max(52,w*.16)||Math.abs(v)>.42,dir=proj<0?1:-1;var target=go?(dir>0?-(w+10):(w+10)):0,remain=Math.abs(target-dx),speed=Math.max(.9,Math.min(2.6,Math.abs(v))),dur=Math.round(Math.max(120,Math.min(280,2.1*remain/speed)));tr.style.transition='none';var from='translate3d(calc(-100% - 10px + '+dx+'px),0,0)',to='translate3d(calc(-100% - 10px + '+target+'px),0,0)';tr.style.transform=to;try{var an=tr.animate([{transform:from},{transform:to}],{duration:dur,easing:'cubic-bezier(.16,.84,.24,1)',fill:'both'});an.onfinish=function(){try{an.cancel()}catch(e){}tr.style.transform=to}}catch(e){tr.style.transition='transform '+dur+'ms cubic-bezier(.16,.84,.24,1)';tr.style.transform=to}HSL.paused=true;clearTimeout(HSL.pt);if(go){heroMoved=99;var n=(window.__heroList||[]).length;if(n>1)HSL.i=(HSL.i+dir+n)%n;setTimeout(function(){heroPaint(0);heroMarkDots()},dur)}HSL.pt=setTimeout(function(){HSL.paused=false},dur+650)}
 sl.addEventListener('pointerdown',function(ev){if(down)return;down=true;pid=ev.pointerId;heroMoved=0;sx=ev.clientX;sy=ev.clientY;lockH=null;lastDx=0;samples=[{x:ev.clientX,t:ev.timeStamp||performance.now()}];HSL.paused=true;clearTimeout(HSL.pt);var tr=track();if(tr)tr.style.transition='none';try{sl.setPointerCapture(ev.pointerId)}catch(e){}});
 sl.addEventListener('pointermove',function(ev){if(!down||ev.pointerId!==pid)return;var pts=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];for(var k=0;k<pts.length;k++){var pt=pts[k],dx=pt.clientX-sx,dy=pt.clientY-sy;if(lockH===null&&(Math.abs(dx)>3||Math.abs(dy)>3))lockH=Math.abs(dx)>=Math.abs(dy);samples.push({x:pt.clientX,t:pt.timeStamp||performance.now()});if(samples.length>24)samples.shift()}var dx=ev.clientX-sx;if(lockH===false)return;if(Math.abs(dx)>heroMoved)heroMoved=Math.abs(dx);queue(dx)});
 var end=function(ev,cancelled){if(!down||(ev.pointerId!=null&&ev.pointerId!==pid))return;down=false;if(raf){cancelAnimationFrame(raf);raf=0}var dx=(ev.clientX||sx)-sx;paint(dx);settle(dx,cancelled?0:velocity(ev.timeStamp||performance.now()));pid=null};
@@ -12592,7 +12592,7 @@ function reserve(){
 var _t=null;
 try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 reserve();
-try{window.appVersion=function(){return 'v74'}}catch(e){}
+try{window.appVersion=function(){return 'v75'}}catch(e){}
 })();
 </script>
 
@@ -12639,12 +12639,12 @@ var _t=null;
 function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
 try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
 sync();
-try{window.appVersion=function(){return 'v74'}}catch(e){}
+try{window.appVersion=function(){return 'v75'}}catch(e){}
 })();
 </script>
 
 <style>
-/* v74 offers smooth inertia; v73: كارت العرض جوه حدود الشاشة بالكامل — إلغاء الهامش السالب
+/* v75 offers no pause after lift; v73: كارت العرض جوه حدود الشاشة بالكامل — إلغاء الهامش السالب
    اللي كان بيطلّع الكارت بره حشو الصفحة ويقص البادج والسعر من اليمين */
 .hero-slide{margin-inline:0!important;max-width:100%}
 .hero-slide .hero-track{width:100%;max-width:100%}
@@ -12653,4 +12653,4 @@ try{window.appVersion=function(){return 'v74'}}catch(e){}
 .hero-slide .hero-cap{padding-inline:18px}
 .hero-slide .hero-price{min-width:0}
 </style>
-<script>try{window.appVersion=function(){return 'v74'}}catch(e){}</script>
+<script>try{window.appVersion=function(){return 'v75'}}catch(e){}</script>
