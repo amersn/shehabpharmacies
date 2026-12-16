@@ -12580,7 +12580,7 @@ function reserve(){
 var _t=null;
 try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 reserve();
-try{window.appVersion=function(){return 'v72'}}catch(e){}
+try{window.appVersion=function(){return 'v73'}}catch(e){}
 })();
 </script>
 
@@ -12627,6 +12627,18 @@ var _t=null;
 function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
 try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
 sync();
-try{window.appVersion=function(){return 'v72'}}catch(e){}
+try{window.appVersion=function(){return 'v73'}}catch(e){}
 })();
 </script>
+
+<style>
+/* v73: كارت العرض جوه حدود الشاشة بالكامل — إلغاء الهامش السالب
+   اللي كان بيطلّع الكارت بره حشو الصفحة ويقص البادج والسعر من اليمين */
+.hero-slide{margin-inline:0!important;max-width:100%}
+.hero-slide .hero-track{width:100%;max-width:100%}
+.hero-slide .hero-track>.hero-card{flex:0 0 100%;width:100%;max-width:100%;min-width:0}
+.hero-slide .hero-off{right:16px;max-width:calc(100% - 32px)}
+.hero-slide .hero-cap{padding-inline:18px}
+.hero-slide .hero-price{min-width:0}
+</style>
+<script>try{window.appVersion=function(){return 'v73'}}catch(e){}</script>
