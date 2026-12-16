@@ -12081,3 +12081,89 @@ try{new MutationObserver(function(){liftCartFab();fixAuthForm()}).observe(docume
 try{window.appVersion=function(){return 'v60'}}catch(e){}
 })();
 </script>
+
+<script>
+/* ===== v61: جوجل يفتح المتصفح الافتراضي مباشرة ===== */
+(function(){
+try{
+/* intent عام من غير package: أندرويد يفتح المتصفح الافتراضي، مش كروم إجباري.
+   لو الـwrapper بلع الـintent نفسه، مفيش حل من الصفحة (لازم openInBrowser في الـAPK). */
+window.gPairOpenExternal=function(url){
+  try{if(window.ShehabAndroid&&typeof ShehabAndroid.openInBrowser==='function'){ShehabAndroid.openInBrowser(url);return true}}catch(e){}
+  var u=url.replace(/^https:\/\//,'');
+  try{location.href='intent://'+u+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(url)+';end'}catch(e){}
+  return true;
+};
+var prevStart=window.gPairStart;
+window.gPairStart=function(b){
+  /* افتح المتصفح في نفس الدوسة، ومتعرضش شاشة الانتظار إلا لو المتصفح مفتحش */
+  var code=gPairGenCode();
+  var url='https://amersn.github.io/shehabpharmacies/?pair='+encodeURIComponent(code);
+  gPairOpenExternal(url);
+  V='pairwait';
+  var shown=false;
+  var showWait=function(failed){
+    if(shown||V!=='pairwait')return; shown=true;
+    app('<img class="lg" src="'+LOGO+'"><h2>جاري تسجيل الدخول</h2>'
+      +'<small>'+(failed?'المتصفح مفتحش تلقائيًا — دوس «فتح المتصفح» أو انسخ الرابط والصقه في متصفحك، وبعدين ارجع هنا.':'سجّل دخولك بجوجل في المتصفح، وبعدين ارجع للتطبيق هنا — هنسجّلك تلقائيًا.')+'</small>'
+      +'<div class="err" id="e"></div>'
+      +'<div id="pairFb" style="'+(failed?'':'display:none')+'"><button id="pairOpen">🌐 فتح المتصفح</button>'
+      +'<button class="g" id="pairCopy">📋 نسخ رابط الدخول</button></div>'
+      +'<small id="pairSt">⏳ مستنيين إتمام الدخول في المتصفح…</small>'
+      +'<button class="g" onclick="gPairCancel()">إلغاء</button>');
+    var ob=$('pairOpen');if(ob)ob.onclick=function(){gPairOpenExternal(url)};
+    var cb=$('pairCopy');if(cb)cb.onclick=function(){try{navigator.clipboard.writeText(url);cb.textContent='✅ اتنسخ — الصقه في متصفحك'}catch(e){cb.textContent=url}};
+  };
+  var went=false;
+  var vis=function(){if(document.visibilityState==='hidden')went=true};
+  document.addEventListener('visibilitychange',vis);
+  setTimeout(function(){document.removeEventListener('visibilitychange',vis);showWait(!went)},1800);
+  var reg=false;
+  var register=function(){return call('pairStart',{code:code}).then(function(){reg=true}).catch(function(){})};
+  register();
+  var tries=0,busy=false,done=false;
+  clearInterval(SH_PAIR_TIMER);
+  SH_PAIR_TIMER=setInterval(async function(){
+    if(busy||done)return;
+    tries++;
+    if(tries>150){gPairCancel();gShowErr(new Error('انتهت مهلة الربط. جرّب تسجيل الدخول بجوجل تاني.'));return}
+    busy=true;
+    try{
+      if(!reg)await register();
+      var r=await call('pairStatus',{code:code});
+      if(done)return;
+      if(r&&r.st==='done'&&r.t){
+        done=true;clearInterval(SH_PAIR_TIMER);
+        S={t:r.t,n:r.name,r:r.role};S.gid='';
+        try{LS.setItem('t',S.t);LS.setItem('n',S.n);LS.setItem('r',S.r);localStorage.removeItem('sh_guest')}catch(e){}
+        try{call('pairAck',{code:code}).catch(function(){})}catch(e){}
+        homeV();
+      }else if(r&&r.st==='expired'&&tries>10){
+        done=true;clearInterval(SH_PAIR_TIMER);authV();
+        gShowErr(new Error('انتهت صلاحية رابط الربط. جرّب تاني.'));
+      }
+    }catch(e){}
+    busy=false;
+  },2000);
+};
+/* في المتصفح: رابط الربط يروح لجوجل على طول (redirect) من غير دوسة تانية */
+try{
+  if(!gIsWebView()){
+    var pc=gPairRead();
+    var pend=false;try{pend=!!(sessionStorage.getItem('sh_gauth_pend')||localStorage.getItem('sh_gauth_pend'))}catch(e){}
+    if(pc&&!S.t&&!pend){
+      setTimeout(async function(){
+        try{
+          if(S.t||!gPairRead())return;
+          var auth=await loadShehabAuth();
+          try{sessionStorage.setItem('sh_gauth_pend','1');localStorage.setItem('sh_gauth_pend','1')}catch(e){}
+          await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+        }catch(e){gShowErr(e)}
+      },600);
+    }
+  }
+}catch(e){}
+try{window.appVersion=function(){return 'v61'}}catch(e){}
+}catch(e){}
+})();
+</script>
