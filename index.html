@@ -10628,23 +10628,11 @@ html.dark .sh-sug-price{color:#dbe7ff}
    return null;
   }
   function updateBar(){
+   /* v70: السعر اللي فوق الكارت بس — مفيش سعر في الشريط الثابت تحت */
    try{
     var bar=document.getElementById('itemAddBar');if(!bar)return;
     var box=bar.querySelector('.sh-bar-total');
-    if(!box){
-     box=document.createElement('div');box.className='sh-bar-total';
-     box.innerHTML='<small>السعر</small><b></b>';
-     bar.insertBefore(box,bar.firstChild);
-    }
-    var id=curId(),qty=0,sum=0;
-    if(typeof CART!=='undefined')CART.forEach(function(c){if(String(c.id)===id){qty+=Number(c.qty)||0;sum+=num(c.p)*(Number(c.qty)||0)}});
-    var unit=0,pe=document.querySelector('#secItemDetail .icard-price .now');
-    if(pe)unit=num(pe.textContent);
-    var total=qty>0?sum:unit;
-    var lab=box.querySelector('small'),val=box.querySelector('b');
-    var lt=qty>0?'الإجمالي':'السعر',vt=total>0?(fmt(total)+' ج'):'—';
-    if(lab&&lab.textContent!==lt)lab.textContent=lt;
-    if(val&&val.textContent!==vt)val.textContent=vt;
+    if(box)box.remove();
    }catch(e){}
   }
   function enhance(){
@@ -11835,18 +11823,15 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
     if(showToast&&q>0)toastOk();
   }
   function updateDrugTotal(q){
+    /* v70: السعر اللي فوق الكارت بس — مفيش سعر في الشريط الثابت تحت */
     var box=document.querySelector('#shDrugBar .sh-bar-total');
-    if(!box||!drug)return;
-    var p=num(drug.pr),has=Number.isFinite(p)&&p>0;
-    var lab=box.querySelector('small'),val=box.querySelector('b');
-    if(lab)lab.textContent=q>0?'الإجمالي':'السعر';
-    if(val)val.textContent=has?fmt(p*Math.max(1,q)):'—';
+    if(box)box.remove();
   }
   function renderDrugBar(){
     var bar=document.getElementById('shDrugBar');
     if(!bar||!drug)return;
     var q=drugQty();
-    bar.innerHTML='<div class="sh-bar-total"><small></small><b></b></div><div class="qty-mini"></div>';
+    bar.innerHTML='<div class="qty-mini"></div>';
     var w=bar.querySelector('.qty-mini');
     if(q<1){
       var add=document.createElement('button');
@@ -12595,6 +12580,53 @@ function reserve(){
 var _t=null;
 try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 reserve();
-try{window.appVersion=function(){return 'v69'}}catch(e){}
+try{window.appVersion=function(){return 'v70'}}catch(e){}
+})();
+</script>
+
+<style id="sh-v70-item-bar">
+/* ===== v70: كارت الصنف (قسم/عرض/بحث دوا) =====
+   السعر فوق الكارت بس. زرار الإضافة/الكمية بيبدأ من اليمين
+   وبيقف قبل عمود العائمين على الشمال بمسافة صغيرة:
+   العائمين عرضهم 54-58px عند left:14 (لحد 72px من الشمال)،
+   فبنحجز 84px شمال = فجوة 12px. */
+.item-addbar{padding-right:14px!important;padding-left:84px!important;box-sizing:border-box}
+.item-addbar .sh-bar-total{display:none!important}
+.item-addbar .qty-mini{flex:1 1 auto;min-width:0}
+.item-addbar .qty-mini button.qty-add{width:100%}
+.item-addbar>.g.qty-add{flex:1 1 auto;width:100%;min-width:0}
+.offer-actionbar{padding-right:14px;padding-left:84px;box-sizing:border-box;justify-content:flex-start}
+.offer-actionbar button{width:100%;max-width:100%}
+/* العائمين فوق الشريط على الشمال مترتبين من غير تداخل:
+   الشريط تحت عند 92 وارتفاعه ~62 (آخره ~154 من تحت)،
+   السلة فوقه بـ10px، والمساعد فوق السلة بـ10px.
+   كلاس sh-v70-bar بيتحط لما أي شريط إضافة يظهر فعلًا
+   (كارت بحث الدوا ماكانش بياخد sh-item-open فالسلة كانت بتغطي المساعد). */
+body.sh-v70-bar #cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 164px)!important;z-index:60!important}
+body.sh-v70-bar #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 228px)!important;z-index:61!important}
+</style>
+<script>
+/* ===== v70 (2026-12-16): شريط كارت الصنف + العائمين ===== */
+(function(){
+'use strict';
+function sync(){
+ try{
+  var bar=document.querySelector('.item-addbar,.offer-actionbar');
+  document.body.classList.toggle('sh-v70-bar',!!bar);
+  if(bar){
+   var tot=bar.querySelector('.sh-bar-total');
+   if(tot)tot.remove();
+   /* liftCartFab القديم بيحط bottom inline على السلة؛
+      الـCSS فوق بـ!important بيكسبه، وبنمسحه عشان ما يفضلش قديم */
+   var w=document.getElementById('cartFabWrap');
+   if(w&&w.style.bottom)w.style.bottom='';
+  }
+ }catch(e){}
+}
+var _t=null;
+function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
+try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
+sync();
+try{window.appVersion=function(){return 'v70'}}catch(e){}
 })();
 </script>
