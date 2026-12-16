@@ -2500,6 +2500,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       var can=(typeof isStaff==='function')&&isStaff();
       hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ كل الأقسام</h2>'+(can?'<button type="button" class="g sh-add-sec" title="إضافة قسم جديد">＋ إضافة قسم</button>':'');
       box.appendChild(hd);
+      try{ if(window.__shHomeCoursesStrip)window.__shHomeCoursesStrip(box) }catch(e){}
       var _t=hd.querySelector('.sh-sec-title');if(_t){_t.style.cursor='pointer';_t.addEventListener('click',function(){allSectionsV(list)})}
       if(can){var ab=hd.querySelector('.sh-add-sec');if(ab)ab.addEventListener('click',function(){try{window.secAdminV()}catch(e){}})}
     }catch(e){}
@@ -6146,7 +6147,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v55'};
+  window.appVersion=function(){return 'v57'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -11006,6 +11007,59 @@ body.sh-items-open #app{padding-bottom:190px!important}
     syncNav();
   };
 
+  /* ---------- شريط الكورسات في الرئيسية (v56): فوق «كل الأقسام» ---------- */
+  window.__shHomeCoursesStrip=function(box){
+    try{
+      if(!box||box.querySelector('#shHomeCourses'))return;
+      var wrap=document.createElement('div');
+      wrap.className='sh-home-courses';wrap.id='shHomeCourses';
+      wrap.innerHTML='<div class="row sh-hc-head"><h2 class="sh-sec-title" style="margin:8px 0 2px">💊 كورسات علاج</h2>'
+        +'<button type="button" class="g sh-hc-all">جميع الكورسات</button></div>'
+        +'<button type="button" class="sh-hc-card" aria-label="فتح الكورس">'
+        +'<span class="sh-hc-txt"><b class="sh-hc-name">جاري تحميل الكورسات…</b>'
+        +'<small>اضغط لعرض أصناف الكورس</small></span>'
+        +'<span class="sh-hc-dots"></span></button>';
+      var hdr=box.querySelector('.sh-sec-hdr');
+      if(hdr)box.insertBefore(wrap,hdr);else box.insertBefore(wrap,box.firstChild);
+      wrap.querySelector('.sh-hc-all').addEventListener('click',function(){window.coursesV()});
+      var card=wrap.querySelector('.sh-hc-card');
+      var nameEl=wrap.querySelector('.sh-hc-name');
+      var dotsEl=wrap.querySelector('.sh-hc-dots');
+      loadCourses().then(function(list){
+        var courses=(list||[]).filter(function(c){return c&&c.name});
+        if(!courses.length){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);return}
+        var idx=0,paused=false;
+        function show(i){
+          var c=courses[i];
+          nameEl.textContent=c.name;
+          var old=card.querySelector('img.sh-hc-img');if(old)old.parentNode.removeChild(old);
+          if(c.img){var im=document.createElement('img');im.className='sh-hc-img';im.loading='lazy';im.alt=c.name;im.src=c.img;card.insertBefore(im,card.firstChild)}
+          dotsEl.innerHTML=courses.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('');
+          card.setAttribute('data-course-id',String(c.id||''));
+        }
+        show(0);
+        card.addEventListener('click',function(){
+          var id=card.getAttribute('data-course-id');
+          if(id)window.courseV(id);else window.coursesV();
+        });
+        card.addEventListener('pointerdown',function(){paused=true},{passive:true});
+        if(window.__shHcTimer)clearInterval(window.__shHcTimer);
+        if(courses.length>1){
+          window.__shHcTimer=setInterval(function(){
+            if(!wrap.isConnected){clearInterval(window.__shHcTimer);window.__shHcTimer=null;return}
+            if(paused||document.hidden)return;
+            card.classList.add('sh-hc-fade');
+            setTimeout(function(){
+              if(!wrap.isConnected)return;
+              idx=(idx+1)%courses.length;show(idx);
+              card.classList.remove('sh-hc-fade');
+            },230);
+          },3000);
+        }
+      }).catch(function(){});
+    }catch(e){}
+  };
+
   /* ---------- كورسات علاج ---------- */
   window.coursesV=function(){
     try{V='courses'}catch(e){}
@@ -11541,3 +11595,252 @@ body img{-webkit-user-drag:none}
 .sh-items-duo .sh-duo-art{width:132px;height:99px;flex:0 0 auto}
 @media(max-width:390px){.sh-items-duo>button{min-height:138px!important;padding:14px 16px!important}.sh-items-duo .sh-duo-name{font-size:22px}.sh-items-duo .sh-duo-art{width:112px;height:84px}}
 </style>
+
+<style id="sh-home-courses-v56">
+/* v56: شريط الكورسات في الرئيسية فوق كل الأقسام */
+.sh-home-courses{margin:4px 0 10px}
+.sh-hc-head{align-items:center}
+.sh-hc-all{flex:0 0 auto;width:auto!important}
+.sh-hc-card{display:flex!important;align-items:center;gap:14px;width:100%;min-height:92px;border-radius:20px;background:#0f3d91!important;color:#fff!important;border:1.5px solid #0f3d91!important;text-align:right;padding:12px 14px;box-sizing:border-box;overflow:hidden;transition:opacity .23s ease}
+.sh-hc-card.sh-hc-fade{opacity:.25}
+.sh-hc-card .sh-hc-img{width:68px;height:68px;flex:0 0 68px;object-fit:cover;border-radius:14px;background:#dbeafe}
+.sh-hc-txt{flex:1;min-width:0;color:#fff!important}
+.sh-hc-name{display:block;font-size:20px;font-weight:900;line-height:1.5;color:#fff!important}
+.sh-hc-txt small{display:block;font-size:13px;font-weight:800;color:#e0f2fe!important;margin-top:2px}
+.sh-hc-dots{display:flex;gap:5px;flex:0 0 auto;align-self:flex-end;padding-bottom:4px}
+.sh-hc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.sh-hc-dots i.on{background:#fff}
+html.dark .sh-hc-card{background:#0b2f6e!important;border-color:#0b2f6e!important}
+@media(max-width:390px){.sh-hc-card{min-height:84px;padding:10px 12px;gap:11px}.sh-hc-card .sh-hc-img{width:58px;height:58px;flex-basis:58px}.sh-hc-name{font-size:18px}}
+</style>
+
+<style id="sh-search-item-card-v57">
+/* v57: نتيجة البحث تفتح كارت صنف كامل زي أصناف الأقسام */
+.sh-drug-media{display:grid;place-items:center;background:linear-gradient(160deg,#eef4ff,#f8fbff)}
+html.dark .sh-drug-media{background:linear-gradient(160deg,#16223f,#101a30)}
+.sh-drug-placeholder{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid #dbe7fb;font-size:64px;box-shadow:0 14px 30px -18px rgba(15,61,145,.45)}
+html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
+.sh-drug-en{display:block;direction:ltr;text-align:right;color:var(--muted,#7b8495);font-size:14px;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.sh-drug-note{color:var(--muted,#7b8495);font-size:12.5px;font-weight:700;margin-top:8px}
+.sh-drug-bar .qty-mini{gap:9px!important;align-items:center}
+.sh-drug-bar .qty-mini button:not(.qty-add){width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px!important;border-radius:50%!important;border:none!important;background:#0f3d91!important;color:#fff!important;font-size:15px!important;font-weight:900!important;line-height:1!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transform:none!important;transition:none!important;animation:none!important}
+.sh-drug-bar .qty-mini input{width:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;text-align:center!important;font-variant-numeric:tabular-nums;padding:4px 2px!important;margin:0!important}
+.sh-drug-spacer{height:96px}
+</style>
+<script>
+(function(){
+ try{
+  function E(t){return String(t==null?'':t).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return Number.isFinite(n)?n:NaN}
+  function fmt(n){return (Math.round(n*100)%100===0?String(Math.round(n)):n.toFixed(2))+' ج'}
+  function rememberQuery(){
+    var q=document.getElementById('searchQ')||document.getElementById('guestSearchQ');
+    if(q)window.__shLastSearch=q.value||'';
+    var dq=document.getElementById('ddq');
+    if(dq)window.__shLastDdSearch=dq.value||'';
+  }
+  function toastOk(){
+    try{if(typeof TO==='function'){TO('تم الإضافة للسلة ✓','ok');return}}catch(e){}
+    try{if(typeof toast==='function')toast('تم الإضافة للسلة ✓','ok')}catch(e){}
+  }
+  /* أصناف الأقسام والعروض من البحث: نفس كارت الصنف الكامل بتاع الشاشة الأصلية */
+  function openSearchItem(x){
+    if(!x||x.id==null||x.id==='')return false;
+    rememberQuery();
+    window.__sdSel={kind:'p',x:x};
+    if(x.kind==='offer'){
+      try{
+        if(typeof OF!=='undefined'&&Array.isArray(OF)&&!OF.some(function(o){return String(o.id)===String(x.id)})){
+          OF.push({id:x.id,t:x.t||'',p:x.p,w:x.w,ic:x.ic||''});
+        }
+      }catch(e){}
+      if(typeof offerV==='function'){offerV(x.id);return true}
+      return false;
+    }
+    if(typeof window.secItemV==='function'){window.secItemV(x.id);return true}
+    return false;
+  }
+  window.sdSearchPick=function(i){openSearchItem((window.__sdPRes||[])[i])};
+
+  /* أصناف الدواء من الشيت: كارت صنف كامل بنفس شكل كارت القسم،
+     من غير صورة أو تقييم أو توفر مش موجودين في البيانات أصلًا */
+  var drug=null;
+  function drugQty(){
+    if(!drug)return 0;
+    try{
+      var C=(typeof ccGet==='function')?(ccGet()||{}):{};
+      var list=Array.isArray(C.ddItems)?C.ddItems:[];
+      for(var i=0;i<list.length;i++){
+        if(String(list[i].ar||'')===drug.ar&&String(list[i].en||'')===drug.en){
+          return Math.max(1,Number(list[i].qty)||1);
+        }
+      }
+    }catch(e){}
+    return 0;
+  }
+  function setDrugQty(q,showToast){
+    if(!drug)return;
+    q=Math.max(0,Math.min(9999,Math.floor(Number(q)||0)));
+    try{
+      var C=(typeof ccGet==='function')?(ccGet()||{}):{};
+      var list=Array.isArray(C.ddItems)?C.ddItems.slice():[];
+      var fi=-1;
+      for(var i=0;i<list.length;i++){
+        if(String(list[i].ar||'')===drug.ar&&String(list[i].en||'')===drug.en){fi=i;break}
+      }
+      if(q<1){
+        if(fi>-1)list.splice(fi,1);
+      }else if(fi>-1){
+        var old=list.splice(fi,1)[0];
+        old.qty=q;old.pr=drug.pr;old.t=Date.now();
+        list.unshift(old);
+      }else{
+        list.unshift({ar:drug.ar,en:drug.en,pr:drug.pr,qty:q,t:Date.now()});
+      }
+      var line=list.map(function(x){
+        var l=x.ar||x.en;
+        if(x.en)l+='\n'+x.en;
+        if(x.pr)l+=' - '+x.pr+' ج';
+        if(x.qty>1)l+=' × '+x.qty;
+        if(x.unit&&x.unit!=='علبة')l+=' '+x.unit;
+        return l;
+      }).join('\n');
+      if(typeof ccSet==='function'){
+        ccSet({item:line,image:C.image||'',audio:C.audio||'',notes:C.notes||'',mode:C.mode||'',addr:C.addr||'',ddItems:list});
+      }
+      if(typeof cartBadge==='function')cartBadge();
+      if(typeof cartPersist==='function')cartPersist();
+    }catch(e){}
+    if(showToast&&q>0)toastOk();
+  }
+  function updateDrugTotal(q){
+    var box=document.querySelector('#shDrugBar .sh-bar-total');
+    if(!box||!drug)return;
+    var p=num(drug.pr),has=Number.isFinite(p)&&p>0;
+    var lab=box.querySelector('small'),val=box.querySelector('b');
+    if(lab)lab.textContent=q>0?'الإجمالي':'السعر';
+    if(val)val.textContent=has?fmt(p*Math.max(1,q)):'—';
+  }
+  function renderDrugBar(){
+    var bar=document.getElementById('shDrugBar');
+    if(!bar||!drug)return;
+    var q=drugQty();
+    bar.innerHTML='<div class="sh-bar-total"><small></small><b></b></div><div class="qty-mini"></div>';
+    var w=bar.querySelector('.qty-mini');
+    if(q<1){
+      var add=document.createElement('button');
+      add.type='button';add.className='g qty-add';add.style.flex='1';
+      add.textContent='🛒 أضف للسلة';
+      add.addEventListener('click',function(){
+        try{
+          if(typeof S!=='undefined'&&!(S&&S.t)){
+            if(typeof window.__shGuestOrder==='function'){window.__shGuestOrder();return}
+            if(typeof authPrompt==='function'){authPrompt('سجل دخولك عشان تضيف للسلة.');return}
+          }
+        }catch(e){}
+        setDrugQty(1,true);renderDrugBar();
+      });
+      w.appendChild(add);
+    }else{
+      var minus=document.createElement('button');
+      minus.type='button';minus.className='g';minus.textContent='−';
+      minus.setAttribute('aria-label','تقليل الكمية');
+      minus.addEventListener('click',function(){setDrugQty(q-1,false);renderDrugBar()});
+      var input=document.createElement('input');
+      input.type='number';input.min='0';input.max='9999';input.step='1';
+      input.inputMode='numeric';input.value=String(q);
+      input.setAttribute('aria-label','الكمية');
+      input.addEventListener('focus',function(){setTimeout(function(){try{input.select()}catch(e){}},30)});
+      input.addEventListener('input',function(){
+        if(input.value==='')return;
+        var n=parseInt(input.value,10);
+        if(!Number.isFinite(n)||n<1)return;
+        n=Math.min(9999,n);q=n;setDrugQty(n,false);updateDrugTotal(n);
+      });
+      input.addEventListener('change',function(){
+        var n=parseInt(input.value,10);
+        if(!Number.isFinite(n)||n<1){setDrugQty(0,false);renderDrugBar();return}
+        input.value=String(Math.min(9999,n));
+      });
+      var plus=document.createElement('button');
+      plus.type='button';plus.className='g';plus.textContent='+';
+      plus.setAttribute('aria-label','زيادة الكمية');
+      plus.addEventListener('click',function(){setDrugQty(q+1,false);renderDrugBar()});
+      w.appendChild(minus);w.appendChild(input);w.appendChild(plus);
+    }
+    updateDrugTotal(q);
+  }
+  function openDrugCard(d){
+    if(!d)return false;
+    rememberQuery();
+    drug={
+      ar:String(d.ar||d.en||''),
+      en:String((d.ar&&d.en)?d.en:''),
+      pr:(d.pr==null?'':String(d.pr)),
+      man:String(d.man||'')
+    };
+    if(!drug.ar)return false;
+    window.__shLastSearchDrug=Object.assign({},drug);
+    window.__sdSel={kind:'d',d:drug};
+    try{V='searchItem'}catch(e){}
+    var details='';
+    if(drug.en)details+='<span class="sh-drug-en">'+E(drug.en)+'</span>';
+    if(drug.man)details+='<div class="item-details">'+E(drug.man)+'</div>';
+    var html='<div class="card item-card" id="shDrugDetail">'
+      +'<div class="icard-media sh-drug-media"><div class="icard-img"><div class="sh-drug-placeholder" aria-hidden="true">💊</div></div></div>'
+      +'<div class="item-detail-body">'
+      +'<div class="sh-meta"><span>💊 أصناف الدواء</span></div>'
+      +'<div class="icard-name sh-name2">'+E(drug.ar)+'</div>'
+      +details
+      +'<div class="icard-price">'+(drug.pr?'<span class="now">'+E(drug.pr)+' ج</span>':'<span class="now">السعر عند المراجعة</span>')+'</div>'
+      +'<div class="sh-drug-note">السعر بيتأكد من الصيدلية عند تأكيد الطلب.</div>'
+      +'</div></div>'
+      +'<div class="sh-drug-spacer"></div>'
+      +'<div class="item-addbar sh-drug-bar" id="shDrugBar"></div>';
+    app(html);
+    renderDrugBar();
+    try{if(typeof navSync==='function')navSync()}catch(e){}
+    try{window.scrollTo(0,0)}catch(e){}
+    return true;
+  }
+  window.shOpenSearchDrug=openDrugCard;
+  window.sdSearchPickD=function(di){openDrugCard((window.__sdDrugRes||[])[di])};
+  window.ddOpenCard=function(i){
+    var r=(window.__ddResults||[])[i];if(!r)return;
+    window.ddCardIDX=i;
+    openDrugCard({en:r[0]||'',ar:r[1]||'',man:r[3]||'',pr:r[6]||''});
+  };
+  /* الرجوع من كارت دواء البحث/دليل الأدوية للشاشة اللي قبله بنفس كلمة البحث */
+  var prevPop=(typeof onpopstate==='function')?onpopstate:null;
+  onpopstate=function(e){
+    var v='';
+    try{v=(e&&e.state&&e.state.appView)||(location.hash||'').slice(1)||''}catch(_e){}
+    if(v==='searchItem'&&window.__shLastSearchDrug){
+      openDrugCard(window.__shLastSearchDrug);return;
+    }
+    if(v==='dd'&&typeof ddV==='function'){
+      var q=window.__shLastDdSearch||'';
+      try{ddV()}catch(_e){}
+      [80,350,900].forEach(function(ms){
+        setTimeout(function(){
+          var inp=document.getElementById('ddq');
+          if(inp&&q&&inp.value!==q){
+            inp.value=q;
+            try{if(typeof ddSearch==='function')ddSearch()}catch(_e){}
+          }
+        },ms);
+      });
+      return;
+    }
+    if(v==='search'){
+      var logged=false;
+      try{logged=!!(typeof S!=='undefined'&&S&&S.t)}catch(_e){}
+      if(!logged&&typeof window.shGuestSearchV==='function'){
+        window.shGuestSearchV(window.__shLastSearch||'');return;
+      }
+    }
+    if(prevPop)prevPop(e);
+  };
+ }catch(e){}
+})();
+</script>
