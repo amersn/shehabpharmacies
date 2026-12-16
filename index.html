@@ -6147,7 +6147,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v57'};
+  window.appVersion=function(){return 'v58'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -10890,7 +10890,6 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
 html.dark .sh-course-btn{background:#0b2f6e!important;color:#fff!important;border-color:#0b2f6e!important}html.dark .sh-course-btn small{color:#e0f2fe!important}
 .sh-course-btn small{display:block;font-size:13.5px;font-weight:800;color:#e0f2fe!important;opacity:1;margin-top:6px;line-height:1.7;white-space:pre-line}
 .sh-course-desc{color:#1e293b;white-space:pre-line;line-height:1.9;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:18px;padding:16px;margin:12px 0}
-#shCourseAddAll{width:100%;min-height:58px;background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;border-radius:16px;font-size:17px;font-weight:900;margin:6px 0 14px}
 .sh-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0;width:100%;box-sizing:border-box}
 .sh-course-card{background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:16px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
 .sh-course-img{height:104px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:34px}
@@ -11015,46 +11014,51 @@ body.sh-items-open #app{padding-bottom:190px!important}
       wrap.className='sh-home-courses';wrap.id='shHomeCourses';
       wrap.innerHTML='<div class="row sh-hc-head"><h2 class="sh-sec-title" style="margin:8px 0 2px">💊 كورسات علاج</h2>'
         +'<button type="button" class="g sh-hc-all">جميع الكورسات</button></div>'
-        +'<button type="button" class="sh-hc-card" aria-label="فتح الكورس">'
-        +'<span class="sh-hc-txt"><b class="sh-hc-name">جاري تحميل الكورسات…</b>'
-        +'<small>اضغط لعرض أصناف الكورس</small></span>'
-        +'<span class="sh-hc-dots"></span></button>';
+        +'<div class="sh-hc-track" aria-label="كورسات علاج — اسحب يمين وشمال"></div>'
+        +'<div class="sh-hc-dots"></div>';
       var hdr=box.querySelector('.sh-sec-hdr');
       if(hdr)box.insertBefore(wrap,hdr);else box.insertBefore(wrap,box.firstChild);
       wrap.querySelector('.sh-hc-all').addEventListener('click',function(){window.coursesV()});
-      var card=wrap.querySelector('.sh-hc-card');
-      var nameEl=wrap.querySelector('.sh-hc-name');
+      var track=wrap.querySelector('.sh-hc-track');
       var dotsEl=wrap.querySelector('.sh-hc-dots');
       loadCourses().then(function(list){
         var courses=(list||[]).filter(function(c){return c&&c.name});
         if(!courses.length){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);return}
-        var idx=0,paused=false;
-        function show(i){
-          var c=courses[i];
-          nameEl.textContent=c.name;
-          var old=card.querySelector('img.sh-hc-img');if(old)old.parentNode.removeChild(old);
-          if(c.img){var im=document.createElement('img');im.className='sh-hc-img';im.loading='lazy';im.alt=c.name;im.src=c.img;card.insertBefore(im,card.firstChild)}
-          dotsEl.innerHTML=courses.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('');
-          card.setAttribute('data-course-id',String(c.id||''));
-        }
-        show(0);
-        card.addEventListener('click',function(){
-          var id=card.getAttribute('data-course-id');
-          if(id)window.courseV(id);else window.coursesV();
+        track.innerHTML='';
+        courses.forEach(function(c){
+          var card=document.createElement('button');card.type='button';card.className='sh-hc-card';card.setAttribute('aria-label','فتح '+c.name);
+          card.innerHTML=(c.img?'<img class="sh-hc-img" loading="lazy" alt="">':'')
+            +'<span class="sh-hc-txt"><b class="sh-hc-name"></b><small>اضغط لعرض أصناف الكورس</small></span>';
+          if(c.img)card.querySelector('img').src=c.img;
+          card.querySelector('.sh-hc-name').textContent=c.name;
+          card.addEventListener('click',function(){if(track.dataset.dragged==='1')return;window.courseV(c.id)});
+          track.appendChild(card);
         });
-        card.addEventListener('pointerdown',function(){paused=true},{passive:true});
+        dotsEl.innerHTML=courses.map(function(_,k){return '<i class="'+(k===0?'on':'')+'"></i>'}).join('');
+        var idx=0,paused=false;
+        function setDots(i){idx=i;Array.prototype.forEach.call(dotsEl.children,function(d,k){d.className=k===i?'on':''})}
+        track.addEventListener('scroll',function(){
+          var w=track.clientWidth||1;
+          var i=Math.round(Math.abs(track.scrollLeft)/w);
+          if(i<0)i=0;if(i>=courses.length)i=courses.length-1;
+          if(i!==idx)setDots(i);
+        },{passive:true});
+        /* سحب بالصابع + منع فتح الكورس بعد السحب */
+        var sx=0;
+        track.addEventListener('pointerdown',function(e){sx=e.clientX;paused=true;track.dataset.dragged='0'},{passive:true});
+        track.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-sx)>12)track.dataset.dragged='1'},{passive:true});
+        track.addEventListener('pointerup',function(){setTimeout(function(){track.dataset.dragged='0'},80)},{passive:true});
+        track.addEventListener('touchstart',function(){paused=true},{passive:true});
         if(window.__shHcTimer)clearInterval(window.__shHcTimer);
         if(courses.length>1){
           window.__shHcTimer=setInterval(function(){
             if(!wrap.isConnected){clearInterval(window.__shHcTimer);window.__shHcTimer=null;return}
             if(paused||document.hidden)return;
-            card.classList.add('sh-hc-fade');
-            setTimeout(function(){
-              if(!wrap.isConnected)return;
-              idx=(idx+1)%courses.length;show(idx);
-              card.classList.remove('sh-hc-fade');
-            },230);
-          },3000);
+            var n=(idx+1)%courses.length;
+            var card=track.children[n];
+            if(card)card.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});
+            setDots(n);
+          },3500);
         }
       }).catch(function(){});
     }catch(e){}
@@ -11064,7 +11068,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
   window.coursesV=function(){
     try{V='courses'}catch(e){}
     app('<div class="list-head"><h2>💊 كورسات علاج</h2></div>'
-      +'<small>اختار الكورس المناسب ليك، وشوف أصنافه وضيفها للسلة بضغطة واحدة.</small>'
+      +'<small>اختار الكورس المناسب ليك، وشوف أصنافه وضيف اللي يناسبك للسلة.</small>'
       +'<div class="sh-course-list" id="shCourseList"><div class="card">جاري التحميل…</div></div>'
       +'<button class="g" type="button" id="shCoursesBack">⬅️ رجوع للأصناف</button>');
     var bk=G('shCoursesBack');if(bk)bk.addEventListener('click',function(){window.itemsV()});
@@ -11094,7 +11098,6 @@ body.sh-items-open #app{padding-bottom:190px!important}
       var h='<div class="list-head"><h2>'+E(course.name||'')+'</h2></div>'
         +(course.img?'<img class="sh-course-hero" src="'+E(course.img)+'" alt="'+E(course.name||'')+'">':'')
         +'<div class="sh-course-desc">'+E(course.desc||'')+'</div>'
-        +'<button type="button" id="shCourseAddAll">🛒 إضافة جميع أصناف الكورس للسلة</button>'
         +'<div class="sh-course-grid" id="shCourseGrid"></div>'
         +'<button class="g" type="button" id="shCourseBack">⬅️ رجوع للكورسات</button>';
       box.innerHTML=h;
@@ -11110,14 +11113,6 @@ body.sh-items-open #app{padding-bottom:190px!important}
         c.querySelector('.sh-course-add').addEventListener('click',function(e){e.stopPropagation();addCart(it)});
         grid.appendChild(c);
       });
-      var all=G('shCourseAddAll');
-      if(all){
-        if(!items.length)all.disabled=true;
-        all.addEventListener('click',function(){
-          var n=0;items.forEach(function(it){if(addCart(it,true))n++});
-          TO(n?('تم إضافة '+n+' صنف للسلة ✓'):'مفيش أصناف تتضاف','ok');
-        });
-      }
       var bk=G('shCourseBack');if(bk)bk.addEventListener('click',function(){window.coursesV()});
     });
     syncNav();
@@ -11613,6 +11608,15 @@ body img{-webkit-user-drag:none}
 html.dark .sh-hc-card{background:#0b2f6e!important;border-color:#0b2f6e!important}
 @media(max-width:390px){.sh-hc-card{min-height:84px;padding:10px 12px;gap:11px}.sh-hc-card .sh-hc-img{width:58px;height:58px;flex-basis:58px}.sh-hc-name{font-size:18px}}
 </style>
+<style id="sh-courses-swipe-v58">
+.sh-hc-track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;touch-action:pan-x pan-y}
+.sh-hc-track::-webkit-scrollbar{display:none}
+.sh-hc-track .sh-hc-card{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.sh-home-courses .sh-hc-dots{justify-content:center;padding:6px 0 0}
+.sh-home-courses .sh-hc-dots i{background:rgba(15,61,145,.3)}
+.sh-home-courses .sh-hc-dots i.on{background:#0f3d91}
+</style>
+
 
 <style id="sh-search-item-card-v57">
 /* v57: نتيجة البحث تفتح كارت صنف كامل زي أصناف الأقسام */
