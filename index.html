@@ -6141,7 +6141,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v51'};
+  window.appVersion=function(){return 'v52'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -11502,6 +11502,27 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
    }
   },true);
   markDrugRows();
+ }catch(e){}
+})();
+</script>
+
+<style id="sh-no-copy-v52">
+/* v52: منع تحديد/نسخ أي كلام في الأبلكيشن، ما عدا خانات الكتابة */
+html,body,body *{-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+body input,body textarea,body [contenteditable="true"],body [contenteditable=""]{-webkit-user-select:text!important;-moz-user-select:text!important;-ms-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+body img{-webkit-user-drag:none}
+</style>
+<script>
+(function(){
+ try{
+  function editable(t){return !!(t&&t.closest&&t.closest('input,textarea,[contenteditable="true"],[contenteditable=""]'))}
+  ['selectstart','copy','cut','contextmenu','dragstart'].forEach(function(type){
+   document.addEventListener(type,function(ev){
+    if(editable(ev.target))return;
+    ev.preventDefault();
+    if(type==='copy'||type==='cut'){try{var sel=window.getSelection();if(sel)sel.removeAllRanges()}catch(e){}}
+   },true);
+  });
  }catch(e){}
 })();
 </script>
