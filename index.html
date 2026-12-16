@@ -6141,7 +6141,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v50'};
+  window.appVersion=function(){return 'v51'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -11317,6 +11317,191 @@ body.sh-items-open #app{padding-bottom:190px!important}
    try{cartBadge()}catch(e){}
    totals();
   },true);
+ }catch(e){}
+})();
+</script>
+
+<style id="sh-qty-v51">
+/* v51: زائد/ناقص أصغر أزرق غامق، مسافة بينهم وبين الرقم، من غير اهتزاز */
+#cartLines .sh-ci-qty{width:auto!important;min-width:118px!important;max-width:none!important;height:36px!important;gap:9px!important;padding:3px 7px!important;justify-content:center!important}
+#cartLines .sh-ci-qty .row{gap:9px!important}
+#cartLines .sh-ci-qty button,.qty-widget button,button[onclick*="ddQty("],button[onclick*="sdCardQty("]{
+ width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px!important;
+ border-radius:50%!important;border:none!important;background:#0f3d91!important;color:#fff!important;
+ font-size:15px!important;font-weight:900!important;line-height:1!important;padding:0!important;margin:0!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ transform:none!important;transition:none!important;animation:none!important;box-shadow:none!important;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cartLines .sh-ci-qty button:active,.qty-widget button:active,button[onclick*="ddQty("]:active,button[onclick*="sdCardQty("]:active{transform:none!important;background:#0b2f6e!important}
+#cartLines .sh-ci-qty input,.qty-widget input,#ddQtyIn,#sdCardQtyIn{
+ width:42px!important;min-width:42px!important;max-width:42px!important;text-align:center!important;
+ font-variant-numeric:tabular-nums;padding:4px 2px!important;margin:0!important}
+.qty-widget .row{gap:9px!important;align-items:center!important}
+div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:has(>#ddQtyN){gap:9px!important;padding:4px 8px!important}
+#cartLines>.card{transform:none!important;transition:none!important;animation:none!important}
+</style>
+<script>
+(function(){
+ try{
+  function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return Number.isFinite(n)?n:NaN}
+  function fmt(n){return (Math.round(n*100)%100===0?String(Math.round(n)):n.toFixed(2))+' ج'}
+  function totals(){
+   var sum=0,known=true;
+   try{(CART||[]).forEach(function(x){var o=null;try{o=OF.find(function(v){return String(v.id)===String(x.id)})}catch(e){}
+     var raw=(x.variant&&x.p!=null&&x.p!=='')?x.p:((o&&o.p!=null&&o.p!=='')?o.p:x.p);var p=num(raw);
+     if(Number.isFinite(p))sum+=p*(Number(x.qty)||1);else known=false})}catch(e){}
+   try{var C=(typeof ccGet==='function')?ccGet():{};((C&&C.ddItems)||[]).forEach(function(y){var p=num(y.pr);
+     if(Number.isFinite(p)&&p>0)sum+=p*Math.max(1,+y.qty||1);else known=false})}catch(e){}
+   var est=document.getElementById('cartEstimate');
+   if(est)est.textContent='الإجمالي: '+sum.toFixed(2)+' جنيه'+(known?'':' (تقريبي — بيتأكد من الصيدلية)');
+   try{if(window.__cartPay)window.__cartPay()}catch(e){}
+   try{cartBadge()}catch(e){}
+  }
+  function killCoupon(){try{if(typeof APPLIED_COUPON!=='undefined'&&APPLIED_COUPON){APPLIED_COUPON=null;
+   var cs=document.getElementById('couponState');if(cs)cs.textContent='اتغيرت الكميات؛ اضغط تطبيق الكود مرة ثانية'}}catch(e){}}
+  /* تحديد صفوف طلب الدواء في السلة وربطها بترتيبها في ddItems */
+  function markDrugRows(){
+   var box=document.getElementById('cartLines');if(!box)return[];
+   var C=null;try{C=ccGet()}catch(e){}
+   var items=(C&&Array.isArray(C.ddItems))?C.ddItems:[];
+   var rows=[];
+   if(!items.length)return rows;
+   var cards=box.querySelectorAll(':scope>.card');
+   var used={};
+   cards.forEach(function(card){
+    if(card.hasAttribute('data-sh-cart-idx'))return;
+    var inp=card.querySelector('input[type="number"]');if(!inp)return;
+    var b=card.querySelector('b');var title=b?(b.textContent||'').trim():'';
+    for(var i=0;i<items.length;i++){
+     if(used[i])continue;
+     var ar=(items[i].ar||'').trim(),en=(items[i].en||'').trim();
+     if(title&&(title===ar||title===en||title.indexOf(ar)===0&&ar)){
+      card.dataset.shDrugIdx=String(i);used[i]=1;rows.push(card);break;
+     }
+    }
+   });
+   /* احتياطي: لو العناوين اتغيرت، الصفوف اللي فيها كمية ومش أصناف سلة بالترتيب */
+   if(rows.length<items.length){
+    var extra=[];
+    cards.forEach(function(card){
+     if(card.hasAttribute('data-sh-cart-idx')||card.dataset.shDrugIdx!=null)return;
+     if(card.querySelector('input[type="number"]'))extra.push(card);
+    });
+    for(var j=0;j<items.length&&extra.length;j++){
+     if(used[j])continue;
+     var c=extra.shift();c.dataset.shDrugIdx=String(j);used[j]=1;rows.push(c);
+    }
+   }
+   return rows;
+  }
+  var _mt=null;
+  try{new MutationObserver(function(){clearTimeout(_mt);_mt=setTimeout(markDrugRows,60)})
+    .observe(document.body,{childList:true,subtree:true})}catch(e){}
+  function setDrugQty(card,q,fromInput){
+   var xi=Number(card.dataset.shDrugIdx);
+   var C=null;try{C=ccGet()}catch(e){}
+   if(!C||!Array.isArray(C.ddItems)||!C.ddItems[xi])return false;
+   if(q<1){ /* الحذف بس هو اللي يعيد الرسم */
+    try{cartItemQty(xi,0)}catch(e){}
+    return true;
+   }
+   var list=C.ddItems.slice();
+   list[xi]=Object.assign({},list[xi],{qty:q});
+   try{rebuildCustomItem(list)}catch(e){}
+   var inp=card.querySelector('input[type="number"]');
+   if(inp&&!fromInput)inp.value=String(q);
+   var price=card.querySelector('.sh-ci-price');
+   var p=num(list[xi].pr);
+   if(price&&Number.isFinite(p)&&p>0)price.textContent=fmt(p*q);
+   killCoupon();totals();
+   return true;
+  }
+  /* زائد/ناقص طلب الدواء: تحديث في نفس الكارت من غير إعادة رسم */
+  document.addEventListener('click',function(ev){
+   var b=ev.target&&ev.target.closest?ev.target.closest('#cartLines .sh-ci-qty button'):null;
+   if(!b)return;
+   var card=b.closest('.card');if(!card||card.hasAttribute('data-sh-cart-idx'))return;
+   markDrugRows();
+   if(card.dataset.shDrugIdx==null)return;
+   var t=(b.textContent||'').trim();
+   var d=(t==='+'||t==='＋')?1:((t==='−'||t==='-')?-1:0);
+   if(!d)return;
+   var inp=card.querySelector('input[type="number"]');
+   var cur=inp?parseInt(inp.value,10):NaN;
+   if(!Number.isFinite(cur)||cur<1){
+    try{var C=ccGet();cur=Math.max(1,+C.ddItems[Number(card.dataset.shDrugIdx)].qty||1)}catch(e){cur=1}
+   }
+   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+   setDrugQty(card,cur+d,false);
+  },true);
+  /* كتابة الرقم بالكيبورد: من غير إعادة رسم ولا مسح أثناء الكتابة */
+  document.addEventListener('input',function(ev){
+   var inp=ev.target;
+   if(!inp||inp.tagName!=='INPUT')return;
+   if(inp.id==='ddQtyIn'||inp.id==='sdCardQtyIn'){
+    ev.stopPropagation(); /* يمنع ddQtySet من إعادة كتابة الرقم أثناء الكتابة */
+    return;
+   }
+   var card=inp.closest?inp.closest('#cartLines .card'):null;
+   if(!card)return;
+   if(card.hasAttribute('data-sh-cart-idx')){
+    /* صنف سلة عادي: تحديث صامت + إجمالي، من غير رسم */
+    ev.stopPropagation();
+    if(inp.value==='')return;
+    var n=parseInt(inp.value,10);
+    if(!Number.isFinite(n))return;
+    var idx=Number(card.dataset.shCartIdx),x=(typeof CART!=='undefined')?CART[idx]:null;
+    if(!x)return;
+    if(n<1)return; /* الحذف عند الخروج من الخانة */
+    x.qty=Math.min(9999,n);
+    var price=card.querySelector('.sh-ci-price');
+    var o=null;try{o=OF.find(function(v){return String(v.id)===String(x.id)})}catch(e){}
+    var raw=(x.variant&&x.p!=null&&x.p!=='')?x.p:((o&&o.p!=null&&o.p!=='')?o.p:x.p);
+    var p=num(raw);
+    if(price&&Number.isFinite(p))price.textContent=fmt(p*x.qty);
+    killCoupon();
+    try{cartPersist()}catch(e){}
+    totals();
+    return;
+   }
+   markDrugRows();
+   if(card.dataset.shDrugIdx==null)return;
+   ev.stopPropagation();
+   if(inp.value==='')return;
+   var q=parseInt(inp.value,10);
+   if(!Number.isFinite(q)||q<1)return;
+   setDrugQty(card,Math.min(9999,q),true);
+  },true);
+  /* عند الخروج من خانة الرقم: تطبيع القيمة الفاضية/الصفر */
+  document.addEventListener('change',function(ev){
+   var inp=ev.target;
+   if(!inp||inp.tagName!=='INPUT')return;
+   if(inp.id==='ddQtyIn'||inp.id==='sdCardQtyIn'){
+    var v=parseInt(inp.value,10);
+    inp.value=String(Number.isFinite(v)&&v>=1?Math.min(9999,v):1);
+    return;
+   }
+   var card=inp.closest?inp.closest('#cartLines .card'):null;
+   if(!card)return;
+   var n=parseInt(inp.value,10);
+   if(Number.isFinite(n)&&n>=1){ev.stopPropagation();inp.value=String(Math.min(9999,n));return}
+   /* فاضي أو صفر = شيل الصنف */
+   if(card.hasAttribute('data-sh-cart-idx')){
+    var idx=Number(card.dataset.shCartIdx);
+    if(typeof CART!=='undefined'&&CART[idx]){CART.splice(idx,1);try{cartPersist()}catch(e){}try{cartRender()}catch(e){}try{cartBadge()}catch(e){}}
+    return;
+   }
+   markDrugRows();
+   if(card.dataset.shDrugIdx!=null)setDrugQty(card,0,false);
+  },true);
+  /* تحديد الرقم عند الضغط عليه عشان الكتابة تبقى سهلة */
+  document.addEventListener('focusin',function(ev){
+   var inp=ev.target;
+   if(inp&&inp.tagName==='INPUT'&&(inp.id==='ddQtyIn'||inp.id==='sdCardQtyIn'||inp.closest&&inp.closest('#cartLines .sh-ci-qty'))){
+    setTimeout(function(){try{inp.select()}catch(e){}},30);
+   }
+  },true);
+  markDrugRows();
  }catch(e){}
 })();
 </script>
