@@ -1316,7 +1316,7 @@ function heroMarkDots(){try{var ds=document.querySelectorAll('#of .hero-dot');fo
 function heroPaint(dir){var sl=document.getElementById('heroSlide');if(!sl)return;var list=window.__heroList||[];if(!list.length)return;var n=list.length,i=HSL.i;sl.innerHTML='<div class="hero-track">'+heroCardHTML(list[(i-1+n)%n])+heroCardHTML(list[i])+heroCardHTML(list[(i+1)%n])+'</div>';try{if(typeof sh3Decorate==='function')sh3Decorate()}catch(e){}var tr=sl.firstElementChild;if(tr){var W=sl.offsetWidth||1,G=10,base=-(W+G);var _from=(dir&&dir<0)?-46:46;tr.style.transition='none';tr.style.transform='translateX('+(base+_from)+'px)';void tr.offsetWidth;tr.style.transition='transform .3s ease';tr.style.transform='translateX('+base+'px)'}}
 /* السلايدر دايماً للأمام (يمين): السحب بإيد في أي اتجاه بيكمل للأمام مش بيرجع */
 function heroAdvance(dir){dir=(dir&&dir<0)?-1:1;var list=window.__heroList||[];if(list.length<2)return;var n=list.length;HSL.i=(HSL.i+dir+n)%n;heroPaint(dir);heroMarkDots()}
-function heroAuto(){if(HSL.timer)return;HSL.timer=setInterval(function(){try{if(V!=='home'||document.hidden||HSL.paused)return;var list=window.__heroList||[];if(list.length<2)return;var sl=document.getElementById('heroSlide');if(!sl||!sl.isConnected)return;heroAdvance(1)}catch(e){}},4200)}
+function heroAuto(){if(HSL.timer)return;HSL.timer=setInterval(function(){try{if(V!=='home'||document.hidden||HSL.paused)return;var list=window.__heroList||[];if(list.length<2)return;var sl=document.getElementById('heroSlide');if(!sl||!sl.isConnected)return;var r=sl.getBoundingClientRect();if(r.bottom<=0||r.top>=(window.innerHeight||0))return;heroAdvance(1)}catch(e){}},4200)}
 function heroWire(){var sl=document.getElementById('heroSlide');if(!sl||sl.getAttribute('data-hooked'))return;sl.setAttribute('data-hooked','1');var sx=0,down=false;sl.addEventListener('click',function(ev){if(heroMoved>6){heroMoved=0;return}var card=ev.target&&ev.target.closest?ev.target.closest('.hero-card'):null;if(card&&card.getAttribute('data-oid'))offerV(card.getAttribute('data-oid'))});sl.addEventListener('pointerdown',function(ev){down=true;heroMoved=0;sx=ev.clientX;HSL.paused=true;clearTimeout(HSL.pt);try{sl.setPointerCapture(ev.pointerId)}catch(e){}});sl.addEventListener('pointermove',function(ev){if(!down)return;var dx=ev.clientX-sx;var ad=Math.abs(dx);if(ad>heroMoved)heroMoved=ad;var tr=sl.firstElementChild;if(tr){var W=sl.offsetWidth||1,G=10,base=-(W+G);tr.style.transition='none';tr.style.transform='translateX('+(base+dx)+'px)'}});var end=function(ev){if(!down)return;down=false;var dx=(ev.clientX||0)-sx;var tr=sl.firstElementChild;if(!tr){HSL.paused=false;return}var W=sl.offsetWidth||1,G=10,base=-(W+G);if(Math.abs(dx)>44){heroMoved=99;var dir2=dx<0?1:-1;var n=(window.__heroList||[]).length;if(n>1)HSL.i=(HSL.i+dir2+n)%n;var target=base+(dir2>0?-(W+G):(W+G));tr.style.transition='transform .22s ease';tr.style.transform='translateX('+target+'px)';setTimeout(function(){heroPaint(dir2);heroMarkDots()},230);HSL.paused=false;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},900)}else{tr.style.transition='transform .25s ease';tr.style.transform='translateX('+base+'px)';HSL.paused=false;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},900)}};sl.addEventListener('pointerup',end);sl.addEventListener('pointercancel',function(){down=false;var tr=sl.firstElementChild;if(tr){var W=sl.offsetWidth||1,G=10;tr.style.transition='transform .25s ease';tr.style.transform='translateX('+(-(W+G))+'px)'}HSL.paused=false});sl.addEventListener('pointerleave',function(){if(down)return;HSL.paused=false})}
 try{drawHero=function(){var e=q('of');if(!e)return;var a=featuredOffers();if(a.length<2)a=(typeof OF!=='undefined'&&OF&&OF.length)?OF.slice(0,10):a;if(!a.length){e.innerHTML='<div class="card">مفيش عروض حاليًا</div>';return}HI=(HI+a.length)%a.length;var list=a.slice(0,10);try{window.__heroList=list}catch(x){}if(!(HSL.i>=0&&HSL.i<list.length))HSL.i=0;HI=HSL.i;e.innerHTML='<div class="hero-slide" id="heroSlide">'+heroCardHTML(list[HSL.i])+'</div>';heroWire();heroAuto();setTimeout(heroMarkDots,0);try{window.__shDrawBanners&&window.__shDrawBanners()}catch(_be){}};stepHero=function(){};window.heroGoto=function(i){try{var list=window.__heroList||[];if(list.length<2)return;i=Number(i);if(!isFinite(i)||i===HSL.i)return;var dir=i>HSL.i?1:-1;HSL.i=i;heroPaint(dir);heroMarkDots();HSL.paused=true;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},3500)}catch(e){}}}catch(e){}
 
@@ -11061,9 +11061,11 @@ body.sh-items-open #app{padding-bottom:190px!important}
           window.__shHcTimer=setInterval(function(){
             if(!wrap.isConnected){clearInterval(window.__shHcTimer);window.__shHcTimer=null;return}
             if(paused||document.hidden)return;
+            var wr=wrap.getBoundingClientRect();
+            if(wr.bottom<=0||wr.top>=(window.innerHeight||0))return; /* بره الشاشة: ما تلفش وما تسحبش الصفحة لتحت */
             var n=(idx+1)%courses.length;
             var card=track.children[n];
-            if(card)card.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});
+            if(card){var tr2=track.getBoundingClientRect(),cr2=card.getBoundingClientRect();track.scrollBy({left:cr2.left-tr2.left,behavior:'smooth'})} /* أفقي جوه الشريط بس */
             setDots(n);
           },3500);
         }
@@ -12349,5 +12351,72 @@ setInterval(function(){syncCheckout();fixEmailRequired()},500);
 try{new MutationObserver(function(){syncCheckout();fixEmailRequired()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 syncCheckout();fixEmailRequired();
 try{window.appVersion=function(){return 'v63'}}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v64 (2026-12-16): الرئيسية ما تنزلش لوحدها =====
+   السبب: شريط الكورسات كان بيلف كل 3.5 ثانية بـ scrollIntoView، وده بيسحب
+   الصفحة كلها لتحت لحد الشريط حتى لو العميل واقف فوق عند زراير الروشتة.
+   اتصلح في مكانه (scrollBy أفقي جوه الشريط + ما يلفش وهو بره الشاشة)،
+   ونفس البوابة لسلايدر العروض. هنا: ارتفاعات ثابتة للعروض/البانرات/الكورسات
+   عشان تغيير الصورة ما يغيّرش طول الصفحة، وحفظ مكان السكرول حوالين إعادة
+   رسم العروض والبانرات. */
+(function(){
+'use strict';
+var css=document.createElement('style');
+css.textContent=
+ /* العروض: مكان محجوز من أول لحظة (228 صورة + حدود + نقط + حشو) */
+ '#of{min-height:260px;overflow-anchor:none}'+
+ '.hero-slide{height:230px}'+
+ '.hero-slide .hero-card{height:230px}'+
+ '.hero-slide .hero-img{height:228px}'+
+ /* البانرات: ارتفاع الكارت ثابت قبل تحميل الصورة وبعده */
+ '#homeBanners{overflow-anchor:none}'+
+ '#homeBanners .sh-bn-track>.card{min-height:calc((100vw - 32px)*0.5375 + 44px)}'+
+ '#homeBanners .card img{aspect-ratio:8/5;width:100%;height:auto;object-fit:cover;display:block}'+
+ /* الكورسات: ارتفاع ثابت للشريط والكارت */
+ '.sh-home-courses{overflow-anchor:none}'+
+ '.sh-hc-track{min-height:94px}'+
+ '.sh-hc-card{height:92px}'+
+ '@media(max-width:390px){.sh-hc-track{min-height:86px}.sh-hc-card{height:84px}}';
+document.head.appendChild(css);
+
+/* حفظ مكان السكرول: إعادة الرسم ما تحرّكش الصفحة من تحت العميل */
+var userMovedAt=0;
+['touchstart','wheel','keydown'].forEach(function(ev){
+  document.addEventListener(ev,function(){userMovedAt=Date.now()},{passive:true,capture:true});
+});
+function keepScroll(fn){
+  var y=window.scrollY||0, movedAt=userMovedAt;
+  var done=function(){
+    try{
+      /* لو العميل نفسه سحب أثناء الرسم، مكانه هو الصح وما نرجعوش */
+      if(userMovedAt!==movedAt)return;
+      if(Math.abs((window.scrollY||0)-y)>2)window.scrollTo(0,y);
+    }catch(e){}
+  };
+  var r;
+  try{r=fn()}catch(e){done();throw e}
+  if(r&&typeof r.then==='function')return r.then(function(v){done();return v},function(e){done();throw e});
+  done();
+  return r;
+}
+try{
+  var prevHero=window.drawHero;
+  if(typeof prevHero==='function'&&!prevHero.__v64){
+    var heroWrap=function(){var self=this,args=arguments;return keepScroll(function(){return prevHero.apply(self,args)})};
+    heroWrap.__v64=1;window.drawHero=heroWrap;
+    try{drawHero=heroWrap}catch(e){}
+  }
+}catch(e){}
+try{
+  var prevBn=window.__shDrawBanners;
+  if(typeof prevBn==='function'&&!prevBn.__v64){
+    var bnWrap=function(){var self=this,args=arguments;return keepScroll(function(){return prevBn.apply(self,args)})};
+    bnWrap.__v64=1;window.__shDrawBanners=bnWrap;
+  }
+}catch(e){}
+try{window.appVersion=function(){return 'v64'}}catch(e){}
 })();
 </script>
