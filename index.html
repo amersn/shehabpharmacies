@@ -6147,7 +6147,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v58'};
+  window.appVersion=function(){return 'v59'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -7854,7 +7854,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     if(v==='auth'||v==='fp'||v==='rs'||v==='guest')show=false;
     n.hidden=!show;
     if(!show)return;
-    var map={home:'home',guestHome:'home',off:'home',offer:'home',search:'search',dd:'search',sec:'search',secItem:'search',guestSec:'search',favorites:'profile',profile:'profile',mine:'mine',list:'mine',cart:'home',monthly:'profile',tips:'home'};
+    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',favorites:'profile',profile:'profile',mine:'profile',list:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
     var active=map[v]||'home';
     n.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-t')===active)});
     try{var _mb=n.querySelector('[data-t="mine"] .lbl');if(_mb)_mb.textContent=(logged()&&typeof S!=='undefined'&&S.r==='customer')?'طلباتي':'الطلبات'}catch(e){}
@@ -10332,17 +10332,18 @@ setInterval(scan,900);scan();
 (function(){
 function cur(){
  var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
- var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',search:'search',dd:'search',sec:'search',secItem:'search',guestSec:'search',mine:'mine',list:'mine',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
+ var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
  /* DOM first: V can stay 'home' after later layers open search */
  try{
-   if(document.getElementById('searchQ')||document.getElementById('guestSearchQ'))return 'search';
+   if((v==='search'||v==='dd'||!map[v])&&(document.getElementById('searchQ')||document.getElementById('guestSearchQ')))return 'search';
  }catch(e){}
  if(map[v])return map[v];
  try{
    var h=document.querySelector('#app h2');var t=h?String(h.textContent||'').trim():'';
    if(t==='بحث'||t.indexOf('قسم الأدوية')>-1)return 'search';
    if(t.indexOf('حسابي')>-1)return 'profile';
-   if(t.indexOf('طلباتي')>-1||t.indexOf('الطلبات')>-1)return 'mine';
+   if(t.indexOf('الأصناف')>-1||t.indexOf('كورسات')>-1||t.indexOf('كورس')>-1)return 'items';
+   if(t.indexOf('طلباتي')>-1||t.indexOf('الطلبات')>-1)return 'profile';
  }catch(e){}
  return 'home';
 }
@@ -11272,7 +11273,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
     transformNav();
     var nav=G('nav');if(!nav||nav.hidden)return;
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
-    var map={items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile'};
+    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
     try{document.body.classList.toggle('sh-items-open',!!map[v]&&map[v]==='items')}catch(e){}
     if(!map[v])return;
     nav.querySelectorAll('.nav-item').forEach(function(b){
@@ -11845,6 +11846,44 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
     }
     if(prevPop)prevPop(e);
   };
+ }catch(e){}
+})();
+</script>
+
+<script>
+/* v59: شريط التنقل — زرار واحد بس منوّر، حسب الشاشة المفتوحة */
+(function(){
+ try{
+  var MAP={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',
+    search:'search',searchItem:'search',dd:'search',
+    items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',
+    profile:'profile',favorites:'profile',mine:'profile',list:'profile',monthly:'profile',monthlyAll:'profile',
+    settings:'profile',mydata:'profile',notifSettings:'profile'};
+  function sync(){
+    var nav=document.getElementById('nav');
+    if(!nav||nav.hidden)return;
+    var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+    if(v==='auth'||v==='fp'||v==='rs'||v==='guest')return;
+    var a=MAP[v];
+    if(!a){
+      /* شاشة مش في الخريطة: خانة البحث الظاهرة تعني البحث، وغير كده الرئيسية */
+      a=(document.getElementById('searchQ')||document.getElementById('guestSearchQ'))?'search':'home';
+    }
+    nav.querySelectorAll('.nav-item').forEach(function(b){
+      var on=b.getAttribute('data-t')===a;
+      if(b.classList.contains('active')!==on)b.classList.toggle('active',on);
+      if(b.classList.contains('on'))b.classList.remove('on');
+      if(on){if(b.getAttribute('aria-current')!=='page')b.setAttribute('aria-current','page')}
+      else if(b.hasAttribute('aria-current'))b.removeAttribute('aria-current');
+    });
+  }
+  var _t=null;
+  function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
+  try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('click',function(){setTimeout(sync,60);setTimeout(sync,320)},true);
+  setInterval(sync,500);
+  sync();
+  window.__shNavActiveV59=sync;
  }catch(e){}
 })();
 </script>
