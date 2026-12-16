@@ -10906,8 +10906,11 @@ html.dark .sh-course-btn{background:#0b2f6e!important;color:#fff!important;borde
 .sh-course-price{font-weight:900;color:#0f3d91}
 html.dark .sh-course-price{color:#dbe7ff}
 .sh-course-add{width:38px;height:38px;min-width:38px;border-radius:50%;background:#1e9e5a!important;color:#fff!important;border:0!important;font-size:21px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0!important;margin:0!important;line-height:1}
-.sh-course-admin-row{display:flex;gap:8px;align-items:center;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:16px;padding:12px;margin:10px 0}
-.sh-course-admin-row .grow{flex:1;min-width:0}
+.sh-course-admin-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;background:var(--card,#fff);border:1.5px solid var(--line,#e6ecf5);border-radius:16px;padding:12px;margin:10px 0;box-sizing:border-box;overflow:hidden}
+.sh-course-admin-row .grow{min-width:0;overflow-wrap:break-word}
+.sh-course-admin-row .grow b{font-size:19px;line-height:1.5}
+.sh-course-admin-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh-course-admin-actions button{width:100%!important;margin:0!important;min-width:0}
 .sh-pick-list{max-height:360px;overflow:auto;border:1.5px solid var(--line,#e6ecf5);border-radius:14px;padding:8px;margin:8px 0}
 .sh-pick-row{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--line,#eef2f8);cursor:pointer}
 .sh-pick-row:last-child{border-bottom:0}
@@ -11186,9 +11189,9 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
       box.innerHTML='';
       (list||[]).forEach(function(c){
         var row=document.createElement('div');row.className='sh-course-admin-row';
-        row.innerHTML=(c.img?'<img loading="lazy" src="'+E(c.img)+'" alt="">':'')+'<div class="grow"><b>'+E(c.name||'')+'</b><br><small>'+(c.items||[]).length+' صنف'+(c.active?'':' · مخفي')+'</small></div>'
-          +'<button type="button" class="g" data-act="edit">✏️ تعديل</button>'
-          +'<button type="button" class="g" data-act="del">🗑️ حذف</button>';
+        row.innerHTML=(c.img?'<img loading="lazy" src="'+E(c.img)+'" alt="">':'<div style="width:58px;height:58px;border-radius:12px;background:var(--soft,#eef4ff);display:grid;place-items:center;font-size:26px">💊</div>')+'<div class="grow"><b>'+E(c.name||'')+'</b><br><small>'+(c.items||[]).length+' صنف'+(c.active?'':' · مخفي')+'</small></div>'
+          +'<div class="sh-course-admin-actions"><button type="button" class="g" data-act="edit">✏️ تعديل</button>'
+          +'<button type="button" class="g" data-act="del">🗑️ حذف</button></div>';
         row.querySelector('[data-act="edit"]').addEventListener('click',function(){courseEditor(c)});
         row.querySelector('[data-act="del"]').addEventListener('click',async function(){
           if(!confirm('حذف كورس «'+(c.name||'')+'»؟'))return;
@@ -12348,7 +12351,7 @@ document.head.appendChild(css);
 function syncCheckout(){
   try{
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
-    var on=(v==='cart'||v==='ord'||/Admin$/.test(v)||v==='courseEdit'||v==='secadmin'||v==='adminDash')||!!document.querySelector('#app button[onclick^="sendCartOrder"]')||!!document.getElementById('shCourseSave');
+    var on=(v==='cart'||v==='ord'||/Admin$/.test(v)||v==='courseEdit'||v==='secadmin'||v==='adminDash')||!!document.querySelector('#app button[onclick^="sendCartOrder"]')||!!document.getElementById('shCourseSave')||!!document.getElementById('shCourseAdminList')||!!document.getElementById('shCourseNew');
     document.body.classList.toggle('sh-v63-checkout',on);
   }catch(e){}
 }
@@ -12592,6 +12595,6 @@ function reserve(){
 var _t=null;
 try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 reserve();
-try{window.appVersion=function(){return 'v68'}}catch(e){}
+try{window.appVersion=function(){return 'v69'}}catch(e){}
 })();
 </script>
