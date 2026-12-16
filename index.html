@@ -3667,7 +3667,8 @@ html.dark .search-card img.ic{background:#141c30}
     if(typeof window.sdData==='function'&&!window.__sdReady){
       window.sdData().then(function(){ window.__sdReady=true; try{var _q=G('searchQ');if(_q&&G('searchRes'))runSearch(_q.value)}catch(_e){} }).catch(function(){});
     }
-    if(!sec1&&!sec2){ box.style.display='block'; box.innerHTML='<div class="card">مفيش نتايج لـ «'+esc(q)+'»</div>'; return; }
+    if(!sec1&&!sec2){ box.style.display='block'; box.innerHTML=(typeof window.sdData==='function'&&!window.__sdReady)?'<div class="card">⏳ جاري تحميل قاعدة الأدوية… ثواني وهنعرض النتايج</div>':'<div class="card">مفيش نتايج لـ «'+esc(q)+'»</div>'; return; }
+    if(sec1&&!sec2&&typeof window.sdData==='function'&&!window.__sdReady)sec2='<div class="card"><small>⏳ جاري تحميل قاعدة الأدوية…</small></div>';
     box.style.display='block';
     box.style.background='var(--bg,#f5f7fb)';
     box.style.boxShadow='0 10px 26px rgba(11,42,111,.16)';
@@ -7793,9 +7794,11 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
           h+='<div style="color:var(--muted);font-size:.8em;margin:8px 2px 2px">💊 أصناف الدواء</div>';
           h+=drugs.slice(0,10).map(function(d,i){return window.shDDRow({i:i,fn:'sdSearchPickD',t:d.ar||d.en,en:(d.ar&&d.en)?d.en:'',p:d.pr||''})}).join('');
         }else if(!rows.length){h+=emptyHtml}
+      }else if(typeof window.sdData==='function'&&window.__sdLoading){
+        if(!rows.length)h+='<div class="card"><small>⏳ جاري تحميل قاعدة الأدوية… ثواني وهنعرض النتايج</small></div>';
       }else if(typeof window.sdData==='function'&&!window.__sdLoading){
         window.__sdLoading=true;
-        if(!rows.length)h+='<div class="card"><small>جاري تحميل قاعدة الأدوية…</small></div>';
+        if(!rows.length)h+='<div class="card"><small>⏳ جاري تحميل قاعدة الأدوية… ثواني وهنعرض النتايج</small></div>';
         window.sdData().then(function(){window.__sdReady=true;window.__sdLoading=false;var inp=G('guestSearchQ');runGuestSearch(inp?inp.value:q)}).catch(function(){window.__sdLoading=false;if(window.__sdReady!==true){setTimeout(function(){var inp=G('guestSearchQ');runGuestSearch(inp?inp.value:q)},4000)}});
       }
     }catch(e){}
@@ -12165,5 +12168,186 @@ try{
 }catch(e){}
 try{window.appVersion=function(){return 'v62'}}catch(e){}
 }catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v63 (2026-12-16): تحقق صفحة التأكيد + عائم السلة + خروج/ريفريش
+   + إيميل إلزامي للتسجيل + تصفير خصم الكود المرفوض ===== */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function err(id,msg,focusEl){
+  var e=G(id); if(e){e.textContent=msg;e.style.color='#c62828';e.style.fontWeight='800'}
+  try{if(typeof toast==='function')toast(msg,'bad')}catch(x){}
+  if(focusEl){try{focusEl.scrollIntoView({behavior:'smooth',block:'center'});focusEl.focus()}catch(x){}}
+}
+function validPhone(v){var d=String(v||'').replace(/\D/g,'');if(d.length===10&&d[0]==='1')d='0'+d;return /^01[0125]\d{8}$/.test(d)?d:''}
+var profilePhoneCache='';
+async function accountPhone(){
+  if(profilePhoneCache)return profilePhoneCache;
+  try{var u=await call('profile');profilePhoneCache=validPhone(u&&(u.phone||u.Phone));}catch(e){}
+  if(!profilePhoneCache){try{profilePhoneCache=validPhone(localStorage.getItem('shehab_phone'))}catch(e){}}
+  return profilePhoneCache;
+}
+/* --- 1) تحقق التأكيد: منطقة + عنوان + موبايل الحساب قبل أي إرسال --- */
+function validateDelivery(mode,addrEl,zoneEl,errId){
+  if(mode!=='delivery')return true;
+  if(zoneEl!==undefined){
+    var sel=zoneEl||G('cartZone');
+    /* لو قائمة المناطق موجودة (أو لسه بتحمّل) لازم اختيار فعلي */
+    if(!sel||!String(sel.value||'').trim()){
+      err(errId,'اختار منطقة التوصيل الأول',sel||G('cartZoneWrap'));return false;
+    }
+  }
+  var addr=addrEl?String(addrEl.value||'').trim():'';
+  if(addr.length<5){
+    err(errId,'اكتب عنوان التوصيل بالتفصيل',addrEl);return false;
+  }
+  return true;
+}
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__v63){
+    var sendWrap=async function(b){
+      var mode='';try{mode=(typeof CART_MODE!=='undefined')?CART_MODE:''}catch(e){}
+      if(!mode){err('cartError','اختار توصيل أو استلام من الصيدلية',G('cmDelivery'));return}
+      if(!validateDelivery(mode,G('cartAddr'),G('cartZone'),'cartError'))return;
+      var ph=await accountPhone();
+      if(!ph){err('cartError','رقم موبايل حسابك مش صحيح — عدّله من «بياناتي» الأول عشان نعرف نتواصل معاك',null);return}
+      return prevSend.apply(this,arguments);
+    };
+    sendWrap.__v63=1;window.sendCartOrder=sendWrap;
+  }
+}catch(e){}
+try{
+  var prevCorder=window.corder;
+  if(typeof prevCorder==='function'&&!prevCorder.__v63){
+    var corderWrap=function(b){
+      var mode='';try{mode=(typeof MD!=='undefined')?MD:''}catch(e){}
+      if(mode==='delivery'&&!validateDelivery(mode,G('orderAddr'),undefined,'e'))return;
+      return prevCorder.apply(this,arguments);
+    };
+    corderWrap.__v63=1;window.corder=corderWrap;
+  }
+}catch(e){}
+
+/* --- 2) العائم (سلة + مساعد) ما يغطيش «إرسال الطلب» ولا يسرق التابات --- */
+var css=document.createElement('style');
+css.textContent=
+ 'body.sh-v63-checkout #cartFabWrap,body.sh-v63-checkout #shBotFab{display:none!important}'+
+ 'body.sh-v63-checkout #app{padding-bottom:120px}';
+document.head.appendChild(css);
+function syncCheckout(){
+  try{
+    var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+    var on=(v==='cart'||v==='ord')||!!document.querySelector('#app button[onclick^="sendCartOrder"]');
+    document.body.classList.toggle('sh-v63-checkout',on);
+  }catch(e){}
+}
+
+/* --- 3) رسالة الخروج: مش مع الريفريش/السحب للتحديث --- */
+var bootAt=Date.now(),refreshUntil=0;
+try{
+  var navType='';
+  try{var pe=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];navType=pe?pe.type:''}catch(e){}
+  if(navType==='reload')refreshUntil=bootAt+5000;
+  var prevExit=window.__shExitAsk;
+  if(typeof prevExit==='function'&&!prevExit.__v63){
+    var exitWrap=function(){
+      if(Date.now()-bootAt<4000||Date.now()<refreshUntil){
+        /* ريفريش عادي: ارجع خطوة لقدام من غير رسالة خروج */
+        try{var vv=(typeof V!=='undefined'&&V)?V:'home';
+          history.pushState({appScreen:document.getElementById('app').innerHTML,appView:vv},'','#'+vv)}catch(e){}
+        return;
+      }
+      return prevExit.apply(this,arguments);
+    };
+    exitWrap.__v63=1;window.__shExitAsk=exitWrap;
+  }
+  var prevSoft=window.softRefresh;
+  if(typeof prevSoft==='function'&&!prevSoft.__v63){
+    var softWrap=async function(){
+      refreshUntil=Date.now()+6000;
+      try{return await prevSoft.apply(this,arguments)}
+      finally{refreshUntil=Date.now()+3000}
+    };
+    softWrap.__v63=1;window.softRefresh=softWrap;
+  }
+}catch(e){}
+
+/* --- 5) الإيميل إلزامي في التسجيل (وسيلة استعادة الباسورد الوحيدة) --- */
+function fixEmailRequired(){
+  try{
+    var eml=G('eml');if(!eml)return;
+    eml.required=true;
+    eml.placeholder='البريد الإلكتروني (إلزامي لاستعادة كلمة السر)';
+    var notes=eml.parentNode?eml.parentNode.querySelectorAll('small'):[];
+    notes.forEach(function(n){
+      if((n.textContent||'').indexOf('الإيميل اختياري')>-1)
+        n.textContent='⚠️ الإيميل إلزامي، لأنه وسيلة استعادة كلمة السر الوحيدة لو نسيتها.';
+    });
+  }catch(e){}
+}
+try{
+  var prevGo=window.go;
+  if(typeof prevGo==='function'&&!prevGo.__v63){
+    var goWrap=function(m){
+      if(m==='up'){
+        var eml=G('eml'),e=G('e');
+        var v=eml?String(eml.value||'').trim():'';
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+          if(e)e.textContent='اكتب بريد إلكتروني صحيح — إلزامي عشان تقدر تسترجع كلمة السر لو نسيتها';
+          if(eml)eml.focus();
+          return;
+        }
+        if(eml)eml.value=v.toLowerCase();
+      }
+      return prevGo.apply(this,arguments);
+    };
+    goWrap.__v63=1;window.go=goWrap;
+  }
+}catch(e){}
+
+/* --- 6) كود مرفوض: الخصم القديم يتمسح من لوحة الإجمالي فورًا --- */
+try{
+  var prevApply=window.applyCartCoupon;
+  if(typeof prevApply==='function'&&!prevApply.__v63){
+    var applyWrap=async function(b){
+      var before=null;try{before=(typeof APPLIED_COUPON!=='undefined')?APPLIED_COUPON:null}catch(e){}
+      var r=await prevApply.apply(this,arguments);
+      var now=null;try{now=(typeof APPLIED_COUPON!=='undefined')?APPLIED_COUPON:null}catch(e){}
+      if(before&&!now){
+        /* اترفض: أعد رسم السلة والإجمالي من غير الخصم، وخلي رسالة الرفض ظاهرة */
+        var st=G('couponState'),msg=st?st.textContent:'';
+        try{cartRender()}catch(e){}
+        try{if(window.__cartPay)window.__cartPay()}catch(e){}
+        var st2=G('couponState');
+        if(st2&&msg){st2.textContent=msg;st2.style.color='#c62828';st2.style.fontWeight='800'}
+      }
+      return r;
+    };
+    applyWrap.__v63=1;window.applyCartCoupon=applyWrap;
+  }
+}catch(e){}
+/* تغيير نص الكود بعد تطبيقه يلغي الخصم المعروض لحد ما يتطبق من جديد */
+document.addEventListener('input',function(ev){
+  try{
+    if(ev.target&&ev.target.id==='couponCode'&&typeof APPLIED_COUPON!=='undefined'&&APPLIED_COUPON){
+      if(String(ev.target.value||'').trim().toUpperCase()!==String(APPLIED_COUPON.code||'').toUpperCase()){
+        APPLIED_COUPON=null;
+        try{cartRender()}catch(e){}
+        try{if(window.__cartPay)window.__cartPay()}catch(e){}
+        var st=G('couponState');
+        if(st){st.textContent='اتغيّر الكود؛ اضغط تطبيق عشان يتحسب الخصم';st.style.color='';st.style.fontWeight=''}
+      }
+    }
+  }catch(e){}
+},true);
+
+setInterval(function(){syncCheckout();fixEmailRequired()},500);
+try{new MutationObserver(function(){syncCheckout();fixEmailRequired()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+syncCheckout();fixEmailRequired();
+try{window.appVersion=function(){return 'v63'}}catch(e){}
 })();
 </script>
