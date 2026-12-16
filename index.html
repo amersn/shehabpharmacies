@@ -1129,7 +1129,7 @@ function buildNav(){if(q('nav'))return;var nav=document.createElement('nav');nav
 function navGo(t){try{if(t==='home')homeV();else if(t==='dd')ddV();else if(t==='off')offV();else if(t==='mine'){if(S.r==='customer')mineV();else listV()}else if(t==='profile')profileV()}catch(e){}navSync()}
 function navFab(){try{if(S.r==='customer')ordV();else addV()}catch(e){}navSync()}
 function navCount(){}
-function navSync(){var n=q('nav');if(!n)return;var logged=false;try{logged=!!(S&&S.t)}catch(e){}n.hidden=!logged;if(!logged)return;var staff=false;try{staff=(S.r!=='customer')}catch(e){}var lbl=q('navMineLbl');if(lbl)lbl.textContent=staff?'الطلبات':'طلباتي';var v='';try{v=V||''}catch(e){}var cur={home:'home',off:'dd',offer:'dd',dd:'dd',mine:'mine',list:'mine',profile:'profile',monthly:'profile',monthlyAll:'profile',cart:'dd',sec:'dd',secItem:'dd',mydata:'profile',notifSettings:'profile',settings:'profile',adminDash:'home',itemsAdmin:'home',search:'home'}[v]||'';var it=n.querySelectorAll('.nav-item');for(var i=0;i<it.length;i++)it[i].classList.toggle('active',it[i].getAttribute('data-t')===cur);navCount()}
+function navSync(){var n=q('nav');if(!n)return;var logged=false;try{logged=!!(S&&S.t)}catch(e){}n.hidden=!logged;if(!logged)return;var staff=false;try{staff=(S.r!=='customer')}catch(e){}var lbl=q('navMineLbl');if(lbl)lbl.textContent=staff?'الطلبات':'طلباتي';var v='';try{v=V||''}catch(e){}var cur={home:'home',off:'dd',offer:'dd',dd:'dd',mine:'mine',list:'mine',profile:'profile',monthly:'profile',monthlyAll:'profile',cart:'dd',sec:'dd',secItem:'dd',mydata:'profile',notifSettings:'profile',settings:'profile',adminDash:'home',itemsAdmin:'home',search:'search',items:'items',courses:'items',course:'items',allsec:'items',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',}[v]||'';var it=n.querySelectorAll('.nav-item');for(var i=0;i<it.length;i++)it[i].classList.toggle('active',it[i].getAttribute('data-t')===cur);navCount()}
 window.navGo=navGo;window.navFab=navFab;window.navSync=navSync;
 /* ===== دليل الأدوية المصري (قاعدة مفتوحة CC0 — 25070 دواء) لكل المستخدمين + طلب مباشر ===== */
 let DD_DATA=null,DD_LOAD=null,DD_T=null;
@@ -1316,7 +1316,7 @@ function heroMarkDots(){try{var ds=document.querySelectorAll('#of .hero-dot');fo
 function heroPaint(dir){var sl=document.getElementById('heroSlide');if(!sl)return;var list=window.__heroList||[];if(!list.length)return;var n=list.length,i=HSL.i;sl.innerHTML='<div class="hero-track">'+heroCardHTML(list[(i-1+n)%n])+heroCardHTML(list[i])+heroCardHTML(list[(i+1)%n])+'</div>';try{if(typeof sh3Decorate==='function')sh3Decorate()}catch(e){}var tr=sl.firstElementChild;if(tr){var W=sl.offsetWidth||1,G=10,base=-(W+G);var _from=(dir&&dir<0)?-46:46;tr.style.transition='none';tr.style.transform='translateX('+(base+_from)+'px)';void tr.offsetWidth;tr.style.transition='transform .3s ease';tr.style.transform='translateX('+base+'px)'}}
 /* السلايدر دايماً للأمام (يمين): السحب بإيد في أي اتجاه بيكمل للأمام مش بيرجع */
 function heroAdvance(dir){dir=(dir&&dir<0)?-1:1;var list=window.__heroList||[];if(list.length<2)return;var n=list.length;HSL.i=(HSL.i+dir+n)%n;heroPaint(dir);heroMarkDots()}
-function heroAuto(){if(HSL.timer)return;HSL.timer=setInterval(function(){try{if(V!=='home'||document.hidden||HSL.paused)return;var list=window.__heroList||[];if(list.length<2)return;var sl=document.getElementById('heroSlide');if(!sl||!sl.isConnected)return;var r=sl.getBoundingClientRect();if(r.bottom<=0||r.top>=(window.innerHeight||0))return;heroAdvance(1)}catch(e){}},4200)}
+function heroAuto(){if(HSL.timer)return;HSL.timer=setInterval(function(){try{if(V!=='home'||document.hidden||HSL.paused)return;var list=window.__heroList||[];if(list.length<2)return;var sl=document.getElementById('heroSlide');if(!sl||!sl.isConnected)return;var r=sl.getBoundingClientRect();if(r.top<0||r.bottom>(window.innerHeight||0))return;heroAdvance(1)}catch(e){}},4200)}
 function heroWire(){var sl=document.getElementById('heroSlide');if(!sl||sl.getAttribute('data-hooked'))return;sl.setAttribute('data-hooked','1');var sx=0,down=false;sl.addEventListener('click',function(ev){if(heroMoved>6){heroMoved=0;return}var card=ev.target&&ev.target.closest?ev.target.closest('.hero-card'):null;if(card&&card.getAttribute('data-oid'))offerV(card.getAttribute('data-oid'))});sl.addEventListener('pointerdown',function(ev){down=true;heroMoved=0;sx=ev.clientX;HSL.paused=true;clearTimeout(HSL.pt);try{sl.setPointerCapture(ev.pointerId)}catch(e){}});sl.addEventListener('pointermove',function(ev){if(!down)return;var dx=ev.clientX-sx;var ad=Math.abs(dx);if(ad>heroMoved)heroMoved=ad;var tr=sl.firstElementChild;if(tr){var W=sl.offsetWidth||1,G=10,base=-(W+G);tr.style.transition='none';tr.style.transform='translateX('+(base+dx)+'px)'}});var end=function(ev){if(!down)return;down=false;var dx=(ev.clientX||0)-sx;var tr=sl.firstElementChild;if(!tr){HSL.paused=false;return}var W=sl.offsetWidth||1,G=10,base=-(W+G);if(Math.abs(dx)>44){heroMoved=99;var dir2=dx<0?1:-1;var n=(window.__heroList||[]).length;if(n>1)HSL.i=(HSL.i+dir2+n)%n;var target=base+(dir2>0?-(W+G):(W+G));tr.style.transition='transform .22s ease';tr.style.transform='translateX('+target+'px)';setTimeout(function(){heroPaint(dir2);heroMarkDots()},230);HSL.paused=false;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},900)}else{tr.style.transition='transform .25s ease';tr.style.transform='translateX('+base+'px)';HSL.paused=false;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},900)}};sl.addEventListener('pointerup',end);sl.addEventListener('pointercancel',function(){down=false;var tr=sl.firstElementChild;if(tr){var W=sl.offsetWidth||1,G=10;tr.style.transition='transform .25s ease';tr.style.transform='translateX('+(-(W+G))+'px)'}HSL.paused=false});sl.addEventListener('pointerleave',function(){if(down)return;HSL.paused=false})}
 try{drawHero=function(){var e=q('of');if(!e)return;var a=featuredOffers();if(a.length<2)a=(typeof OF!=='undefined'&&OF&&OF.length)?OF.slice(0,10):a;if(!a.length){e.innerHTML='<div class="card">مفيش عروض حاليًا</div>';return}HI=(HI+a.length)%a.length;var list=a.slice(0,10);try{window.__heroList=list}catch(x){}if(!(HSL.i>=0&&HSL.i<list.length))HSL.i=0;HI=HSL.i;e.innerHTML='<div class="hero-slide" id="heroSlide">'+heroCardHTML(list[HSL.i])+'</div>';heroWire();heroAuto();setTimeout(heroMarkDots,0);try{window.__shDrawBanners&&window.__shDrawBanners()}catch(_be){}};stepHero=function(){};window.heroGoto=function(i){try{var list=window.__heroList||[];if(list.length<2)return;i=Number(i);if(!isFinite(i)||i===HSL.i)return;var dir=i>HSL.i?1:-1;HSL.i=i;heroPaint(dir);heroMarkDots();HSL.paused=true;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},3500)}catch(e){}}}catch(e){}
 
@@ -7860,7 +7860,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     if(v==='auth'||v==='fp'||v==='rs'||v==='guest')show=false;
     n.hidden=!show;
     if(!show)return;
-    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',favorites:'profile',profile:'profile',mine:'profile',list:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
+    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',favorites:'profile',profile:'profile',mine:'profile',list:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
     var active=map[v]||'home';
     n.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-t')===active)});
     try{var _mb=n.querySelector('[data-t="mine"] .lbl');if(_mb)_mb.textContent=(logged()&&typeof S!=='undefined'&&S.r==='customer')?'طلباتي':'الطلبات'}catch(e){}
@@ -8982,7 +8982,7 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
       function visible(){
         if(inst.dead||document.hidden||!box.isConnected)return false;
         var r=viewport.getBoundingClientRect();
-        return r.width>0&&r.bottom>0&&r.top<(window.innerHeight||0);
+        return r.width>0&&r.top>=0&&r.bottom<=(window.innerHeight||0);
       }
       function autoTick(){
         if(inst.dead){destroy(inst);return}
@@ -10338,7 +10338,7 @@ setInterval(scan,900);scan();
 (function(){
 function cur(){
  var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
- var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
+ var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
  /* DOM first: V can stay 'home' after later layers open search */
  try{
    if((v==='search'||v==='dd'||!map[v])&&(document.getElementById('searchQ')||document.getElementById('guestSearchQ')))return 'search';
@@ -11062,7 +11062,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
             if(!wrap.isConnected){clearInterval(window.__shHcTimer);window.__shHcTimer=null;return}
             if(paused||document.hidden)return;
             var wr=wrap.getBoundingClientRect();
-            if(wr.bottom<=0||wr.top>=(window.innerHeight||0))return; /* بره الشاشة: ما تلفش وما تسحبش الصفحة لتحت */
+            if(wr.top<0||wr.bottom>(window.innerHeight||0))return; /* مش ظاهر كله: ما تلفش وما تسحبش الصفحة لتحت */
             var n=(idx+1)%courses.length;
             var card=track.children[n];
             if(card){var tr2=track.getBoundingClientRect(),cr2=card.getBoundingClientRect();track.scrollBy({left:cr2.left-tr2.left,behavior:'smooth'})} /* أفقي جوه الشريط بس */
@@ -11208,7 +11208,10 @@ body.sh-items-open #app{padding-bottom:190px!important}
       var box=G('shPickList');if(!box)return;
       var rows=allItems.filter(function(it){
         return selected[String(it.id)]||!q||String(it.t||'').toLowerCase().indexOf(q)>-1;
-      }).slice(0,120);
+      });
+      /* المختار أول القائمة دايمًا، والباقي بترتيبه الطبيعي */
+      rows.sort(function(a,b){return (selected[String(b.id)]?1:0)-(selected[String(a.id)]?1:0)});
+      rows=rows.slice(0,120);
       box.innerHTML='';
       rows.forEach(function(it){
         var lab=document.createElement('label');lab.className='sh-pick-row';
@@ -11218,6 +11221,9 @@ body.sh-items-open #app{padding-bottom:190px!important}
         lab.querySelector('input').addEventListener('change',function(ev){
           if(ev.target.checked)selected[String(it.id)]=1;else delete selected[String(it.id)];
           count();
+          /* يطلع أول القائمة لو اتعلّم، ويرجع مكانه الطبيعي لو اتشال */
+          var y=window.scrollY||0;draw();
+          try{window.scrollTo(0,y)}catch(e){}
         });
         box.appendChild(lab);
       });
@@ -11281,7 +11287,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
     transformNav();
     var nav=G('nav');if(!nav||nav.hidden)return;
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
-    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile'};
+    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
     try{document.body.classList.toggle('sh-items-open',!!map[v]&&map[v]==='items')}catch(e){}
     if(!map[v])return;
     nav.querySelectorAll('.nav-item').forEach(function(b){
@@ -11866,7 +11872,7 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
     search:'search',searchItem:'search',dd:'search',
     items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',
     profile:'profile',favorites:'profile',mine:'profile',list:'profile',monthly:'profile',monthlyAll:'profile',
-    settings:'profile',mydata:'profile',notifSettings:'profile'};
+    settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
   function sync(){
     var nav=document.getElementById('nav');
     if(!nav||nav.hidden)return;
@@ -12243,7 +12249,7 @@ document.head.appendChild(css);
 function syncCheckout(){
   try{
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
-    var on=(v==='cart'||v==='ord')||!!document.querySelector('#app button[onclick^="sendCartOrder"]');
+    var on=(v==='cart'||v==='ord'||/Admin$/.test(v)||v==='courseEdit'||v==='secadmin'||v==='adminDash')||!!document.querySelector('#app button[onclick^="sendCartOrder"]')||!!document.getElementById('shCourseSave');
     document.body.classList.toggle('sh-v63-checkout',on);
   }catch(e){}
 }
@@ -12448,5 +12454,45 @@ try{window.appVersion=function(){return 'v64'}}catch(e){}
  try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
  setInterval(fix,600); fix();
  try{window.appVersion=function(){return 'v65'}}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v66 (2026-12-16): الرئيسية ثابتة + تنقّل ثابت + عائم الإدارة =====
+   النزول التلقائي: scroll anchoring في الـWebView كان بيحرّك الصفحة لما
+   محتوى فوق مكان الوقوف يتغيّر طوله (بانر/عرض/كورسات بتتحمّل أو بتلف).
+   الحل: إلغاء الـanchoring على الصفحة كلها، ارتفاعات ثابتة للبانرات
+   (صورة + سطرين كلام بالظبط)، وحجز مكان «جديد عندنا» من أول لحظة لو
+   فيه بانرات في الكاش. اللف التلقائي بقى لما السلايدر ظاهر كله بس
+   (اتعدّل في مكانه فوق). */
+(function(){
+'use strict';
+var css=document.createElement('style');
+css.textContent=
+ 'html,body,#app,#app *{overflow-anchor:none!important}'+
+ /* البانرات: ارتفاع الكارت والفيوبورت ثابت مهما كان طول الكلام */
+ '#homeBanners .sh-bn-track>.card{height:calc((min(100vw,520px) - 32px)*0.5375 + 56px)!important;min-height:0!important;overflow:hidden!important}'+
+ '#homeBanners .sh-bn-viewport{height:calc((min(100vw,520px) - 32px)*0.5375 + 64px)!important;overflow:hidden!important}'+
+ '#homeBanners .card>div{height:56px!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}'+
+ /* حجز مكان «جديد عندنا» قبل ما البانرات توصل، لو الكاش بيقول إن فيه بانرات */
+ '#homeBanners.sh-bn-reserve:empty{min-height:calc((min(100vw,520px) - 32px)*0.5375 + 110px)}'+
+ /* العروض والكورسات والأقسام: ارتفاعات ثابتة */
+ '#of{height:260px!important;min-height:260px!important;overflow:hidden!important}'+
+ '.sh-home-courses{min-height:150px}'+
+ '.sh-chips{height:64px!important;overflow-y:hidden!important}';
+document.head.appendChild(css);
+function reserve(){
+  try{
+    var box=document.getElementById('homeBanners');if(!box)return;
+    var has=false;
+    try{var ce=(typeof cGet==='function')?cGet('banners'):null;has=!!(ce&&Array.isArray(ce.v)&&ce.v.length)}catch(e){}
+    if(!has&&window.__SHB&&window.__SHB.length)has=true;
+    box.classList.toggle('sh-bn-reserve',has);
+  }catch(e){}
+}
+var _t=null;
+try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+reserve();
+try{window.appVersion=function(){return 'v66'}}catch(e){}
 })();
 </script>
