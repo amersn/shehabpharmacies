@@ -1472,6 +1472,11 @@ try{
         else if(v==='profile')profileV();
         else if(v==='notifications')notificationCenter();
         else if(v==='notify')notifV();
+        else if(v==='items'){ try{ window.itemsV(!!window.__shItemsSecOpen) }catch(_e){ homeV() } }
+        else if(v==='courses'){ try{ window.coursesV() }catch(_e){ homeV() } }
+        else if(v==='course'){ try{ if(window.__shLastCourseId&&typeof window.courseV==='function')window.courseV(window.__shLastCourseId); else window.coursesV() }catch(_e){ homeV() } }
+        else if(v==='coursesAdmin'){ try{ window.coursesAdminV() }catch(_e){ homeV() } }
+        else if(v==='allsec'){ try{ if(typeof window.allSecV==='function')window.allSecV(); else window.itemsV(true) }catch(_e){ homeV() } }
         else if(v==='sec'){ try{ if(typeof window.secScreenV==='function')window.secScreenV(window.__shLastSecId||'') }catch(_e){ homeV() } }
         else if(v==='secItem'){ try{ if(window.__shLastSecItemId&&typeof window.secItemV==='function')window.secItemV(window.__shLastSecItemId); else homeV() }catch(_e){ homeV() } }
         else if(v==='mydata'){ try{ if(typeof window.myDataV==='function')window.myDataV(); else profileV() }catch(_e){ profileV() } }
@@ -6141,7 +6146,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v53'};
+  window.appVersion=function(){return 'v54'};
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -10968,7 +10973,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
   }
 
   /* ---------- شاشة الأصناف ---------- */
-  window.itemsV=function(){
+  window.itemsV=function(openSec){
     try{V='items'}catch(e){}
     app('<div class="list-head"><h2>🗂️ الأصناف</h2></div>'
       +'<div class="sh-items-duo">'
@@ -10977,8 +10982,9 @@ body.sh-items-open #app{padding-bottom:190px!important}
       +'</div>'
       +'<div id="shItemsSections" hidden><h3 style="margin:14px 2px 0">أقسام الصيدلية</h3><div class="sh-sec-grid" id="shSecGrid"><div class="card">جاري التحميل…</div></div></div>');
     var secBtn=G('shDuoSec'),courseBtn=G('shDuoCourse'),panel=G('shItemsSections');
-    if(courseBtn)courseBtn.addEventListener('click',function(){window.coursesV()});
+    if(courseBtn)courseBtn.addEventListener('click',function(){window.__shItemsSecOpen=false;window.coursesV()});
     if(secBtn)secBtn.addEventListener('click',function(){
+      window.__shItemsSecOpen=true;
       if(panel)panel.hidden=false;
       loadSections().then(function(list){
         var grid=G('shSecGrid');if(!grid)return;
@@ -10995,6 +11001,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
         setTimeout(function(){try{panel.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},60);
       });
     });
+    if(openSec&&secBtn)secBtn.click();
     try{if(typeof navSync==='function')navSync()}catch(e){}
     syncNav();
   };
@@ -11022,7 +11029,7 @@ body.sh-items-open #app{padding-bottom:190px!important}
   };
 
   window.courseV=function(id){
-    try{V='course'}catch(e){}
+    try{V='course';window.__shLastCourseId=String(id||'')}catch(e){}
     app('<div id="shCourseBox"><div class="card">جاري التحميل…</div></div>');
     Promise.all([loadCourses(),loadSections()]).then(function(res){
       var box=G('shCourseBox');if(!box)return;
@@ -11506,8 +11513,8 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
 })();
 </script>
 
-<style id="sh-no-copy-v53">
-/* v53: منع تحديد/نسخ أي كلام في الأبلكيشن، ما عدا خانات الكتابة */
+<style id="sh-no-copy-v54">
+/* v54: منع تحديد/نسخ أي كلام في الأبلكيشن، ما عدا خانات الكتابة */
 html,body,body *{-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 body input,body textarea,body [contenteditable="true"],body [contenteditable=""]{-webkit-user-select:text!important;-moz-user-select:text!important;-ms-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 body img{-webkit-user-drag:none}
