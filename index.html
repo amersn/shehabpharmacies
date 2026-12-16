@@ -10916,7 +10916,21 @@ html.dark .sh-course-price{color:#dbe7ff}
 .sh-pick-row .grow{flex:1;min-width:0}
 html.dark .sh-course-desc,html.dark .sh-course-name{color:#eaf1ff}
 body.sh-items-open #app{padding-bottom:190px!important}
-.sh-course-admin-row small,.sh-pick-row small{color:#475569;font-weight:700}html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
+.sh-course-admin-row small,.sh-pick-row small{color:#475569;font-weight:700}
+/* v68: عناوين فاصلة جوه الكورس + شريط عناوين 2.5 زرار باين والباقي بالسحب */
+.sh-course-chips-wrap{position:relative;margin:10px 0 2px}
+.sh-course-chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.sh-course-chips::-webkit-scrollbar{display:none}
+.sh-course-chip{flex:0 0 calc((100% - 16px)/2.5);scroll-snap-align:start;min-height:46px;padding:8px 6px;border-radius:999px;border:2px solid #0f3d91;background:#fff;color:#0f3d91;font-weight:900;font-size:15px;line-height:1.25;white-space:normal;word-break:break-word;box-sizing:border-box}
+.sh-course-chip.on{background:#0f3d91;color:#fff}
+.sh-course-chips-hint{font-size:12px;font-weight:800;color:#64748b;text-align:left;margin-top:-4px}
+.sh-course-sep{grid-column:1/-1;scroll-margin-top:76px;margin:14px 0 0;padding:10px 14px;border-radius:14px;background:#0f3d91;color:#fff;font-weight:900;font-size:18px}
+.sh-course-sep:first-child{margin-top:2px}
+.sh-group-admin{border:1px solid var(--line,#dbe4f0);border-radius:14px;padding:10px;margin:8px 0}
+.sh-group-row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.sh-group-row input{flex:1;min-width:0}
+.sh-pick-group{max-width:42%;flex:0 1 auto;padding:8px;border-radius:10px;border:1.5px solid #0f3d91;font-weight:800;color:#0f3d91;background:#fff}
+html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
 </style>
 <script>
 /* ===== الأصناف + كورسات علاج (v44) =====
@@ -11104,15 +11118,44 @@ body.sh-items-open #app{padding-bottom:190px!important}
       if(!course){box.innerHTML='<div class="card">الكورس ده مش متاح دلوقتي.</div><button class="g" type="button" onclick="coursesV()">⬅️ رجوع للكورسات</button>';return}
       var map=itemMap(res[1]);
       var items=(course.items||[]).map(function(x){return map[String(x)]}).filter(Boolean);
+      /* v68: عناوين فاصلة — كل عنوان بأصنافه، واللي من غير عنوان في الآخر */
+      var groups=(Array.isArray(course.groups)?course.groups:[]).map(function(g){
+        return {id:String(g.id||''),title:String(g.title||'').trim(),items:(g.items||[]).map(function(x){return map[String(x)]}).filter(Boolean)};
+      }).filter(function(g){return g.title&&g.items.length});
+      var grouped={};groups.forEach(function(g){g.items.forEach(function(it){grouped[String(it.id)]=1})});
+      var rest=items.filter(function(it){return !grouped[String(it.id)]});
+      if(groups.length&&rest.length)groups.push({id:'__rest',title:'أصناف أخرى',items:rest});
+      var chipsHtml='';
+      if(groups.length>1){
+        chipsHtml='<div class="sh-course-chips-wrap"><div class="sh-course-chips" id="shCourseChips" aria-label="عناوين الكورس — اسحب عشان تشوف باقي العناوين">'
+          +groups.map(function(g,i){return '<button type="button" class="sh-course-chip'+(i===0?' on':'')+'" data-sep="'+i+'">'+E(g.title)+'</button>'}).join('')
+          +'</div><div class="sh-course-chips-hint">اسحب الشريط عشان تجيب باقي العناوين ‹</div></div>';
+      }
       var h='<div class="list-head"><h2>'+E(course.name||'')+'</h2></div>'
         +(course.img?'<img class="sh-course-hero" src="'+E(course.img)+'" alt="'+E(course.name||'')+'">':'')
         +'<div class="sh-course-desc">'+E(course.desc||'')+'</div>'
+        +chipsHtml
         +'<div class="sh-course-grid" id="shCourseGrid"></div>'
         +'<button class="g" type="button" id="shCourseBack">⬅️ رجوع للكورسات</button>';
       box.innerHTML=h;
       var grid=G('shCourseGrid');
       if(!items.length)grid.innerHTML='<div class="card" style="grid-column:1/-1">أصناف الكورس ده لسه بتتجهز — اسأل الصيدلي وهيجهزلك المناسب.</div>';
-      items.forEach(function(it){
+      var chipBox=G('shCourseChips');
+      if(chipBox)chipBox.querySelectorAll('.sh-course-chip').forEach(function(ch){
+        ch.addEventListener('click',function(){
+          chipBox.querySelectorAll('.sh-course-chip').forEach(function(x){x.classList.toggle('on',x===ch)});
+          var sep=G('shSep'+ch.getAttribute('data-sep'));
+          if(sep)sep.scrollIntoView({behavior:'smooth',block:'start'});
+        });
+      });
+      var renderList=groups.length?groups.reduce(function(acc,g,gi){
+        acc.push({sep:g.title,sepIdx:gi});return acc.concat(g.items);
+      },[]):items;
+      renderList.forEach(function(it){
+        if(it&&it.sep!=null){
+          var sep=document.createElement('div');sep.className='sh-course-sep';sep.id='shSep'+it.sepIdx;sep.textContent=it.sep;
+          grid.appendChild(sep);return;
+        }
         var c=document.createElement('div');c.className='sh-course-card';
         c.innerHTML='<div class="sh-course-img">'+(it.ic?'<img loading="lazy" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">':'💊')+'</div>'
           +'<div class="sh-course-name">'+E(it.t||'')+'</div>'
@@ -11164,12 +11207,24 @@ body.sh-items-open #app{padding-bottom:190px!important}
     try{V='courseEdit'}catch(e){}
     var selected={};
     ((course&&course.items)||[]).forEach(function(id){selected[String(id)]=1});
+    /* v68: عناوين فاصلة جوه الكورس */
+    var groups=(Array.isArray(course&&course.groups)?course.groups:[]).map(function(g,i){
+      return {id:String(g.id||('g'+(i+1))),title:String(g.title||'')};
+    }).filter(function(g){return g.title.trim()});
+    var itemGroup={};
+    (Array.isArray(course&&course.groups)?course.groups:[]).forEach(function(g){
+      (g.items||[]).forEach(function(id){if(selected[String(id)])itemGroup[String(id)]=String(g.id)});
+    });
     app('<div class="list-head"><h2>'+(course?'✏️ تعديل كورس':'＋ كورس جديد')+'</h2></div>'
       +'<label>اسم الكورس (العنوان اللي العميل يشوفه)</label><input id="shCourseName" maxlength="120" placeholder="مثال: كورس تخسيس" value="'+E(course&&course.name||'')+'">'
       +'<label>الكلام المكتوب تحت اسم الكورس</label><textarea id="shCourseDesc" rows="5" maxlength="2000" placeholder="اكتب الكلام اللي العميل هيشوفه تحت اسم الكورس…">'+E(course&&course.desc||'')+'</textarea>'
       +'<label>صورة الكورس (شخص له علاقة بالكورس)</label><img id="shCourseImgPrev" alt="صورة الكورس"><input id="shCourseImgFile" type="file" accept="image/*"><button class="g" type="button" id="shCourseImgDel" style="margin:6px 0">حذف الصورة</button>'
       +'<label>ترتيب الظهور</label><input id="shCourseSort" type="number" value="'+E(course&&course.sort!=null?course.sort:0)+'">'
       +'<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="shCourseActive" type="checkbox" style="width:22px;height:22px"'+(!course||course.active?' checked':'')+'> الكورس ظاهر للعملاء</label>'
+      +'<h3 style="margin:16px 2px 6px">عناوين فاصلة جوه الكورس</h3>'
+      +'<small>ضيف عنوان (مثال: حارق دهون)، وبعدين من قائمة الأصناف تحت اختار العنوان جنب كل صنف مختار. العميل هيشوف العناوين في شريط يقدر يسحبه، والعنوان فاصل بين الأصناف.</small>'
+      +'<div class="sh-group-admin"><div id="shGroupList"></div>'
+      +'<div class="sh-group-row"><input id="shGroupNew" maxlength="80" placeholder="اسم عنوان جديد…"><button class="g" type="button" id="shGroupAdd">＋ ضيف عنوان</button></div></div>'
       +'<h3 style="margin:16px 2px 6px">أصناف الكورس <small id="shPickCount"></small></h3>'
       +'<input id="shPickSearch" type="search" placeholder="ابحث باسم الصنف…">'
       +'<div class="sh-pick-list" id="shPickList"><div class="card">جاري تحميل الأصناف…</div></div>'
@@ -11198,6 +11253,32 @@ body.sh-items-open #app{padding-bottom:190px!important}
       };
       rd.readAsDataURL(f);
     });
+    function drawGroups(){
+      var box=G('shGroupList');if(!box)return;
+      box.innerHTML=groups.length?'':'<small>لسه مفيش عناوين — الكورس هيظهر من غير فواصل.</small>';
+      groups.forEach(function(g,gi){
+        var row=document.createElement('div');row.className='sh-group-row';
+        var inp=document.createElement('input');inp.maxLength=80;inp.value=g.title;inp.setAttribute('aria-label','اسم العنوان');
+        inp.addEventListener('input',function(){g.title=inp.value});
+        inp.addEventListener('change',function(){draw()});
+        var del=document.createElement('button');del.type='button';del.className='g';del.textContent='🗑️';
+        del.setAttribute('aria-label','حذف العنوان');
+        del.addEventListener('click',function(){
+          Object.keys(itemGroup).forEach(function(id){if(itemGroup[id]===g.id)delete itemGroup[id]});
+          groups.splice(gi,1);drawGroups();draw();
+        });
+        row.appendChild(inp);row.appendChild(del);box.appendChild(row);
+      });
+    }
+    var groupAdd=G('shGroupAdd');
+    if(groupAdd)groupAdd.addEventListener('click',function(){
+      var inp=G('shGroupNew'),t=String((inp||{}).value||'').trim();
+      if(!t){TO('اكتب اسم العنوان الأول','bad');return}
+      groups.push({id:'g'+Date.now().toString(36)+groups.length,title:t});
+      if(inp)inp.value='';drawGroups();draw();
+      TO('اتضاف العنوان ✔ اختاره جنب الأصناف تحت','ok');
+    });
+    drawGroups();
     var allItems=[];
     function count(){
       var el=G('shPickCount');
@@ -11218,8 +11299,23 @@ body.sh-items-open #app{padding-bottom:190px!important}
         lab.innerHTML='<input type="checkbox"'+(selected[String(it.id)]?' checked':'')+'>'
           +(it.ic?'<img loading="lazy" src="'+E(it.ic)+'" alt="">':'<span style="font-size:28px">💊</span>')
           +'<span class="grow"><b>'+E(it.t||'')+'</b><br><small>'+E(it.secName||'')+(it.p?' · '+E(it.p)+' ج':'')+'</small></span>';
+        if(selected[String(it.id)]&&groups.length){
+          var sel=document.createElement('select');sel.className='sh-pick-group';
+          sel.setAttribute('aria-label','عنوان الصنف');
+          var o0=document.createElement('option');o0.value='';o0.textContent='من غير عنوان';sel.appendChild(o0);
+          groups.forEach(function(g){
+            var o=document.createElement('option');o.value=g.id;o.textContent=g.title||'عنوان';
+            if(itemGroup[String(it.id)]===g.id)o.selected=true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation()});
+          sel.addEventListener('change',function(){
+            if(sel.value)itemGroup[String(it.id)]=sel.value;else delete itemGroup[String(it.id)];
+          });
+          lab.appendChild(sel);
+        }
         lab.querySelector('input').addEventListener('change',function(ev){
-          if(ev.target.checked)selected[String(it.id)]=1;else delete selected[String(it.id)];
+          if(ev.target.checked)selected[String(it.id)]=1;else{delete selected[String(it.id)];delete itemGroup[String(it.id)]}
           count();
           /* يطلع أول القائمة لو اتعلّم، ويرجع مكانه الطبيعي لو اتشال */
           var y=window.scrollY||0;draw();
@@ -11257,7 +11353,10 @@ body.sh-items-open #app{padding-bottom:190px!important}
           img:courseImg,
           sort:Number((G('shCourseSort')||{}).value)||0,
           active:!!(G('shCourseActive')||{}).checked,
-          items:Object.keys(selected)
+          items:Object.keys(selected),
+          groups:groups.filter(function(g){return String(g.title||'').trim()}).map(function(g){
+            return {id:g.id,title:String(g.title).trim(),items:Object.keys(selected).filter(function(id){return itemGroup[id]===g.id})};
+          })
         });
         _courses=null;
         TO('تم حفظ الكورس ✔','ok');
@@ -12493,6 +12592,6 @@ function reserve(){
 var _t=null;
 try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 reserve();
-try{window.appVersion=function(){return 'v67'}}catch(e){}
+try{window.appVersion=function(){return 'v68'}}catch(e){}
 })();
 </script>
