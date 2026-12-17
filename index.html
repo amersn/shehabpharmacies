@@ -13229,3 +13229,106 @@ try{
 try{window.appVersion=function(){return 'v85'}}catch(e){}
 })();
 </script>
+
+<script>
+/* ===== v86: update notice above bottom nav — tap goes to the account update button, then never shows again for that version ===== */
+(function(){
+'use strict';
+var UPDATE_JSON='https://amersn.github.io/shehabpharmacies/update.json';
+var remoteVer=null,checked=false,checking=false,attempts=0,nextCheck=0;
+function G(id){return document.getElementById(id)}
+function nativeHas(m){try{return !!(window.ShehabAndroid&&typeof window.ShehabAndroid[m]==='function')}catch(e){return false}}
+function parseVer(v){var m=String(v||'').trim().match(/\d+(?:\.\d+)*/);return m?m[0].split('.').map(function(x){return parseInt(x,10)||0}):null}
+function cmpVer(a,b){var x=parseVer(a),y=parseVer(b);if(!x||!y)return null;for(var i=0;i<Math.max(x.length,y.length);i++){var d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+function seenKey(){return 'shehab_update_notice_seen_'+(remoteVer||'next')}
+function alreadySeen(){try{return localStorage.getItem(seenKey())==='1'}catch(e){return false}}
+function markSeen(){try{localStorage.setItem(seenKey(),'1')}catch(e){}}
+function removeNotice(){var n=G('shUpdateNotice');if(!n)return;if(n.parentNode)n.parentNode.removeChild(n);else if(n.remove)n.remove()}
+function loggedIn(){try{return !!(window.S&&S.t)}catch(e){return false}}
+function screenBlocked(){
+ try{
+  var v=String(window.V||'');
+  if(v==='cart'||v==='ord'||v==='profile')return true;
+  if(document.body&&document.body.classList.contains('sh-v70-bar'))return true;
+  var nav=G('nav');if(nav&&nav.hidden)return true;
+ }catch(e){}
+ return false;
+}
+async function checkUpdate(){
+ if(checked||checking)return;checking=true;
+ try{
+  if(!nativeHas('startUpdate')){checked=true;return}
+  var installed='';
+  try{if(nativeHas('appVersion'))installed=String(window.ShehabAndroid.appVersion()||'').trim()}catch(e){}
+  try{
+   var res=await fetch(UPDATE_JSON+'?t='+Date.now(),{cache:'no-store'});
+   if(res&&res.ok){
+    var data=await res.json();
+    var remote=String((data&&data.versionName)||'').trim();
+    var cmp=cmpVer(remote,installed);
+    if(cmp!==null){remoteVer=cmp>0?remote:null;checked=true;return}
+   }
+  }catch(e){}
+  var state='';
+  try{if(nativeHas('checkUpdate'))state=String(window.ShehabAndroid.checkUpdate()||'').trim()}catch(e){}
+  if(state==='update'){remoteVer='';checked=true}
+  else if(state==='none'){remoteVer=null;checked=true}
+ }finally{checking=false}
+}
+function goToUpdateButton(){
+ markSeen();removeNotice();
+ var tries=0;
+ function highlight(){
+  var b=G('appUpdateAvailableBtn')||G('pfLogout');
+  if(b){
+   try{b.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){try{b.scrollIntoView()}catch(e2){}}
+   if(b.id==='appUpdateAvailableBtn'){
+    var old=b.style.boxShadow;
+    b.style.boxShadow='0 0 0 4px rgba(255,193,7,.85),0 10px 22px -12px rgba(15,61,145,.9)';
+    setTimeout(function(){try{b.style.boxShadow=old}catch(e){}},2600);
+   }
+   return true;
+  }
+  return false;
+ }
+ try{
+  if(String(window.V||'')!=='profile'&&typeof window.profileV==='function'){
+   var p=window.profileV();
+   if(p&&typeof p.then==='function')p.then(function(){setTimeout(highlight,150)}).catch(function(){});
+  }
+ }catch(e){}
+ var iv=setInterval(function(){
+  tries++;
+  if(highlight()||tries>25)clearInterval(iv);
+ },200);
+}
+function showNotice(){
+ if(!remoteVer&&remoteVer!=='')return;
+ if(alreadySeen()){removeNotice();return}
+ if(!loggedIn()||screenBlocked()){removeNotice();return}
+ if(G('shUpdateNotice'))return;
+ var b=document.createElement('button');
+ b.type='button';b.id='shUpdateNotice';
+ b.setAttribute('aria-label','فيه تحديث جديد للبرنامج — اضغط للتحديث');
+ b.innerHTML='<span style="font-size:20px;line-height:1">⬆️</span><span style="flex:1;min-width:0;text-align:right"><b style="display:block;font-size:14.5px;line-height:1.35">فيه تحديث جديد للبرنامج'+(remoteVer?' ('+remoteVer+')':'')+'</b><small style="display:block;font-size:12px;opacity:.92;line-height:1.35">اضغط هنا عشان تحدّث البرنامج</small></span><span style="font-size:18px;line-height:1">‹</span>';
+ b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:58;max-width:500px;margin:0 auto;width:calc(100% - 20px);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:11px 14px 11px 78px;border:0;border-radius:16px;background:linear-gradient(135deg,#0f3d91,#1769aa);color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 14px 30px -12px rgba(15,61,145,.75);text-align:right';
+ b.addEventListener('click',goToUpdateButton);
+ document.body.appendChild(b);
+}
+function tick(){
+ if(!checked){
+  if(attempts>=20||Date.now()<nextCheck)return;
+  attempts++;nextCheck=Date.now()+15000;
+  checkUpdate().then(showNotice).catch(function(){});
+  return;
+ }
+ showNotice();
+}
+try{
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tick,600)});
+ else setTimeout(tick,600);
+ setInterval(tick,1200);
+}catch(e){}
+try{window.appVersion=function(){return 'v86'}}catch(e){}
+})();
+</script>
