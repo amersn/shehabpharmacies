@@ -13408,3 +13408,88 @@ setTimeout(function(){
 setVer();
 })();
 </script>
+<script>
+/* ===== v88: mic permission — native gate, one retry, clear error + settings button ===== */
+(function(){
+'use strict';
+function bridge(){try{return window.ShehabAndroid||null}catch(e){return null}}
+function has(m){var b=bridge();return !!(b&&typeof b[m]==='function')}
+function micError(name){var e=new Error(name);e.name=name;return e}
+
+/* Ask Android for RECORD_AUDIO first (APK 3.4+), so the system dialog is
+   guaranteed to appear before getUserMedia, and a permanent denial is
+   reported as NotAllowedError instead of a generic failure.
+   Older APKs / browsers: fall through to getUserMedia as before. */
+function nativeMicGate(){
+  return new Promise(function(resolve,reject){
+    if(!has('requestMicPermission')){resolve();return}
+    try{
+      if(has('micPermissionState')&&String(bridge().micPermissionState())==='blocked'){
+        reject(micError('NotAllowedError'));return;
+      }
+    }catch(e){}
+    var done=false;
+    window.__shMicPermResult=function(granted){
+      if(done)return;done=true;
+      try{delete window.__shMicPermResult}catch(e){window.__shMicPermResult=null}
+      if(granted)resolve();else reject(micError('NotAllowedError'));
+    };
+    try{bridge().requestMicPermission()}
+    catch(e){done=true;resolve()}
+  });
+}
+function gum(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    return Promise.reject(micError('UnsupportedError'));
+  }
+  return navigator.mediaDevices.getUserMedia({audio:true});
+}
+window.sdGetMicStream=function(){
+  return nativeMicGate().then(gum).catch(function(e){
+    /* Mic busy / previous stream still releasing: one short retry. */
+    if(e&&(e.name==='NotReadableError'||e.name==='AbortError')){
+      return new Promise(function(r){setTimeout(r,700)}).then(gum);
+    }
+    throw e;
+  });
+};
+window.sdRecErr=function(e){
+  var n=(e&&e.name)||'';
+  if(n==='NotAllowedError'||n==='SecurityError'){
+    return 'إذن الميكروفون مش مسموح للتطبيق. اسمح بالميكروفون من إعدادات الموبايل ← التطبيقات ← صيدليات شهاب ← الأذونات ← الميكروفون ← سماح، وبعدين ارجع دوس «سجل بصوتك» تاني.';
+  }
+  if(n==='NotReadableError'||n==='AbortError'){
+    return 'الميكروفون مشغول دلوقتي — اقفل أي مكالمة أو تسجيل شغال، واستنى ثواني ودوس «سجل بصوتك» تاني.';
+  }
+  if(n==='NotFoundError'||n==='OverconstrainedError'){
+    return 'مش لاقيين ميكروفون على الجهاز — ارفع تسجيل صوتي جاهز بدل كده.';
+  }
+  if(n==='UnsupportedError'||n==='MediaRecorderUnsupportedError'||n==='InsecureContextError'){
+    return 'التسجيل الصوتي مش مدعوم هنا — حدّث البرنامج لآخر نسخة، أو ارفع تسجيل صوتي جاهز.';
+  }
+  return 'حدث خطأ أثناء فتح الميكروفون — جرب تاني، أو ارفع تسجيل صوتي جاهز.';
+};
+/* When the permission error is showing and the APK can open app settings
+   (3.4+), add a direct button under the message. */
+function addSettingsButton(){
+  try{
+    var vs=document.getElementById('voiceState');
+    if(!vs||vs.dataset.shMicBtn)return;
+    if((vs.textContent||'').indexOf('إذن الميكروفون مش مسموح')<0)return;
+    if(!has('openAppSettings'))return;
+    vs.dataset.shMicBtn='1';
+    var b=document.createElement('button');
+    b.type='button';b.className='g';
+    b.style.cssText='width:100%;margin-top:8px';
+    b.textContent='⚙️ افتح إعدادات التطبيق واسمح بالميكروفون';
+    b.addEventListener('click',function(){
+      try{bridge().openAppSettings()}catch(e){}
+    });
+    vs.appendChild(b);
+  }catch(e){}
+}
+try{new MutationObserver(addSettingsButton).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+addSettingsButton();
+try{window.appVersion=function(){return 'v88'}}catch(e){}
+})();
+</script>
