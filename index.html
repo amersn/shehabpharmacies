@@ -3640,7 +3640,7 @@ html.dark .search-card img.ic{background:#141c30}
     try{(SR_SEC||[]).forEach(function(s){(s.items||[]).forEach(function(it){
       var k=String(it.id);
       if(seen[k]){ var prev=seen[k]; if(prev.secName&&prev.secName.indexOf(String(s.name))<0) prev.secName=prev.secName+'، '+String(s.name); return; }
-      var rec={kind:'sec',id:it.id,t:it.t,p:it.p,w:it.w,ic:it.ic,secName:String(s.name||'')};
+      var rec={kind:'sec',id:it.id,t:it.t,x:it.x||'',p:it.p,w:it.w,ic:it.ic,secName:String(s.name||'')};
       seen[k]=rec; out.push(rec);
     })})}catch(e){}
     return out;
@@ -3652,7 +3652,7 @@ html.dark .search-card img.ic{background:#141c30}
     var needle=q.toLowerCase();
     var _sc=(typeof window.__shMatchScore==='function')?window.__shMatchScore:null;
     var res=allSearchItems();
-    if(_sc){ try{ res=res.map(function(x){ var s=0; try{ s=_sc({t:x.t,en:x.en||''},q)||0 }catch(e){ s=0 } return {x:x,s:(s>0?s:(String(x.t||'').toLowerCase().indexOf(needle)>-1?1:0))} })
+    if(_sc){ try{ res=res.map(function(x){ var s=0; try{ s=_sc({t:x.t,en:x.en||x.x||''},q)||0 }catch(e){ s=0 } return {x:x,s:(s>0?s:(String(x.t||'').toLowerCase().indexOf(needle)>-1?1:0))} })
       .filter(function(o){return o.s>0})
       .sort(function(a,b){return b.s-a.s})
       .map(function(o){return o.x}) }catch(e){ res=res.filter(function(x){ return String(x.t||'').toLowerCase().indexOf(needle)>-1 }) } }
@@ -7778,7 +7778,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
   function guestSearchRows(q){
     var data=GB||{offers:[],sections:[]},out=[];
     (data.offers||[]).forEach(function(o){var s=matchScore({t:o.t},q);if(s>0)out.push({kind:'offer',id:o.id,t:o.t,p:o.p,w:o.w,ic:o.ic,q:o.q,score:s})});
-    (data.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){var s=matchScore({t:it.t},q);if(s>0)out.push({kind:'item',id:it.id,t:it.t,p:it.p,w:it.w,ic:it.ic,q:it.q,score:s})})});
+    (data.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){var s=matchScore({t:it.t,en:it.x||''},q);if(s>0)out.push({kind:'item',id:it.id,t:it.t,p:it.p,w:it.w,ic:it.ic,q:it.q,score:s})})});
     out.sort(function(a,b){return b.score-a.score});
     return out.slice(0,20);
   }
@@ -13751,7 +13751,7 @@ try{window.appVersion=function(){return 'v93'}}catch(e){}
 })();
 </script>
 <script>
-/* v95: صور أدوية دفعة 3 (30 صنف) + فصل Moist-1 Urea كصنف قسم مستقل 170ج؛ صورة اليوريا لا تظهر على Moist-1 Cream العادي 180ج.
+/* v96: Moist-1 Urea صنف قسم مستقل 170ج + بحثه بالعربي والإنجليزي؛ صورة اليوريا لا تظهر على Moist-1 Cream العادي 180ج.
    ملف منفصل drug-img-data3.js يتحمل عند المطابقة بس. */
 (function(){
 'use strict';
@@ -13820,6 +13820,6 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v95'}}catch(e){}
+try{window.appVersion=function(){return 'v96'}}catch(e){}
 })();
 </script>
