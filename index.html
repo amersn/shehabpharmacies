@@ -12637,7 +12637,7 @@ css.textContent=
  /* العروض والكورسات والأقسام: ارتفاعات ثابتة */
  '#of{height:260px!important;min-height:260px!important;overflow:hidden!important}'+
  '.sh-home-courses{min-height:150px}'+
- '.sh-chips{height:64px!important;overflow-y:hidden!important}';
+ '.sh-chips{height:auto!important;min-height:141px!important;overflow-y:visible!important}';
 document.head.appendChild(css);
 function reserve(){
   try{
@@ -14422,3 +14422,13 @@ try{
 try{window.appVersion=function(){return 'v104'}}catch(e){}
 })();
 </script>
+
+<style id="sh-home-sec-chips-v105">
+/* v105: صور الأقسام في شريط الرئيسية اللي بيلف — طبقة v64 كانت قاصة الشريط
+   على 64px فالصورة اختفت وفضل الاسم بس. الشريط ياخد ارتفاع الكارت كامل. */
+.sh-chips{height:auto!important;min-height:141px!important;overflow-y:visible!important;align-items:stretch!important}
+.sh-chips .sh-chip{aspect-ratio:1/1.16!important}
+.sh-chips .sh-chip img{flex:1 1 auto!important;width:100%!important;min-height:0!important;object-fit:cover!important;display:block!important;padding:0!important}
+@media(min-width:521px){.sh-chips{min-height:184px!important}}
+</style>
+<script>try{window.appVersion=function(){return 'v105'}}catch(e){}</script>
