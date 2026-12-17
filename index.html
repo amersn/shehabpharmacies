@@ -10879,7 +10879,7 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
 .sh-items-duo .sh-duo-sec{background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important}
 .sh-items-duo .sh-duo-course{background:#137a3f!important;color:#fff!important;border-color:#137a3f!important}
 .sh-items-duo small{display:block;max-width:100%;font-size:12px;font-weight:800;opacity:.95;color:#fff;margin:0;line-height:1.55;text-align:center;white-space:normal;overflow-wrap:break-word}
-#shItemsSections{scroll-margin-top:16px}
+#shItemsSections{scroll-margin-top:12px;min-height:calc(100dvh - 92px)}
 .sh-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;width:100%;box-sizing:border-box}
 .sh-sec-grid>.card,.sh-sec-grid>.skeleton-holder{grid-column:1/-1;margin:0;min-height:0;padding:14px;box-sizing:border-box}
 .sh-sec-grid .skel-card{height:64px;margin:8px 0 0}
@@ -11006,14 +11006,45 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
       +'</div>'
       +'<div id="shItemsSections" hidden><h3 style="margin:14px 2px 0">أقسام الصيدلية</h3><div class="sh-sec-grid" id="shSecGrid"><div class="card">جاري التحميل…</div></div></div>');
     var secBtn=G('shDuoSec'),courseBtn=G('shDuoCourse'),panel=G('shItemsSections');
+    var sectionsScrollInterrupted=false;
+    function markSectionsScrollInterrupted(){sectionsScrollInterrupted=true}
+    function watchSectionsScroll(){
+      document.addEventListener('touchstart',markSectionsScrollInterrupted,{passive:true});
+      document.addEventListener('wheel',markSectionsScrollInterrupted,{passive:true});
+    }
+    function unwatchSectionsScroll(){
+      document.removeEventListener('touchstart',markSectionsScrollInterrupted);
+      document.removeEventListener('wheel',markSectionsScrollInterrupted);
+    }
+    function scrollToSections(){
+      if(!panel||panel.hidden||!document.body.contains(panel))return;
+      requestAnimationFrame(function(){
+        if(!document.body.contains(panel))return;
+        try{
+          var y=panel.getBoundingClientRect().top+(window.scrollY||document.documentElement.scrollTop||0)-12;
+          window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+        }catch(e){try{panel.scrollIntoView({behavior:'smooth',block:'start'})}catch(_e){}}
+      });
+    }
+    function settleSectionsScroll(){
+      setTimeout(function(){
+        unwatchSectionsScroll();
+        if(sectionsScrollInterrupted||!panel||panel.hidden||!document.body.contains(panel))return;
+        if(panel.getBoundingClientRect().top>80)scrollToSections();
+      },500);
+    }
     if(courseBtn)courseBtn.addEventListener('click',function(){window.__shItemsSecOpen=false;window.coursesV()});
     if(secBtn)secBtn.addEventListener('click',function(){
       window.__shItemsSecOpen=true;
       if(panel)panel.hidden=false;
+      /* v77: النزول لقائمة الأقسام فورًا مع الضغطة، مش بعد تحميلها */
+      sectionsScrollInterrupted=false;
+      watchSectionsScroll();
+      scrollToSections();
       loadSections().then(function(list){
-        var grid=G('shSecGrid');if(!grid)return;
+        var grid=G('shSecGrid');if(!grid){unwatchSectionsScroll();return}
         var secs=(list||[]).filter(function(s){return s&&s.items&&s.items.length});
-        if(!secs.length){grid.innerHTML='<div class="card">مفيش أقسام متاحة دلوقتي.</div>';return}
+        if(!secs.length){grid.innerHTML='<div class="card">مفيش أقسام متاحة دلوقتي.</div>';settleSectionsScroll();return}
         grid.innerHTML='';
         secs.forEach(function(sec){
           var b=document.createElement('button');b.type='button';b.className='sh-sec-tile';
@@ -11022,7 +11053,7 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
           b.addEventListener('click',function(){try{if(typeof window.secScreenV==='function')window.secScreenV(sec.id)}catch(e){}});
           grid.appendChild(b);
         });
-        setTimeout(function(){try{panel.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},60);
+        settleSectionsScroll();
       });
     });
     if(openSec&&secBtn)secBtn.click();
@@ -12696,6 +12727,6 @@ window.sdPendingRender=function(){
      +'</div>'}).join('')
   +'</div>';
 };
-try{window.appVersion=function(){return 'v76'}}catch(e){}
+try{window.appVersion=function(){return 'v77'}}catch(e){}
 })();
 </script>
