@@ -11049,7 +11049,7 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
         secs.forEach(function(sec){
           var b=document.createElement('button');b.type='button';b.className='sh-sec-tile';
           b.innerHTML=(sec.img?'<img loading="lazy" src="'+E(sec.img)+'" alt="">':'<span class="sh-sec-ico">🗂️</span>')
-            +'<span>'+E(sec.name||'')+'</span><small>'+(sec.items||[]).length+' صنف</small>';
+            +'<span class="sh-sec-label"><span class="sh-sec-name">'+E(sec.name||'')+'</span><small>'+(sec.items||[]).length+' صنف</small></span>';
           b.addEventListener('click',function(){try{if(typeof window.secScreenV==='function')window.secScreenV(sec.id)}catch(e){}});
           grid.appendChild(b);
         });
@@ -12727,6 +12727,21 @@ window.sdPendingRender=function(){
      +'</div>'}).join('')
   +'</div>';
 };
-try{window.appVersion=function(){return 'v77'}}catch(e){}
+try{window.appVersion=function(){return 'v78'}}catch(e){}
 })();
 </script>
+
+<style id="sh-sections-light-v78">
+/* v78: كروت الأقسام — صورة كبيرة، والزرقة شريط الاسم وعدد الأصناف بس */
+.sh-sec-tile{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;padding:8px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;text-align:center!important;line-height:1.35!important;border-radius:20px!important;font-weight:800!important;background:#fff!important;border:1.5px solid #dbe6f7!important;color:#0f2f6b!important;box-shadow:0 8px 22px -16px rgba(15,61,145,.45)!important;cursor:pointer}
+.sh-sec-tile img{width:100%!important;height:104px!important;object-fit:cover!important;border-radius:15px!important;display:block!important}
+.sh-sec-tile .sh-sec-ico{height:104px;display:grid;place-items:center;font-size:44px;line-height:1;background:#eef4ff;border-radius:15px}
+.sh-sec-label{display:block;background:#0f3d91;color:#fff;border-radius:14px;padding:8px 6px 7px;box-sizing:border-box}
+.sh-sec-name{display:block;font-size:19px;font-weight:900;line-height:1.35;color:#fff}
+.sh-sec-tile small{display:block;margin-top:1px;font-size:12.5px;font-weight:800;color:#bfdbfe!important}
+html.dark .sh-sec-tile{background:#101a30!important;border-color:#26365c!important;color:#eaf1ff!important;box-shadow:none!important}
+html.dark .sh-sec-tile .sh-sec-ico{background:#16294d}
+html.dark .sh-sec-label{background:#123f8f}
+html.dark .sh-sec-tile small{color:#bfdbfe!important}
+@media(max-width:390px){.sh-sec-tile img,.sh-sec-tile .sh-sec-ico{height:96px!important}.sh-sec-name{font-size:18px}}
+</style>
