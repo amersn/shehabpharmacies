@@ -12654,3 +12654,48 @@ try{window.appVersion=function(){return 'v75'}}catch(e){}
 .hero-slide .hero-price{min-width:0}
 </style>
 <script>try{window.appVersion=function(){return 'v75'}}catch(e){}</script>
+
+<style>
+.sh-pending-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);margin-top:6px}
+.sh-pending-thumb{width:52px;height:52px;min-width:52px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--soft2,#eef3fb);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-size:24px;line-height:1}
+.sh-pending-thumb img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.sh-pending-names{min-width:0;text-align:right}
+.sh-pending-ar{display:block;font-size:13.5px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+.sh-pending-en{display:block;font-size:11.5px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere;text-align:right}
+.sh-pending-side{min-width:54px;text-align:left;justify-self:end}
+.sh-pending-price{display:block;font-size:14px;line-height:1.25;font-weight:900;color:var(--shpr,#0b2a6f);white-space:nowrap}
+.sh-pending-qty{display:block;font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;margin-top:2px}
+</style>
+<script>
+/* v76: طلب الدواء في البحث — صورة يمين، أسماء أصغر، سعر شمال */
+(function(){
+'use strict';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+window.__shPendingOpen=function(i){
+ var x=(window.__shPendingVis||[])[i];if(!x)return;
+ if(typeof window.shOpenSearchDrug==='function')window.shOpenSearchDrug({ar:x.ar||x.en||'',en:x.en||'',pr:x.pr||'',man:x.man||''});
+};
+window.sdPendingRender=function(){
+ var el=document.getElementById('sdPending')||document.getElementById('ddPending');if(!el)return;
+ var C=null;try{C=(typeof ccGet==='function')?ccGet():null}catch(e){}
+ var list=(C&&Array.isArray(C.ddItems))?C.ddItems:[];
+ if(!list.length){el.innerHTML='';return}
+ var hid=0;try{hid=+(localStorage.getItem('sd_dd_clear_ts')||0)}catch(e){}
+ var vis=list.filter(function(x){return !hid||(+x.t||0)>hid});
+ window.__shPendingVis=vis;
+ if(!vis.length){el.innerHTML='';return}
+ el.innerHTML='<div class="card" style="padding:10px 12px">'
+  +'<div style="display:flex;align-items:center;gap:8px"><b style="flex:1 1 auto;font-size:15px">🧾 طلب دواء — '+vis.length+' صنف</b>'
+  +'<button type="button" class="g" style="width:auto;min-width:0;padding:4px 10px;color:#d32f2f" onclick="sdPendingClear()">🗑️ مسح الكل</button></div>'
+  +vis.map(function(x,i){
+    var img=x.img||x.image||'';
+    return '<div class="sh-pending-row">'
+     +'<button type="button" class="sh-pending-thumb" aria-label="فتح كارت الصنف" onclick="__shPendingOpen('+i+')">'+(img?'<img src="'+esc(img)+'" alt="">':'💊')+'</button>'
+     +'<div class="sh-pending-names"><span class="sh-pending-ar">'+esc(x.ar||x.en)+'</span>'+(x.en?'<span class="sh-pending-en" dir="ltr">'+esc(x.en)+'</span>':'')+'</div>'
+     +'<div class="sh-pending-side"><span class="sh-pending-price">'+(x.pr?esc(x.pr)+' ج':'—')+'</span><span class="sh-pending-qty">× '+Math.max(1,+x.qty||1)+(x.unit&&x.unit!=='علبة'?' '+esc(x.unit):'')+'</span></div>'
+     +'</div>'}).join('')
+  +'</div>';
+};
+try{window.appVersion=function(){return 'v76'}}catch(e){}
+})();
+</script>
