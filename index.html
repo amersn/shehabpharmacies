@@ -12775,3 +12775,18 @@ html.dark .sh-sec-tile small{color:#bfdbfe!important}
  setInterval(sync,600);sync();
 })();
 </script>
+
+<style id="sh-admin-two-v80">
+/* v80: زراير الإدارة اتنين في السطر على الموبايل */
+@media(max-width:899px){
+ html.sh-admin-dash #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+ html.sh-admin-dash #app>*{min-width:0}
+ html.sh-admin-dash #app>.list-head,html.sh-admin-dash #app>small,html.sh-admin-dash #app>.adm-h,html.sh-admin-dash #app>.card,html.sh-admin-dash #app>#svcAdminBtns,html.sh-admin-dash #app>#admBack{grid-column:1/-1}
+ html.sh-admin-dash #app>button.adm-item{margin:0;height:100%;width:100%;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 11px;text-align:right}
+ html.sh-admin-dash button.adm-item .adm-ic{font-size:22px}
+ html.sh-admin-dash button.adm-item .adm-tx b{font-size:14px;line-height:1.35}
+ html.sh-admin-dash button.adm-item .adm-tx small{font-size:11px;line-height:1.35}
+ html.sh-admin-dash #app>.adm-h{margin:8px 0 0}
+}
+</style>
+<script>try{window.appVersion=function(){return 'v80'}}catch(e){}</script>
