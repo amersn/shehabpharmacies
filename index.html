@@ -13675,3 +13675,78 @@ try{window.appVersion=function(){return 'v91'}}catch(e){}
 })();
 </script>
 <script>try{window.appVersion=function(){return 'v92'}}catch(e){}</script>
+<script>
+/* v93: صور أدوية دفعة 2 (29 صنف، Ketofan مستبعد لاختلاف العبوة 20/30)
+   Famotak وArcoxia بصور محمد علي. ملف منفصل drug-img-data2.js يتحمل عند المطابقة بس. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["b201", ["flumox 1000"], "vial|فيال|250|500"], ["b202", ["hibiotic 1"], "625|312|228|457|642|معلق"], ["b203", ["augmentin 625"], ""], ["b204", ["zithromax 500"], ""], ["b205", ["klacid 500"], "xl|250"], ["b206", ["tavanic 500"], ""], ["b207", ["cipro 500"], "drop|نقط|750"], ["b208", ["streptoquin"], ""], ["b209", ["coloverin d"], "sr"], ["b210", ["spasmofree 50"], "amp|امبول|syrup|شراب"], ["b211", ["omez 20"], "40"], ["b212", ["pepzol 40"], "20"], ["b213", ["famotak 40"], ""], ["b214", ["antodine 20"], "amp|امبول|40"], ["b215", ["concor 2 5"], "plus|بلاس|amlo|املو"], ["b216", ["concor 10"], "plus|بلاس"], ["b217", ["norvasc 5"], "10"], ["b218", ["tareg 80"], "40"], ["b219", ["ator 20"], ""], ["b220", ["crestor 5"], "20"], ["b221", ["diamicron 60"], ""], ["b222", ["amaryl 3"], ""], ["b223", ["glucophage 1000"], "xr|اكس ار"], ["b224", ["galvus 50"], "met|ميت"], ["b225", ["fastum"], "15"], ["b227", ["celebrex 200"], "100"], ["b228", ["arcoxia 60"], "90|120"], ["b229", ["milga advance"], "max|ماكس"], ["b230", ["depovit b12"], "plus|بلس|lozenges|استحلاب"]];
+var AR={"b201": "فلوموكس 1000", "b202": "هاي بيوتك 1", "b203": "اوجمنتين 625", "b204": "زيثروماكس 500", "b205": "كلاسيد 500", "b206": "تافانيك 500", "b207": "سيبرو 500", "b208": "ستربتوكيون", "b209": "كولوفيرين د", "b210": "سبازموفري 50", "b211": "اوميز 20", "b212": "بيبزول 40", "b213": "فاموتاك 40", "b214": "انتودين 20", "b215": "كونكور 2 5", "b216": "كونكور 10", "b217": "نورفاسك 5", "b218": "تارج 80", "b219": "اتور 20", "b220": "كريستور 5", "b221": "دياميكرون 60", "b222": "اماريل 3", "b223": "جلوكوفاج 1000", "b224": "جالفس 50", "b225": "فاستم", "b227": "سليبريكس 200", "b228": "اركوكسيا 60", "b229": "ميلجا ادفانس", "b230": "ديبوفيت ب 12"};
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){
+    var f=R[i][0],must=R[i][1],not=R[i][2];
+    var ok=must.every(function(m){return hay.indexOf(' '+norm(m))>-1})||(AR[f]&&hay.indexOf(' '+norm(AR[f]))>-1);
+    if(!ok)continue;
+    if(not&&new RegExp(not).test(hay))continue;
+    if(f==='b225'&&hay.indexOf('60')<0)continue;
+    if(f==='b221'&&hay.indexOf('mr')<0&&hay.indexOf('ام ار')<0)continue;
+    return f;
+  }
+  return '';
+}
+var loading=false;
+function loadData(cb){
+  if(window.__shDrugImgData2){cb&&cb();return}
+  if(loading)return;loading=true;
+  var sc=document.createElement('script');sc.src='drug-img-data2.js';
+  sc.onload=function(){loading=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  if(window.__shDrugImgData2&&window.__shDrugImgData2[id])return window.__shDrugImgData2[id];
+  loadData();return '';
+}
+window.__shDrugImg2=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v93){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v93=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v93=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v93)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v93=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v93=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v93'}}catch(e){}
+})();
+</script>
