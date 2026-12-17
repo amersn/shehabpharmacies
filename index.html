@@ -13896,3 +13896,73 @@ decorate();
 try{window.appVersion=function(){return 'v97'}}catch(e){}
 })();
 </script>
+<script>
+/* v98: صور أدوية دفعات 5-7 (85 صنف أبجدي A) بصور محمد علي للناقص ومنها Acti-folic.
+   مستبعد: ACTIMAR وAMITRIPTINE لعدم وجود صورة، وAchtenon/Adwitin لاختلاف عدد العبوة في الصورة عن الشيت.
+   ملفات منفصلة drug-img-data5/6/7.js تتحمل عند المطابقة بس. المطابقة بالاسم الكامل إنجليزي/عربي من الشيت. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["b501", "abimol extra 500mg", "ابيمول اكسترا 500 مجم 20 قرص"], ["b502", "aceczema 15 mg cream", "اسيكزيما 15 مجم كريم"], ["b503", "acetolytic 600 mg 10 caps", "اسيتوليتك 600 مجم 10 كبسول"], ["b504", "acetylcistein 600 mg", "استيل سيستابين 600 مجم فوار"], ["b505", "acetylcisteine 200mg", "استيل سستايين 200مجم 10اكياس"], ["b506", "acetylovan syrup", "اسيتيلوفان شراب 100 مل"], ["b508", "acnescave 0 1 gel", "اكنيسكيف 0 1 جيل"], ["b509", "acniact gel 15 gm", "اكني اكت جل 15 جم"], ["b510", "acretin 0 025 cream", "اكرتين 0 025 كريم 30جرام"], ["b511", "acretin 0 05 cream", "اكرتين 0 05 كريم 30جرام"], ["b512", "acti folic 30 tab", "اكتي فوليك 30 قرص"], ["b514", "actrapid 100 iu 10ml vial", "اكترابيد 100وحده 10مل"], ["b515", "actrapid penfill 100iu 5 amp", "اكت رابيد قلم 100 وحده 5 كاربوله"], ["b516", "acyclovir 400 stada", "اسيكلوفير 400 مجم 35قراص"], ["b517", "adrenaline 1 ampoule", "ادرينالين 1مجم 1مل 1 امبوله"], ["b518", "adrenocortine 1 amp", "ادرينوكورتين 1 امبول"], ["b519", "advance soap 100 gm", "ادفانس صابونه 100 جم"], ["b520", "advancevela max massage", "ادفانسيفيلا ماكس مساج كريم 50 جم"], ["b521", "adwiflam 50 mg gel", "ادويفلام 50 جرام جل"], ["b522", "adwiflam 50mg 20 cap", "ادويفلام 50مجم 20 كبسوله"], ["b523", "adwiflam 75mg 6amp", "ادويفلام 75مجم 6امبول"], ["b526", "agar oral drop 15 ml", "اجار نقط بالفم 15 مل"], ["b527", "aggrex 75 mg 60 tab", "اجركس 75 مجم 60 قرص"], ["b528", "agiolax 12 sachet", "اجيولاكس حبيبات 12كيس"], ["b529", "aiadoxime 100 mg 60 ml", "ايادوكسيم 100 مجم 60 مل"], ["b530", "aig esomeprazole 40 mg", "ايه اي جي ايزوميبرازول 40 مجم 28"], ["b601", "aironyl 120ml syrup", "ايرونيل120 مل شراب"], ["b602", "akanza 15 ml", "اكانزا 15 مللي"], ["b603", "akema hair oil spray", "اكيما زيت شعر سبراي 120مل"], ["b604", "akren cleanser cream", "انفينتي اكرين غسول كريم"], ["b605", "albendazole 10 ml", "البندازول 10 مللي شراب 30 مل"], ["b606", "albendazole 400mg 6", "البندازول 400 مجم 6 اقراص"], ["b607", "albothyl 90 mg 8 vag supp", "البوثيل 90 مج 8 اقماع مهبليه"], ["b608", "aldomet 250mg 30 tab", "الدوميت 250 مجم 30 قرص"], ["b609", "alejon urea cream 200 gm", "اليجون يوريا كريم 200 جم"], ["b610", "alergoliber syrup 120 ml", "اليرجولبير شراب 120 مل"], ["b611", "alerid 10mg 30 tab", "اليــــــريد 10مجم 30 قرص"], ["b612", "alfacalcidol 2mcg ml", "الفاكالسيدول 2ملج 10 مل نقط"], ["b613", "alfachymotrypsin 3 amp", "الفاكيموتريبسين للحقن العضلي 5مجم 3"], ["b614", "alfadep 30 cap", "الفاديب 30 قرص"], ["b615", "alfadopa 250 mg", "الفادوبا 250 مجم 30 اقراص"], ["b616", "alfathromb 5 mg 20 tab", "الفاثرومب 5 مجم 20 قرص"], ["b617", "algason 40g cream", "الجازون 40جرام كريم"], ["b618", "algesal suractive 40g", "الجزال 40جرام كريم"], ["b619", "aliva 30 pieces", "اليفا 30 قطعه مضغ"], ["b620", "alka misr 10 sachets", "الكا مصر10 كيس بودره"], ["b621", "alkapress 5mg 20 tab", "الكابرس 5 مجم 20 اقراص"], ["b622", "alkapress 10mg 30tab", "الكابرس 10مجم 30 قرص"], ["b623", "alkapress trio 5 160 12 5", "الكابرس تريو 5 160 12 5 مجم 14"], ["b624", "alkapride 50mg 30tab", "الكابرايد 50مجم 30قرص"], ["b625", "allerban 100ml syrup", "اليربان 100 مل شراب"], ["b626", "allerban sr 2mg 20 tab", "اليربان اس ار 2مجم 20قرص"], ["b627", "allerfen 180mg 20tab", "اليرفين 180مجم 20قرص"], ["b628", "allergex 20g cream", "الليرجكس 20 مجم كريم"], ["b629", "allergicasone 125 50 mcg", "الليرجيكازون بخاخه"], ["b630", "allerzone 0 1 cream", "الليرزون 0 1 كريم"], ["b701", "allevo 5 mg 20 tab", "اليفو5 مجم 20 قرص"], ["b702", "all vent 125ml syrup", "اوليفنت 125مل شراب"], ["b703", "aloekita ds shampoo", "الوكيتا شامبو دي اس 250مل"], ["b704", "aloekita hair growth spray", "الوكيتا سبراي 200 مل"], ["b705", "aloekita hair mask 200 mg", "الوكيتا ماسك للشعر 200 جم"], ["b706", "aloekita shampoo 200ml", "الوكيتا شامبو 200 مل"], ["b707", "alphanova 0 15 sterile", "الفانوفا 0 15 محلول"], ["b708", "alphavim 600mg 20cap", "الفافيم 600مجم 20كبسول"], ["b709", "alphinwell 30 tab", "الفينويل 30 قرص"], ["b710", "altiazem 60 mg 40 tab", "التيازيم 60 40 قرص"], ["b711", "alveolin p 100ml", "الفيولين ب 100مل شراب"], ["b712", "alverinspasm 24 tab", "الفيرينسبازم 24 قرص"], ["b713", "alzental 200mg 6 tab", "الزنتال200مجم 6اقراص"], ["b714", "alzental 20mg susp", "الزنتال 100 مجم5 مل معلق"], ["b715", "alzepizil 5mg 14tab", "الزيبيزيل 5 مل 14اقراص"], ["b716", "amaglust 30mg 4mg 30tab", "اماجلوست 30مجم 4مجم 30قرص"], ["b717", "ambropro 20 mg 20", "امبروبرو 20 مجم 20 قرص"], ["b718", "amebazol 1g tab", "اميبازول 1ج 2قرص"], ["b719", "amigraine 30tab", "اميجران 30اقراص"], ["b720", "amikacin 100ml spray", "اميكاسين 100 مل بخاخ"], ["b721", "amikacin 500mg 1 vial", "اميكاسين 500مجم 1 فيال"], ["b722", "amipride 50 mg 30 tab", "اميبريد 50 مجم 30 قرص"], ["b723", "amiprostone 24 mcg", "اميبروستون 24 ميكرو جرام 30"], ["b725", "amocerebral plus 30 tab", "اموسريبرال بلس اقراص 30 قرص"], ["b726", "amri k 5 amp", "امري ك 5امبولات"], ["b727", "amrizole 100ml", "امريزول 100 مل تنقيط وريدي"], ["b728", "amrizole 200mg 5ml", "امريزول 200مجم 5مل معلق 12 مل"], ["b729", "amrizole 250mg 20 tab", "امريزول 250 مجم 20 قرص"], ["b730", "amrizole 500mg 20 tab", "امريزول 500 مجم 20 قرص"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){
+    if(hay.indexOf(' '+R[i][1]+' ')>-1||hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0];
+  }
+  return '';
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=id.charAt(1),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg567=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v98){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v98=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v98=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v98)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v98=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v98=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v98'}}catch(e){}
+})();
+</script>
