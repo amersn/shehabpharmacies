@@ -13823,3 +13823,76 @@ decorate();
 try{window.appVersion=function(){return 'v96'}}catch(e){}
 })();
 </script>
+<script>
+/* v97: صور أدوية دفعة 4 (30 صنف، منهم Flixonase وBronchicum بصور محمد علي).
+   ملف منفصل drug-img-data4.js يتحمل عند المطابقة بس. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["b401", ["voltaren 25"], ""], ["b402", ["olfen 50"], ""], ["b403", ["moov 40"], "rot|روت|spray|سبراي"], ["b404", ["reparil"], ""], ["b405", ["brufen 600"], ""], ["b406", ["cataflam 25"], ""], ["b407", ["ketolac 10"], "amp|امبول"], ["b408", ["mobitil 15"], "amp|supp|امبول|اقماع"], ["b409", ["diclac 75"], "amp|امبول"], ["b410", ["bi profenid 150"], ""], ["b411", ["alphintern"], ""], ["b412", ["ambezim"], ""], ["b413", ["maxilase"], ""], ["b414", ["flurest"], ""], ["b415", ["123 20"], "syrup|شراب|extra|اكسترا"], ["b416", ["cold free"], ""], ["b417", ["rhinopro"], "syrup|شراب|90"], ["b418", ["telfast 180"], ""], ["b419", ["aerius"], ""], ["b420", ["singulair 10"], ""], ["b421", ["flixonase"], ""], ["b422", ["avamys"], ""], ["b423", ["ventolin 125"], "100|بخاخ"], ["b424", ["bisolvon 8"], ""], ["b425", ["fluimucil 600"], ""], ["b426", ["bronchicum"], ""], ["b427", ["ivypront"], ""], ["b428", ["guava 120"], ""], ["b429", ["selgon"], ""], ["b430", ["notussil"], ""]];
+var AR={"b401": "فولتارين 25", "b402": "اولفين 50", "b403": "موف 40", "b404": "ريباريل", "b405": "بروفين 600", "b406": "كتافلام 25", "b407": "كيتولاك 10", "b408": "موبيتيل 15", "b409": "ديكلاك 75", "b410": "بروفينيد 150", "b411": "الفينترن", "b412": "امبيزيم", "b413": "ماكسيلاز", "b414": "فلورست", "b415": "وان تو ثري 20", "b416": "كولد فري", "b417": "رينو برو 20", "b418": "تلفاست 180", "b419": "اريس 5", "b420": "سنجيولير 10", "b421": "فلكسونيزر", "b422": "افاميس", "b423": "فنتولين 125", "b424": "بيسلفون 8", "b425": "فلوموسيل 600", "b426": "برونشيكم", "b427": "ايفيبرونت", "b428": "جوافة 120", "b429": "سيلجون", "b430": "نوتوسيل"};
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){
+    var f=R[i][0],must=R[i][1],not=R[i][2];
+    var ok=must.every(function(m){return hay.indexOf(' '+norm(m))>-1})||(AR[f]&&hay.indexOf(' '+norm(AR[f]))>-1);
+    if(!ok)continue;
+    if(not&&new RegExp(not).test(hay))continue;
+    return f;
+  }
+  return '';
+}
+var loading=false;
+function loadData(cb){
+  if(window.__shDrugImgData4){cb&&cb();return}
+  if(loading)return;loading=true;
+  var sc=document.createElement('script');sc.src='drug-img-data4.js';
+  sc.onload=function(){loading=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  if(window.__shDrugImgData4&&window.__shDrugImgData4[id])return window.__shDrugImgData4[id];
+  loadData();return '';
+}
+window.__shDrugImg4=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v97){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v97=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v97=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v97)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v97=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v97=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v97'}}catch(e){}
+})();
+</script>
