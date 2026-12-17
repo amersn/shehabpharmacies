@@ -13136,3 +13136,96 @@ try{window.appVersion=function(){return 'v84'}}catch(e){}
 })();
 </script>
 
+<script>
+/* ===== v85: account update button only when a newer APK is available ===== */
+(function(){
+'use strict';
+var UPDATE_JSON='https://amersn.github.io/shehabpharmacies/update.json';
+var renderToken=0;
+function G(id){return document.getElementById(id)}
+function nativeHas(m){try{return !!(window.ShehabAndroid&&typeof window.ShehabAndroid[m]==='function')}catch(e){return false}}
+function say(msg){try{if(typeof toast==='function'){toast(msg);return}}catch(e){}try{alert(msg)}catch(e){}}
+function parseVer(v){
+ var m=String(v||'').trim().match(/\d+(?:\.\d+)*/);
+ return m?m[0].split('.').map(function(x){return parseInt(x,10)||0}):null;
+}
+function cmpVer(a,b){
+ var x=parseVer(a),y=parseVer(b);if(!x||!y)return null;
+ for(var i=0;i<Math.max(x.length,y.length);i++){
+  var d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;
+ }
+ return 0;
+}
+function removeLegacy(){
+ var old=G('appUpdateBox');if(old&&old.parentNode)old.parentNode.removeChild(old);
+ var btn=G('appUpdateAvailableBtn');if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
+}
+function nativeState(){
+ if(!nativeHas('checkUpdate'))return '';
+ try{return String(window.ShehabAndroid.checkUpdate()||'').trim()}catch(e){return 'error'}
+}
+async function availableVersion(){
+ if(!nativeHas('startUpdate'))return null;
+ var installed='';
+ try{if(nativeHas('appVersion'))installed=String(window.ShehabAndroid.appVersion()||'').trim()}catch(e){}
+ try{
+  var res=await fetch(UPDATE_JSON+'?t='+Date.now(),{cache:'no-store'});
+  if(res&&res.ok){
+   var data=await res.json();
+   var remote=String((data&&data.versionName)||'').trim();
+   var cmp=cmpVer(remote,installed);
+   if(cmp!==null)return cmp>0?remote:null;
+  }
+ }catch(e){}
+ return nativeState()==='update'?'':null;
+}
+function placeButton(remote){
+ var p=G('profile'),logout=G('pfLogout');
+ if(!p||!logout||logout.parentNode!==p)return;
+ removeLegacy();
+ var b=document.createElement('button');
+ b.type='button';b.className='g';b.id='appUpdateAvailableBtn';
+ b.textContent='⬆️ تحديث البرنامج'+(remote?' إلى '+remote:'');
+ b.style.cssText='background:linear-gradient(135deg,#0f3d91,#1769aa);color:#fff;border:0;font-weight:800;box-shadow:0 10px 22px -12px rgba(15,61,145,.9)';
+ b.addEventListener('click',function(){
+  if(b.disabled)return;
+  b.disabled=true;b.textContent='… جاري بدء التحديث';
+  var state=nativeState();
+  if(state==='update'){
+   try{window.ShehabAndroid.startUpdate()}catch(e){}
+   setTimeout(function(){
+    if(document.body.contains(b)){b.disabled=false;b.textContent='⬆️ تحديث البرنامج'+(remote?' إلى '+remote:'')}
+   },3000);
+   return;
+  }
+  if(state==='none'){
+   if(b.parentNode)b.parentNode.removeChild(b);
+   say('إنت على أحدث إصدار ✅');
+   return;
+  }
+  b.disabled=false;b.textContent='⬆️ تحديث البرنامج'+(remote?' إلى '+remote:'');
+  say('تعذّر بدء التحديث دلوقتي — تأكد من الإنترنت وجرّب تاني');
+ });
+ p.insertBefore(b,logout);
+}
+try{
+ var prevProfileV=window.profileV;
+ if(typeof prevProfileV==='function'&&!prevProfileV.__v85UpdateBtn){
+  var wrappedProfileV=async function(){
+   var token=++renderToken;
+   var r=await prevProfileV.apply(this,arguments);
+   try{
+    removeLegacy();
+    var remote=await availableVersion();
+    if(token===renderToken&&remote!==null)placeButton(remote);
+   }catch(e){}
+   return r;
+  };
+  wrappedProfileV.__v85UpdateBtn=1;
+  window.profileV=wrappedProfileV;
+  try{profileV=wrappedProfileV}catch(e){}
+ }
+}catch(e){}
+try{window.appVersion=function(){return 'v85'}}catch(e){}
+})();
+</script>
