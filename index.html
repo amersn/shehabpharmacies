@@ -14075,3 +14075,75 @@ html.dark .sh-cu-bottom b{color:#a5e3ff!important}
 html.dark #nav .nav-item.active .lbl{color:#cfeaff!important}
 </style>
 <script>try{window.appVersion=function(){return 'v102'}}catch(e){}</script>
+
+<script>
+/* v103: صور أدوية دفعات 11-13 (88 صنف) بصور محمد علي للناقص.
+   Avicn Aviron هو Aviron نفسه (30 كبسولة 210ج) لكن ما لقيناش صورة نظيفة لأحدث عبوة من غير لوجو صيدلية تانية فمستبعد لحد صورة منه.
+   Azrolid 15ml مستبعد: صورة محمد علي عبوة 22.5ml فاتحطت على صنفها، والـ15 لسه من غير صورة نظيفة.
+   Beegu بصورة محمد علي (isotonic 0.9% 100ml) رغم إن الشيت مكتوب هيبر تونيك.
+   ملفات منفصلة drug-img-data11/12/13.js تتحمل عند المطابقة بس. المطابقة بالعربي الأول عشان الأسماء الإنجليزي المكررة. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["d11_01", "augram 228 5 5ml 60 ml", "اوجرام 228 5 5 ملي 60 ملي"], ["d11_02", "augram 457 mg susp 60 ml", "اوجرام 457 شراب 60 مل"], ["d11_03", "augram 457 5 ml 80 ml", "اوجرام 457 5 مجم 80 مل شرب"], ["d11_04", "augram 642 9 mg 80 ml", "اوجرام 642 9 مجم 80 مل"], ["d11_05", "augram 642 9 mg 5 ml 60", "اوجرام 642 9مجم 60 مل"], ["d11_06", "authentic spray massage", "ايثونتك اسبراي مساج 120 مل"], ["d11_07", "avazir eye oint 5 gm", "افازير مرهم عين 5 جم"], ["d11_08", "averobios 642 9 5 75 ml", "افيروبايوز 642 9 5 75 مل شراب"], ["d11_09", "averocoxib 90 mg 20 tab", "افيروكوكسيب 90 مجم 20 قرص"], ["d11_10", "averomilan 50 mg tab", "افيروميلان 50 مجم اقراص"], ["d11_11", "averothiazide 10 12 5", "افيروثيازيد10 12 5 40 مجم 30"], ["d11_12", "averothiazide 5 12 5", "افيروثيازيد 5 12 5 20 مجم 30"], ["d11_13", "averothiazide 5 25 40", "افيروثيازيد 5 25 40 مجم 30"], ["d11_14", "averozolid 100 mg", "افيروزوليد 100 مجم 150مللي معلق"], ["d11_15", "averozolid 100 mg", "افيروزوليد 100 مجم معلق"], ["d11_16", "averozolid 600 mg 10 tab", "افيروزوليد 600 مجم 10اقراص"], ["d11_17", "avicare gel 25gm", "افيكير جل 25 جم"], ["d11_19", "avil 2ml 45 5mg 6ampoul", "افيل 2مل 45 5مجم 6امبول"], ["d11_20", "avinox oral spray 60 ml", "افينوكس سبراي للفم 60 مل"], ["d11_21", "avivavasc 5 160 mg 28 tab", "افيفافاسك 5 160 مجم 28 قرص"], ["d11_22", "awadist 1000 mg 20 tab", "اواديست 1000 مجم 20 اقراص"], ["d11_23", "awadist cold flu 20 tab", "اواديست كولد اند فلو 20 قرص"], ["d11_24", "axe spray 150 ml black", "اكس سبراي بلاك نايت 150 مل"], ["d11_25", "axe spray black150ml", "اكس اسبراي بلاك 150 ملل خصم"], ["d11_26", "azaderm 30g cream", "ازادريم 30 جم كريم"], ["d11_27", "azarga susp eye drops 5", "ازارجا 5 مل قطره عين"], ["d11_28", "azelast plus nasal spray 25", "ازيلاست بلس بخاخه للانف 25 مل"], ["d11_29", "azgovanc 40 mg 7 cap", "ازجوفانس 40 مجم 7 كبسولات"], ["d11_30", "azi once 250mg 6 cap", "ازي ونس 250 مجم 6كبسوله"], ["d12_01", "azithromycin aug 500mg", "ازيثروماسين ايه يو جي 500 قرص"], ["d12_02", "azrolid 200mg 5 ml for", "ازروليد 200 مجم 5 مل 22 5 مل"], ["d12_03", "azrolid 200mg 5 ml for", "ازروليد 200 مجم 5 مل 30 مل"], ["d12_05", "azrolid 500 mg 3 tab", "ازروليد 500 مجم 3 اقراص"], ["d12_06", "b b emollient cream 120", "بي اند بي امولينت كريم 120 جم"], ["d12_07", "b b c 25 ml spray", "بي بي سي 25 مل بخاخه"], ["d12_08", "babe ton 120ml syrup", "بيبتون120 مل شراب"], ["d12_09", "babe ton sugar free", "بيبتون 120مل شراب خالي من السكر"], ["d12_10", "baby calm 10sachets", "سيكم بيبي كالم 10 كيس"], ["d12_11", "baby cream 30g cream", "بيبي كريم 30جرام كريم"], ["d12_12", "baby cream 60g cream", "بيبي كريم 60جرام كريم"], ["d12_13", "baby relief 12 5 mg 10 supp", "بيبي ريليف 12 5 مجم 10 لبوس"], ["d12_14", "baby relief 25 mg 10 supp", "بيبي رليف 25 مجم 10 اقماع"], ["d12_15", "baclofen 10mg 20 tab", "باكلوفين 10 جم 20 قرص"], ["d12_16", "bacticlor 125mg susp", "باكتيكلور125 معلق 60مل"], ["d12_17", "bacticlor 250mg susp", "بكتيكلور 250 معلق 60مل"], ["d12_18", "balsam 120ml ad", "بلسم للكبار 120 مل شراب"], ["d12_19", "balsam 120ml syrup", "بلسم 120 مل اطفال شراب"], ["d12_20", "bambedil 120ml syrp", "بامبيديل120 مللي شراب"], ["d12_21", "bambino 120ml syrup", "ماء غريب 120مل شراب بامبينو"], ["d12_22", "b com 6amp", "بي كوم 6امبول"], ["d12_23", "be ready cream 50 mg", "بي ردي كريم 50 مجم"], ["d12_24", "bebelac 1 powder", "بيبيلاك 1 بودره 400 جم"], ["d12_25", "bebelac 2 400 g", "بيبيلاك 2 400 جم"], ["d12_26", "bebelac 3 milk 400 gm", "بيبلاك 3 لبن 400 جم"], ["d12_27", "bebe vit oral drops", "بي بي فيت"], ["d12_28", "beclo 20ml nasal", "بيكلو 20مل رذاذ للانف"], ["d12_29", "becozyme 12 amp", "بيكوزيم حقن 12 امبوله"], ["d12_30", "bedremine 50 mg 30 tab", "بيدريمين 50 مجم 30 قرص"], ["d13_01", "bee care 60 gm cream", "بي كير كريم 60 جم"], ["d13_02", "beegu nose spray", "بيجو نوز سبراي للانف هيبر تونيك 70"], ["d13_03", "bendax 60ml susp", "بنداكس 60مل معلق"], ["d13_04", "bengiride 30 capsules", "بنجيرايد 30 كبسوله"], ["d13_05", "benox 10ml eye drops", "بينوكس10 مل قطره للعين"], ["d13_06", "benphora 30 tab", "بنفورا 30 قرص"], ["d13_07", "bepanthen 30g cream", "بيبانثين 30جم كريم"], ["d13_08", "bepra 20 mg 28 tab", "بيبرا 20 مجم 28 قرص"], ["d13_09", "betacor 80mg 30 tab", "بيتاكور 80 مجم 30 قرص"], ["d13_10", "betaderm 15g cream", "بيتاديرم 15 جم كريم"], ["d13_11", "betaderm cream 30 gm", "بيتاديرم كريم موضعي 30جم"], ["d13_12", "betadine 120 ml mouth", "بيتادين 120 مل غرغره للفم"], ["d13_13", "betadine 120ml", "بيتادين 120مل مطهر"], ["d13_14", "betadine 120ml", "بيتادين 120 مل دش مهبلي"], ["d13_15", "betadine 60 ml", "بيتادين 60 مل مطهر"], ["d13_16", "betafucin 15g cream", "بيتافيوسين 15جرام كريم"], ["d13_17", "betafucin 15g cream", "بيتافيوسين 15جرام كريم"], ["d13_18", "betallerge 30 tab", "بيتاليرج 30 قرص"], ["d13_19", "betapronate plus 30 gm", "بيتابرونات بلس كريم 30 جم"], ["d13_20", "betaserc 16mg60 tab", "بيتاسيرك 16 مجم 60 قرص"], ["d13_21", "betaserc 24mg 40 tab", "بيتاسيرك 24مجم 40 قرص"], ["d13_22", "betaserc 8mg 100 tab", "بيتاسرك 8 مجم 100 قرص"], ["d13_23", "betolvex 2 prefilled syringe", "بيتولفكس 2 سرنجه معباه جاهزه"], ["d13_24", "betolvex 2 amp", "بيتولفكس 2 امبوله"], ["d13_25", "b fresh clove", "بي فريش مضمضه بالقرنفل 250 مل"], ["d13_26", "b fresh peppermintmint", "بي فريش مضمضه بالنعناع 250 مل"], ["d13_27", "b fresh with fluoride blue", "بي فريش فلورايد ازرق 250 مل"], ["d13_28", "bi alcofan 150mg", "باي الكوفان 150مجم 30 قرص"], ["d13_29", "biaphine 40 gm cream", "بيافين 40 جم كريم"], ["d13_30", "bidalkine n 10gm", "بيدالكين 12 كيس بودره مهبليه"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){if(hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0]}
+  for(var j=0;j<R.length;j++){if(hay.indexOf(' '+R[j][1]+' ')>-1)return R[j][0]}
+  return '';
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=id.slice(1,3),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg1113=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v103){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v103=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v103=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v103)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v103=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v103=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v103'}}catch(e){}
+})();
+</script>
