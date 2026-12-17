@@ -13066,3 +13066,73 @@ window.courseV=function(id){
 try{window.appVersion=function(){return 'v83'}}catch(e){}
 })();
 </script>
+<script>
+/* ===== v84: restore Google + voice order buttons ===== */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function injectGoogle(){
+ try{
+  if(document.querySelector('.gg-btn'))return;
+  var p=G('p'),w=G('w');if(!p||!w||G('n'))return;
+  var forgot=Array.prototype.find.call(document.querySelectorAll('#app button'),function(b){return /نسيت كلمة السر/.test(b.textContent||'')});
+  var login=Array.prototype.find.call(document.querySelectorAll('#app button'),function(b){return (b.textContent||'').trim()==='دخول'&&String(b.getAttribute('onclick')||'').indexOf("go('in')")>-1});
+  var anchor=forgot||login;if(!anchor||!anchor.parentNode)return;
+  var holder=document.createElement('div');holder.id='shGoogleRestore';
+  holder.innerHTML=(typeof gBtnHTML==='function')?gBtnHTML():'<button class="g gg-btn" onclick="gstart(this)">تسجيل الدخول بجوجل / Google</button>';
+  anchor.parentNode.insertBefore(holder,forgot||login.nextSibling);
+ }catch(e){}
+}
+function restoreSavedAudio(){
+ try{
+  var vs=G('voiceState');if(!vs||vs.innerHTML.trim())return;
+  var C=(typeof ccGet==='function')?ccGet():null;
+  if(C&&C.audio){try{ORDER_AUDIO=C.audio}catch(e){}
+   vs.innerHTML='<audio controls preload="metadata" style="width:100%;margin:8px 0"></audio><div>✅ التسجيل جاهز للإرسال</div><button type="button" class="g" onclick="removeOrderAudio()">❌ شيل التسجيل</button>';
+   var au=vs.querySelector('audio');if(au)au.src=C.audio;
+  }
+ }catch(e){}
+}
+function injectMic(){
+ try{
+  if(G('shVoiceRestore')){restoreSavedAudio();return}
+  var it=G('it'),preview=G('orderPreview');if(!it||!preview)return;
+  var media=document.querySelector('#app .media-buttons');
+  var wrap=document.createElement('div');wrap.id='shVoiceRestore';
+  wrap.innerHTML='<div class="media-buttons"><button type="button" class="g" id="shMicBtn">🎙️ سجل بصوتك</button><button type="button" class="g" id="shAudioUploadBtn">🎵 رفع تسجيل صوتي</button></div>'
+   +'<input id="orderAudioUpload" type="file" accept="audio/*" hidden>'
+   +'<input id="orderAudioCapture" type="file" accept="audio/*" capture hidden>'
+   +'<div id="voiceState" aria-live="polite"></div>';
+  if(media&&media.parentNode)media.parentNode.insertBefore(wrap,preview);
+  else preview.parentNode.insertBefore(wrap,preview);
+  var mic=G('shMicBtn');if(mic)mic.addEventListener('click',function(){if(typeof toggleOrderRecording==='function')toggleOrderRecording(mic)});
+  var up=G('shAudioUploadBtn'),input=G('orderAudioUpload');
+  if(up&&input)up.addEventListener('click',function(){input.click()});
+  if(input)input.addEventListener('change',function(){if(typeof pickOrderAudio==='function')pickOrderAudio(input)});
+  restoreSavedAudio();
+ }catch(e){}
+}
+function run(){injectGoogle();injectMic()}
+try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+run();
+try{
+ var prevCorder=window.corder;
+ if(typeof prevCorder==='function'&&!prevCorder.__v84){
+  var wrapped=function(b){
+   var it=G('it'),changed=false;
+   try{
+    var hasAudio=false;try{hasAudio=!!ORDER_AUDIO}catch(e){}
+    var hasImage=false;try{hasImage=!!ORDER_IMAGE}catch(e){}
+    if(it&&!it.value.trim()&&!hasImage&&hasAudio){it.value='طلب صوتي';changed=true}
+   }catch(e){}
+   var r=prevCorder.apply(this,arguments);
+   if(changed&&it&&it.value==='طلب صوتي'&&document.body.contains(it))it.value='';
+   return r;
+  };
+  wrapped.__v84=1;window.corder=wrapped;
+ }
+}catch(e){}
+try{window.appVersion=function(){return 'v84'}}catch(e){}
+})();
+</script>
+
