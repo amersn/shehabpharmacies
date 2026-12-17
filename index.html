@@ -215,13 +215,11 @@ async function gstart(b){
   var went=false;
   const resetBtn=()=>{if(b){b.disabled=false;b.innerHTML=_bHTML||'تسجيل الدخول بجوجل / Google'}};
   const doRedirect=async()=>{
-    if(SH_GOTAP.done||went)return; went=true;
-    try{
-      const auth=await loadShehabAuth();
-      try{sessionStorage.setItem('sh_gauth_pend','1')}catch(_e){}
-      try{localStorage.setItem('sh_gauth_pend','1')}catch(_e){}
-      await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-    }catch(e){went=false;resetBtn();gShowErr(e)}
+    /* v87: ممنوع redirect — بيضيع في Brave (عزل تخزين firebaseapp.com).
+       لو الـpopup اتمنع، نقول للعميل يسمح بالنوافذ المنبثقة بدل ما نوديه
+       لصفحة بيضاء ويرجع من غير دخول. */
+    went=false;resetBtn();
+    gShowErr(new Error('المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة (Pop-ups) للموقع ده وجرّب تاني، أو افتح الرابط في كروم.'));
   };
   const doPopup=async()=>{
     if(SH_GOTAP.done||went)return; went=true;
@@ -263,8 +261,8 @@ async function gHandleRedirect(){
     const res=await auth.getRedirectResult();
     const u=res&&res.user;
     if(u){await gAfter(await u.getIdToken());return}
-    /* رجعنا من غير نتيجة: غالبًا تخزين المتصفح/WebView منع إتمام الـredirect أو النطاق غير مصرح */
-    gShowErr(new Error('رجعنا من جوجل من غير إتمام الدخول. لو بتستخدم التطبيق APK جرّب من متصفح كروم، ولو استمرت المشكلة يبقى لازم مراجعة Authorized domains في Firebase وإضافة amersn.github.io.'));
+    /* رجعنا من غير نتيجة: عزل تخزين المتصفح منع إتمام الـredirect (Brave) */
+    gShowErr(new Error('اضغط زر Google تحت عشان تكمل تسجيل الدخول.'));
   }catch(e){gShowErr(e)}
 }
 
@@ -12317,23 +12315,9 @@ window.gPairStart=function(b){
     busy=false;
   },2000);
 };
-/* في المتصفح: رابط الربط يروح لجوجل على طول (redirect) من غير دوسة تانية */
-try{
-  if(!gIsWebView()){
-    var pc=gPairRead();
-    var pend=false;try{pend=!!(sessionStorage.getItem('sh_gauth_pend')||localStorage.getItem('sh_gauth_pend'))}catch(e){}
-    if(pc&&!S.t&&!pend){
-      setTimeout(async function(){
-        try{
-          if(S.t||!gPairRead())return;
-          var auth=await loadShehabAuth();
-          try{sessionStorage.setItem('sh_gauth_pend','1');localStorage.setItem('sh_gauth_pend','1')}catch(e){}
-          await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-        }catch(e){gShowErr(e)}
-      },600);
-    }
-  }
-}catch(e){}
+/* v87: رابط الربط ما يروحش لجوجل redirect تلقائيًا — الـredirect بيضيع في
+   Brave بسبب عزل تخزين نطاق firebaseapp.com عن نطاق التطبيق (صفحة بيضاء
+   ورجوع من غير دخول). العميل يضغط زر Google بنفسه فيفتح popup (v87 تحت). */
 try{window.appVersion=function(){return 'v62'}}catch(e){}
 }catch(e){}
 })();
@@ -13330,5 +13314,97 @@ try{
  setInterval(tick,1200);
 }catch(e){}
 try{window.appVersion=function(){return 'v86'}}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v87: Google login in Brave / external browser =====
+   Root cause of the blank firebaseapp.com page + "رجعنا من جوجل من غير إتمام":
+   the pair landing auto-ran Firebase signInWithRedirect. The app is on
+   amersn.github.io while authDomain is shehabpharamcyapp.firebaseapp.com, so
+   Brave (like Chrome/Firefox/Safari storage partitioning) isolates the auth
+   handler storage and getRedirectResult() comes back null. The authorized
+   domain was already set and Chrome worked, so this was not a console issue.
+   Fix: never redirect. On the pair landing show the Google button, and a tap
+   opens Firebase signInWithPopup directly (popup is Firebase's documented
+   workaround for third-party storage blocking). No One Tap/FedCM delay first,
+   because that lost the user gesture and fell back to the broken redirect. */
+(function(){
+'use strict';
+function isWV(){try{return typeof gIsWebView==='function'&&gIsWebView()}catch(e){return false}}
+function setVer(){try{window.appVersion=function(){return 'v87'}}catch(e){}}
+if(isWV()){setVer();return}
+function showMsg(m){try{var e=document.getElementById('e');if(e)e.textContent=m}catch(_e){}try{if(typeof toast==='function')toast(m,'bad')}catch(_e){}}
+/* Preload the Firebase Auth SDK while the login screen is up, so the tap
+   itself can open the popup inside the user gesture (Brave popup rules). */
+var preloaded=false;
+function preload(){if(preloaded)return;preloaded=true;try{if(typeof loadShehabAuth==='function')loadShehabAuth().catch(function(){preloaded=false})}catch(e){preloaded=false}}
+var prevGstart=window.gstart;
+window.gstart=async function(b){
+  if(isWV()){if(prevGstart)return prevGstart(b);return}
+  var old=b?b.innerHTML:'';
+  if(b){b.disabled=true;b.textContent='⏳ جاري فتح جوجل…'}
+  try{
+    var auth=await loadShehabAuth();
+    var res=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    var u=res&&res.user;
+    if(u){await gAfter(await u.getIdToken());return}
+    throw new Error('جوجل ما رجّعش حساب. جرّب تاني.');
+  }catch(e){
+    if(b){b.disabled=false;b.innerHTML=old||'تسجيل الدخول بجوجل / Google'}
+    if(e&&e.code==='auth/popup-blocked')showMsg('المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة (Pop-ups) للموقع ده من إعدادات المتصفح وجرّب تاني، أو افتح الرابط في كروم.');
+    else if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))showMsg('اتقفلت نافذة جوجل قبل إتمام الدخول. اضغط زر Google وكمّل الدخول.');
+    else if(typeof gShowErr==='function')gShowErr(e);
+    else showMsg('تعذر تسجيل الدخول بجوجل، جرّب تاني.');
+  }
+};
+/* Returning from an old redirect attempt: try once, but a null result is the
+   storage-partitioning case above — ask for a button tap instead of blaming
+   Authorized domains. */
+window.gHandleRedirect=async function(){
+  var pend=false;
+  try{pend=!!(sessionStorage.getItem('sh_gauth_pend')||localStorage.getItem('sh_gauth_pend'))}catch(e){}
+  if(!pend)return;
+  try{sessionStorage.removeItem('sh_gauth_pend')}catch(e){}
+  try{localStorage.removeItem('sh_gauth_pend')}catch(e){}
+  try{
+    var auth=await loadShehabAuth();
+    var res=await auth.getRedirectResult();
+    var u=res&&res.user;
+    if(u){await gAfter(await u.getIdToken());return}
+  }catch(e){}
+  setTimeout(function(){
+    var pc='';try{pc=(typeof gPairRead==='function')?gPairRead():''}catch(e){}
+    showMsg(pc?'سجّل دخولك بجوجل عشان نربط حسابك بالتطبيق — اضغط زر Google تحت.':'اضغط زر Google تحت عشان تكمل تسجيل الدخول.');
+    highlightGoogle();
+  },400);
+};
+function highlightGoogle(){
+  try{
+    var b=document.querySelector('.gg-btn');if(!b)return;
+    b.scrollIntoView({behavior:'smooth',block:'center'});
+    b.style.outline='3px solid #f5b301';b.style.outlineOffset='2px';
+    setTimeout(function(){b.style.outline='';b.style.outlineOffset=''},4000);
+  }catch(e){}
+}
+function tick(){
+  try{
+    if(document.querySelector('.gg-btn'))preload();
+  }catch(e){}
+}
+try{new MutationObserver(tick).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(tick,900);
+tick();
+/* Pair landing: no auto-redirect anymore; point at the button. */
+setTimeout(function(){
+  try{
+    var pc=(typeof gPairRead==='function')?gPairRead():'';
+    if(pc&&!(typeof S!=='undefined'&&S&&S.t)){
+      showMsg('سجّل دخولك بجوجل عشان نربط حسابك بالتطبيق — اضغط زر Google تحت.');
+      highlightGoogle();
+    }
+  }catch(e){}
+},1000);
+setVer();
 })();
 </script>
