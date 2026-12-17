@@ -14432,3 +14432,50 @@ try{window.appVersion=function(){return 'v104'}}catch(e){}
 @media(min-width:521px){.sh-chips{min-height:184px!important}}
 </style>
 <script>try{window.appVersion=function(){return 'v105'}}catch(e){}</script>
+
+<style id="sh-cart-textbox-v106">
+/* v106: مربع كتابة الأصناف/الملاحظات — المثال باين إنه مثال بس مش كتابة
+   حقيقية، الحجم ثابت في مكانه وبيكبر لوحده مع الكتابة، من غير مقبض تكبير. */
+#it,#orderNotes,#cartNotes{resize:none!important;overflow:hidden!important;box-sizing:border-box!important}
+#it{min-height:96px!important;max-height:260px!important}
+#orderNotes{min-height:64px!important;max-height:180px!important}
+#cartNotes{min-height:84px!important;max-height:220px!important}
+#it::placeholder,#orderNotes::placeholder,#cartNotes::placeholder{opacity:.55!important;font-weight:400!important}
+</style>
+<script>
+(function(){
+ try{
+  var PH={
+   it:'اكتب الأصناف والكميات هنا…\nمثال بس (مش طلب جاهز): بنادول اكسترا - 2 شريط',
+   orderNotes:'ملاحظات للطلب (اختياري) — مثال بس: عايز البديل لو الصنف ناقص',
+   cartNotes:'اكتب ملاحظاتك هنا (اختياري) — مثال بس: تعليمات خاصة أو ملاحظة على الكمية…'
+  };
+  var MIN={it:96,orderNotes:64,cartNotes:84};
+  var MAX={it:260,orderNotes:180,cartNotes:220};
+  function fit(el){
+   if(!el)return;
+   el.style.height='auto';
+   var h=Math.max(MIN[el.id]||64,el.scrollHeight);
+   if(h>(MAX[el.id]||220)){h=MAX[el.id]||220;el.style.overflowY='auto'}else{el.style.overflowY='hidden'}
+   el.style.height=h+'px';
+  }
+  function bind(el){
+   if(!el||el.dataset.shGrow)return;
+   el.dataset.shGrow='1';
+   if(PH[el.id])el.setAttribute('placeholder',PH[el.id]);
+   el.addEventListener('input',function(){fit(el)});
+   fit(el);
+   /* القيمة ممكن تتملى برمجيًا بعد الرسم (طلب محفوظ) — ظبط الارتفاع بعدها */
+   setTimeout(function(){fit(el)},60);
+   setTimeout(function(){fit(el)},400);
+  }
+  function scan(){
+   ['it','orderNotes','cartNotes'].forEach(function(id){bind(document.getElementById(id))});
+  }
+  scan();
+  var t=null;
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,80)}).observe(document.body,{childList:true,subtree:true});
+  try{window.appVersion=function(){return 'v106'}}catch(e){}
+ }catch(e){}
+})();
+</script>
