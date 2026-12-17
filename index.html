@@ -14147,3 +14147,278 @@ decorate();
 try{window.appVersion=function(){return 'v103'}}catch(e){}
 })();
 </script>
+
+<style>
+/* v104: تأكيد سعر الروشتة — تفصيل السعر وأزرار التأكيد */
+.shq-box{background:var(--soft,#eef2fb);border:1.5px solid var(--line,#e6ecf5);border-radius:14px;padding:12px;margin-top:10px}
+.shq-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-weight:700}
+.shq-line.shq-total{border-top:1.5px dashed var(--line,#c9d6f2);margin-top:6px;padding-top:8px;font-size:1.08em}
+.shq-price{color:#0f3d91;font-weight:900;white-space:nowrap}
+html.dark .shq-price{color:#a5e3ff}
+.shq-note{display:block;margin-top:8px;color:var(--muted,#7b8495);line-height:1.6;font-weight:700}
+.shq-row{display:flex;gap:8px;margin-top:10px}
+.shq-row button{flex:1;min-width:0}
+.shq-ok{background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;font-weight:900}
+.shq-lbl{display:block;margin:4px 0 6px;font-weight:900}
+.shq-warn{color:#b45309;font-weight:800;line-height:1.6}
+html.dark .shq-warn{color:#fbbf24}
+</style>
+<script>
+/* v104 (2026-12-18): تأكيد سعر الروشتة جوه التطبيق — تطبيق المعاينة المعتمدة.
+   العميل يختار توصيل/استلام والمنطقة مع طلب التسعير، الإدارة تكتب سعر
+   الأصناف بس والتوصيل بيتضاف لوحده، العميل يشوف التفصيل في طلباتي
+   ويأكد أو يلغي، ومفيش تحضير قبل تأكيده. السعر ثابت بعد الإرسال. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s)}}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+function money(v){var n=Number(v);if(!isFinite(n))return '—';return (n%1? n.toFixed(2):String(n))+' جنيه'}
+function num(v){var n=Number(v);return isFinite(n)?n:0}
+try{ ST.quote=['مستني التسعير','#7c4dff']; ST.quoted=['مستني تأكيد العميل','#0f766e']; }catch(e){}
+
+/* ---------- إرسال طلب التسعير: توصيل/استلام + منطقة إجبارية مع التوصيل ---------- */
+window.svcQuoteSend=async function(btn){
+  try{
+    if(typeof S==='undefined'||!S||!S.t){try{authPrompt('سجّل دخولك الأول عشان تستخدم الخدمة دي.')}catch(e){}return}
+    var item=(G('it')||{}).value||'', notes=(G('orderNotes')||{}).value||'';
+    var img=''; try{img=ORDER_IMAGE||''}catch(e){}
+    var aud=''; try{aud=ORDER_AUDIO||''}catch(e){}
+    if(!item.trim()&&!img&&!aud)throw 'اكتب الأصناف أو أرفق صورة الروشتة الأول';
+    var mode=''; try{mode=(typeof MD!=='undefined')?MD:''}catch(e){}
+    if(mode!=='delivery'&&mode!=='pickup')throw 'اختار توصيل أو استلام من الصيدلية الأول';
+    var zone='';
+    if(mode==='delivery'){
+      if(window.__cartZones&&!G('cartZone')){try{await window.__cartZones()}catch(e){}}
+      var sel=G('cartZone');
+      zone=sel?String(sel.value||'').trim():'';
+      if(sel&&!zone)throw 'اختار منطقة التوصيل الأول';
+      var addr=(G('orderAddr')||{}).value||'';
+      if(String(addr).trim().length<5)throw 'اكتب عنوان التوصيل بالتفصيل';
+    }
+    btn.disabled=true; btn.textContent='جاري إرسال طلب التسعير…';
+    await call('quoteCreate',{pay:(window.__paySel?window.__paySel():'cod'),item:item.trim(),notes:notes.trim(),image:img,audio:aud,mode:mode,zone:zone,addr:(G('orderAddr')||{}).value||''});
+    T('وصل طلب التسعير ✔ هنسعّره ونبعتلك الإجمالي عشان تأكد قبل ما نحضّر أي حاجة','ok');
+    try{bustCaches('quoteCreate')}catch(e){}
+    setTimeout(function(){try{mineV()}catch(e){}},700);
+  }catch(x){
+    var e=G('e'); if(e)e.textContent=EM(x);
+    T(EM(x),'bad');
+    if(btn){btn.disabled=false; btn.textContent='🧾 اطلب تسعير الأول قبل التأكيد'}
+  }
+};
+
+/* ---------- تأكيد / إلغاء العميل (تأكيد داخل التطبيق، مرة واحدة) ---------- */
+async function shqConfirmAsk(msg){
+  if(typeof window.shConfirm==='function')return window.shConfirm(msg);
+  return confirm(msg);
+}
+window.svcQuoteConfirm=async function(id,btn){
+  if(btn&&btn.disabled)return;
+  if(!await shqConfirmAsk('تأكد الطلب بالإجمالي اللي الصيدلية سعرته؟'))return;
+  try{
+    if(btn){btn.disabled=true;btn.textContent='جاري التأكيد…'}
+    await call('quoteConfirm',{id:id});
+    T('تم تأكيد الطلب ✔ الصيدلية هتحضّره دلوقتي','ok');
+    try{bustCaches('mine')}catch(e){}
+    setTimeout(function(){try{mineV()}catch(e){}},500);
+  }catch(x){T(EM(x),'bad');if(btn){btn.disabled=false;btn.textContent='✅ تأكيد الطلب'}}
+};
+window.svcQuoteCancel=async function(id,btn){
+  if(btn&&btn.disabled)return;
+  if(!await shqConfirmAsk('تلغي طلب التسعير؟ مفيش حاجة هتتحضّر.'))return;
+  try{
+    if(btn){btn.disabled=true;btn.textContent='جاري الإلغاء…'}
+    await call('quoteCancel',{id:id});
+    T('اتلغى طلب التسعير','ok');
+    try{bustCaches('mine')}catch(e){}
+    setTimeout(function(){try{mineV()}catch(e){}},500);
+  }catch(x){T(EM(x),'bad');if(btn){btn.disabled=false;btn.textContent='إلغاء'}}
+};
+
+/* ---------- تسعير الإدارة: سعر الأصناف بس + التوصيل لوحده ---------- */
+window.shqSendPrice=async function(id,btn){
+  try{
+    var inp=G('shqPrice_'+id);
+    var itemsPrice=inp?String(inp.value||'').trim():'';
+    if(!itemsPrice||!(Number(itemsPrice.replace(',','.'))>0))throw 'اكتب سعر الأصناف بالجنيه الأول';
+    var noteEl=G('shqNote_'+id);
+    btn.disabled=true;btn.textContent='جاري إرسال السعر…';
+    var r=await call('quotePrice',{id:id,itemsPrice:itemsPrice,note:noteEl?noteEl.value.trim():''});
+    T('اتبعت السعر للعميل ✔ الإجمالي '+money(r&&r.total)+' — مستني تأكيده','ok');
+    try{bustCaches('list')}catch(e){}
+    setTimeout(function(){try{listV()}catch(e){}},500);
+  }catch(x){T(EM(x),'bad');if(btn){btn.disabled=false;btn.textContent='إرسال السعر للعميل'}}
+};
+window.shqUnprice=async function(id,btn){
+  if(!await shqConfirmAsk('تلغي التسعير اللي اتبعت للعميل عشان تعدّل السعر؟ هيوصله إشعار بالتعديل.'))return;
+  try{
+    btn.disabled=true;
+    await call('quoteUnprice',{id:id});
+    T('اتلغى التسعير — اكتب السعر الجديد وابعت تاني','ok');
+    try{bustCaches('list')}catch(e){}
+    setTimeout(function(){try{listV()}catch(e){}},500);
+  }catch(x){T(EM(x),'bad');btn.disabled=false}
+};
+
+function breakdownHTML(o){
+  var hasItems=o.itemsPrice!==''&&o.itemsPrice!=null;
+  if(!hasItems){
+    return '<div class="shq-line shq-total"><span>الإجمالي</span><span class="shq-price">'+money(o.total)+'</span></div>';
+  }
+  var fee=num(o.zoneFee);
+  var h='<div class="shq-line"><span>سعر الأصناف</span><span class="shq-price">'+money(o.itemsPrice)+'</span></div>';
+  if(o.m==='delivery'){
+    h+='<div class="shq-line"><span>التوصيل'+(o.zone?' ('+E(o.zone)+')':'')+'</span><span class="shq-price">'+money(fee)+'</span></div>';
+  }else{
+    h+='<div class="shq-line"><span>الاستلام من الصيدلية</span><span class="shq-price">'+money(0)+'</span></div>';
+  }
+  h+='<div class="shq-line shq-total"><span>الإجمالي'+(o.m==='delivery'?' شامل التوصيل':'')+'</span><span class="shq-price">'+money(o.total)+'</span></div>';
+  return h;
+}
+function mkBtn(label,fn,cls){
+  var b=document.createElement('button');b.type='button';b.className=cls||'g';b.textContent=label;
+  b.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();fn(b)});
+  return b;
+}
+
+/* ---------- طلباتي عند العميل ---------- */
+function decorateMineCard(o,card){
+  if(!o||!card)return;
+  var isQ=o.isQuote||o.s==='quote'||o.s==='quoted';
+  if(!isQ)return;
+  card.querySelectorAll('.ord-steps,.sh-prog').forEach(function(x){x.remove()});
+  card.setAttribute('data-prog','1');
+  var chip=card.querySelector('.chip');
+  if(chip&&o.s==='new')chip.textContent='مؤكد — بيتحضر';
+  if(chip&&o.s==='cancelled')chip.textContent='ملغي من العميل';
+  if(card.querySelector('.shq-box'))return;
+  var box=document.createElement('div');box.className='shq-box';
+  box.addEventListener('click',function(ev){ev.stopPropagation()});
+  if(o.s==='quoted'){
+    box.innerHTML=breakdownHTML(o)
+      +(o.note?'<small class="shq-note">ملاحظة الصيدلية: '+E(o.note)+'</small>':'')
+      +'<small class="shq-note">مش هنحضّر حاجة قبل ما تأكد. الإشعار بيوصل للي مفعّل إشعارات التطبيق، والسعر ثابت هنا في طلباتي.</small>';
+    var row=document.createElement('div');row.className='shq-row';
+    row.appendChild(mkBtn('✅ تأكيد الطلب',function(b){window.svcQuoteConfirm(String(o.id),b)},'shq-ok'));
+    row.appendChild(mkBtn('إلغاء',function(b){window.svcQuoteCancel(String(o.id),b)}));
+    box.appendChild(row);
+    card.appendChild(box);
+  }else if(o.s==='quote'){
+    box.innerHTML='<small class="shq-note" style="margin-top:0">الصيدلية بتسعّر روشتتك — هيوصلك إشعار بالإجمالي عشان تأكد قبل ما نحضّر أي حاجة.</small>';
+    var row2=document.createElement('div');row2.className='shq-row';
+    row2.appendChild(mkBtn('إلغاء طلب التسعير',function(b){window.svcQuoteCancel(String(o.id),b)}));
+    box.appendChild(row2);
+    card.appendChild(box);
+  }else if(o.s==='new'&&(o.itemsPrice!==''&&o.itemsPrice!=null)){
+    box.innerHTML=breakdownHTML(o);
+    card.appendChild(box);
+  }
+}
+var prevDrawMine=(typeof drawMine!=='undefined')?drawMine:null;
+if(prevDrawMine){
+  var shqMineMap={};
+  window.__shqDecorateMine=function(){
+    try{
+      var ls=G('ls');if(!ls)return;
+      Object.keys(shqMineMap).forEach(function(id){
+        var card=ls.querySelector('.card[data-oid="'+id.replace(/"/g,'')+'"]');
+        decorateMineCard(shqMineMap[id],card);
+      });
+    }catch(e){}
+  }
+  var shqDrawMine=function(L){
+    var r=prevDrawMine.apply(this,arguments);
+    try{ shqMineMap={}; (L||[]).forEach(function(o){shqMineMap[String(o.id)]=o}); }catch(e){}
+    window.__shqDecorateMine();
+    setTimeout(window.__shqDecorateMine,700);
+    setTimeout(window.__shqDecorateMine,1800);
+    return r;
+  };
+  drawMine=shqDrawMine; window.drawMine=shqDrawMine;
+}
+
+/* ---------- قائمة الطلبات عند الطاقم ---------- */
+function decorateStaffCard(o,card){
+  if(!o||!card)return;
+  var isQ=o.isQuote||o.s==='quote'||o.s==='quoted';
+  if(!isQ||card.querySelector('.shq-box'))return;
+  var box=document.createElement('div');box.className='shq-box';
+  box.addEventListener('click',function(ev){ev.stopPropagation()});
+  if(o.s==='quote'){
+    var fee=num(o.zoneFee);
+    var delLine;
+    if(o.m==='delivery'){
+      delLine=o.zone
+        ? '<div class="shq-line"><span>التوصيل ('+E(o.zone)+') — بيتضاف لوحده</span><span class="shq-price">'+money(fee)+'</span></div>'
+        : '<small class="shq-warn">منطقة التوصيل مش مسجلة في الطلب ده (طلب قديم) — اكتب سعر الأصناف شامل التوصيل.</small>';
+    }else{
+      delLine='<div class="shq-line"><span>الاستلام من الصيدلية</span><span class="shq-price">'+money(0)+'</span></div>';
+    }
+    box.innerHTML='<label class="shq-lbl" for="shqPrice_'+E(o.id)+'">سعر الأصناف بس (جنيه)</label>'
+      +'<input id="shqPrice_'+E(o.id)+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 245">'
+      +delLine
+      +'<div class="shq-line shq-total"><span>الإجمالي اللي هيشوفه العميل</span><span class="shq-price" id="shqTotal_'+E(o.id)+'">—</span></div>'
+      +'<input id="shqNote_'+E(o.id)+'" maxlength="300" placeholder="ملاحظة للعميل (اختياري) — مثال: صنف بديل أو ناقص" style="margin-top:8px">'
+      +'<small class="shq-note">السعر بيثبت بعد الإرسال، وتغييره بإلغاء التسعير وإرسال سعر جديد. مفيش تحضير قبل تأكيد العميل.</small>';
+    var row=document.createElement('div');row.className='shq-row';
+    row.appendChild(mkBtn('إرسال السعر للعميل',function(b){window.shqSendPrice(String(o.id),b)},'shq-ok'));
+    box.appendChild(row);
+    card.appendChild(box);
+    var inp=G('shqPrice_'+o.id),tot=G('shqTotal_'+o.id);
+    if(inp&&tot)inp.addEventListener('input',function(){
+      var v=Number(String(inp.value||'').replace(',','.'));
+      tot.textContent=(isFinite(v)&&v>0)?money(v+fee):'—';
+    });
+  }else if(o.s==='quoted'){
+    box.innerHTML=breakdownHTML(o)
+      +'<small class="shq-note">السعر اتبعت للعميل وثابت — مستني تأكيده، ومفيش تحضير قبل التأكيد.</small>';
+    var row2=document.createElement('div');row2.className='shq-row';
+    row2.appendChild(mkBtn('إلغاء التسعير وتعديل السعر',function(b){window.shqUnprice(String(o.id),b)}));
+    box.appendChild(row2);
+    card.appendChild(box);
+  }
+}
+var prevDraw=(typeof draw!=='undefined')?draw:null;
+if(prevDraw){
+  var shqDraw=function(){
+    var r=prevDraw.apply(this,arguments);
+    try{
+      if(typeof V!=='undefined'&&V==='list'&&typeof O!=='undefined'&&O){
+        var ls=G('ls');
+        if(ls)O.forEach(function(o){
+          var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
+          decorateStaffCard(o,card);
+        });
+      }
+    }catch(e){}
+    return r;
+  };
+  draw=shqDraw; window.draw=shqDraw;
+}
+
+/* خطوات الحالة العامة ما تظهرش على كروت التسعير لو اترسمت بعدنا */
+try{
+  var shqObsT=null;
+  new MutationObserver(function(){
+    clearTimeout(shqObsT);
+    shqObsT=setTimeout(function(){
+      try{
+        if(typeof V==='undefined'||V!=='mine')return;
+        try{if(window.__shqDecorateMine)window.__shqDecorateMine()}catch(e){}
+        document.querySelectorAll('#ls .card[data-oid] .chip').forEach(function(chip){
+          var t=chip.textContent||'';
+          if(t==='مستني التسعير'||t==='مستني تأكيد العميل'){
+            var card=chip.closest('.card');
+            if(card)card.querySelectorAll('.ord-steps,.sh-prog').forEach(function(x){x.remove()});
+          }
+        });
+      }catch(e){}
+    },150);
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+
+try{window.appVersion=function(){return 'v104'}}catch(e){}
+})();
+</script>
