@@ -13966,3 +13966,73 @@ decorate();
 try{window.appVersion=function(){return 'v98'}}catch(e){}
 })();
 </script>
+<script>
+/* v99: صور أدوية دفعات 8-10 (89 صنف) بصور محمد علي للناقص.
+   مستبعد: Andopentene 300 (الصورة 20 قرص والشيت 30؛ اتدور على أحدث عبوة 30 من غير لوجو صيدلية تانية وملقيناش صورة نظيفة). Antodine 6 أمبول بصورة عبوة 6 نظيفة من غير لوجو.
+   ملفات منفصلة drug-img-data8/9/10.js تتحمل عند المطابقة بس. المطابقة بالاسم الكامل إنجليزي/عربي من الشيت. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["b801", "anafronil sr 75mg", "انافرونيل اس ار 75مجم 20قرص"], ["b802", "anallerge 100ml", "اناليرج 100 مل شراب"], ["b803", "anallerge 4 mg 60", "اناللرج 4 مجم 60 قرص"], ["b804", "anaseziago 25 mg topical", "اناسيزياجو 25مجم كريم موضعي"], ["b805", "andocandoxin 600 mg 1", "اندوكاندوكسين 600 مجم 1 كبسوله"], ["b806", "andodaricin 7 5 mg 20 tabs", "اندوداريسين 7 5 مجم 20 قرص"], ["b807", "andoderma 50 gm gel", "اندو ديرما 50 جم جيل"], ["b809", "andopoxetine 60 mg 6 tab", "اندوبوكسيتين 60 مجم 6 قرص"], ["b810", "andouristat 80 mg 20 tab", "اندوريستات 80 مجم 20 قرص مغلف"], ["b811", "andovimpamide 100 mg", "اندوفيمبامايد 100 مجم 30 قرص"], ["b812", "angosmooth 75 mg 30 tab", "انجوسموت 75 مجم 30 قرص"], ["b813", "anoxicam 20 mg 10 supp", "انوكسيكام 20 مج 10 لبوس"], ["b814", "anoxicam 20mg 20tab", "انوكسيكام 20مجم 20قرص"], ["b815", "anselacox 120mg 10 tab", "انسيلاكوكس 120 مجم 10 قرص"], ["b816", "anselacox 60 mg 30 tab", "انسيلاكوكس 60 مجم 30 قرص"], ["b817", "anselacox 90 mg 30 tab", "انسيلاكوكس 90 مجم 30 قرص"], ["b818", "anticox 15 mg 30 tab", "انتي كوكس 15 مجم 30 قرص"], ["b819", "anticox 6amp", "انتي كوكس 15 امبولات 6"], ["b820", "antiflam 50mg 20tab", "انتيفلام 50 مجم 20اقراص"], ["b821", "antiflu 20 cap", "انتي فلو 20 كبسوله"], ["b822", "antinal 60ml susp", "انتينال 60 مل شراب"], ["b823", "antodine 6 amp", "انتودين 20مجم 6 امبول"], ["b824", "antodine 40mg 30 tab", "انتودين 40 جم 30قرص"], ["b825", "antopral 20 mg 14 tab", "انتوبرال 20 مجم 14 قرص"], ["b826", "antopral40mg 14tab", "انتوبرال 40 مجم 14قراص"], ["b827", "antox 30 tab", "انتوكس 30 قرص"], ["b828", "anuva 50mg 10 tab", "انوفا 50مجم 10اقراص"], ["b829", "apetoid 20mg 30 tab", "ابيتويد 20 مجم 30 قرص"], ["b830", "apexidone 100mg 1ml", "ابيكسيدون 100مجم 1مل شراب 100"], ["b901", "apidone 125ml syrup", "ابيدون 125 مل شراب"], ["b902", "apidra solo star 100 ml 1", "ابيدرا سولو ستار 100 مل 1 قلم"], ["b903", "apixaguard 5 mg 30 tab", "ابيكساجارد 5 مجم 30 قرص"], ["b904", "apple raise 120ml syrup", "ابي رايز 120 مللي شراب"], ["b905", "apple lite 30 tab", "ابل لايت اقراص 30قرص"], ["b906", "aptamil 1 milk", "ابتاميل 1 لبن"], ["b907", "aptamil 2 advance 400 g", "ابتاميل 2 ادفانس لبن 400 جرام ايزي"], ["b908", "aqua collo 120 ml syrup", "اكوا كولو شراب 120 مل"], ["b909", "aqua gripe 60ml", "اكوا جريب60مل شراب"], ["b910", "aqua plus 100ml", "اكوا بلس 100 مل شراب"], ["b911", "arbateg 2 100 ml", "arbateg 2 100 ml"], ["b912", "arcoxia 120 mg 7 tab", "اركوكسيا 120 مجم 7 اقراص"], ["b913", "arcoxia 90 mg 14 tab", "اركوكسيا 90 مجم 14 قرص"], ["b914", "ardoximag 40 mg 14 tab", "اردوكسيماج 40 مجم 14 قرص"], ["b915", "argento eye", "ارجنتو كريم محيط العين 15جم"], ["b916", "argento clear facial", "ارجنتو كلير غسول للوجه 200 ملي"], ["b917", "arginine citrulline 60 tab", "ارجينين سيترولين 60 قرص"], ["b918", "aripiprazole 5 mg 30 tab", "اريبيبرازول 5 مجم 30 قرص"], ["b919", "armowake 50 mg 20 tab", "ارمويك 50 مجم 20 قرص"], ["b920", "aromega gel 60 gm", "اروميجا جل 60 جم"], ["b921", "arromaprazan 20 mg 20 tab", "ارومابرازان 20 مجم 20 قرص"], ["b922", "arthfree 20mg 30tab", "ارث فري 20مجم 30قرص"], ["b923", "arthineur 10 cap", "ارثينور 10 كبسولات"], ["b924", "arthrofast 150mg 14tab", "ارثروفاست 150مجم 14قرص"], ["b925", "arthrohold 400 mg 30 cap", "ارثروهولد 400 مجم 30 كبسول"], ["b926", "articavol 3 amp", "ارتيكافول 3 امبول"], ["b927", "artixiban 2 5 mg 30", "ارتيكسيبان 2 5 مجم 30 قرص"], ["b928", "arythrex 200mg 20cap", "اريثريكس 200مجم 20كيسوله"], ["b929", "ascizadex n top gel", "اسيزادكس ان توب جل"], ["b930", "asmakast 10 mg 30 tab", "ازماكاست 10 مجم 30 قرص"], ["x001", "asmakast 5 mg paediatric", "ازماكاست 5 مجم للاطفال 30 قرص"], ["x002", "asmatropim 500 micro 20", "اسماتروبيم 500 ميكرو 20امبول"], ["x003", "asmazon cream 30 gm", "ازمازون كريم 30 جم"], ["x004", "asmazon spray 60ml", "ازمازون سبراي 60 مل"], ["x005", "aspocid inf 75mg", "اسبوسيد اطفال75 مجم 30 قرص"], ["x006", "aspricarlo 81mg children", "اسبريكارلو 81 30 قرص"], ["x007", "asprin protect 100 mg 30", "اسبرين بروتكت 100 مجم 30 قرص"], ["x008", "asprotect 30 tab", "اسبروتكت 30 قرص"], ["x009", "atacand 4 mg 14 tab", "اتاكاند 4 مجم 14 قرص"], ["x010", "atacand 8mg 14 tab", "اتاكاند 8 ملجم 14 قرص"], ["x011", "atcogliflozin 10 mg 30 tab", "اتكوجليفلوزين 10 مجم 30 قرص"], ["x012", "ateno 100mg 20 tab", "اتينو 100 مجم 20 قرص"], ["x013", "ateno 50mg 20 tab", "اتينو 50 مجم 20 قرص"], ["x014", "ateno c 50 25 mg 20", "اتينو سي 50 25مجم 20 قرص"], ["x015", "atmiprazole 40 mg 20 caps", "اتميبرازول 40 مجم 20 كبسول"], ["x016", "ator 10mg 7 tab", "اتور 10 مجم 7 اقراص"], ["x017", "ator 40mg 10 tab", "اتور 40 مجم10اقراص"], ["x018", "atoreza 10 10mg 28tab", "اتوريزا 10 10مج 28قرص"], ["x019", "atoreza 10 20 21 tab", "اتوريزا 10 20 21قرص"], ["x020", "atoreza 10 40 28 tab", "اتوريزا 10 40 28قرص"], ["x021", "atoreza 10 80 mg 28 tab", "اتوريزا 10 80 مجم 28 قرص"], ["x022", "atorstat 20 mg 14tab", "اتورستات 20 مجم 14 قرص"], ["x023", "atorstat 40 mg 14 tab", "اتورستات 40 مجم 14 قرص"], ["x024", "atorstat 80mg 10tab", "اتورستات 80مجم 10اقراص"], ["x025", "atrovent 250 micro g", "اتروفنت 250 ميكروجرام20 فيال"], ["x026", "atrovent 500mcg 20", "اتروفنت 500 مجم 20 امبوله"], ["x027", "atrozemb 20 10mg 30 tab", "اتروزيمب 20 10مجم 30قرص"], ["x028", "augmentin 457mg", "اوجمنتين 457مجم 70 مل شراب"], ["x029", "augmentin es 600 syrup 75", "اوجمنتين اي اس 600 شراب 75 مل"], ["x030", "augram 1gm 14 tab", "اوجرام 1جم 14 قرص"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){
+    if(hay.indexOf(' '+R[i][1]+' ')>-1||hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0];
+  }
+  return '';
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=(id.charAt(0)==='x'?'10':id.charAt(1)),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg8910=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v99){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v99=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v99=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v99)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v99=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v99=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v99'}}catch(e){}
+})();
+</script>
