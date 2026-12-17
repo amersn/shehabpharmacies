@@ -13493,3 +13493,60 @@ addSettingsButton();
 try{window.appVersion=function(){return 'v88'}}catch(e){}
 })();
 </script>
+<script>
+/* ===== v89: native recording in APK 3.5+ (WebView getUserMedia falsely
+   reports NotReadableError "mic busy" on some phones with a free mic).
+   Falls back to the web recorder in browsers / older APKs. ===== */
+(function(){
+'use strict';
+function bridge(){try{return window.ShehabAndroid||null}catch(e){return null}}
+function hasNative(){var b=bridge();return !!(b&&typeof b.startNativeRecording==='function'&&typeof b.stopNativeRecording==='function')}
+var recording=false,starting=false,btn=null,timer=null,seconds=0;
+function vs(){return document.getElementById('voiceState')}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function cleanup(){recording=false;starting=false;if(timer){clearInterval(timer);timer=null}if(btn){btn.disabled=false;btn.textContent='🎙️ سجل بصوتك'}}
+window.__shNativeRecResult=function(ok,payload){
+  var v=vs();
+  if(ok&&payload==='started'){
+    starting=false;recording=true;seconds=0;
+    if(btn){btn.disabled=false;btn.textContent='⏹️ إنهاء التسجيل'}
+    if(v)v.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);padding:8px;border-radius:10px"><span>🔴 جاري التسجيل</span><strong id="voiceRecTime" dir="ltr">00:00</strong></div>';
+    timer=setInterval(function(){seconds++;var t=document.getElementById('voiceRecTime');if(t)t.textContent=fmt(seconds);if(seconds>=180&&recording){try{bridge().stopNativeRecording()}catch(e){}}},1000);
+    return;
+  }
+  if(ok&&payload&&payload.indexOf('data:audio/')===0){
+    cleanup();
+    try{ORDER_AUDIO=payload}catch(e){}
+    if(v){v.innerHTML='';var au=document.createElement('audio');au.controls=true;au.preload='metadata';au.style.cssText='width:100%;margin:8px 0';au.src=payload;var okd=document.createElement('div');okd.textContent='✅ التسجيل جاهز للإرسال';var del=document.createElement('button');del.type='button';del.className='g';del.textContent='❌ شيل التسجيل';del.onclick=function(){try{removeOrderAudio()}catch(e){}};v.appendChild(au);v.appendChild(okd);v.appendChild(del)}
+    return;
+  }
+  if(ok&&payload==='cancelled'){cleanup();return}
+  cleanup();
+  if(v){
+    if(payload==='NotAllowedError')v.textContent='إذن الميكروفون مش مسموح للتطبيق. اسمح بالميكروفون من إعدادات الموبايل ← التطبيقات ← صيدليات شهاب ← الأذونات ← الميكروفون ← سماح، وبعدين ارجع دوس «سجل بصوتك» تاني.';
+    else if(payload==='TooLarge')v.textContent='التسجيل أكبر من 3 ميجابايت — سجّل أقصر من كده';
+    else if(payload==='EmptyRecording')v.textContent='التسجيل طلع فاضي — جرب تاني، أو ارفع تسجيل صوتي جاهز';
+    else v.textContent='حصلت مشكلة أثناء التسجيل — جرب تاني، أو ارفع تسجيل صوتي جاهز.';
+  }
+};
+var prevToggle=window.toggleOrderRecording;
+window.toggleOrderRecording=function(b){
+  if(!hasNative())return prevToggle?prevToggle(b):undefined;
+  btn=b;
+  if(recording){try{bridge().stopNativeRecording()}catch(e){cleanup()}return}
+  if(starting)return;
+  starting=true;b.disabled=true;b.textContent='⏳ جاري فتح الميكروفون…';
+  try{bridge().startNativeRecording()}catch(e){cleanup();var v=vs();if(v)v.textContent='حصلت مشكلة أثناء التسجيل — جرب تاني، أو ارفع تسجيل صوتي جاهز.'}
+};
+/* Honest message for the old WebView path: NotReadableError there does not
+   prove another recording is running. */
+var prevErr=window.sdRecErr;
+window.sdRecErr=function(e){
+  if(e&&(e.name==='NotReadableError'||e.name==='AbortError')){
+    return 'البرنامج مش قادر يفتح الميكروفون من النسخة دي — حدّث البرنامج لآخر نسخة من حسابي ← تحديث البرنامج، أو ارفع تسجيل صوتي جاهز.';
+  }
+  return prevErr?prevErr(e):'تعذر بدء التسجيل';
+};
+try{window.appVersion=function(){return 'v89'}}catch(e){}
+})();
+</script>
