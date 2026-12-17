@@ -12727,7 +12727,7 @@ window.sdPendingRender=function(){
      +'</div>'}).join('')
   +'</div>';
 };
-try{window.appVersion=function(){return 'v78'}}catch(e){}
+try{window.appVersion=function(){return 'v79'}}catch(e){}
 })();
 </script>
 
@@ -12745,3 +12745,33 @@ html.dark .sh-sec-label{background:#123f8f}
 html.dark .sh-sec-tile small{color:#bfdbfe!important}
 @media(max-width:390px){.sh-sec-tile img,.sh-sec-tile .sh-sec-ico{height:96px!important}.sh-sec-name{font-size:18px}}
 </style>
+
+<style id="sh-admin-wide-v79">
+/* v79: الإدارة على اللاب بعرض الشاشة — الموبايل زي ما هو */
+@media(min-width:900px){
+ html.sh-admin-wide #app{max-width:1440px;width:100%;padding:26px 36px 120px}
+ html.sh-admin-wide .m>div{max-width:900px}
+ html.sh-admin-wide #nav{max-width:760px;border-radius:18px 18px 0 0}
+ html.sh-admin-dash #app{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+ html.sh-admin-dash #app>*{min-width:0}
+ html.sh-admin-dash #app>.list-head,html.sh-admin-dash #app>small,html.sh-admin-dash #app>.adm-h,html.sh-admin-dash #app>.card,html.sh-admin-dash #app>#svcAdminBtns,html.sh-admin-dash #app>#admBack{grid-column:1/-1}
+ html.sh-admin-dash #app>button.adm-item{margin:0;height:100%}
+ html.sh-admin-wide .sec-admin-col{width:340px;max-width:340px}
+ html.sh-admin-wide .sh-course-admin-row{margin-bottom:12px}
+}
+@media(min-width:900px) and (max-width:1150px){html.sh-admin-dash #app{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+/* v79: تفعيل العرض الواسع في شاشات الإدارة بس */
+(function(){
+ var ADMIN={adminDash:1,itemsAdmin:1,coursesAdmin:1,courseEdit:1,bannersAdmin:1,couponAdmin:1,zonesAdmin:1,tipsAdmin:1,expAdmin:1,botAdmin:1,auditAdmin:1,secadmin:1,ddprice:1,ddImport:1,shipCpn:1,loyaltySettings:1,tgchan:1,broadcast:1,monthlyAdmin:1,stats:1,backup:1,imgCfg:1};
+ function sync(){
+  var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+  var on=!!ADMIN[v]||/Admin$/.test(v);
+  document.documentElement.classList.toggle('sh-admin-wide',on);
+  document.documentElement.classList.toggle('sh-admin-dash',v==='adminDash');
+ }
+ try{new MutationObserver(sync).observe(document.getElementById('app'),{childList:true})}catch(e){}
+ setInterval(sync,600);sync();
+})();
+</script>
