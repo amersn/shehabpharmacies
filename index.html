@@ -106,7 +106,7 @@ __idbOpen().then(function(db){if(!db)return;__IDB_KEYS.forEach(function(k){try{c
 function lsSet(a,o){try{__idbPut(a,o)}catch(e){}try{const s=JSON.stringify(o);if(s&&s.length<2500000)localStorage.setItem('shc_'+a,s)}catch(e){}}
 function lsDel(a){try{__idbDel(a)}catch(e){}try{localStorage.removeItem('shc_'+a)}catch(e){}}
 function cGet(a){return RC[a]||lsGet(a)}
-function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');if(a=='mine'||a=='list'||a=='offers'||a=='sections')cls.push(a);if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
+function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem','subSave','subDel','subAssign'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');if(a=='mine'||a=='list'||a=='offers'||a=='sections')cls.push(a);if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
 function refreshMine(){bustCaches('mine');mineV()}
 async function callC(a,o){const e=cGet(a);if(e&&Date.now()-e.t<45000)return e.v;try{const v=await call(a,o);const ent={t:Date.now(),v};RC[a]=ent;lsSet(a,ent);return v}catch(x){if(e)return e.v;throw x}}
 /* perf: نداء واحد لبيانات الرئيسية (تحقّق الجلسة + العروض + الأقسام + المفضلة) — بدل 4 نداءات، لتقليل زمن الفتح */
@@ -3129,6 +3129,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       {label:'✏️ تعديل القسم', fn:function(){secEditor(sec.id)}},
       {label:sec.active?'🙈 إخفاء القسم':'👁️ إظهار القسم', fn:function(){(async function(){try{await call('secSetActive',{id:sec.id,on:sec.active?false:true});TO('تم ✔','ok');afterSecChange()}catch(x){TO(EM(x),'bad')}})()}},
       {label:'＋ إضافة صنف للقسم', fn:function(){secItemEditor(sec.id)}},
+      {label:'🧩 الأقسام الفرعية', fn:function(){if(window.shSubAdmin)window.shSubAdmin(sec)}},
       {sep:true},
       {label:'🗑️ حذف القسم', danger:true, fn:function(){ if(!confirm('تحذف القسم «'+(sec.name||'')+'»؟'))return; (async function(){try{await call('secDel',{id:sec.id});TO('تم الحذف ✔','ok');afterSecChange()}catch(x){TO(EM(x),'bad')}})() }}
     ];
@@ -3252,7 +3253,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         (all||[]).forEach(function(s){(s.items||[]).forEach(function(x){ if(String(x.id)===String(id)){ it=x; var sid=String(s.id); if(cur.indexOf(sid)<0)cur.push(sid) } })});
       }else if(secId){cur=[String(secId)]}
       var m=document.createElement('div');m.className='m';
-      m.innerHTML='<div class="sheet"><div class="sheet-h"><span class="sheet-grab"></span><b>'+(id?'تعديل صنف':'صنف جديد')+'</b></div><div class="sheet-b"><label for="siT">اسم الصنف</label><div class="row" style="margin-top:2px;gap:8px;flex-wrap:nowrap;align-items:center"><input id="siT" maxlength="120" style="flex:1;min-width:0" value="'+E(it&&it.t||'')+'"><button class="g" style="flex:0 0 auto;width:auto;padding:8px 14px;font-size:20px;line-height:1" type="button" id="siGimg" title="ابحث في جوجل — صور الصنف وتفاصيله">🔍</button></div><label>الأقسام (تقدر تختار أكتر من قسم)</label><div id="siSecs"></div><label for="siX">تفاصيل (اختياري)</label><textarea id="siX" rows="3">'+E(it&&it.x||'')+'</textarea><label for="siP">السعر (جنيه)</label><input id="siP" type="number" min="0" step="0.01" value="'+E(it&&it.p||'')+'"><label for="siW">السعر قبل الخصم (اختياري)</label><input id="siW" type="number" min="0" step="0.01" value="'+E(it&&it.w||'')+'"><label for="siImg">صورة (اختياري)</label><input id="siImg" type="file" accept="image/*"><div id="siImgPrev">'+(it&&it.ic?('<img class="ic" src="'+E(it.ic)+'">'):'')+'</div><label style="display:flex;align-items:center;gap:10px;margin:12px 0 4px;cursor:pointer"><input type="checkbox" id="siOO" style="width:22px;height:22px;min-width:22px;flex:0 0 auto"'+(it&&it.oo?' checked':'')+'><span>بالطلب — مش موجود دلوقتي، بيتطلب ويوصل خلال يوم</span></label><label for="siSort">الترتيب</label><input id="siSort" type="number" value="'+(it?(it.sort||0):0)+'"><div class="err" id="siErr"></div>'+(id?'<div id="siOfferWrap" style="margin-top:8px"></div>':'')+'<div class="ed-btns"><button class="g" type="button" id="siSave" title="حفظ" style="min-width:0;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#0b2a6f" d="M5 2h11.6L21 6.4V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#ffffff" d="M6.5 2h8.4v6.3a1.2 1.2 0 0 1-1.2 1.2H7.7a1.2 1.2 0 0 1-1.2-1.2z"/><path fill="#0b2a6f" d="M8.7 3.2h2.4v3.5H8.7z"/><path fill="#ffffff" d="M6 12h12v8H6z"/><path fill="#9fb7e0" d="M8 14.2h8v1.1H8zm0 2.4h8v1.1H8zm0 2.4h5v1.1H8z"/></svg></button>'+(id?'<button class="g" type="button" id="siDel" title="حذف الصنف" style="min-width:0;color:#c62828;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#d32f2f" d="M9 3h6l1 1h4a.9.9 0 0 1 0 1.8h-.9l-.85 11.9A2.2 2.2 0 0 1 16.05 20H7.95a2.2 2.2 0 0 1-2.2-2.3L4.9 6.8H4A.9.9 0 0 1 4 5h4z"/><path fill="#fff" opacity=".5" d="M10 9.5h1.6v8.6H10zm2.4 0H14v8.6h-1.6z"/></svg></button>':'')+'<button class="g" type="button" id="siCancel">إلغاء</button></div></div></div>';
+      m.innerHTML='<div class="sheet"><div class="sheet-h"><span class="sheet-grab"></span><b>'+(id?'تعديل صنف':'صنف جديد')+'</b></div><div class="sheet-b"><label for="siT">اسم الصنف</label><div class="row" style="margin-top:2px;gap:8px;flex-wrap:nowrap;align-items:center"><input id="siT" maxlength="120" style="flex:1;min-width:0" value="'+E(it&&it.t||'')+'"><button class="g" style="flex:0 0 auto;width:auto;padding:8px 14px;font-size:20px;line-height:1" type="button" id="siGimg" title="ابحث في جوجل — صور الصنف وتفاصيله">🔍</button></div><label>الأقسام (تقدر تختار أكتر من قسم)</label><div id="siSecs"></div><label for="siSub">القسم الفرعي</label><select id="siSub"></select><label for="siX">تفاصيل (اختياري)</label><textarea id="siX" rows="3">'+E(it&&it.x||'')+'</textarea><label for="siP">السعر (جنيه)</label><input id="siP" type="number" min="0" step="0.01" value="'+E(it&&it.p||'')+'"><label for="siW">السعر قبل الخصم (اختياري)</label><input id="siW" type="number" min="0" step="0.01" value="'+E(it&&it.w||'')+'"><label for="siImg">صورة (اختياري)</label><input id="siImg" type="file" accept="image/*"><div id="siImgPrev">'+(it&&it.ic?('<img class="ic" src="'+E(it.ic)+'">'):'')+'</div><label style="display:flex;align-items:center;gap:10px;margin:12px 0 4px;cursor:pointer"><input type="checkbox" id="siOO" style="width:22px;height:22px;min-width:22px;flex:0 0 auto"'+(it&&it.oo?' checked':'')+'><span>بالطلب — مش موجود دلوقتي، بيتطلب ويوصل خلال يوم</span></label><label for="siSort">الترتيب</label><input id="siSort" type="number" value="'+(it?(it.sort||0):0)+'"><div class="err" id="siErr"></div>'+(id?'<div id="siOfferWrap" style="margin-top:8px"></div>':'')+'<div class="ed-btns"><button class="g" type="button" id="siSave" title="حفظ" style="min-width:0;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#0b2a6f" d="M5 2h11.6L21 6.4V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#ffffff" d="M6.5 2h8.4v6.3a1.2 1.2 0 0 1-1.2 1.2H7.7a1.2 1.2 0 0 1-1.2-1.2z"/><path fill="#0b2a6f" d="M8.7 3.2h2.4v3.5H8.7z"/><path fill="#ffffff" d="M6 12h12v8H6z"/><path fill="#9fb7e0" d="M8 14.2h8v1.1H8zm0 2.4h8v1.1H8zm0 2.4h5v1.1H8z"/></svg></button>'+(id?'<button class="g" type="button" id="siDel" title="حذف الصنف" style="min-width:0;color:#c62828;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#d32f2f" d="M9 3h6l1 1h4a.9.9 0 0 1 0 1.8h-.9l-.85 11.9A2.2 2.2 0 0 1 16.05 20H7.95a2.2 2.2 0 0 1-2.2-2.3L4.9 6.8H4A.9.9 0 0 1 4 5h4z"/><path fill="#fff" opacity=".5" d="M10 9.5h1.6v8.6H10zm2.4 0H14v8.6h-1.6z"/></svg></button>':'')+'<button class="g" type="button" id="siCancel">إلغاء</button></div></div></div>';
       document.body.appendChild(m);
       m.addEventListener('click',function(ev){if(ev.target===m)m.remove()});
       /* ---- الأقسام: علّم على الأقسام اللي الصنف يظهر فيها (أكتر من قسم مسموح) ---- */
@@ -3272,6 +3273,26 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
           var sp=document.createElement('span');sp.textContent='🗂️ '+String(s.name||'')+(s.active===false?' (مخفي)':'');
           lab.appendChild(bx);lab.appendChild(sp);box.appendChild(lab);
         });
+      })();
+      /* القسم الفرعي: اختياراته من الأقسام المعلّمة فوق */
+      (function(){
+        var sel=G('siSub'); if(!sel)return;
+        function fill(){
+          var checked=[];
+          try{var bx=G('siSecs').querySelectorAll('input[data-sec]');for(var i=0;i<bx.length;i++)if(bx[i].checked)checked.push(bx[i].value)}catch(e){}
+          var prev=sel.value||(it&&it.sub)||'';
+          sel.innerHTML='<option value="">من غير قسم فرعي</option>';
+          (all||[]).filter(function(s){return checked.indexOf(String(s.id))>-1}).forEach(function(s){
+            (s.subs||[]).forEach(function(sub){
+              var o=document.createElement('option');o.value=String(sub.id);
+              o.textContent=String(s.name||'')+' ← '+String(sub.name||'')+(sub.active===false?' (مخفي)':'');
+              sel.appendChild(o);
+            });
+          });
+          sel.value=prev; if(sel.value!==prev)sel.value='';
+        }
+        window.__shSiSubFill=fill; fill();
+        var sb=G('siSecs'); if(sb)sb.addEventListener('change',fill);
       })();
       var delb=G('siDel');
       if(delb)delb.addEventListener('click',function(){
@@ -3318,7 +3339,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         try{var bx=G('siSecs').querySelectorAll('input[data-sec]');for(var i=0;i<bx.length;i++)if(bx[i].checked)secs.push(bx[i].value)}catch(e){}
         if(!secs.length){G('siErr').textContent='اختار قسم واحد على الأقل';return}
         btn.disabled=true;var lbl=btn.innerHTML;btn.innerHTML='⏳';
-        try{ var ooEl=G('siOO'); await call('secItemSave',{secs:secs,sec:secs[0],id:id||'',title:t,x:G('siX').value.trim(),p:G('siP').value,w:G('siW').value,ic:img,oo:(ooEl&&ooEl.checked)?'1':'',sort:Number(G('siSort').value)||0,variants:(window.__shVarCollect?window.__shVarCollect():undefined)}); m.remove(); TO('تم الحفظ ✔','ok'); afterSecChange(); try{if(window.__shItemsReload)window.__shItemsReload()}catch(e){} }
+        try{ var ooEl=G('siOO'); await call('secItemSave',{secs:secs,sec:secs[0],id:id||'',title:t,x:G('siX').value.trim(),p:G('siP').value,w:G('siW').value,ic:img,oo:(ooEl&&ooEl.checked)?'1':'',sort:Number(G('siSort').value)||0,variants:(window.__shVarCollect?window.__shVarCollect():undefined),sub:(G('siSub')?G('siSub').value:'')}); m.remove(); TO('تم الحفظ ✔','ok'); afterSecChange(); try{if(window.__shItemsReload)window.__shItemsReload()}catch(e){} }
         catch(e){var er=G('siErr');if(er)er.textContent=EM(e)}
         finally{ if(document.body.contains(btn)){btn.disabled=false;btn.innerHTML=lbl} }
       });
@@ -3344,6 +3365,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
               var sp2=document.createElement('span');sp2.textContent='🗂️ '+String(s.name||'')+(s.active===false?' (مخفي)':'');
               lab2.appendChild(cb2);lab2.appendChild(sp2);bx2.appendChild(lab2);
             }); })();
+            all=_all2; try{ if(window.__shSiSubFill)window.__shSiSubFill() }catch(e){}
           }catch(_e){}
         })();
       })();
@@ -14479,3 +14501,298 @@ try{window.appVersion=function(){return 'v104'}}catch(e){}
  }catch(e){}
 })();
 </script>
+
+<style id="sh-subcats-v107">
+/* v107: الأقسام الفرعية جوه كل قسم — شريط بيتسحب زي عناوين الكورسات */
+.sh-sub-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sh-sub-strip::-webkit-scrollbar{display:none}
+.sh-sub-strip button{flex:0 0 auto;width:auto!important;border-radius:999px!important;padding:8px 16px!important;font-weight:800;border:1.5px solid #0f3d91!important;background:var(--card,#fff)!important;color:#0f3d91!important;white-space:nowrap}
+.sh-sub-strip button.on{background:#0f3d91!important;color:#fff!important}
+.sh-sub-strip button small{opacity:.75;font-weight:700}
+html.dark .sh-sub-strip button{border-color:#7db8e8!important;color:#a5e3ff!important;background:transparent!important}
+html.dark .sh-sub-strip button.on{background:#a5e3ff!important;color:#0b2a6f!important;border-color:#a5e3ff!important}
+.sh-sub-hint{color:var(--muted,#7b8495);font-weight:700;display:block;margin-top:2px}
+.sh-sub-row{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line,#e6ecf5);border-radius:14px;padding:10px 12px;margin:8px 0;flex-wrap:wrap}
+.sh-sub-row .nm{flex:1;min-width:130px}
+.sh-sub-row .nm b{display:block}
+.sh-sub-row .nm small{color:var(--muted,#7b8495);font-weight:700}
+.sh-sub-row button{flex:0 0 auto;width:auto!important;padding:7px 12px!important;border-radius:10px!important;font-weight:800}
+button.sh-sub-new{background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;font-weight:900}
+.sh-sub-assign-list{max-height:46dvh;overflow-y:auto;margin-top:8px}
+.sh-sub-assign-list label{display:flex;align-items:center;gap:10px;margin:6px 0;padding:8px 10px;border:1.5px solid var(--line,#e6ecf5);border-radius:12px;cursor:pointer;font-weight:700}
+.sh-sub-assign-list input{width:22px;height:22px;min-width:22px;flex:0 0 auto}
+</style>
+<script>
+/* v107 (2026-12-18): الأقسام الفرعية — تطبيق المعاينة المعتمدة.
+   العميل: شريط «الكل + الأقسام الفرعية» جوه شاشة القسم، دوسة تفلتر الأصناف.
+   الإدارة: إدارة الأقسام ← ⋮ القسم ← «الأقسام الفرعية» (إضافة/تعديل/حذف/
+   ترتيب/إظهار وإخفاء/تعيين أصناف)، واختيار القسم الفرعي في تعديل الصنف.
+   الصنف له قسم فرعي أساسي واحد، وحذفه ما يمسحش الأصناف. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s)}}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+async function ask(msg){
+  if(typeof window.shConfirm==='function')return window.shConfirm(msg);
+  return confirm(msg);
+}
+
+/* ================= شاشة القسم عند العميل ================= */
+var _data=null,_dataAt=0,_fetching=null;
+async function sectionsData(){
+  if(_data&&Date.now()-_dataAt<60000)return _data;
+  if(_fetching)return _fetching;
+  _fetching=(async function(){
+    var list=null;
+    try{list=await callC('sections')}catch(e){}
+    if(!Array.isArray(list)||!list.some(function(s){return s&&Array.isArray(s.subs)})){
+      try{list=await call('sections')}catch(e){}
+    }
+    if(!Array.isArray(list)||!list.length){
+      try{var pb=await call('pubBrowse',{});list=(pb&&pb.sections)||[]}catch(e){}
+    }
+    _data=Array.isArray(list)?list:[];_dataAt=Date.now();_fetching=null;
+    return _data;
+  })();
+  return _fetching;
+}
+function findSec(list,id,title){
+  var sec=null;
+  (list||[]).forEach(function(s){if(String(s.id)===String(id))sec=s});
+  if(!sec&&title)(list||[]).forEach(function(s){if(String(s.name||'').trim()===String(title).trim())sec=s});
+  return sec;
+}
+async function decorateSecScreen(){
+  try{
+    var box=G('secScreenBox');if(!box)return;
+    var itemsBox=G('secScreenItems');if(!itemsBox)return;
+    var cards=itemsBox.querySelectorAll('.sec-item[data-id]');
+    if(!cards.length)return;
+    if(box.getAttribute('data-shsub')==='1'&&box.querySelector('.sh-sub-strip'))return;
+    var titleEl=box.querySelector('.sec-screen-head h2');
+    var list=await sectionsData();
+    /* الشاشة ممكن تكون اتغيرت أثناء الجلب */
+    if(G('secScreenBox')!==box||!document.body.contains(box))return;
+    var sec=findSec(list,window.__shLastSecId,titleEl?titleEl.textContent:'');
+    if(!sec)return;
+    var subs=(sec.subs||[]).filter(function(x){return x&&x.active!==false});
+    var subOf={};
+    (sec.items||[]).forEach(function(it){subOf[String(it.id)]=String(it.sub||'')});
+    var counts={};
+    cards.forEach(function(c){var sb=subOf[c.getAttribute('data-id')]||'';if(sb)counts[sb]=(counts[sb]||0)+1});
+    var live=subs.filter(function(x){return counts[x.id]>0});
+    /* القسم الفرعي الفاضي ما يظهرش، والشريط كله بس لو قسمين فيهم أصناف
+       على الأقل والقسم نفسه فيه أصناف كفاية (صن بلوك 3 أصناف مثلًا لا) */
+    var old=box.querySelector('.sh-sub-strip');if(old)old.remove();
+    var oldHint=box.querySelector('.sh-sub-hint');if(oldHint)oldHint.remove();
+    if(live.length<2||cards.length<8){box.setAttribute('data-shsub','1');return}
+    var hint=document.createElement('small');hint.className='sh-sub-hint';
+    hint.textContent='اسحب الشريط واختار اللي بتدور عليه';
+    var strip=document.createElement('div');strip.className='sh-sub-strip';
+    strip.setAttribute('role','tablist');
+    function mkBtn(label,subId,count){
+      var b=document.createElement('button');b.type='button';
+      b.innerHTML=E(label)+(count!=null?' <small>('+count+')</small>':'');
+      b.setAttribute('data-sub',subId);
+      b.addEventListener('click',function(){
+        strip.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+        var shown=0;
+        itemsBox.querySelectorAll('.sec-item[data-id]').forEach(function(c){
+          var ok=!subId||subOf[c.getAttribute('data-id')]===subId;
+          c.style.display=ok?'':'none';if(ok)shown++;
+        });
+        var empty=G('shSubEmpty');
+        if(!shown){
+          if(!empty){empty=document.createElement('div');empty.id='shSubEmpty';empty.className='card';empty.textContent='مفيش أصناف في القسم الفرعي ده دلوقتي.';itemsBox.appendChild(empty)}
+          empty.style.display='';
+        }else if(empty)empty.style.display='none';
+      });
+      return b;
+    }
+    var allBtn=mkBtn('الكل','',cards.length);allBtn.classList.add('on');
+    strip.appendChild(allBtn);
+    live.forEach(function(x){strip.appendChild(mkBtn(x.name,x.id,counts[x.id]))});
+    var layout=G('secLayout');
+    var anchor=layout||itemsBox;
+    anchor.parentNode.insertBefore(hint,anchor);
+    anchor.parentNode.insertBefore(strip,anchor);
+    box.setAttribute('data-shsub','1');
+  }catch(e){}
+}
+var _prevSecScreenV=window.secScreenV;
+if(typeof _prevSecScreenV==='function'){
+  window.secScreenV=function(id){
+    var r=_prevSecScreenV.apply(this,arguments);
+    setTimeout(decorateSecScreen,60);
+    setTimeout(decorateSecScreen,700);
+    setTimeout(decorateSecScreen,1800);
+    return r;
+  };
+}
+/* رجوع بالجهاز بيرجع HTML محفوظ من غير listeners — نعيد الربط */
+var _obsT=null;
+try{
+  new MutationObserver(function(){
+    clearTimeout(_obsT);
+    _obsT=setTimeout(function(){
+      var box=G('secScreenBox');
+      if(box&&box.getAttribute('data-shsub')!=='1')decorateSecScreen();
+    },150);
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+
+/* ================= إدارة الأقسام الفرعية ================= */
+async function adminData(){
+  var list=await call('sectionsAdmin');
+  return Array.isArray(list)?list:[];
+}
+function sheet(title){
+  var m=document.createElement('div');m.className='m';
+  m.innerHTML='<div class="sheet"><div class="sheet-h"><span class="sheet-grab"></span><b>'+E(title)+'</b></div><div class="sheet-b"></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',function(ev){if(ev.target===m)m.remove()});
+  try{if(window.shSheetDrag)window.shSheetDrag(m)}catch(e){}
+  return {m:m,body:m.querySelector('.sheet-b')};
+}
+function btn(label,fn,cls){
+  var b=document.createElement('button');b.type='button';b.className=cls||'g';b.textContent=label;
+  b.addEventListener('click',function(ev){ev.stopPropagation();fn(b)});
+  return b;
+}
+function afterChange(){
+  _data=null;_dataAt=0;
+  try{if(window.__shSecReload)window.__shSecReload()}catch(e){}
+  try{if(typeof loadHomeSections==='function')loadHomeSections()}catch(e){}
+  var box=G('secScreenBox');if(box)box.removeAttribute('data-shsub');
+}
+window.shSubAdmin=async function(secRef){
+  var secId=String((secRef&&secRef.id)||secRef||'');
+  var sh=sheet('الأقسام الفرعية');
+  sh.body.innerHTML='<div class="rating-note">جاري التحميل…</div>';
+  async function render(){
+    var list;
+    try{list=await adminData()}catch(e){sh.body.innerHTML='<div class="err">'+E(EM(e))+'</div>';return}
+    var sec=list.find(function(s){return String(s.id)===secId});
+    if(!sec){sh.body.innerHTML='<div class="err">القسم غير موجود</div>';return}
+    sh.m.querySelector('.sheet-h b').textContent='الأقسام الفرعية — '+String(sec.name||'');
+    var subs=(sec.subs||[]).slice().sort(function(a,b){return (a.sort||0)-(b.sort||0)});
+    var counts={};
+    (sec.items||[]).forEach(function(it){if(it.sub)counts[it.sub]=(counts[it.sub]||0)+1});
+    sh.body.innerHTML='';
+    var top=document.createElement('div');
+    top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap';
+    var note=document.createElement('small');note.className='sh-sub-hint';
+    note.textContent='الصنف له قسم فرعي واحد، وحذف القسم الفرعي ما يمسحش الأصناف.';
+    var newBtn=btn('＋ قسم فرعي جديد',function(){editSub(sec,null,subs.length,render)},'g sh-sub-new');
+    newBtn.style.width='auto';
+    top.appendChild(note);top.appendChild(newBtn);
+    sh.body.appendChild(top);
+    if(!subs.length){
+      var empty=document.createElement('div');empty.className='card';
+      empty.textContent='مفيش أقسام فرعية في القسم ده لسه.';
+      sh.body.appendChild(empty);
+    }
+    subs.forEach(function(sub,idx){
+      var row=document.createElement('div');row.className='sh-sub-row';
+      var nm=document.createElement('div');nm.className='nm';
+      nm.innerHTML='<b>'+E(sub.name)+'</b><small>ترتيب '+(idx+1)+' · '+(counts[sub.id]||0)+' صنف · '+(sub.active===false?'مخفي عن العميل':'ظاهر للعميل')+'</small>';
+      row.appendChild(nm);
+      row.appendChild(btn('الأصناف',function(){assignSub(sec,sub,render)}));
+      row.appendChild(btn('تعديل',function(){editSub(sec,sub,sub.sort,render)}));
+      row.appendChild(btn(sub.active===false?'إظهار':'إخفاء',async function(b){
+        b.disabled=true;
+        try{await call('subSave',{secId:secId,id:sub.id,name:sub.name,sort:sub.sort,active:sub.active===false});T('تم ✔','ok');afterChange();render()}
+        catch(e){T(EM(e),'bad');b.disabled=false}
+      }));
+      if(idx>0)row.appendChild(btn('↑',function(){moveSub(sec,subs,idx,-1,render)}));
+      if(idx<subs.length-1)row.appendChild(btn('↓',function(){moveSub(sec,subs,idx,1,render)}));
+      row.appendChild(btn('حذف',async function(b){
+        if(!await ask('تحذف القسم الفرعي «'+sub.name+'»؟ الأصناف مش هتتمسح، هترجع من غير قسم فرعي وتظهر في «الكل».'))return;
+        b.disabled=true;
+        try{await call('subDel',{secId:secId,id:sub.id});T('اتحذف القسم الفرعي ✔','ok');afterChange();render()}
+        catch(e){T(EM(e),'bad');b.disabled=false}
+      }));
+      sh.body.appendChild(row);
+    });
+    var close=btn('إغلاق',function(){sh.m.remove()});
+    close.style.marginTop='10px';
+    sh.body.appendChild(close);
+  }
+  async function moveSub(sec,subs,idx,dir,render){
+    var a=subs[idx],b=subs[idx+dir];
+    try{
+      await call('subSave',{secId:secId,id:a.id,name:a.name,sort:b.sort,active:a.active!==false});
+      await call('subSave',{secId:secId,id:b.id,name:b.name,sort:a.sort,active:b.active!==false});
+      afterChange();render();
+    }catch(e){T(EM(e),'bad')}
+  }
+  function editSub(sec,sub,sort,render){
+    var s2=sheet(sub?'تعديل قسم فرعي':'قسم فرعي جديد');
+    s2.body.innerHTML=
+      '<label>اسم القسم الفرعي</label><input id="shSubName" maxlength="80" placeholder="مثال: اللبن" value="'+E(sub?sub.name:'')+'">'
+      +'<label>الترتيب</label><input id="shSubSort" type="number" value="'+E(sub?sub.sort:sort)+'">'
+      +'<label style="display:flex;align-items:center;gap:10px;margin:12px 0;cursor:pointer"><input type="checkbox" id="shSubActive" style="width:22px;height:22px;min-width:22px"'+(!sub||sub.active!==false?' checked':'')+'><span>ظاهر للعميل</span></label>'
+      +'<div class="err" id="shSubErr"></div>';
+    var save=btn('💾 حفظ',async function(b){
+      var name=G('shSubName').value.trim();
+      if(!name){G('shSubErr').textContent='اكتب اسم القسم الفرعي';return}
+      b.disabled=true;
+      try{
+        await call('subSave',{secId:secId,id:sub?sub.id:'',name:name,sort:Number(G('shSubSort').value)||0,active:G('shSubActive').checked});
+        T('تم الحفظ ✔','ok');s2.m.remove();afterChange();render();
+      }catch(e){G('shSubErr').textContent=EM(e);b.disabled=false}
+    },'g sh-sub-new');
+    var cancel=btn('إلغاء',function(){s2.m.remove()});
+    s2.body.appendChild(save);s2.body.appendChild(cancel);
+    setTimeout(function(){var i=G('shSubName');if(i)i.focus()},80);
+  }
+  function assignSub(sec,sub,render){
+    var s2=sheet('تعيين أصناف '+sub.name);
+    var chosen={};
+    (sec.items||[]).forEach(function(it){if(String(it.sub||'')===String(sub.id))chosen[String(it.id)]=1});
+    s2.body.innerHTML='<input id="shSubQ" placeholder="ابحث عن صنف جوه '+E(sec.name||'')+'">'
+      +'<small class="sh-sub-hint">المختار بيطلع فوق. الصنف اللي في قسم فرعي تاني هيتنقل لده لو اخترته.</small>'
+      +'<div class="sh-sub-assign-list" id="shSubList"></div><div class="err" id="shSubErr"></div>';
+    function draw(){
+      var q=(G('shSubQ').value||'').trim();
+      var items=(sec.items||[]).filter(function(it){return !q||String(it.t||'').indexOf(q)>=0});
+      items.sort(function(a,b){
+        var ca=chosen[String(a.id)]?0:1,cb=chosen[String(b.id)]?0:1;
+        return ca-cb||String(a.t||'').localeCompare(String(b.t||''),'ar');
+      });
+      var box=G('shSubList');box.innerHTML='';
+      if(!items.length){box.innerHTML='<div class="rating-note">مفيش أصناف مطابقة.</div>';return}
+      items.forEach(function(it){
+        var lab=document.createElement('label');
+        var bx=document.createElement('input');bx.type='checkbox';bx.checked=!!chosen[String(it.id)];
+        bx.addEventListener('change',function(){
+          if(bx.checked)chosen[String(it.id)]=1;else delete chosen[String(it.id)];
+          draw();
+        });
+        var sp=document.createElement('span');
+        var other=(sec.subs||[]).find(function(x){return String(x.id)===String(it.sub||'')&&String(x.id)!==String(sub.id)});
+        sp.textContent=String(it.t||'')+(chosen[String(it.id)]?' · مختار':(other?' · دلوقتي في «'+other.name+'»':''));
+        lab.appendChild(bx);lab.appendChild(sp);box.appendChild(lab);
+      });
+    }
+    G('shSubQ').addEventListener('input',draw);
+    draw();
+    var save=btn('💾 حفظ التعيين',async function(b){
+      b.disabled=true;
+      try{
+        await call('subAssign',{secId:secId,subId:sub.id,itemIds:Object.keys(chosen)});
+        T('اتحفظ تعيين الأصناف ✔','ok');s2.m.remove();afterChange();render();
+      }catch(e){G('shSubErr').textContent=EM(e);b.disabled=false}
+    },'g sh-sub-new');
+    var cancel=btn('إلغاء',function(){s2.m.remove()});
+    s2.body.appendChild(save);s2.body.appendChild(cancel);
+  }
+  render();
+};
+
+try{window.appVersion=function(){return 'v107'}}catch(e){}
+})();
+</script>
+
