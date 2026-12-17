@@ -10902,6 +10902,10 @@ html.dark .sh-course-btn{background:#0b2f6e!important;color:#fff!important;borde
 .sh-course-img{height:104px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:34px}
 .sh-course-img img{max-width:100%;max-height:100%;object-fit:contain}
 .sh-course-name{color:#1e293b;font-size:13.5px;font-weight:800;line-height:1.5;min-height:40px}
+.sh-course-note{color:#475569;font-size:12.5px;font-weight:700;line-height:1.65;white-space:pre-line;background:var(--soft,#eef4ff);border-radius:10px;padding:7px 8px}
+html.dark .sh-course-note{color:#dbe7ff;background:#12315f}
+.sh-pick-note{flex:1 1 100%;width:100%;box-sizing:border-box;min-height:44px;resize:vertical;border-radius:10px;border:1.5px solid #b8c7dd;padding:8px;font:inherit;font-size:13px;font-weight:700}
+.sh-pick-row{flex-wrap:wrap}
 .sh-course-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
 .sh-course-price{font-weight:900;color:#0f3d91}
 html.dark .sh-course-price{color:#dbe7ff}
@@ -11154,7 +11158,8 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
       var items=(course.items||[]).map(function(x){return map[String(x)]}).filter(Boolean);
       /* v68: عناوين فاصلة — كل عنوان بأصنافه، واللي من غير عنوان في الآخر */
       var groups=(Array.isArray(course.groups)?course.groups:[]).map(function(g){
-        return {id:String(g.id||''),title:String(g.title||'').trim(),items:(g.items||[]).map(function(x){return map[String(x)]}).filter(Boolean)};
+        var notes=(g.notes&&typeof g.notes==='object')?g.notes:{};
+        return {id:String(g.id||''),title:String(g.title||'').trim(),items:(g.items||[]).map(function(x){var it=map[String(x)];return it?Object.assign({},it,{note:String(notes[String(x)]||'').trim()}):null}).filter(Boolean)};
       }).filter(function(g){return g.title&&g.items.length});
       var grouped={};groups.forEach(function(g){g.items.forEach(function(it){grouped[String(it.id)]=1})});
       var rest=items.filter(function(it){return !grouped[String(it.id)]});
@@ -11193,6 +11198,7 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
         var c=document.createElement('div');c.className='sh-course-card';
         c.innerHTML='<div class="sh-course-img">'+(it.ic?'<img loading="lazy" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">':'💊')+'</div>'
           +'<div class="sh-course-name">'+E(it.t||'')+'</div>'
+          +(it.note?'<div class="sh-course-note">'+E(it.note)+'</div>':'')
           +'<div class="sh-course-row"><span class="sh-course-price">'+(it.p?E(it.p)+' ج':'')+'</span>'
           +'<button type="button" class="sh-course-add" aria-label="إضافة للسلة" title="إضافة للسلة">+</button></div>';
         c.addEventListener('click',function(){try{if(typeof window.secItemV==='function')window.secItemV(it.id)}catch(e){}});
@@ -11245,9 +11251,10 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
     var groups=(Array.isArray(course&&course.groups)?course.groups:[]).map(function(g,i){
       return {id:String(g.id||('g'+(i+1))),title:String(g.title||'')};
     }).filter(function(g){return g.title.trim()});
-    var itemGroup={};
+    var itemGroup={},itemNotes={};
     (Array.isArray(course&&course.groups)?course.groups:[]).forEach(function(g){
       (g.items||[]).forEach(function(id){if(selected[String(id)])itemGroup[String(id)]=String(g.id)});
+      if(g.notes&&typeof g.notes==='object')Object.keys(g.notes).forEach(function(id){if(selected[String(id)]&&String(g.notes[id]||'').trim())itemNotes[String(id)]=String(g.notes[id]).trim()});
     });
     app('<div class="list-head"><h2>'+(course?'✏️ تعديل كورس':'＋ كورس جديد')+'</h2></div>'
       +'<label>اسم الكورس (العنوان اللي العميل يشوفه)</label><input id="shCourseName" maxlength="120" placeholder="مثال: كورس تخسيس" value="'+E(course&&course.name||'')+'">'
@@ -11348,8 +11355,20 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
           });
           lab.appendChild(sel);
         }
+        if(selected[String(it.id)]){
+          var note=document.createElement('textarea');note.className='sh-pick-note';note.maxLength=300;note.rows=2;
+          note.placeholder='الجرعة والميعاد تحت اسم الصنف (مثال: كبسولة بعد العشا، مرة يوميًا)';
+          note.setAttribute('aria-label','جرعة وميعاد الصنف');
+          note.value=itemNotes[String(it.id)]||'';
+          ['click','mousedown','touchstart'].forEach(function(evName){note.addEventListener(evName,function(ev){ev.preventDefault();ev.stopPropagation()})});
+          note.addEventListener('input',function(){
+            var v=note.value.trim();
+            if(v)itemNotes[String(it.id)]=v;else delete itemNotes[String(it.id)];
+          });
+          lab.appendChild(note);
+        }
         lab.querySelector('input').addEventListener('change',function(ev){
-          if(ev.target.checked)selected[String(it.id)]=1;else{delete selected[String(it.id)];delete itemGroup[String(it.id)]}
+          if(ev.target.checked)selected[String(it.id)]=1;else{delete selected[String(it.id)];delete itemGroup[String(it.id)];delete itemNotes[String(it.id)]}
           count();
           /* يطلع أول القائمة لو اتعلّم، ويرجع مكانه الطبيعي لو اتشال */
           var y=window.scrollY||0;draw();
@@ -11388,9 +11407,20 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
           sort:Number((G('shCourseSort')||{}).value)||0,
           active:!!(G('shCourseActive')||{}).checked,
           items:Object.keys(selected),
-          groups:groups.filter(function(g){return String(g.title||'').trim()}).map(function(g){
-            return {id:g.id,title:String(g.title).trim(),items:Object.keys(selected).filter(function(id){return itemGroup[id]===g.id})};
-          })
+          groups:(function(){
+            var gs=groups.filter(function(g){return String(g.title||'').trim()});
+            var notedUngrouped=Object.keys(selected).filter(function(id){return itemNotes[id]&&!itemGroup[id]});
+            if(notedUngrouped.length){
+              var auto=gs.find(function(g){return String(g.title).trim()==='طريقة الاستخدام'});
+              if(!auto){auto={id:'gnotes'+Date.now().toString(36),title:'طريقة الاستخدام'};gs.push(auto)}
+              notedUngrouped.forEach(function(id){itemGroup[id]=auto.id});
+            }
+            return gs.map(function(g){
+              var gItems=Object.keys(selected).filter(function(id){return itemGroup[id]===g.id});
+              var notes={};gItems.forEach(function(id){if(itemNotes[id])notes[id]=itemNotes[id]});
+              return {id:g.id,title:String(g.title).trim(),items:gItems,notes:notes};
+            });
+          })()
         });
         _courses=null;
         TO('تم حفظ الكورس ✔','ok');
@@ -12777,7 +12807,7 @@ html.dark .sh-sec-tile small{color:#bfdbfe!important}
 </script>
 
 <style id="sh-admin-two-v80">
-/* v81 fast open; was v80: زراير الإدارة اتنين في السطر على الموبايل */
+/* v82 slimming course dosing notes; was v81: fast open */
 @media(max-width:899px){
  html.sh-admin-dash #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
  html.sh-admin-dash #app>*{min-width:0}
@@ -12789,4 +12819,4 @@ html.dark .sh-sec-tile small{color:#bfdbfe!important}
  html.sh-admin-dash #app>.adm-h{margin:8px 0 0}
 }
 </style>
-<script>try{window.appVersion=function(){return 'v81'}}catch(e){}</script>
+<script>try{window.appVersion=function(){return 'v82'}}catch(e){}</script>
