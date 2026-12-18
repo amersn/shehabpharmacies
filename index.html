@@ -10248,11 +10248,12 @@ function route(act){
     else if(act==='whatsapp'&&window.whatsapp)window.whatsapp();
   }catch(e){}
 }
+function scrollBotTop(){try{var card=pop.querySelector('.sh-bot-card');if(card)card.scrollTo({top:0,behavior:'smooth'})}catch(e){}}
 function openPop(){
   var html='<div class="sh-bot-card"><button type="button" class="sh-bot-x" id="shBotX" aria-label="إغلاق">✕</button><div class="sh-bot-head"><img alt="Muse" src="'+MUSE_IMG+'"><div><h3 style="margin:0">تحب أساعدك بإيه؟</h3><small>لو بتدور على علاج اسأل شهاب</small></div></div><div id="shBotResp"></div>';
   choices.filter(function(c){return c.on}).forEach(function(c,i){html+='<button type="button" class="sh-bot-choice" data-i="'+i+'">'+E(c.t)+'</button>'});
   html+='<button type="button" class="g" id="shBotClose">إغلاق</button></div>';
-  pop.innerHTML=html;pop.classList.add('open');
+  pop.innerHTML=html;pop.classList.add('open');var _card=pop.querySelector('.sh-bot-card');if(_card)_card.scrollTop=0;
   pop.querySelector('#shBotClose').onclick=function(){pop.classList.remove('open')};var bx=pop.querySelector('#shBotX');if(bx)bx.onclick=function(){pop.classList.remove('open')};
   pop.onclick=function(e){if(e.target===pop)pop.classList.remove('open')};
   var vis=choices.filter(function(c){return c.on});
@@ -10260,13 +10261,13 @@ function openPop(){
     var c=vis[Number(btn.getAttribute('data-i'))];if(!c)return;
     var r=pop.querySelector('#shBotResp');
     if(c.act==='hours'){
-      r.innerHTML='<div class="sh-bot-resp">جاري تحديث المواعيد ورسوم التوصيل…</div>';
-      var showHours=function(txt){var rr=pop.querySelector('#shBotResp');if(rr&&pop.classList.contains('open'))rr.innerHTML='<div class="sh-bot-resp">'+E(txt||'').replace(/\n/g,'<br>')+'</div>'};
+      r.innerHTML='<div class="sh-bot-resp">جاري تحديث المواعيد ورسوم التوصيل…</div>';scrollBotTop();
+      var showHours=function(txt){var rr=pop.querySelector('#shBotResp');if(rr&&pop.classList.contains('open')){rr.innerHTML='<div class="sh-bot-resp">'+E(txt||'').replace(/\n/g,'<br>')+'</div>';scrollBotTop()}};
       try{call('botChoices').then(function(l){if(Array.isArray(l)&&l.length){choices=l;_botLoaded=true;var h=l.find(function(x){return x.act==='hours'});showHours(h?h.b:c.b)}else showHours(c.b)}).catch(function(){showHours(c.b)})}catch(e){showHours(c.b)}
       return;
     }
     r.innerHTML='<div class="sh-bot-resp">'+E(c.b||'').replace(/\n/g,'<br>')+(c.act&&c.act!=='text'&&c.act!=='hours'?'<br><button type="button" id="shBotGo" style="margin-top:8px">يلا بينا</button>':'')+'</div>';
-    var go=pop.querySelector('#shBotGo');if(go)go.onclick=function(){route(c.act)};
+    var go=pop.querySelector('#shBotGo');if(go)go.onclick=function(){route(c.act)};scrollBotTop();
   }});
 }
 fab.onclick=openPop;
@@ -10493,16 +10494,22 @@ html.dark .m>div>.swipe-handle,html.dark .sh-bot-card>.swipe-handle{background:#
 (function(){
 function dragClose(container,panel,closeFn){
   if(!container||!panel||panel.__shDragOnly)return; panel.__shDragOnly=1;
-  var sy=0,dy=0,on=false;
-  function start(y){sy=y;dy=0;on=(panel.scrollTop||0)<=0;panel.classList.add('dragging');}
-  function move(y,ev){if(!on)return;dy=Math.max(0,y-sy);if(dy>0){panel.style.transform='translateY('+dy+'px)';if(ev&&ev.cancelable)ev.preventDefault()}}
+  var sy=0,dy=0,on=false,armed=false;
+  function start(y,target){
+    sy=y;dy=0;armed=false;
+    var interactive=target&&target.closest&&target.closest('button,input,select,textarea,a,label,[contenteditable="true"]');
+    var handle=target&&target.closest&&target.closest('.swipe-handle,.sheet-grab,.sh-bot-head,.sheet-h');
+    on=((panel.scrollTop||0)<=0)&&(!interactive||!!handle);
+    if(on)panel.classList.add('dragging');
+  }
+  function move(y,ev){if(!on)return;var raw=y-sy;if(raw<14){dy=0;return}armed=true;dy=raw-14;panel.style.transform='translateY('+dy+'px)';if(ev&&ev.cancelable)ev.preventDefault()}
   function end(){if(!on)return;on=false;panel.classList.remove('dragging');try{if(window.shPullLock)window.shPullLock(false)}catch(e){}
-    if(dy>90){panel.style.transform='translateY(110%)';setTimeout(closeFn,170)}else{panel.style.transform=''}dy=0}
-  container.addEventListener('touchstart',function(e){if(e.touches.length===1)start(e.touches[0].clientY)},{passive:true});
+    if(armed&&dy>110){panel.style.transform='translateY(110%)';setTimeout(closeFn,170)}else{panel.style.transform=''}dy=0;armed=false}
+  container.addEventListener('touchstart',function(e){if(e.touches.length===1)start(e.touches[0].clientY,e.target)},{passive:true});
   container.addEventListener('touchmove',function(e){if(e.touches.length===1)move(e.touches[0].clientY,e)},{passive:false});
   container.addEventListener('touchend',end);container.addEventListener('touchcancel',end);
   var h=panel.querySelector('.swipe-handle,.sheet-grab');
-  if(h){h.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;start(e.clientY);try{h.setPointerCapture(e.pointerId)}catch(_e){}});
+  if(h){h.addEventListener('pointerdown',function(e){if(e.pointerType==='touch')return;start(e.clientY,h);try{h.setPointerCapture(e.pointerId)}catch(_e){}});
     h.addEventListener('pointermove',function(e){if(e.pointerType!=='touch')move(e.clientY,e)});
     h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);}
 }
@@ -15762,7 +15769,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.1.8'}}catch(e){}
+try{window.appVersion=function(){return '1.1.9'}}catch(e){}
 })();
 
 </script>
