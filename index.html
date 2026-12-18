@@ -4028,7 +4028,82 @@ html.dark .pt-log{border-color:#232d49}
       var o=(typeof O!=='undefined'&&O)?O.find(function(x){return String(x.id)===String(id)}):null; if(!o)return;
       var t=ST[o.s]||ST.new;
       var w=window.open('','_blank'); if(!w){ T('المتصفح منع نافذة الطباعة','bad'); return }
-      w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بون '+esc(o.id)+'</title><style>body{font-family:sans-serif;padding:20px;max-width:420px;margin:auto}h2{text-align:center;color:#0b2a6f}div{margin:6px 0;font-size:15px}hr{border:none;border-top:1px dashed #999}</style></head><body><h2>صيدليات شهاب</h2><hr><div>رقم الطلب: <b>'+esc(o.id)+'</b></div><div>الصنف: '+esc(o.i)+'</div><div>العميل: '+esc(o.c)+'</div><div>التليفون: <span dir="ltr">'+esc(o.p)+'</span></div><div>الحالة: '+esc(t[0])+'</div><div>الطريقة: '+(o.m=='delivery'?'توصيل':'استلام من الصيدلية')+'</div>'+(o.a?'<div>العنوان: '+esc(o.a)+'</div>':'')+(o.total?'<div>الإجمالي: '+esc(o.total)+' جنيه</div>':'')+'<div>التاريخ: <span dir="ltr">'+esc(o.d?new Date(o.d).toLocaleString('ar-EG'):'')+'</span></div><hr><div style="text-align:center">شكرًا لتعاملكم معنا</div></body></html>');
+      w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بون '+esc(o.id)+'</title><style>body{font-family:sans-serif;padding:20px;max-width:420px;margin:auto}h2{text-align:center;color:#0b2a6f}div{margin:6px 0;font-size:15px}hr{border:none;border-top:1px dashed #999}</style></head><body><h2>صيدليات شهاب</h2><hr><div>رقم الطلب: <b>'+esc(o.id)+'</b></div><div>الصنف: '+esc(o.i)+'</div><div>العميل: '+esc(o.c)+'</div><div>التليفون: <span dir="ltr">'+esc(o.p)+'</span></div><div>الحالة: '+esc(t[0])+'</div><div>الطريقة: '+(o.m=='delivery'?'توصيل':'استلام من الصيدلية')+'</div>'+(o.a?'<div>العنوان: '+esc(o.a)+'</div>':'')+(o.total?'<div>الإجمالي: '+esc(o.total)+' جنيه</div>':'')+'<div>التاريخ: <span dir="ltr">'+esc(o.d?new Date(o.d).toLocaleString('ar-EG'):'')+'</span></div><hr><div style="text-align:center">شكرًا لتعاملكم معنا</div>
+<script>
+/* v112: صور أدوية دفعات 23-25 (84 صنف) بصور محمد علي للناقص:
+   Clobutra، Cobalamoun، Cogintol، Cona-Adione، Conafutal.
+   مستبعد: Clozapine 100 ‏50 قرص (صورة محمد علي عبوة 20 قرص، مش نفس العدد)،
+   Concor 10/2.5/5 وCongestal أقراص وControloc 40 وCrestor 5 وCuram 1g (منشورين قبل كده)،
+   Costareb وCyanoheptan وCybreak وCystinol (مفيش صورة نظيفة).
+   تنبيه أسعار (ما اتعدلتش): Cona-Adione 54->63، Cortiplex B6 كبار 42->48،
+   Cosamine 75->90، Cryoverd 50جم 85->100، Curisafe معلق 35.5->54.
+   ملفات drug-img-data23..25.js تتحمل عند المطابقة بس. المطابقة بالعربي الأول. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["d23_01", "clobutra cream", "كلوباترا كريم"], ["d23_02", "clopex 75mg 30tab", "كلوبكس 75مجم 30قرص"], ["d23_03", "closol 50ml topical", "كلوسول 50مل محلول"], ["d23_04", "clozapex 100mg 50tab", "كلوزابكس 100 مجم 50 قرص"], ["d23_06", "clozapine 100mg 30 tab", "كلوزابين 100 مجم 30 قرص"], ["d23_07", "co avazir 10ml drops", "كو افازير 10مل معلق"], ["d23_08", "co targ 160 12 5 mg 28 tab", "كو تارج 160 12 5 مجم 28قرص"], ["d23_09", "cobal 500 mg 30 tab", "كوبال 500 مجم 30 قرص"], ["d23_10", "cobal f 30 tab", "كوبال ف 30 قرص"], ["d23_11", "cobalamin depot 5 amp", "كوبالامين ديبو 5 امبولات"], ["d23_12", "cobalamoun 30 tab", "كوبالامون 30 قرص"], ["d23_13", "codaphene n syrup", "كودافين ان 120 ملل شراب"], ["d23_14", "codilar 120ml syrup", "كوديلار120 مل شراب"], ["d23_15", "coenzyme q10 30 mg", "كوانزيم كيو10 30 مجم 20 كبسوله"], ["d23_16", "cogintol 2mg 20 tab", "كوجينتول 2مجم 20قرص"], ["d23_17", "colchicine 500mg", "كولشيسين 500مج 100قرص"], ["d23_18", "cold control 20 tab", "كولد كونترول 20 قرص"], ["d23_19", "coldatrexy 30 tab", "كولداتركسي 30 قرص"], ["d23_20", "coli urinal 60g eff", "كولي يورينال 60 مجم فوار"], ["d23_21", "colmediten 500 mg", "كولمتدين100 قرص"], ["d23_22", "colona 40 tab", "كولونا 40 قرص"], ["d23_23", "colosalazine ec 500mg", "كولوسالازين اي سي 500مجم"], ["d23_24", "colospasmin forte", "كولوسبازمين فورت 20 قرص"], ["d23_25", "colovatil 30 tab", "كلوفاتيل 30 قرص"], ["d23_26", "coloverin 30tab", "كولوفيرين 30قرص"], ["d23_27", "coloverin sr 200mg", "كولوفيرين اس ار 200مجم 30كبسوله"], ["d23_28", "complete hair oil", "كومبليت زيت شعر 60مل"], ["d23_29", "cona adione 10mg", "كونا اديون 10مج 30قرص"], ["d23_30", "conafutal 20 tab", "كونافيوتال 20 قرص"], ["d24_04", "concor 10 plus 30 tab", "كونكور 10 بلاس 30 قرص"], ["d24_07", "concor 5 plus 30 tab", "كونكور 5 بلاس 30 قرص"], ["d24_08", "concor amlo 5 5 mg 30 tab", "كونكور املو 5 5 مجم 30 قرص"], ["d24_09", "congestal 120ml", "كونجيستال 120 مل شراب"], ["d24_11", "conistova 2 mg 28 tab", "كونيستوفا 2 مجم 28 قرص"], ["d24_12", "conjyclear 5ml eye drop", "كونجي كلير 5مل محلول للعين"], ["d24_13", "conjyclear forte 5ml eye", "كونجي كلير فورت 5مل محلول للعين"], ["d24_14", "constipride 2 mg 28 tab", "كونستيبرايد 2 مجم 28 قرص"], ["d24_15", "conta flu 20 tab", "كونتا فلو 20 قرص"], ["d24_16", "contafever n syrup 120 ml", "كونتا فيفر ان شراب 120 مل"], ["d24_17", "contractubex 20g gel", "كونتراكتيوبكس 20 جرام جيل"], ["d24_18", "contraplan 0 75mg 4 tab", "كونترابلان 4 اقرص"], ["d24_19", "controloc 20mg", "كونترولوك 20محم 14قرص"], ["d24_21", "conventin 100mg 30tab", "كونفينتين 100مجم 30قرص"], ["d24_22", "conventin 300 mg 30cap", "كونفنتين 300 مجم 30 قرص"], ["d24_23", "conventin 400mg 30cap", "كونفينتين 400مجم 30كبسوله"], ["d24_24", "conventin xr 300mg 30 tab", "كونفنتين ممتد المفعول 300مجم 30"], ["d24_25", "conventin xr 600 30 tab", "كونفنتين اكس ار 600 30 قرص"], ["d24_26", "copad 10000 u i 30 tab", "كوباد 10000 وحده 30 قرص"], ["d25_01", "corasore 150 mg", "كوراسور150 مجم 20 قرص"], ["d25_02", "corasore 15ml drops", "كوراسور 15 مل نقط"], ["d25_03", "cordarone 200mg", "كوردارون 200 مجم 30 قرص"], ["d25_04", "corega denture", "كوريغا كريم مثبت لاطقم الاسنان 40"], ["d25_05", "cornetears eye gel", "كورنيتيرز قطره جيل للعين"], ["d25_06", "cortilon 20 tab", "كورتيلون 20قرص"], ["d25_07", "cortiplex b6 ad 3 amp", "كورتيبلكس ب6 3امبولات للكبار"], ["d25_08", "cortiplex b6 inf 3 amp", "كورتيبلكس ب6 3 امبولات للاطفال"], ["d25_09", "cortopect 300 mg 30 cap", "كورتوبكت 300 مجم 30 كبسول"], ["d25_10", "cortopect advance 20 tab", "كورتوبكت ادفانس 20 قرص"], ["d25_11", "cosamine 50 gm cream", "كوزامين مساج كريم 50جم"], ["d25_13", "coughsed", "كافسيد بارسيتامول 12قمع للرضع"], ["d25_14", "coughsed p child 12", "كافسيد باراسيتامول 12 قمع للاطفال"], ["d25_15", "coversyl plus 5mg 1 25mg", "كوفرسيل بلاس 5 مجم 1 25 مجم 15"], ["d25_16", "coxritor 90 mg 30 tab", "كوكسريتور 90 مجم 30 قرص"], ["d25_17", "cranby 20 tab", "كرانبي 20 كبسول"], ["d25_18", "crestolip 10mg 30tab", "كريستوليب 10مجم 30قرص"], ["d25_19", "crestolip 20mg 30tab", "كريستوليب 20 مجم 30قرص"], ["d25_20", "crestor 20 mg 28tab", "كريستور 20 مجم 28قرص"], ["d25_22", "cryoverd massage gel", "كريوفيرد مساج جل 100جم"], ["d25_23", "cryoverd massage gel 50", "كريوفيرد مساج جل 50 جم"], ["d25_24", "cryptonaz 60ml susp", "كريبتوناز60مل شراب معلق"], ["d25_26", "curam 312 5mg susp 75", "كيورام5و312مجم 75 مل معلق"], ["d25_27", "curam 457mg susp", "كيورام5و457مجم معلق70مل"], ["d25_28", "curam 625 mg 12 tab", "كيورام 625 مجم 12قرص"], ["d25_29", "curisafe 1 gm 8 tab", "كيورسيف 1 جم اقراص 8 قرص"], ["d25_30", "curisafe 500 mg 60 ml susp", "كيوريسيف 500 مجم 60 مل معلق"], ["d25_31", "curisafe 500 mg 8 cap", "كيورسيف 500 مجم 8 كبسولات"], ["d25_32", "curvy plus 30 cap", "كيرفي بلس 30 كبسوله"], ["d25_33", "cyanaro 2 5 ml", "سيانارو 2 5 مللي"], ["d25_36", "cyclo progynova", "سيكلوبروجينوفا 21قرص"], ["d25_37", "cycloflex 5 mg 20 tab", "سيكلوفليكس 5 مجم 20 قرص"], ["d25_38", "cymbatex 20mg 30 tab", "سيمباتكس 20 مجم 30قرص"], ["d25_39", "cymbatex 30 mg 30tab", "سيمباتكس 30 مج 30قرص"], ["d25_40", "cymbatex 60 mg 30 cap", "سيمباتكس 60 مجم 30 كبسوله"], ["d25_42", "cystone 60tab", "سيستون اقراص 60 قرص"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){if(hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0]}
+  for(var j=0;j<R.length;j++){if(hay.indexOf(' '+R[j][1]+' ')>-1)return R[j][0]}
+  return '';
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=id.slice(1,3),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg2325=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v112){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v112=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v112=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v112)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v112=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v112=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v112'}}catch(e){}
+})();
+</script>
+</body></html>');
       w.document.close(); setTimeout(function(){try{w.print()}catch(e){}},400);
     }catch(e){ T('تعذر الطباعة','bad') }
   };
