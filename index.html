@@ -15092,3 +15092,208 @@ bindQuoteBtn();
 try{window.appVersion=function(){return 'v109'}}catch(e){}
 })();
 </script>
+
+<style id="sh-quote-buttons-v110">
+/* v110: أزرار تأكيد/إلغاء التسعير في طلباتي وشيت تفاصيل الطلب */
+.shq110-box{margin-top:10px;border-top:1.5px dashed var(--line,#c9d6f2);padding-top:10px}
+.shq110-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-weight:700}
+.shq110-line b{white-space:nowrap;color:#0f3d91}
+html.dark .shq110-line b{color:#a5e3ff}
+.shq110-total{border-top:1.5px dashed var(--line,#c9d6f2);margin-top:6px;padding-top:8px;font-size:1.08em;font-weight:900}
+.shq110-note{display:block;margin-top:8px;color:var(--muted,#7b8495);line-height:1.6;font-weight:700}
+.shq110-row{display:flex;gap:8px;margin-top:10px}
+.shq110-row button{flex:1;min-width:0}
+.shq110-ok{background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important;font-weight:900}
+.shq110-cancel{color:#d32f2f!important;border-color:#e5b4b4!important;font-weight:800}
+</style>
+<script>
+/* v110 (2026-12-18): أزرار «تأكيد الطلب / إلغاء» كانت مش بتظهر للعميل.
+   السبب من جذره: طبقة v104/v109 كانت بتزين الكروت من جوه drawMine،
+   بس شاشة «طلباتي» الأخيرة (mineV) بترسم الكروت بنفسها ومش بتنادي
+   drawMine أصلًا، فالتزيين ما كانش بيشتغل في المسار الحقيقي.
+   الإصلاح: نلف على mineV نفسها ونزين الكروت بعد ما تترسم، ونفس
+   الأزرار في شيت تفاصيل الطلب، مع مراقب لأي إعادة رسم. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s)}}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+function money(v){var n=Number(v);if(!isFinite(n))return '—';return (n%1?n.toFixed(2):String(n))+' جنيه'}
+function ask(msg){
+  if(typeof window.shConfirm==='function')return window.shConfirm(msg);
+  return Promise.resolve(confirm(msg));
+}
+var lastList=null;
+
+async function act(id,btn,action,sheet){
+  if(btn&&btn.disabled)return;
+  var msg=action==='quoteConfirm'?'تأكد الطلب بالإجمالي اللي الصيدلية سعرته؟'
+    :action==='quoteCancel'?'تلغي طلب التسعير؟ مفيش حاجة هتتحضّر.'
+    :'تلغي الطلب؟';
+  if(!await ask(msg))return;
+  var old=btn?btn.textContent:'';
+  try{
+    if(btn){btn.disabled=true;btn.textContent=action==='quoteConfirm'?'جاري التأكيد…':'جاري الإلغاء…'}
+    await call(action,{id:id});
+    T(action==='quoteConfirm'?'تم تأكيد الطلب ✔ الصيدلية هتحضّره دلوقتي':'اتلغى الطلب','ok');
+    try{bustCaches('mine')}catch(e){}
+    if(sheet){try{sheet.remove()}catch(e){}}
+    setTimeout(function(){try{mineV()}catch(e){}},400);
+  }catch(x){
+    T(EM(x),'bad');
+    if(btn){btn.disabled=false;btn.textContent=old}
+  }
+}
+function mkBtn(label,action,id,cls,sheet){
+  var b=document.createElement('button');
+  b.type='button';b.className=cls||'g';b.textContent=label;
+  b.addEventListener('click',function(ev){
+    ev.stopPropagation();ev.preventDefault();
+    act(String(id),b,action,sheet||null);
+  });
+  return b;
+}
+function breakdown(o){
+  var hasItems=o.itemsPrice!==''&&o.itemsPrice!=null&&isFinite(Number(o.itemsPrice));
+  if(!hasItems){
+    return '<div class="shq110-line shq110-total"><span>الإجمالي</span><b>'+money(o.total)+'</b></div>';
+  }
+  var fee=Number(o.zoneFee);
+  if(!isFinite(fee))fee=Math.max(0,Number(o.total||0)-Number(o.itemsPrice||0));
+  var h='<div class="shq110-line"><span>سعر الأصناف</span><b>'+money(o.itemsPrice)+'</b></div>';
+  if(o.m==='delivery'){
+    h+='<div class="shq110-line"><span>التوصيل'+(o.zone?' ('+E(o.zone)+')':'')+'</span><b>'+money(fee)+'</b></div>';
+  }else{
+    h+='<div class="shq110-line"><span>الاستلام من الصيدلية</span><b>'+money(0)+'</b></div>';
+  }
+  h+='<div class="shq110-line shq110-total"><span>الإجمالي'+(o.m==='delivery'?' شامل التوصيل':'')+'</span><b>'+money(o.total)+'</b></div>';
+  return h;
+}
+function quoteBox(o,sheet){
+  var box=document.createElement('div');
+  box.className='shq-box shq110-box';
+  box.addEventListener('click',function(ev){ev.stopPropagation()});
+  if(o.s==='quoted'){
+    box.innerHTML=breakdown(o)
+      +'<small class="shq110-note">مش هنحضّر حاجة قبل ما تأكد. دوس «تأكيد الطلب» لو السعر مناسب، أو «إلغاء» لو مش مناسب.</small>';
+    var row=document.createElement('div');row.className='shq110-row';
+    row.appendChild(mkBtn('✅ تأكيد الطلب','quoteConfirm',o.id,'shq110-ok',sheet));
+    row.appendChild(mkBtn('إلغاء','quoteCancel',o.id,'g shq110-cancel',sheet));
+    box.appendChild(row);
+  }else if(o.s==='quote'){
+    box.innerHTML='<small class="shq110-note" style="margin-top:0">الصيدلية بتسعّر طلبك — هيوصلك الإجمالي هنا عشان تأكد قبل ما نحضّر أي حاجة.</small>';
+    var row2=document.createElement('div');row2.className='shq110-row';
+    row2.appendChild(mkBtn('إلغاء طلب التسعير','quoteCancel',o.id,'g shq110-cancel',sheet));
+    box.appendChild(row2);
+  }
+  return box;
+}
+function decorateCard(o,card){
+  if(!o||!card)return;
+  var st=String(o.s||'');
+  if(st==='quoted'||st==='quote'){
+    card.querySelectorAll('.ord-steps,.sh-prog').forEach(function(x){x.remove()});
+    card.setAttribute('data-prog','1');
+    if(!card.querySelector('.shq-box'))card.appendChild(quoteBox(o,null));
+    return;
+  }
+  if((st==='ordered'||st==='arrived')&&!card.querySelector('.sh-cancel-row')){
+    var row=document.createElement('div');row.className='sh-cancel-row';
+    row.appendChild(mkBtn('إلغاء الطلب','cancelOrder',o.id,'g shq110-cancel',null));
+    card.appendChild(row);
+  }
+}
+function decorateMine(){
+  try{
+    if(typeof V==='undefined'||V!=='mine')return;
+    var ls=G('ls');if(!ls||!Array.isArray(lastList))return;
+    lastList.forEach(function(o){
+      var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
+      decorateCard(o,card);
+    });
+  }catch(e){}
+}
+async function refreshAndDecorate(){
+  try{
+    var L=await callC('mine');
+    if(Array.isArray(L))lastList=L;
+  }catch(e){}
+  decorateMine();
+  setTimeout(decorateMine,700);
+  setTimeout(decorateMine,1800);
+}
+
+/* طلباتي: التزيين بعد الرسم الحقيقي مش من drawMine */
+try{
+  var prevMine=window.mineV;
+  if(typeof prevMine==='function'&&!prevMine.__v110){
+    var mineWrap=async function(){
+      var r=await prevMine.apply(this,arguments);
+      await refreshAndDecorate();
+      return r;
+    };
+    mineWrap.__v110=1;
+    window.mineV=mineWrap;
+    try{mineV=mineWrap}catch(e){}
+  }
+}catch(e){}
+
+/* شيت تفاصيل الطلب عند العميل: نفس أزرار التأكيد/الإلغاء */
+try{
+  var prevOpen=window.shOpenMineO;
+  if(typeof prevOpen==='function'&&!prevOpen.__v110){
+    var openWrap=async function(id){
+      var r=await prevOpen.apply(this,arguments);
+      try{
+        var sheet=G('mmd');
+        if(sheet&&!sheet.querySelector('.shq-box')){
+          var L=null;
+          try{L=await callC('mine')}catch(e){}
+          if(Array.isArray(L))lastList=L;
+          var o=(lastList||[]).filter(function(x){return String(x.id)===String(id)})[0];
+          if(o&&(o.s==='quoted'||o.s==='quote')){
+            sheet.querySelectorAll('.ord-steps,.sh-prog').forEach(function(x){x.remove()});
+            var body=sheet.firstElementChild||sheet;
+            body.appendChild(quoteBox(o,sheet));
+          }else if(o&&(o.s==='ordered'||o.s==='arrived')){
+            var body2=sheet.firstElementChild||sheet;
+            var row=document.createElement('div');row.className='shq110-row';
+            row.appendChild(mkBtn('إلغاء الطلب','cancelOrder',o.id,'g shq110-cancel',sheet));
+            body2.appendChild(row);
+          }
+        }
+      }catch(e){}
+      return r;
+    };
+    openWrap.__v110=1;
+    window.shOpenMineO=openWrap;
+    window.openMineO=function(){return openWrap.apply(this,arguments)};
+  }
+}catch(e){}
+
+/* أي إعادة رسم للكروت بعدنا (كاش/تحديث) ترجع الأزرار */
+var obsT=null;
+try{
+  new MutationObserver(function(){
+    clearTimeout(obsT);
+    obsT=setTimeout(function(){
+      try{
+        if(typeof V==='undefined'||V!=='mine'||!Array.isArray(lastList))return;
+        var ls=G('ls');if(!ls)return;
+        var need=lastList.some(function(o){
+          if(o.s!=='quoted'&&o.s!=='quote'&&o.s!=='ordered'&&o.s!=='arrived')return false;
+          var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
+          if(!card)return false;
+          if(o.s==='quoted'||o.s==='quote')return !card.querySelector('.shq-box');
+          return !card.querySelector('.sh-cancel-row');
+        });
+        if(need)decorateMine();
+      }catch(e){}
+    },200);
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+
+try{window.appVersion=function(){return 'v110'}}catch(e){}
+})();
+</script>
