@@ -15951,3 +15951,80 @@ guardDoneOptions();
 try{window.appVersion=function(){return '1.2.4'}}catch(e){}
 })();
 </script>
+
+<style id="sh-courses-compact-126">
+/* 1.2.6: كورسات أصغر — سعر وتفاصيل فاتحين على الأزرق */
+#shCuOpts .sh-cu-opt{padding:9px 12px!important;margin:6px 0!important;border-radius:13px!important;min-height:0!important}
+#shCuOpts .sh-cu-opt b{font-size:14.5px;line-height:1.35}
+#shCuOpts .sh-cu-opt small{display:block;color:#d7e7ff!important;opacity:1!important;font-size:12px;line-height:1.45;margin-top:2px;font-weight:700}
+#shCuOpts .sh-cu-opt .p{color:#8ff0b3!important;font-size:15px;font-weight:900;white-space:nowrap}
+#shCuOpts .sh-cu-check{color:#8ff0b3!important}
+.sh-cu-sheet{padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+.sh-cu-drag{padding:10px 0 0}
+.sh-cu-handle{width:48px;height:5px;margin:2px auto 10px}
+.sh-cu-sheet h3{font-size:17px;margin:0 0 2px}
+.sh-cu-sheet p{font-size:12.5px;margin:0 0 8px}
+.sh-course-list{gap:9px;margin:10px 0}
+.sh-course-btn{min-height:84px!important;font-size:16px!important;padding:10px 12px!important;gap:10px;border-radius:16px}
+.sh-course-btn img{width:72px;height:72px;flex:0 0 72px;border-radius:12px}
+.sh-course-btn small{font-size:12px;margin-top:3px;line-height:1.5}
+.sh-course-hero{height:140px;border-radius:16px}
+.sh-course-desc{font-size:13.5px;line-height:1.65;padding:11px 12px;margin:9px 0;border-radius:14px}
+.sh-cu-strip{padding:9px 11px;font-size:13.5px;line-height:1.55;margin:9px 0;border-radius:12px}
+.sh-cu-heads{gap:6px;margin:8px -14px;padding:2px 14px}
+.sh-cu-head{flex:0 0 34%;padding:7px 5px;min-height:38px;font-size:13.5px;border-radius:10px}
+.sh-cu-hint{font-size:11px}
+.sh-cu-sec{font-size:17px;margin:16px 0 7px}
+.sh-cu-slot{padding:10px;margin:7px 0;border-radius:14px}
+.sh-cu-active{padding:9px 11px!important;border-radius:12px}
+.sh-cu-active b{font-size:15.5px;line-height:1.4}
+.sh-cu-active>span{font-size:13px}
+.sh-cu-change{padding:3px 9px;font-size:12px}
+.sh-cu-price{font-size:15px}
+.sh-cu-form{font-size:12px;margin-top:2px}
+.sh-cu-time{font-size:13px;line-height:1.55;margin-top:7px}
+.sh-cu-warn{font-size:12.5px;line-height:1.55;padding:7px;margin-top:6px}
+.sh-cu-pad{height:76px}
+.sh-cu-bottom{padding:8px 11px;gap:9px;border-radius:14px}
+.sh-cu-bottom b{font-size:16px}
+.sh-cu-add{padding:10px 14px!important;font-size:14px;min-height:44px;border-radius:12px}
+.sh-course-grid{gap:8px}
+.sh-course-card{padding:8px;gap:5px;border-radius:13px}
+.sh-course-img{height:80px;font-size:28px}
+.sh-course-name{font-size:12.5px;min-height:34px}
+.sh-course-note{font-size:11.5px;padding:6px 7px}
+.sh-course-sep{font-size:15px;padding:8px 11px;margin:10px 0 0}
+.sh-course-chip{min-height:40px;font-size:13.5px;padding:6px 5px}
+</style>
+<script>
+/* 1.2.6: زر الرجوع يقفل شيت بدائل الكورس بدل ما يخرج من الشاشة */
+(function(){
+'use strict';
+var dummy=false,viaBack=false,suppress=false,wasOpen=false;
+function ov(){return document.getElementById('shCuOverlay')}
+function isOpen(){var o=ov();return !!(o&&o.style.display==='block')}
+function sync(){
+  var open=isOpen();
+  if(open&&!wasOpen){
+    wasOpen=true;
+    if(!dummy){dummy=true;try{history.pushState({shCuSheet:1,appView:(typeof V!=='undefined'?V:'course')},'',location.href)}catch(e){dummy=false}}
+  }else if(!open&&wasOpen){
+    wasOpen=false;
+    if(viaBack){viaBack=false;dummy=false}
+    else if(dummy){dummy=false;suppress=true;try{history.back()}catch(e){suppress=false}}
+  }
+}
+try{new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']})}catch(e){}
+var prevPop=(typeof onpopstate==='function')?onpopstate:null;
+onpopstate=function(e){
+  if(suppress){suppress=false;return}
+  if(isOpen()){
+    viaBack=true;dummy=false;wasOpen=false;
+    var o=ov();if(o)o.style.display='none';
+    return;
+  }
+  if(prevPop)return prevPop.apply(this,arguments);
+};
+try{window.appVersion=function(){return '1.2.6'}}catch(e){}
+})();
+</script>
