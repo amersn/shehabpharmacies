@@ -72,7 +72,7 @@ body:has(>#shSplash) #app .lg{visibility:hidden!important}
 </script><div id="app"></div><script src="config.js"></script><script>
 const LOGO='https://amersn.github.io/shehabpharmacies/logo-transparent.png';
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){return{clear(){}}}})();
-const ST={new:['جديد','#2e9e4f'],unavailable:['مش متوفر','#d32f2f'],ordered:['تم الطلب وفي الطريق','#1e5fd6'],arrived:['موجود في الصيدلية','#f57c00'],delivering:['خرج مع مندوب التوصيل','#8a50d6'],done:['تم التسليم للعميل','#b0b7c3'],cancelled:['ملغي','#9e9e9e']};
+const ST={new:['جديد','#2e9e4f'],confirmed:['متأكد — جاري التجهيز','#0f766e'],unavailable:['مش متوفر','#d32f2f'],ordered:['تم الطلب وفي الطريق','#1e5fd6'],arrived:['موجود في الصيدلية','#f57c00'],delivering:['خرج مع مندوب التوصيل','#8a50d6'],done:['تم التسليم للعميل','#b0b7c3'],cancelled:['ملغي','#9e9e9e']};
 const RL={manager:'مدير',pharmacist:'صيدلي',assistant:'مساعد',customer:'عميل'};
 const SHARE_ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>';
 let S={t:LS.t||'',n:LS.n||'',r:LS.r||''},O=[],V='';
@@ -3901,7 +3901,7 @@ html.dark .pt-log{border-color:#232d49}
   }catch(e){}
 
   /* ============ (14) خط زمني لحالة الأوردر ============ */
-  var FLOW=['new','ordered','arrived','delivering','done'];
+  var FLOW=['new','confirmed','ordered','arrived','delivering','done'];
   function stepsHTML(o){
     var st=String(o.s||'new');
     if(st==='unavailable')return '<div class="ord-steps"><span class="ord-step bad on">✕ '+esc((ST.unavailable||['مش متوفر'])[0])+'</span></div>';
@@ -4310,7 +4310,7 @@ html.dark .pt-log{border-color:#232d49}
     return baseCartSetQty.apply(this,arguments);
   };
   /* كانبان الطلبات */
-  var KB_ORDER=['new','ordered','delivering','arrived','done','unavailable'];
+  var KB_ORDER=['new','confirmed','ordered','delivering','arrived','done','unavailable'];
   function kbCard(o){
     var t=ST[o.s]||ST.new;
     return '<div class="card kb-card" style="border-color:'+t[1]+'"><b onclick="openO(\''+esc(o.id)+'\')">'+esc(o.i||'')+'</b>'+
@@ -5691,7 +5691,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
     var st=String(o.s||'new');
     if(st==='unavailable')return '<div class="ord-steps"><span class="ord-step bad on">✕ '+esc((ST.unavailable||['مش متوفر'])[0])+'</span></div>';
     if(st==='cancelled')return '<div class="ord-steps"><span class="ord-step bad on">✕ '+esc((ST.cancelled||['ملغي'])[0])+'</span></div>';
-    var fl=['new','ordered','arrived','delivering','done'];
+    var fl=['new','confirmed','ordered','arrived','delivering','done'];
     if(o.m!=='delivery')fl=fl.filter(function(x){return x!=='delivering'});
     var cur=fl.indexOf(st); if(cur<0)cur=0;
     return '<div class="ord-steps">'+fl.map(function(k,i){
@@ -8198,7 +8198,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       if(/ملغي|مش متوفر/.test(txt))return -1;
       if(/تم التسليم/.test(txt))return 3;
       if(/خرج مع مندوب|في الطريق/.test(txt))return 2;
-      if(/موجود في الصيدلية|جاري التجهيز|تم الطلب/.test(txt))return 1;
+      if(/متأكد|موجود في الصيدلية|جاري التجهيز|تم الطلب/.test(txt))return 1;
       return 0;
     }
     function paint(){
@@ -15148,7 +15148,7 @@ try{
       try{
         var ls=G('ls'); if(!ls)return r;
         (L||[]).forEach(function(o){
-          if(['new','ordered','arrived'].indexOf(String(o.s))<0)return;
+          if(['new','confirmed','ordered','arrived'].indexOf(String(o.s))<0)return;
           var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
           if(!card||card.querySelector('.sh-cancel-row'))return;
           var row=document.createElement('div'); row.className='sh-cancel-row';
@@ -15279,7 +15279,7 @@ function decorateCard(o,card){
     if(!card.querySelector('.shq-box'))card.appendChild(quoteBox(o,null));
     return;
   }
-  if((st==='ordered'||st==='arrived')&&!card.querySelector('.sh-cancel-row')){
+  if((st==='confirmed'||st==='ordered'||st==='arrived')&&!card.querySelector('.sh-cancel-row')){
     var row=document.createElement('div');row.className='sh-cancel-row';
     row.appendChild(mkBtn('إلغاء الطلب','cancelOrder',o.id,'g shq110-cancel',null));
     card.appendChild(row);
@@ -15337,7 +15337,7 @@ try{
             sheet.querySelectorAll('.ord-steps,.sh-prog').forEach(function(x){x.remove()});
             var body=sheet.firstElementChild||sheet;
             body.appendChild(quoteBox(o,sheet));
-          }else if(o&&(o.s==='ordered'||o.s==='arrived')){
+          }else if(o&&(o.s==='confirmed'||o.s==='ordered'||o.s==='arrived')){
             var body2=sheet.firstElementChild||sheet;
             var row=document.createElement('div');row.className='shq110-row';
             row.appendChild(mkBtn('إلغاء الطلب','cancelOrder',o.id,'g shq110-cancel',sheet));
@@ -15363,7 +15363,7 @@ try{
         if(typeof V==='undefined'||V!=='mine'||!Array.isArray(lastList))return;
         var ls=G('ls');if(!ls)return;
         var need=lastList.some(function(o){
-          if(o.s!=='quoted'&&o.s!=='quote'&&o.s!=='ordered'&&o.s!=='arrived')return false;
+          if(o.s!=='quoted'&&o.s!=='quote'&&o.s!=='confirmed'&&o.s!=='ordered'&&o.s!=='arrived')return false;
           var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
           if(!card)return false;
           if(o.s==='quoted'||o.s==='quote')return !card.querySelector('.shq-box');
@@ -15814,7 +15814,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.2.2'}}catch(e){}
+try{window.appVersion=function(){return '1.2.3'}}catch(e){}
 })();
 
 </script>
@@ -15890,5 +15890,32 @@ try{
     sendWrap.__v122=1;window.sendCartOrder=sendWrap;sendCartOrder=sendWrap;
   }
 }catch(e){}
+})();
+</script>
+
+<script>
+/* 1.2.3: الطلب الواضح يقف عند «متأكد — جاري التجهيز» مش «تم التسليم».
+   خيار «تم التسليم» بيبقى مقفول في قائمة الحالة طول ما الأوردر لسه
+   جديد/متأكد/في الطريق، وبيفتح بس بعد «موجود في الصيدلية» أو
+   «خرج مع مندوب التوصيل» — والنقاط بتتحسب عند التسليم الفعلي بس. */
+(function(){
+'use strict';
+try{ if(typeof ST!=='undefined'&&!ST.confirmed)ST.confirmed=['متأكد — جاري التجهيز','#0f766e'] }catch(e){}
+function guardDoneOptions(){
+  try{
+    document.querySelectorAll('select').forEach(function(sel){
+      var doneOpt=sel.querySelector('option[value="done"]');
+      if(!doneOpt)return;
+      var cur=String(sel.value||'');
+      var locked=['new','confirmed','ordered','unavailable','quote','quoted'].indexOf(cur)>-1;
+      doneOpt.disabled=locked;
+      doneOpt.textContent=locked?'تم التسليم للعميل (بعد التجهيز والتسليم الفعلي)':'تم التسليم للعميل';
+    });
+  }catch(e){}
+}
+var t=null;
+try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(guardDoneOptions,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+guardDoneOptions();
+try{window.appVersion=function(){return '1.2.3'}}catch(e){}
 })();
 </script>
