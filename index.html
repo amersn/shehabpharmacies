@@ -15297,3 +15297,79 @@ try{
 try{window.appVersion=function(){return 'v110'}}catch(e){}
 })();
 </script>
+
+<script>
+/* v111: صور أدوية دفعات 20-22 (89 صنف) بصور محمد علي للناقص/البديل:
+   Cerelac قمح ولبن، Cetal نقط و500، Chancy، Cidophage 500 شريط، Cidoteston،
+   Cipro نقط أذن، Ciprofloxacin Organo وAmriya/European، Ciprofloxmet، Ciprofar 750،
+   Clavimox 625 و642.9، Clear Up Gel (اتقصت على علبة واحدة)، Clexane 0.6.
+   مستبعد: Cerelac 3 فواكه الثاني (110ج) لأن اسمه الإنجليزي والعربي مكرر حرفيًا مع صنف 65ج
+   والمطابقة بالاسم ما تقدرش تفرق الحجم، فاتساب من غير صورة بدل صورة حجم غلط.
+   تنبيه أسعار (ما اتعدلتش): Charnozam 190->240، Cholerose 5mg 44->58، Chicks Vit 155->180،
+   Chromium 40->60، Citropanthen 50->70، Clavimox 228.5 47->60، Clearsal 200->220، Clinso 72->80.
+   ملفات drug-img-data20..22.js تتحمل عند المطابقة بس. المطابقة بالعربي الأول. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["d20_01", "cerelac wheat w milk iron", "سيريلاك قمح ولبن حديد 125 جم"], ["d20_02", "cerelac wheat without milk", "سيريلاك قمح بدون لبن 125 جم"], ["d20_03", "cerelac iron 3 fruits milk", "سيريلاك 3 فواكه وقمح مع اللبن"], ["d20_05", "cervetolka advance 20 cap", "سيرفيتولكا ادفانس 20 كبسول"], ["d20_06", "cervitam 20 cap", "سيرفيتام 20كبسوله"], ["d20_07", "cetal 1000 mg 15 tab", "سيتال 1000 مجم 15 قرص"], ["d20_08", "cetal 120 mg 5 supp", "سيتال 120 مجم 5 اقماع"], ["d20_09", "cetal 15ml drops", "سيتال 15مل نقط للاطفال"], ["d20_10", "cetal 500mg 20 tab", "سيتال 500مجم 20قرص"], ["d20_11", "cetal 60ml susp", "سيتال 60مل معلق"], ["d20_12", "cetal cold flu 20 tab", "سيتال كولد اند فلو 20 قرص"], ["d20_13", "cevamol 12 eff tab", "سيفامول فوار12قرص فوار"], ["d20_14", "chancy 30 chew tab", "شانسي 30 قرص"], ["d20_15", "charnozam 30 cap", "شارنوزام 30 كبسول"], ["d20_16", "chartoreg 40 mg 28 tab", "شارتوريج 40 مجم 28 قرص"], ["d20_17", "chartoreg plus 40 12 5 28", "شارتوريج بلس 12 5 40 28 قرص"], ["d20_18", "chartoreg plus 80 12 5 mg", "شارتوريج بلس 80 12 5 مجم 28"], ["d20_19", "chesty tri syrup", "شيستي تراي شراب"], ["d20_20", "chicks breath 120 ml syrup", "تشكس بريت 120 مل شراب"], ["d20_21", "chicks growee 250 ml syp", "شيكس جروي 250 مل شراب"], ["d20_22", "chicks immune kids 250 ml", "تشكس مناعه للاطفال 250 مل شراب"], ["d20_23", "chicks omega d3 120 ml", "تشكس اوميجا د3 120 مل شراب"], ["d20_24", "chicks vit 250 ml syrup", "تشكس فيت 250 مل شراب"], ["d20_25", "cholerose 10mg 21 tab", "كوليروز 10 مجم 21اقراص"], ["d20_26", "cholerose 20mg 21tab", "كوليروز 20مجم 21قرص"], ["d20_27", "cholerose 5mg 14tab", "كوليروز 5مجم 14قرص"], ["d20_28", "cholerose plus 10 10 28 tab", "كوليروز بلس 10 10 28 قرص"], ["d20_29", "cholerose plus 20 10", "كوليروز بلس 10 20 مجم 28 كبسول"], ["d20_30", "choletrix d3 10 ml oral", "كوليتركس د3 نقط فم رضع 10 مل"], ["d21_01", "chromax 60cap", "كروماكس 60كبسوله"], ["d21_02", "chromitron 30 cap", "كروميترون 30 كبسوله"], ["d21_03", "chromium 200 mcg 20", "كروميوم بيكولينات 200 مجم 20"], ["d21_04", "cialis 20mg 2 tab", "سياليس 20مجم 2قرص"], ["d21_05", "cialong 20 mg 4 tab", "سيالونج 20 مجم 4 قرص"], ["d21_06", "cialong 5mg 30tab", "سيالونج 5مجم 30قرص"], ["d21_07", "cidophage 1000 gm 30 tab", "سيدوفاج 1 جم 30 قرص"], ["d21_08", "cidophage 500 mg 1", "سيدوفاج 500 1 شريط"], ["d21_09", "cidophage retard", "سيدوفاج ممتد المفعول 850 مجم 60"], ["d21_10", "cidoteston 250mg", "سيدوتستون 250مجم 1امبوله"], ["d21_11", "cinnarizine 25mg", "سيناريزين 25 مجم 20 قرص"], ["d21_12", "cinnarizine 75mg", "سيناريزين 75مج 20 كبسوله"], ["d21_13", "cipalafil 5 mg 30 tab", "سيبالافيل 5 مجم 30 اقراص"], ["d21_14", "cipazole fort 1g 2 tab", "سيبازول فورت 1جم 2 قرص"], ["d21_15", "cipralex 10mg 28 tab", "سيبرالكس 10 مجم 28 قرص"], ["d21_16", "cipra pro 10mg 30 tab", "سبرا برو 10مجم 30 قرص"], ["d21_17", "cipro 10ml ear drop", "سيبرو 10 مل نقط للاذن"], ["d21_18", "cipro 500mg 10tab", "سيبرو 500مجم 10 اقراص"], ["d21_19", "ciprocin 500 mg 10 tab", "سيبروسين 500 مجم 10اقراص"], ["d21_20", "ciprocin 5g eye oint", "سيبروسين 5 جم مرهم للعين"], ["d21_21", "ciprocin 750 mg 10 tab", "سيبروسين 750 مجم 10 اقراص"], ["d21_22", "ciprodiazole 20 tab", "سبروديازول 20 قرص"], ["d21_23", "ciprofar 500 mg 10 tab", "سيبروفار 500 مجم 10اقراص"], ["d21_24", "ciprofar 750 mg 10 tab", "سيبروفار 750 مجم 10 اقراص"], ["d21_25", "ciprofloxacin 500mg organo", "سيبروفلوكساسين 500مجم اورجانو"], ["d21_26", "ciprofloxacin 750 mg 10 tab", "سيبروفلوكساسين 750 مجم 10"], ["d21_27", "ciprofloxacine 500 mg", "سيبروفلوكساسين 500 جم 10 اقراص"], ["d21_28", "ciprofloxmet 500 mg 20 tab", "سيبروفلوكسميت 500 مجم 20 قرص"], ["d21_29", "cipromega 1g xl 14tab", "سيبروميجا 1 جم اكس ال 14 اقراص"], ["d21_30", "cipromega 500 mg 10 tab", "سيبروميجا 500 مج 10 قرص"], ["d22_01", "ciproquin 500 mg 10 tab", "سيبروكين 500 مجم 10 قرص"], ["d22_02", "ciproquin 750 mg 10", "سيبروكين 750 جم 10 اقراص"], ["d22_03", "citalo 20mg 14 tab", "سيتالو 20 مجم 14اقراص"], ["d22_04", "citalo 40mg 30 tab", "سيتالو 40 مجم 30اقراص"], ["d22_05", "citapronex 5mg 14tab", "سيتابرونكس 5مجم 14قرص"], ["d22_06", "citropanthen 30g", "سيتروبانثين 30جرام كريم"], ["d22_07", "clarikan s r 500 mg 14tab", "كلاريكان اس ار 500 مجم 14 قرص"], ["d22_08", "clarinase 14 tab", "كلاريناز 14 قرص"], ["d22_09", "claritine 10 mg 30 chew tab", "كلاريتين 10 مجم 30 قرص مضغ"], ["d22_10", "claritine 100ml syrup", "كلاريتين 100 مل شراب"], ["d22_11", "claritine children 5 mg 30", "كلاريتين للاطفال 5جم 30 قرص"], ["d22_12", "clary leave in cream 300", "كلاري ليف ان كريم 300 جم"], ["d22_13", "clatex 75 mg 30tab", "كلاتكس 75 مجم 30اقراص"], ["d22_14", "clavimox 1 gm 12 tab", "كلافيموكس 1 جم 12 قرص"], ["d22_15", "clavimox 228 5 5 mg 70", "كلوفاموكس 228 5 5 مجم 70 مل"], ["d22_16", "clavimox 457 mg 75 ml", "كلوفاموكس 457 مجم 75 مل"], ["d22_17", "clavimox 625gm 12 tab", "كلافيموكس 625 جم 12 قرص"], ["d22_18", "clavimox 642 syrup 75 ml", "كلافيموكس 642 شراب 75 مل"], ["d22_19", "clawash lotion", "كلاووش لوشن"], ["d22_20", "clear air10mg 14tab", "كلير اير10مجم 14قرص"], ["d22_21", "clear up gel 75 mg", "كلير اب جل 75 مل"], ["d22_22", "clearest 14 cap", "كليريست 14 كبسوله"], ["d22_23", "clearsal cleanser 200 ml", "كليرسال غسول وجه 200 مل سباير"], ["d22_24", "clearsal hydra gel 50 gm", "كليرسال هيدرا جل 50 جرام"], ["d22_25", "clexane 0 6ml", "clexane 0 6ml"], ["d22_26", "clindacine 300mg 12 cap", "كلنداسين 300 مجم 12 كابسول"], ["d22_27", "clindam 300 16 cap", "كليندام 300 16 قرص"], ["d22_28", "clindasol topical", "كلينداسول 30مل محلول لعلاج حب"], ["d22_29", "clinso vaginal solution", "كلينسو دش مهبلي 125 مل"], ["d22_30", "clinvex lotion 60ml", "كلينفكس لوشن 60مل"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){if(hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0]}
+  for(var j=0;j<R.length;j++){if(hay.indexOf(' '+R[j][1]+' ')>-1)return R[j][0]}
+  return '';
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=id.slice(1,3),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg2022=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v111){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v111=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v111=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v111)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v111=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v111=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return 'v111'}}catch(e){}
+})();
+</script>
