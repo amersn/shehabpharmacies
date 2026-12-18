@@ -4116,6 +4116,7 @@ html.dark .pt-log{border-color:#232d49}
         b.disabled=true;b.textContent='جاري التحميل…';
         try{
           var d=await call('loyaltyHistory');
+          try{var _bd=document.querySelector('#ptCard .ly-badge');if(_bd&&d&&typeof d.points!=='undefined')_bd.textContent=(Number(d.points)||0)+' نقطة'}catch(_e){}
           var L=(d&&d.log)||[];
           var box2=G('ptHistBox');
           if(!L.length)box2.innerHTML='<div class="rating-note">مفيش حركات نقاط لسه.</div>';
@@ -15813,7 +15814,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.2.1'}}catch(e){}
+try{window.appVersion=function(){return '1.2.2'}}catch(e){}
 })();
 
 </script>
@@ -15853,5 +15854,41 @@ try{window.appVersion=function(){return '1.2.1'}}catch(e){}
     if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
     else warm();
   },3500);
+})();
+</script>
+
+<script>
+/* 1.2.2: الصورة/الصوت = طلب مبهم، يروح تسعير الأول تلقائيًا ويستنى تأكيد
+   العميل على السعر. الطلب الواضح (أصناف مكتوبة/بحث/سلة) يتبعت عادي من
+   غير انتظار تأكيد — الصيدلية تختار موجود/مش متوفر وتكمل. */
+(function(){
+'use strict';
+function T(m){try{if(typeof toast==='function')toast(m,'ok')}catch(e){}}
+try{
+  var prevCorder=window.corder;
+  if(typeof prevCorder==='function'&&!prevCorder.__v122){
+    var corderWrap=function(b){
+      try{
+        var hasMedia=(typeof ORDER_IMAGE!=='undefined'&&ORDER_IMAGE)||(typeof ORDER_AUDIO!=='undefined'&&ORDER_AUDIO);
+        if(hasMedia&&!window.__shQuoteFirst){window.__shQuoteFirst=true;T('الصورة/الصوت هيتسعّر الأول، وهنبعتلك الإجمالي تأكد قبل التحضير')}
+      }catch(e){}
+      return prevCorder.apply(this,arguments);
+    };
+    corderWrap.__v122=1;window.corder=corderWrap;corder=corderWrap;
+  }
+}catch(e){}
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__v122){
+    var sendWrap=function(b){
+      try{
+        var C=(typeof ccGet==='function')?ccGet():null;
+        if(C&&(C.image||C.audio)&&!window.__shQuoteFirst){window.__shQuoteFirst=true;T('الصورة/الصوت هيتسعّر الأول، وهنبعتلك الإجمالي تأكد قبل التحضير')}
+      }catch(e){}
+      return prevSend.apply(this,arguments);
+    };
+    sendWrap.__v122=1;window.sendCartOrder=sendWrap;sendCartOrder=sendWrap;
+  }
+}catch(e){}
 })();
 </script>
