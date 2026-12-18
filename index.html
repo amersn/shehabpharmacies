@@ -4028,7 +4028,40 @@ html.dark .pt-log{border-color:#232d49}
       var o=(typeof O!=='undefined'&&O)?O.find(function(x){return String(x.id)===String(id)}):null; if(!o)return;
       var t=ST[o.s]||ST.new;
       var w=window.open('','_blank'); if(!w){ T('المتصفح منع نافذة الطباعة','bad'); return }
-      w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بون '+esc(o.id)+'</title><style>body{font-family:sans-serif;padding:20px;max-width:420px;margin:auto}h2{text-align:center;color:#0b2a6f}div{margin:6px 0;font-size:15px}hr{border:none;border-top:1px dashed #999}</style></head><body><h2>صيدليات شهاب</h2><hr><div>رقم الطلب: <b>'+esc(o.id)+'</b></div><div>الصنف: '+esc(o.i)+'</div><div>العميل: '+esc(o.c)+'</div><div>التليفون: <span dir="ltr">'+esc(o.p)+'</span></div><div>الحالة: '+esc(t[0])+'</div><div>الطريقة: '+(o.m=='delivery'?'توصيل':'استلام من الصيدلية')+'</div>'+(o.a?'<div>العنوان: '+esc(o.a)+'</div>':'')+(o.total?'<div>الإجمالي: '+esc(o.total)+' جنيه</div>':'')+'<div>التاريخ: <span dir="ltr">'+esc(o.d?new Date(o.d).toLocaleString('ar-EG'):'')+'</span></div><hr><div style="text-align:center">شكرًا لتعاملكم معنا</div></body></html>');
+      w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بون '+esc(o.id)+'</title><style>body{font-family:sans-serif;padding:20px;max-width:420px;margin:auto}h2{text-align:center;color:#0b2a6f}div{margin:6px 0;font-size:15px}hr{border:none;border-top:1px dashed #999}</style></head><body><h2>صيدليات شهاب</h2><hr><div>رقم الطلب: <b>'+esc(o.id)+'</b></div><div>الصنف: '+esc(o.i)+'</div><div>العميل: '+esc(o.c)+'</div><div>التليفون: <span dir="ltr">'+esc(o.p)+'</span></div><div>الحالة: '+esc(t[0])+'</div><div>الطريقة: '+(o.m=='delivery'?'توصيل':'استلام من الصيدلية')+'</div>'+(o.a?'<div>العنوان: '+esc(o.a)+'</div>':'')+(o.total?'<div>الإجمالي: '+esc(o.total)+' جنيه</div>':'')+'<div>التاريخ: <span dir="ltr">'+esc(o.d?new Date(o.d).toLocaleString('ar-EG'):'')+'</span></div><hr><div style="text-align:center">شكرًا لتعاملكم معنا</div>
+<script>
+/* v115: تنضيف كود شارد + تسخين أقسام + رد كوبون فوري */
+(function(){
+function clean(){
+  try{
+    var app=document.getElementById('app'); if(!app)return;
+    var walker=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);
+    var bad=[];
+    while(walker.nextNode()){
+      var t=walker.currentNode.textContent||'';
+      if(t.length>80&&/function\s*\(|=>|var\s+\w+\s*=|document\.querySelector/.test(t))bad.push(walker.currentNode);
+    }
+    bad.forEach(function(n){n.remove()});
+  }catch(e){}
+}
+try{new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}catch(e){}
+clean();
+setTimeout(function(){
+  try{if(typeof callC==='function'){callC('sections').catch(function(){});callC('pubBrowse').catch(function(){})}}catch(e){}
+},1200);
+document.addEventListener('click',function(ev){
+  try{
+    var b=ev.target.closest&&ev.target.closest('button');
+    if(b&&/تطبيق/.test(b.textContent||'')&&document.getElementById('couponCode')){
+      var st=document.getElementById('couponState');
+      if(st&&document.getElementById('couponCode').value.trim())st.textContent='جاري تطبيق الكود…';
+    }
+  }catch(e){}
+},true);
+try{window.appVersion=function(){return 'v115'}}catch(e){}
+})();
+</script>
+</body></html>');
       w.document.close(); setTimeout(function(){try{w.print()}catch(e){}},400);
     }catch(e){ T('تعذر الطباعة','bad') }
   };
