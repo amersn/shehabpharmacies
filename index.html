@@ -14875,3 +14875,220 @@ decorate();
 try{window.appVersion=function(){return 'v108'}}catch(e){}
 })();
 </script>
+
+<style id="sh-quote-first-v109">
+/* v109: التسعير الأول اختيار واضح مش زرار إرسال تاني */
+#svcQuoteBtn.shq-on{background:#1e9e5a!important;border-color:#1e9e5a!important;color:#fff!important}
+#svcQuoteHint{display:block;margin:2px 0 8px;color:var(--muted,#7b8495);font-weight:700;line-height:1.6}
+html.dark #svcQuoteHint{color:#b9c6de}
+.shq-cart-btn{width:100%;margin:8px 0;font-weight:800;background:#5b21b6!important;color:#fff!important;border-color:#5b21b6!important}
+.shq-cart-btn.shq-on{background:#1e9e5a!important;border-color:#1e9e5a!important}
+.sh-cancel-row{display:flex;margin-top:10px}
+.sh-cancel-row button{flex:1;min-width:0;color:#d32f2f!important;border-color:#e5b4b4!important;font-weight:800}
+</style>
+<script>
+/* v109 (2026-12-18): إصلاح خطوة تأكيد التسعير والإلغاء.
+   زرار «اطلب تسعير الأول» كان بيبعت فورًا، فاللي يفعّله وبعدين يدوس
+   «إرسال الطلب» كان طلبه بيتبعت طلب عادي من غير خطوة تأكيد سعر.
+   دلوقتي الزرار اختيار (toggle) و«إرسال الطلب» بيحترمه في شاشة الطلب
+   وفي السلة. وزرار إلغاء الطلب ظاهر في طلباتي لحد قبل خروج المندوب،
+   وأكشنات التسعير بتبطل كاش الطلبات عشان الحالة الجديدة تثبت. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+window.__shQuoteFirst=false;
+
+/* كاش الطلبات يتبطل مع أكشنات التسعير وتعديل الإجمالي */
+try{
+  var prevBust=bustCaches;
+  bustCaches=function(a){
+    if(['quoteCreate','quotePrice','quoteUnprice','quoteConfirm','quoteCancel','orderMeta'].indexOf(a)>-1){
+      prevBust('mine'); prevBust('list'); return;
+    }
+    return prevBust.apply(this,arguments);
+  };
+  window.bustCaches=bustCaches;
+}catch(e){}
+
+function paintQuoteBtn(){
+  var b=G('svcQuoteBtn'); if(!b)return;
+  var on=!!window.__shQuoteFirst;
+  b.classList.toggle('shq-on',on);
+  b.setAttribute('aria-pressed',on?'true':'false');
+  b.textContent=on?'✓ التسعير الأول مفعّل — دوس «إرسال طلب التسعير» تحت':'🧾 اطلب تسعير الأول قبل التأكيد';
+  var send=document.querySelector('#app button[onclick^="corder"]');
+  if(send&&!send.disabled)send.textContent=on?'إرسال طلب التسعير':'إرسال الطلب';
+  var cb=G('shqCartBtn');
+  if(cb){cb.classList.toggle('shq-on',on);cb.setAttribute('aria-pressed',on?'true':'false');
+    cb.textContent=on?'✓ التسعير الأول مفعّل — دوس «إرسال طلب التسعير» تحت':'🧾 اطلب تسعير الأول قبل التأكيد';}
+  var sendC=document.querySelector('#app button[onclick^="sendCartOrder"]');
+  if(sendC&&!sendC.disabled)sendC.textContent=on?'إرسال طلب التسعير':'إرسال الطلب';
+}
+function bindQuoteBtn(){
+  var b=G('svcQuoteBtn');
+  if(b&&!b.__v109){
+    var nb=b.cloneNode(true); nb.__v109=1; nb.id='svcQuoteBtn';
+    b.replaceWith(nb);
+    nb.addEventListener('click',function(ev){
+      ev.stopPropagation(); ev.preventDefault();
+      window.__shQuoteFirst=!window.__shQuoteFirst;
+      paintQuoteBtn();
+      T(window.__shQuoteFirst?'التسعير الأول مفعّل ✔ هنسعّر ونبعتلك الإجمالي تأكد قبل التحضير':'التسعير الأول اتلغى — الطلب هيتبعت عادي','ok');
+    });
+    if(!G('svcQuoteHint')){
+      var h=document.createElement('small'); h.id='svcQuoteHint';
+      h.textContent='اختياري: فعّله وبعدين دوس إرسال — الصيدلية تسعّر وتبعتلك الإجمالي هنا تأكد أو تلغي قبل ما نحضّر أي حاجة.';
+      nb.insertAdjacentElement('afterend',h);
+    }
+  }
+  /* السلة: نفس الاختيار لو فيها طلب يدوي */
+  try{
+    if(typeof V!=='undefined'&&V==='cart'&&!G('shqCartBtn')){
+      var C=(typeof ccGet==='function')?ccGet():null;
+      var hasCustom=!!(C&&((C.item&&String(C.item).trim())||(Array.isArray(C.ddItems)&&C.ddItems.length)||C.image||C.audio));
+      var sendC=document.querySelector('#app button[onclick^="sendCartOrder"]');
+      if(hasCustom&&sendC){
+        var cb=document.createElement('button');
+        cb.type='button'; cb.id='shqCartBtn'; cb.className='g shq-cart-btn';
+        cb.addEventListener('click',function(ev){
+          ev.stopPropagation(); ev.preventDefault();
+          window.__shQuoteFirst=!window.__shQuoteFirst; paintQuoteBtn();
+        });
+        sendC.insertAdjacentElement('beforebegin',cb);
+      }
+    }
+  }catch(e){}
+  paintQuoteBtn();
+}
+
+/* شاشة الطلب: إرسال الطلب يحترم اختيار التسعير الأول */
+try{
+  var prevCorder=window.corder;
+  if(typeof prevCorder==='function'&&!prevCorder.__v109){
+    var corderWrap=async function(b){
+      if(window.__shQuoteFirst&&typeof window.svcQuoteSend==='function'){
+        await window.svcQuoteSend(b);
+        if(typeof V!=='undefined'&&V==='mine')window.__shQuoteFirst=false;
+        return;
+      }
+      return prevCorder.apply(this,arguments);
+    };
+    corderWrap.__v109=1; window.corder=corderWrap; corder=corderWrap;
+  }
+}catch(e){}
+
+/* السلة: إرسال طلب التسعير من السلة نفسها */
+async function sendCartQuote(b){
+  var C=(typeof ccGet==='function')?ccGet():null;
+  var lines=[];
+  if(C&&Array.isArray(C.ddItems)&&C.ddItems.length)
+    C.ddItems.forEach(function(y){lines.push((y.ar||y.en||'')+' × '+Math.max(1,+y.qty||1)+(y.unit&&y.unit!=='علبة'?' '+y.unit:''))});
+  else if(C&&C.item&&String(C.item).trim())lines.push(String(C.item).trim());
+  try{ (typeof CART!=='undefined'?CART:[]).forEach(function(x){
+    lines.push((x.t||('صنف #'+x.id))+(x.variant?' — '+x.variant:'')+' × '+Math.max(1,+x.qty||1));
+  }) }catch(e){}
+  var item=lines.join('\n');
+  var img=(C&&C.image)||'', aud=(C&&C.audio)||'';
+  if(!item.trim()&&!img&&!aud)throw 'اكتب الأصناف أو أرفق صورة الروشتة الأول';
+  var mode=''; try{mode=(typeof CART_MODE!=='undefined')?CART_MODE:''}catch(e){}
+  if(mode!=='delivery'&&mode!=='pickup')throw 'اختار توصيل أو استلام من الصيدلية الأول';
+  var zone='';
+  if(mode==='delivery'){
+    if(window.__cartZones&&!G('cartZone')){try{await window.__cartZones()}catch(e){}}
+    var sel=G('cartZone'); zone=sel?String(sel.value||'').trim():'';
+    if(sel&&!zone)throw 'اختار منطقة التوصيل الأول';
+    var addr=(G('cartAddr')||{}).value||'';
+    if(String(addr).trim().length<5)throw 'اكتب عنوان التوصيل بالتفصيل';
+  }
+  b.disabled=true; b.textContent='جاري إرسال طلب التسعير…';
+  await call('quoteCreate',{pay:(window.__paySel?window.__paySel():'cod'),item:item,notes:((G('cartNotes')||{}).value||'').trim(),image:img,audio:aud,mode:mode,zone:zone,addr:(G('cartAddr')||{}).value||''});
+  window.__shQuoteFirst=false;
+  try{ CART=[]; cartPersist(); cartBadge(); }catch(e){}
+  try{ if(typeof ccClear==='function')ccClear() }catch(e){}
+  try{ localStorage.removeItem('shehab_cart_notes') }catch(e){}
+  T('وصل طلب التسعير ✔ هنسعّره ونبعتلك الإجمالي عشان تأكد قبل ما نحضّر أي حاجة','ok');
+  try{bustCaches('quoteCreate')}catch(e){}
+  setTimeout(function(){try{mineV()}catch(e){}},700);
+}
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__v109){
+    var sendWrap=async function(b){
+      if(window.__shQuoteFirst){
+        try{ await sendCartQuote(b) }
+        catch(x){
+          var e=G('cartError'); if(e)e.textContent=EM(x);
+          T(EM(x),'bad');
+          if(b){b.disabled=false; paintQuoteBtn()}
+        }
+        return;
+      }
+      return prevSend.apply(this,arguments);
+    };
+    sendWrap.__v109=1; window.sendCartOrder=sendWrap; sendCartOrder=sendWrap;
+  }
+}catch(e){}
+
+/* الإدارة: خانة الإجمالي تتحفظ قبل تغيير الحالة، ولو الطلب اليدوي
+   اتحول «مستني تأكيد العميل» ما نكملش تغيير حالة فوقيه */
+try{
+  var prevUpd=window.upd||(typeof upd!=='undefined'?upd:null);
+  if(typeof prevUpd==='function'&&!prevUpd.__v109){
+    var updWrap=async function(id,b){
+      var tot=G('orderTotal');
+      if(tot&&String(tot.value||'').trim()!==''){
+        try{
+          if(b)b.disabled=true;
+          var r=await call('orderMeta',{id:id,total:tot.value,note:(G('orderNote')||{}).value||''});
+          if(r&&r.quoted){
+            T('اتبعت السعر للعميل ✔ الإجمالي '+r.total+' جنيه — مستني تأكيده قبل التحضير','ok');
+            try{bustCaches('orderMeta')}catch(e){}
+            var md=G('md'); if(md)md.remove();
+            setTimeout(function(){try{listV()}catch(e){}},400);
+            return;
+          }
+        }catch(x){ T(EM(x),'bad'); if(b)b.disabled=false; return }
+        if(b)b.disabled=false;
+      }
+      return prevUpd.apply(this,arguments);
+    };
+    updWrap.__v109=1; window.upd=updWrap; upd=updWrap;
+  }
+}catch(e){}
+
+/* طلباتي: زرار إلغاء ظاهر لحد قبل خروج المندوب */
+try{
+  var prevDrawMine=(typeof drawMine!=='undefined')?drawMine:null;
+  if(prevDrawMine&&!prevDrawMine.__v109){
+    var drawMineWrap=function(L){
+      var r=prevDrawMine.apply(this,arguments);
+      try{
+        var ls=G('ls'); if(!ls)return r;
+        (L||[]).forEach(function(o){
+          if(['new','ordered','arrived'].indexOf(String(o.s))<0)return;
+          var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
+          if(!card||card.querySelector('.sh-cancel-row'))return;
+          var row=document.createElement('div'); row.className='sh-cancel-row';
+          var btn=document.createElement('button');
+          btn.type='button'; btn.className='g'; btn.textContent='إلغاء الطلب';
+          btn.addEventListener('click',function(ev){
+            ev.stopPropagation(); ev.preventDefault();
+            if(typeof window.cancelMyOrder==='function')window.cancelMyOrder(String(o.id),btn);
+          });
+          row.appendChild(btn); card.appendChild(row);
+        });
+      }catch(e){}
+      return r;
+    };
+    drawMineWrap.__v109=1; drawMine=drawMineWrap; window.drawMine=drawMineWrap;
+  }
+}catch(e){}
+
+var scanT=null;
+try{new MutationObserver(function(){clearTimeout(scanT);scanT=setTimeout(bindQuoteBtn,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+bindQuoteBtn();
+try{window.appVersion=function(){return 'v109'}}catch(e){}
+})();
+</script>
