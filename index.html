@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>صيدليات شهاب</title><meta name="theme-color" content="#f4f7fb"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="صيدليات شهاب">
+<title>صيدليات شهاب</title><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><meta name="theme-color" content="#f4f7fb"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="صيدليات شهاب">
 <style>
 :root{--b:#0b2a6f}*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 Almarai,system-ui,Tahoma,sans-serif;background:repeating-linear-gradient(135deg,var(--hair,transparent) 0,var(--hair,transparent) 1px,transparent 1px,transparent 28px),radial-gradient(560px 380px at 90% -8%,var(--glow,transparent),transparent 62%),radial-gradient(680px 460px at -12% 108%,var(--glow2,transparent),transparent 62%),linear-gradient(165deg,var(--bg) 0%,var(--bg2,var(--bg)) 100%);color:var(--fg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -121,7 +121,9 @@ function homeDataOnce(){
     if(!Array.isArray(d.favs))d.favs=[];
     try{if(typeof d.delivery!=='undefined'){DELIVERY_ON=!!d.delivery;localStorage.setItem('shehab_delivery',DELIVERY_ON?'1':'0')}}catch(e){}
     try{RC.offers={t:Date.now(),v:d.offers};lsSet('offers',RC.offers)}catch(e){}
-    try{RC.sections={t:Date.now(),v:d.sections};lsSet('sections',RC.sections)}catch(e){}
+    try{if(d.partial){window.__shSecPartial=1;RC.homesec={t:Date.now(),v:d.sections};lsSet('homesec',RC.homesec)}else{window.__shSecPartial=0;RC.sections={t:Date.now(),v:d.sections};lsSet('sections',RC.sections)}}catch(e){}
+    try{if(Array.isArray(d.banners)&&d.banners.length){RC.banners={t:Date.now(),v:d.banners};lsSet('banners',RC.banners)}}catch(e){}
+    try{if(d.hours&&window.__shHoursSet)window.__shHoursSet(d.hours)}catch(e){}
     return d;
   }).catch(function(e){__homeP=null;__homePT=0;throw e});
   return __homeP;
@@ -2585,7 +2587,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       return;
     }
     /*hydrat فوري من الكاش المحفوظ (بدل سكلتون فاضي لحد ما الخادم يرد) */
-    if(!SEC_READY){ try{ var _c=cGet('sections'); if(_c&&Array.isArray(_c.v)&&_c.v.length){SEC_CACHE=_c.v;SEC_READY=true} }catch(e){} }
+    if(!SEC_READY){ try{ var _c=cGet('sections')||cGet('homesec'); if(_c&&Array.isArray(_c.v)&&_c.v.length){SEC_CACHE=_c.v;SEC_READY=true;if(!cGet('sections'))window.__shSecPartial=1} }catch(e){} }
     if(SEC_READY)renderHomeSections(box,SEC_CACHE); else box.innerHTML=secSkeletonHTML();
     var favP=ensureFavs();                       /* المفضلة بتحمّل بالتوازي، مش بتوقف الأقسام */
     /* الكاش فورًا للمسجل كمان: أيقونات الأقسام تظهر مع الصفحة قبل النداء */
@@ -2597,9 +2599,17 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       list=(_d&&Array.isArray(_d.sections))?_d.sections:await callC('sections')
     }catch(e){ var b0=G('homeSections'); if(b0&&!SEC_READY)b0.innerHTML=''; return }
     var _newList=Array.isArray(list)?list:[];
+    var _cnt=function(l){return (l||[]).reduce(function(a,x){return a+((x&&x.items)||[]).length},0)};
+    if(_d&&_d.partial&&SEC_READY&&_cnt(SEC_CACHE)>_cnt(_newList)){
+      /* عندنا قائمة كاملة من الكاش — مننزّلش بيها لقائمة الرئيسية المختصرة */
+      var _bf=G('homeSections'); if(_bf&&!_bf.querySelector('.sec-wrap')){renderHomeSections(_bf,SEC_CACHE);try{shSecChips(_bf,SEC_CACHE)}catch(e){}}
+      favP.then(function(){ updateFavHearts() }).catch(function(){});
+      return;
+    }
     var _same=SEC_READY&&window.__shDataSig&&__shDataSig(_newList)===__shDataSig(SEC_CACHE);
     SEC_CACHE=_newList;
     SEC_READY=true;
+    try{window.__shSecPartial=(_d&&_d.partial)?1:0}catch(e){}
     var box2=G('homeSections');
     if(box2&&(!_same||!box2.querySelector('.sec-wrap'))){renderHomeSections(box2,SEC_CACHE);try{ shSecChips(box2,SEC_CACHE) }catch(e){}}
     favP.then(function(){ updateFavHearts() }).catch(function(){});
@@ -2673,7 +2683,9 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   }
   /* رس شريط الأقسام فورًا: كاش خفيف + نداء خفيف pubChips قبل بيانات الأقسام الثقيلة */
   function shChipsFast(box){
-    try{ var ce=cGet('secchips'); if(ce&&Array.isArray(ce.v)&&ce.v.length){var _b=G('homeSections'); if(_b)shSecChips(_b,ce.v)} }catch(e){}
+    var _fresh=false;
+    try{ var ce=cGet('secchips'); if(ce&&Array.isArray(ce.v)&&ce.v.length){var _b=G('homeSections'); if(_b)shSecChips(_b,ce.v); if(Date.now()-(ce.t||0)<600000)_fresh=true} }catch(e){}
+    if(_fresh)return;
     try{
       call('pubChips',{}).then(function(d){
         var arr=(d&&Array.isArray(d.sections))?d.sections:(Array.isArray(d)?d:null);
@@ -2708,6 +2720,20 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var sec=null;
     for(var i=0;i<SEC_CACHE.length;i++){if(String(SEC_CACHE[i].id)===String(id)){sec=SEC_CACHE[i];break}}
     renderSecScreen(sec,id);
+    if(sec&&window.__shSecPartial)secScreenAppendFull(id);
+  }
+  async function secScreenAppendFull(id){
+    try{
+      var list=await callC('sections');
+      if(!Array.isArray(list)||!list.length)return;
+      SEC_CACHE=list;SEC_READY=true;try{window.__shSecPartial=0}catch(e){}
+      if(V!=='sec'||String(window.__shLastSecId||'')!==String(id))return;
+      var full=null;for(var i=0;i<list.length;i++)if(String(list[i].id)===String(id))full=list[i];
+      var box=G('secScreenItems');if(!full||!box)return;
+      var have={};box.querySelectorAll('.sec-item[data-id]').forEach(function(el){have[el.getAttribute('data-id')]=1});
+      (full.items||[]).forEach(function(it){if(!have[String(it.id)])box.appendChild(secItemCard(it,full.id,true))});
+      applySecLayout();
+    }catch(e){}
   }
   function renderSecScreen(sec,id){
     var box=G('secScreenBox'); if(!box)return;
@@ -2726,7 +2752,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   }
   async function secScreenFetch(id){
     try{
-      var list=await callC('sections'); SEC_CACHE=Array.isArray(list)?list:[]; SEC_READY=true;
+      var list=await callC('sections'); SEC_CACHE=Array.isArray(list)?list:[]; SEC_READY=true; try{window.__shSecPartial=0}catch(e){}
       var s=null; for(var i=0;i<SEC_CACHE.length;i++)if(String(SEC_CACHE[i].id)===String(id))s=SEC_CACHE[i];
       renderSecScreen(s,id);
     }catch(e){ var b=G('secScreenBox'); if(b)b.innerHTML='<div class="err">'+E(EM(e))+'</div>'; }
@@ -2736,7 +2762,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   /* إعادة تحميل الأقسام من السيرفر (بتُستخدم في السحب للتحديث) */
   window.__shSecReload=async function(){
     try{ bustCaches('sections') }catch(e){}
-    try{ var l=await call('sections'); SEC_CACHE=Array.isArray(l)?l:[]; SEC_READY=true }catch(e){}
+    try{ var l=await call('sections'); SEC_CACHE=Array.isArray(l)?l:[]; SEC_READY=true; try{window.__shSecPartial=0}catch(e){} }catch(e){}
     return SEC_CACHE;
   };
   /* ---------- شاشة تفاصيل صنف داخل قسم (زي شاشة العرض) ---------- */
@@ -3390,7 +3416,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       var r=await favPrev.apply(this,arguments);
       try{
         var box=G('favList'); if(!box||V!=='favorites')return r;
-        if(!SEC_CACHE.length){ try{ var l=await callC('sections'); SEC_CACHE=Array.isArray(l)?l:[]; SEC_READY=true }catch(e){} }
+        if(!SEC_CACHE.length||window.__shSecPartial){ try{ var l=await callC('sections'); if(Array.isArray(l)&&l.length){SEC_CACHE=l;SEC_READY=true;try{window.__shSecPartial=0}catch(e){}} }catch(e){} }
         await ensureFavs();
         var found=[];
         (SEC_CACHE||[]).forEach(function(s){(s.items||[]).forEach(function(it){ if(FAVS.map(String).indexOf(String(it.id))>-1) found.push({it:it,sec:s}) })});
@@ -6367,9 +6393,9 @@ window.__shDrawBanners=async function(){
   var box=document.getElementById('homeBanners');if(!box)return;
   if(V!=='home'){return}
   try{
-    var _cached=null;try{var _ce=cGet('banners');if(_ce&&Array.isArray(_ce.v)&&_ce.v.length)_cached=_ce.v}catch(e){}
+    var _cached=null,_cAge=1e15;try{var _ce=cGet('banners');if(_ce&&Array.isArray(_ce.v)&&_ce.v.length){_cached=_ce.v;_cAge=Date.now()-(_ce.t||0)}}catch(e){}
     var list=_cached||await call('banners');
-    if(_cached){call('banners').then(function(fresh){try{if(Array.isArray(fresh)&&fresh.length&&window.__shDataSig&&__shDataSig(fresh)!==__shDataSig(_cached))window.__shDrawBanners()}catch(e){}}).catch(function(){})}
+    if(_cached&&_cAge>600000){call('banners').then(function(fresh){try{if(Array.isArray(fresh)&&fresh.length&&window.__shDataSig&&__shDataSig(fresh)!==__shDataSig(_cached))window.__shDrawBanners()}catch(e){}}).catch(function(){})}
     if(!Array.isArray(list))list=[];
     if(list.length)window.__SHB=list;
     if(!list.length){
@@ -7522,7 +7548,10 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     (async function(){
       var secs=null;
       try{
-        if(guestFlag()&&!logged()){var d=await loadBrowse();secs=d.sections||[]}
+        var _hc=(typeof cGet==='function')?(cGet('sections')||cGet('homesec')):null;
+        if(logged()&&!(_hc&&Array.isArray(_hc.v)&&_hc.v.length)){ITEMLOADING=false;setTimeout(loadItemIndex,4000);return}
+        if(_hc&&Array.isArray(_hc.v)&&_hc.v.length){secs=_hc.v}
+        else if(guestFlag()&&!logged()){var d=await loadBrowse();secs=d.sections||[]}
         else{secs=await callC('sections')}
       }catch(e){}
       (secs||[]).forEach(function(s){(s.items||[]).forEach(function(it){ITEMQ[String(it.id)]=it.q;ITEMT[String(it.id)]=it.t;})});
@@ -9212,7 +9241,7 @@ html.dark .sh-open-pill.is-closed{background:#3a1a18;color:#ff9d97;border-color:
   window.__shOpenPaint=paint;
   /* جلب المواعيد من الخادم (عام، للزائر والمسجّل) — لو الباك إند لسه ما اتنشرش بيكمل بالافتراضي/المحفوظ */
   function fetchHours(){try{if(typeof call==='function')call('pubHours',{}).then(function(r){if(r&&r.hours)window.__shHoursSet(r.hours)}).catch(function(){})}catch(e){}}
-  paint();fetchHours();
+  paint();setTimeout(fetchHours,9000);
   setInterval(paint,20000);
   setInterval(fetchHours,300000);
   try{var mo=new MutationObserver(function(){paint()});mo.observe(document.getElementById('app')||document.body,{childList:true,subtree:false})}catch(e){}
@@ -9284,7 +9313,7 @@ html.dark .sh-tip-hint{color:#7fd6a4}
       }
     }).catch(function(){})}catch(e){}
   }
-  mount();fetchTips();
+  mount();setTimeout(fetchTips,6000);
   try{var mo=new MutationObserver(function(){mount()});mo.observe(document.getElementById('app')||document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
@@ -10242,7 +10271,7 @@ function openPop(){
 }
 fab.onclick=openPop;
 function mount(){if(!document.body)return;document.body.appendChild(fab);document.body.appendChild(pop);sync();
-  try{call('botChoices').then(function(l){if(Array.isArray(l)&&l.length){choices=l;_botLoaded=true;if(!choices.some(function(c){return c.act==='orders'})){var oi=choices.findIndex(function(c){return c.act==='whatsapp'});var oc={id:'orders',t:'طلباتي',b:'شوف طلباتك وحالة كل طلب.',act:'orders',on:1};if(oi>-1)choices.splice(oi,0,oc);else choices.push(oc)}var _newActs=['courses','sections','reminder','cart','favorites','account','call'];if(!choices.some(function(c){return _newActs.indexOf(c.act)>-1})){var _add=DEF.filter(function(c){return ['courses','sections','reminder'].indexOf(c.act)>-1});_add.forEach(function(nc){var ai=choices.findIndex(function(c){return c.act===(nc.act==='reminder'?'orders':'hours')});if(ai>-1)choices.splice(ai,0,nc);else{var wi=choices.findIndex(function(c){return c.act==='whatsapp'});if(wi>-1)choices.splice(wi,0,nc);else choices.push(nc)}})}}}).catch(function(){})}catch(e){}
+  setTimeout(function(){try{call('botChoices').then(function(l){if(Array.isArray(l)&&l.length){choices=l;_botLoaded=true;if(!choices.some(function(c){return c.act==='orders'})){var oi=choices.findIndex(function(c){return c.act==='whatsapp'});var oc={id:'orders',t:'طلباتي',b:'شوف طلباتك وحالة كل طلب.',act:'orders',on:1};if(oi>-1)choices.splice(oi,0,oc);else choices.push(oc)}var _newActs=['courses','sections','reminder','cart','favorites','account','call'];if(!choices.some(function(c){return _newActs.indexOf(c.act)>-1})){var _add=DEF.filter(function(c){return ['courses','sections','reminder'].indexOf(c.act)>-1});_add.forEach(function(nc){var ai=choices.findIndex(function(c){return c.act===(nc.act==='reminder'?'orders':'hours')});if(ai>-1)choices.splice(ai,0,nc);else{var wi=choices.findIndex(function(c){return c.act==='whatsapp'});if(wi>-1)choices.splice(wi,0,nc);else choices.push(nc)}})}}}).catch(function(){})}catch(e){}},7000);
   setInterval(sync,1200);
 }
 if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
@@ -13698,7 +13727,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{var _dcT=null;new MutationObserver(function(){if(_dcT)return;_dcT=setTimeout(function(){_dcT=null;decorate()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
 try{window.appVersion=function(){return 'v91'}}catch(e){}
 })();
@@ -15695,10 +15724,7 @@ decorate();
 try{
   setTimeout(function(){
     try{
-      if(sessionStorage.getItem('sh_warm_v114'))return;
-      sessionStorage.setItem('sh_warm_v114','1');
-      if(typeof call==='function')call('ddFind',{q:'بنادول'}).catch(function(){});
-      if(typeof callC==='function')callC('sections').catch(function(){});
+      /* 1.1.8: اتشال تسخين البحث/الأقسام — كان بينافس تحميل الرئيسية على السيرفر */
     }catch(e){}
   },2500);
 }catch(e){}
@@ -15723,11 +15749,9 @@ function clean(){
     bad.forEach(function(n){n.remove()});
   }catch(e){}
 }
-try{new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{var _clT=null;new MutationObserver(function(){if(_clT)return;_clT=setTimeout(function(){_clT=null;clean()},600)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 clean();
-setTimeout(function(){
-  try{if(typeof callC==='function'){callC('sections').catch(function(){});callC('pubBrowse').catch(function(){})}}catch(e){}
-},1200);
+/* 1.1.8: اتشال تسخين sections/pubBrowse (5.6MB) — كان بيبطّأ الفتح */
 document.addEventListener('click',function(ev){
   try{
     var b=ev.target.closest&&ev.target.closest('button');
@@ -15738,7 +15762,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.1.7'}}catch(e){}
+try{window.appVersion=function(){return '1.1.8'}}catch(e){}
 })();
 
 </script>
