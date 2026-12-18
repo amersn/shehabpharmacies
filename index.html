@@ -10494,17 +10494,23 @@ html.dark .m>div>.swipe-handle,html.dark .sh-bot-card>.swipe-handle{background:#
 (function(){
 function dragClose(container,panel,closeFn){
   if(!container||!panel||panel.__shDragOnly)return; panel.__shDragOnly=1;
-  var sy=0,dy=0,on=false,armed=false;
+  var sy=0,dy=0,on=false,armed=false,fromHandle=false;
   function start(y,target){
     sy=y;dy=0;armed=false;
     var interactive=target&&target.closest&&target.closest('button,input,select,textarea,a,label,[contenteditable="true"]');
     var handle=target&&target.closest&&target.closest('.swipe-handle,.sheet-grab,.sh-bot-head,.sheet-h');
-    on=((panel.scrollTop||0)<=0)&&(!interactive||!!handle);
+    fromHandle=!!handle;
+    /* 1.2.0: السحب من الشرطة/رأس الشيت ينزّل الشيت مع الصباع على طول
+       ويقفل بسحبة قصيرة؛ الأزرار ما تبدأش سحب أصلًا. */
+    on=fromHandle||(((panel.scrollTop||0)<=0)&&!interactive);
     if(on)panel.classList.add('dragging');
   }
-  function move(y,ev){if(!on)return;var raw=y-sy;if(raw<14){dy=0;return}armed=true;dy=raw-14;panel.style.transform='translateY('+dy+'px)';if(ev&&ev.cancelable)ev.preventDefault()}
+  function move(y,ev){if(!on)return;var raw=y-sy;
+    if(fromHandle){dy=Math.max(0,raw);armed=dy>0}
+    else{if(raw<14){dy=0;return}armed=true;dy=raw-14}
+    panel.style.transform='translateY('+dy+'px)';if(ev&&ev.cancelable)ev.preventDefault()}
   function end(){if(!on)return;on=false;panel.classList.remove('dragging');try{if(window.shPullLock)window.shPullLock(false)}catch(e){}
-    if(armed&&dy>110){panel.style.transform='translateY(110%)';setTimeout(closeFn,170)}else{panel.style.transform=''}dy=0;armed=false}
+    if(armed&&dy>(fromHandle?60:110)){panel.style.transform='translateY(110%)';setTimeout(closeFn,170)}else{panel.style.transform=''}dy=0;armed=false;fromHandle=false}
   container.addEventListener('touchstart',function(e){if(e.touches.length===1)start(e.touches[0].clientY,e.target)},{passive:true});
   container.addEventListener('touchmove',function(e){if(e.touches.length===1)move(e.touches[0].clientY,e)},{passive:false});
   container.addEventListener('touchend',end);container.addEventListener('touchcancel',end);
@@ -15769,7 +15775,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.1.9'}}catch(e){}
+try{window.appVersion=function(){return '1.2.0'}}catch(e){}
 })();
 
 </script>
