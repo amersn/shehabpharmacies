@@ -862,6 +862,38 @@ if(window.svcReserveSend){var _resPrev=window.svcReserveSend;window.svcReserveSe
 })();
 </script>
 
+
+<script>
+/* 1.2.5: #list للطاقم فقط — العميل ما يشوفش كاش طلبات الإدارة ولا التصدير */
+(function(){
+  function staffR(){try{return ['manager','pharmacist','assistant'].indexOf(S.r)>-1}catch(e){return false}}
+  var prevList=listV;
+  listV=function(){
+    if(!staffR()){
+      try{O=[]}catch(e){}
+      try{bustCaches('list')}catch(e){}
+      try{toast('الصفحة دي للطاقم فقط','bad')}catch(e){}
+      if(typeof mineV==='function')return mineV();
+      return homeV();
+    }
+    return prevList.apply(this,arguments);
+  };
+  ['exportOrdersCSV','printOrders','printOneOrder'].forEach(function(k){
+    var prev=window[k];
+    if(typeof prev==='function')window[k]=function(){
+      if(!staffR()){try{toast('للطاقم فقط','bad')}catch(e){}return}
+      return prev.apply(this,arguments);
+    };
+  });
+  /* إلغاء المدير: أي فشل يظهر بدل الصمت */
+  var prevUpd=upd;
+  upd=async function(id,b){
+    try{return await prevUpd.apply(this,arguments)}
+    catch(x){try{toast(em(x),'bad')}catch(e){alert(em(x))}if(b)b.disabled=false}
+  };
+  window.appVersion=function(){return '1.2.5'};
+})();
+</script>
 </body></html>
 
 <script>
