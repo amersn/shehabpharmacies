@@ -3678,12 +3678,25 @@ html.dark .search-card img.ic{background:#141c30}
   }catch(e){}
 
   /* ---------- (13) بحث فوري ---------- */
-  var SR_SEC=null;
+  var SR_SEC=null,SR_IDX=null;
   async function loadSearchData(){
-    try{ if(!(typeof OF!=='undefined'&&OF&&OF.length)){ OF=await callC('offers'); } }catch(e){}
-    try{ if(!SR_SEC){ SR_SEC=await callC('sections')||[]; } }catch(e){}
+    if(SR_IDX)return;
+    try{
+      var idx=await callC('searchIndex');
+      if(Array.isArray(idx)&&idx.length){SR_IDX=idx;return}
+    }catch(e){}
+    /* احتياطي لو الباك إند القديم: بالتوازي مش ورا بعض */
+    try{
+      var both=await Promise.all([
+        (typeof OF!=='undefined'&&OF&&OF.length)?Promise.resolve(OF):callC('offers').catch(function(){return[]}),
+        SR_SEC?Promise.resolve(SR_SEC):callC('sections').catch(function(){return[]})
+      ]);
+      OF=both[0]||[];SR_SEC=both[1]||[];
+    }catch(e){}
   }
+  window.__shLoadSearchData=loadSearchData;
   function allSearchItems(){
+    if(SR_IDX&&SR_IDX.length)return SR_IDX;
     var out=[],seen={};
     try{(OF||[]).forEach(function(o){ out.push({kind:'offer',id:o.id,t:o.t,p:o.p,w:o.w,ic:o.ic}) })}catch(e){}
     try{(SR_SEC||[]).forEach(function(s){(s.items||[]).forEach(function(it){
@@ -3741,6 +3754,7 @@ html.dark .search-card img.ic{background:#141c30}
     var inp=G('searchQ');
     if(inp){ inp.value=q||''; inp.addEventListener('input',function(){ runSearch(inp.value) }); try{inp.focus()}catch(e){} }
     runSearch(q||'');
+    try{if(typeof window.sdData==='function')window.sdData().then(function(){window.__sdReady=true;var i2=G('searchQ');if(i2&&G('searchRes'))runSearch(i2.value)}).catch(function(){})}catch(e){}
     loadSearchData().then(function(){ var i=G('searchQ'); runSearch(i?i.value:'') });
   }
   window.searchV=searchV;
@@ -5782,21 +5796,42 @@ html.dark .sh-push-hint{background:#1D4FA8}
     try{var r=await call('ddVer');if(r&&r.v)v=+r.v}catch(e){}
     return v;
   }
+  var SD_VER_CHECKED=0;
+  async function sdFetchFresh(v){
+    var d=await call('ddAll');
+    if(!Array.isArray(d)||d.length<100)throw 'بيانات غير صالحة';
+    SD_DATA=d;try{window.__sdReady=true}catch(e){}
+    try{var c2=await caches.open('shehab_dd');await c2.put('dd_s3',new Response(JSON.stringify({ts:Date.now(),v:v,d:d})))}catch(e){}
+    try{if(window.__sdRerun)window.__sdRerun()}catch(e){}
+    return SD_DATA;
+  }
   async function sdData(){
-    /* نسخة الأدوية للبحث المحلي: كاش مرتبط بإصدار القاعدة (يتغير مع كل استيراد) */
+    /* 1.2.1: الكاش المحلي أولًا فورًا — فحص الإصدار (نداء سيرفر ~4 ثواني)
+       بقى في الخلفية، ولو الإصدار اتغير بنحدّث من غير ما نعطّل البحث. */
     if(SD_DATA)return SD_DATA;
     if(SD_DTF)return SD_DTF;
     SD_DTF=(async()=>{
-      var v=1;try{v=await sdVer()}catch(e){}
+      var cached=null;
       try{
         var c=await caches.open('shehab_dd');var m=await c.match('dd_s3');
         if(m){var j=JSON.parse(await m.text());
-          if(j&&j.ts&&j.v===v&&Array.isArray(j.d)&&j.d.length>100){SD_DATA=j.d;return SD_DATA}}
+          if(j&&Array.isArray(j.d)&&j.d.length>100)cached=j}
       }catch(e){}
-      var d=await call('ddAll');
+      if(cached){
+        SD_DATA=cached.d;try{window.__sdReady=true}catch(e){}
+        if(Date.now()-SD_VER_CHECKED>600000){
+          SD_VER_CHECKED=Date.now();
+          sdVer().then(function(v){
+            if(v&&cached.v!==v)return sdFetchFresh(v);
+          }).catch(function(){});
+        }
+        return SD_DATA;
+      }
+      var both=await Promise.all([sdVer().catch(function(){return 1}),call('ddAll')]);
+      var v=both[0],d=both[1];
       if(!Array.isArray(d)||d.length<100)throw 'بيانات غير صالحة';
-      SD_DATA=d;
-      try{var c2=await caches.open('shehab_dd');c2.put('dd_s3',new Response(JSON.stringify({ts:Date.now(),v:v,d:d})))}catch(e){}
+      SD_DATA=d;try{window.__sdReady=true}catch(e){}
+      try{var c2=await caches.open('shehab_dd');await c2.put('dd_s3',new Response(JSON.stringify({ts:Date.now(),v:v,d:d})))}catch(e){}
       return SD_DATA;
     })();
     SD_DTF.catch(function(){SD_DTF=null});
@@ -11115,17 +11150,17 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
       },500);
     }
     if(courseBtn)courseBtn.addEventListener('click',function(){window.__shItemsSecOpen=false;window.coursesV()});
-    if(secBtn)secBtn.addEventListener('click',function(){
+    if(secBtn)secBtn.addEventListener('click',function(ev){
+      var auto=!!(ev&&ev.__shAuto);
       window.__shItemsSecOpen=true;
       if(panel)panel.hidden=false;
       /* v77: النزول لقائمة الأقسام فورًا مع الضغطة، مش بعد تحميلها */
       sectionsScrollInterrupted=false;
-      watchSectionsScroll();
-      scrollToSections();
+      if(!auto){watchSectionsScroll();scrollToSections()}
       loadSections().then(function(list){
         var grid=G('shSecGrid');if(!grid){unwatchSectionsScroll();return}
         var secs=(list||[]).filter(function(s){return s&&s.items&&s.items.length});
-        if(!secs.length){grid.innerHTML='<div class="card">مفيش أقسام متاحة دلوقتي.</div>';settleSectionsScroll();return}
+        if(!secs.length){grid.innerHTML='<div class="card">مفيش أقسام متاحة دلوقتي.</div>';if(!auto)settleSectionsScroll();return}
         grid.innerHTML='';
         secs.forEach(function(sec){
           var b=document.createElement('button');b.type='button';b.className='sh-sec-tile';
@@ -11134,10 +11169,10 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
           b.addEventListener('click',function(){try{if(typeof window.secScreenV==='function')window.secScreenV(sec.id)}catch(e){}});
           grid.appendChild(b);
         });
-        settleSectionsScroll();
+        if(!auto)settleSectionsScroll();
       });
     });
-    if(openSec&&secBtn)secBtn.click();
+    if(openSec&&secBtn){var _ae=new Event('click');_ae.__shAuto=1;secBtn.dispatchEvent(_ae)}
     try{if(typeof navSync==='function')navSync()}catch(e){}
     syncNav();
   };
@@ -11538,7 +11573,10 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
     var b=ev.target&&ev.target.closest?ev.target.closest('#nav [data-t="items"]'):null;
     if(!b)return;
     ev.preventDefault();ev.stopPropagation();
-    window.itemsV();
+    /* 1.2.1: pointerdown فتحها خلاص — ما نعيدش الرسم ونقفل لوحة الأقسام */
+    if(Date.now()-(window.__shItemsTapAt||0)<700)return;
+    window.__shItemsSecOpen=true;
+    window.itemsV(true);
   },true);
 
   /* ---------- حسابي: طلباتي تحت نقاط الولاء ---------- */
@@ -15775,7 +15813,45 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.2.0'}}catch(e){}
+try{window.appVersion=function(){return '1.2.1'}}catch(e){}
 })();
 
+</script>
+<script>
+/* 1.2.1: تبويب الأصناف من أول دوسة + تسخين بحث خامل */
+(function(){
+  var lastTap=0;
+  function itemsBtn(ev){
+    try{return ev.target&&ev.target.closest?ev.target.closest('#nav [data-t="items"],#nav [data-t="mine"]'):null}catch(e){return null}
+  }
+  function isItemsBtn(b){
+    if(!b)return false;
+    if(b.getAttribute('data-t')==='items')return true;
+    var lb=b.querySelector('.lbl');
+    return !!(lb&&/الأصناف/.test(lb.textContent||''));
+  }
+  function goItems(ev){
+    var b=itemsBtn(ev);if(!isItemsBtn(b))return;
+    var now=Date.now();
+    ev.preventDefault();ev.stopPropagation();
+    if(now-lastTap<700)return;
+    lastTap=now;window.__shItemsTapAt=now;
+    try{window.__shItemsSecOpen=true;window.itemsV(true)}catch(e){}
+  }
+  document.addEventListener('pointerdown',goItems,true);
+  document.addEventListener('click',goItems,true);
+  /* تسخين البحث بعد ما الرئيسية تستقر: قاعدة الأدوية + فهرس خفيف،
+     من غير منافسة التحميل الأول (خامل/بعد 3.5 ثانية). */
+  var warmed=false;
+  function warm(){
+    if(warmed)return;warmed=true;
+    try{if(typeof S==='undefined'||!S||!S.t)return}catch(e){return}
+    try{if(typeof window.sdData==='function')window.sdData().then(function(){window.__sdReady=true}).catch(function(){})}catch(e){}
+    try{if(typeof window.__shLoadSearchData==='function')window.__shLoadSearchData().catch(function(){})}catch(e){}
+  }
+  setTimeout(function(){
+    if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
+    else warm();
+  },3500);
+})();
 </script>
