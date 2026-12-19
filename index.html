@@ -9544,7 +9544,7 @@ function icon(e){var sp=document.createElement('span');sp.className='sh-ic';sp.s
 function swap(root){if(busy||!root)return;busy=true;try{
 var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
  var p=n.parentElement;if(!p)return 2;
- if(p.closest('script,style,textarea,input,select,[contenteditable],.sh-ic'))return 2;
+ if(p.closest('script,style,textarea,input,select,[contenteditable],.sh-ic,#nav'))return 2;
  re.lastIndex=0;return re.test(n.nodeValue)?1:2}});
 var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
 nodes.forEach(function(n){var parts=n.nodeValue.split(re);if(parts.length<2)return;
@@ -17297,5 +17297,34 @@ setTimeout(function(){
   }catch(e){}
 },2500);
 try{window.appVersion=function(){return '1.3.7'}}catch(e){}
+})();
+</script>
+
+<style id="sh-nav-clean-138">
+/* 1.3.8: شريط التنقل إيموجي صافي زي ما طلب محمد علي 🏠🔍💊🙋
+   من غير مربعات ملونة، والأيقونات على خط واحد، والاسم تحت النشطة بس
+   مع حجز مكانه عند الكل عشان الأيقونات ما تتحركش. */
+#nav{height:68px!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;gap:2px!important;align-items:stretch!important}
+#nav .nav-item{height:auto!important;min-width:0!important;padding:3px 2px 2px!important;border-radius:16px!important;gap:1px!important;justify-content:center!important;background:transparent}
+#nav .nav-item .icn{width:auto!important;height:32px!important;background:transparent!important;box-shadow:none!important;font-size:27px!important;line-height:32px!important;transform:none!important}
+#nav .nav-item .lbl{display:block!important;visibility:hidden;height:14px;font-size:11px!important;line-height:14px!important;font-weight:800!important;white-space:nowrap}
+#nav .nav-item.active{background:#e7f0ff!important}
+#nav .nav-item.active .lbl{visibility:visible;color:#0f3d91!important}
+html.dark #nav .nav-item.active{background:#1b2f57!important}
+html.dark #nav .nav-item.active .lbl{color:#cfeaff!important}
+#nav .nav-gap{flex:0 0 68px!important;width:68px!important}
+#nav .nav-fab{width:54px!important;height:54px!important;min-width:54px!important;top:-19px!important;border:3px solid #fff!important;box-shadow:0 6px 16px rgba(15,61,145,.35)!important}
+html.dark #nav .nav-fab{border-color:#101a30!important}
+#nav .nav-fab svg{width:26px!important;height:26px!important}
+</style>
+<script>
+/* 1.3.8: تثبيت إيموجي التنقل (الطبقة القديمة كانت بتحولها SVG) */
+(function(){
+var EMOJI={home:'🏠',search:'🔍',dd:'🔍',items:'💊',mine:'💊',profile:'🙋'};
+function paint(){var nav=document.getElementById('nav');if(!nav)return;
+ nav.querySelectorAll('.nav-item').forEach(function(b){var t=b.getAttribute('data-t'),ic=b.querySelector('.icn');
+  if(ic&&EMOJI[t]&&ic.textContent!==EMOJI[t])ic.textContent=EMOJI[t];});}
+paint();setInterval(paint,700);
+try{window.appVersion=function(){return '1.3.8'}}catch(e){}
 })();
 </script>
