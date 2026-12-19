@@ -18119,3 +18119,155 @@ decorate();setTimeout(decorate,500);
 try{window.appVersion=function(){return '1.4.14'}}catch(e){}
 })();
 </script>
+
+<style id="sh-cart-name-card-1415">
+/* 1.4.15: اسم صنف السلة كامل من غير قص — الخط يصغر لحد ما يكفي سطر واحد،
+   ولو لسه طويل يلف سطرين بدل النقط. */
+#cartLines .sh-ci-main{padding:0 0 0 56px!important}
+#cartLines .sh-ci-main>b.sh-wrap{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+#cartLines .sh-ci-main>small.sh-wrap{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.sh-sel-names b.sh-wrap,.sh-sel-names small.sh-wrap{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+</style>
+<script>
+/* 1.4.15: (١) اسم السلة ما يتقصش ولا يختلط عربي/إنجليزي
+   (Immuno-Mash 30 أقراص tab -> Immuno-Mash 30 tab، وCongestal 20 -> Congestal 20 tab).
+   (٢) دوسة صورة الصنف في السلة تفتح كارت الصنف فعلًا:
+   بندور في الأقسام الكاملة (مش كاش الرئيسية المختصر) ثم العروض،
+   ولو مش موجود في الاتنين بنعرض الكارت من بيانات السلة نفسها بدل «الصنف مش موجود».
+   وأصناف طلب الدواء (بحث) صورتها تفتح كارت الدواء. */
+(function(){
+'use strict';
+var FORMS=[[/استحلاب|lozeng/i,'tab'],[/كبسول|cap(sule)?\b/i,'cap'],[/أمبول|امبول|amp(oule)?\b/i,'amp'],[/فيال|vial/i,'vial'],[/لبوس|supp/i,'supp'],[/فيلم|film/i,'film'],[/كيس|أكياس|اكياس|sachet/i,'sachet'],[/قرص|أقراص|اقراص|tab(let)?\b/i,'tab'],[/حقن|inj/i,'inj']];
+function formOf(t){t=String(t||'');for(var i=0;i<FORMS.length;i++)if(FORMS[i][0].test(t))return FORMS[i][1];return ''}
+function cleanName(el,other){
+ if(!el)return;
+ var t=String(el.textContent||'').trim();
+ if(!t||el.dataset.sh1415===t)return;
+ var out=t;
+ if(/[A-Za-z]/.test(out)){
+  var form=formOf(out+' '+(other||''));
+  /* شيل كلمات الشكل العربي من الاسم الإنجليزي عشان ما يختلطش الاتجاه */
+  out=out.replace(/\s*(?:أقراص|اقراص|قرص|كبسولات|كبسول|أمبولات|امبولات|أمبول|امبول|لبوس|أكياس|اكياس|كيس|استحلاب)\s*/g,' ');
+  out=out.replace(/\(\s*(\d+)\s*\)\s*$/,' $1');
+  out=out.replace(/\s+/g,' ').trim();
+  if(!form&&/^congestal\s+\d+$/i.test(out))form='tab';
+  if(form&&/\d+\s*$/.test(out)&&!new RegExp('\\b'+form+'\\b','i').test(out))out=out+' '+form;
+ }
+ if(out!==t)el.textContent=out;
+ el.dataset.sh1415=out;
+}
+function fitName(el){
+ if(!el||!el.clientWidth)return;
+ el.classList.remove('sh-wrap');
+ el.style.removeProperty('font-size');
+ el.style.whiteSpace='nowrap';
+ function textW(){
+  try{var r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width}catch(e){return el.scrollWidth}
+ }
+ var size=parseFloat(getComputedStyle(el).fontSize)||14.5;
+ var guard=0;
+ while(textW()>el.clientWidth+1&&size>10.5&&guard++<12){
+  size-=0.5;el.style.setProperty('font-size',size+'px','important');
+ }
+ var over=textW()>el.clientWidth+1;
+ el.style.whiteSpace='';
+ if(over){
+  el.classList.add('sh-wrap');
+  if(size<12.5)el.style.setProperty('font-size','12.5px','important');
+ }
+}
+function decorate(){
+ try{
+  document.querySelectorAll('#cartLines>.card.sh-ci').forEach(function(card){
+   var b=card.querySelector('.sh-ci-main>b'),sm=card.querySelector('.sh-ci-main>small');
+   var extra='';
+   try{
+    var C=(typeof ccGet==='function')?(ccGet()||{}):{};
+    (C.ddItems||[]).forEach(function(y){
+     var title=b?String(b.textContent||'').trim():'';
+     if(title&&((y.ar&&title.indexOf(String(y.ar).replace(/\s*\(\d+\)\s*$/,''))>-1)||(y.en&&title.indexOf(String(y.en).replace(/\s*\(\d+\)\s*$/,''))>-1)))extra+=' '+(y.ar||'')+' '+(y.en||'');
+    });
+   }catch(e){}
+   cleanName(b,(sm?sm.textContent:'')+' '+extra);
+   cleanName(sm,(b?b.textContent:'')+' '+extra);
+   fitName(b);fitName(sm);
+  });
+  document.querySelectorAll('.sh-sel-row').forEach(function(row){
+   var b=row.querySelector('.sh-sel-names b'),sm=row.querySelector('.sh-sel-names small');
+   cleanName(b,sm?sm.textContent:'');
+   cleanName(sm,b?b.textContent:'');
+   fitName(b);fitName(sm);
+  });
+ }catch(e){}
+}
+/* فتح كارت صنف السلة من غير «مش موجود» */
+function findInSecs(id){
+ try{
+  var secs=(typeof SEC_CACHE!=='undefined'&&Array.isArray(SEC_CACHE))?SEC_CACHE:[];
+  for(var i=0;i<secs.length;i++){var its=(secs[i]&&secs[i].items)||[];
+   for(var j=0;j<its.length;j++)if(String(its[j].id)===String(id))return true;}
+ }catch(e){}
+ return false;
+}
+function inOffers(id){
+ try{return (typeof OF!=='undefined'&&Array.isArray(OF))&&OF.some(function(o){return String(o.id)===String(id)})}catch(e){return false}
+}
+async function openCartItem(x){
+ if(!x||x.id==null)return;
+ var id=String(x.id);
+ if(findInSecs(id)&&typeof window.secItemV==='function'){window.secItemV(id);return}
+ /* كاش الأقسام ممكن يكون مختصر الرئيسية (أول ٧ من كل قسم) — هات الكاملة */
+ try{
+  if(typeof call==='function'){
+   var list=await call('sections');
+   if(Array.isArray(list)&&list.length){
+    try{SEC_CACHE=list;SEC_READY=true;window.__shSecPartial=0}catch(e){}
+    try{if(typeof RC!=='undefined'){RC.sections={t:Date.now(),v:list};if(typeof lsSet==='function')lsSet('sections',RC.sections)}}catch(e){}
+   }
+  }
+ }catch(e){}
+ if(findInSecs(id)&&typeof window.secItemV==='function'){window.secItemV(id);return}
+ if(!inOffers(id)){
+  try{if(typeof OF!=='undefined'&&Array.isArray(OF))OF.push({id:id,t:x.t||'',p:(x.p==null?'':x.p),w:(x.w==null?'':x.w),ic:x.ic||''})}catch(e){}
+ }
+ if(typeof offerV==='function'){offerV(id);return}
+ if(typeof window.secItemV==='function')window.secItemV(id);
+}
+window.__shSelOpenP=function(id){
+ var x=null;
+ try{for(var j=0;j<CART.length;j++)if(String(CART[j].id)===String(id)){x=CART[j];break}}catch(e){}
+ if(x)openCartItem(x);
+};
+/* صورة صنف طلب الدواء في السلة تفتح كارت الدواء */
+document.addEventListener('click',function(ev){
+ var th=ev.target&&ev.target.closest?ev.target.closest('#cartLines .sh-ci-thumb'):null;
+ if(!th)return;
+ var row=th.closest('.card');if(!row||row.hasAttribute('data-sh-cart-idx'))return;
+ var item=null;
+ try{
+  var C=(typeof ccGet==='function')?(ccGet()||{}):{};
+  var list=Array.isArray(C.ddItems)?C.ddItems:[];
+  if(row.dataset.shDrugIdx!=null&&list[Number(row.dataset.shDrugIdx)])item=list[Number(row.dataset.shDrugIdx)];
+  if(!item){
+   var title=String((row.querySelector('b')||{}).textContent||'').trim();
+   for(var i=0;i<list.length;i++){
+    var ar=String(list[i].ar||'').trim(),en=String(list[i].en||'').trim();
+    if(title&&(title===ar||title===en||(ar&&title.indexOf(ar.replace(/\s*\(\d+\)\s*$/,''))===0)||(en&&title.indexOf(en.replace(/\s*\(\d+\)\s*$/,''))===0))){item=list[i];break}
+   }
+  }
+ }catch(e){}
+ if(!item)return;
+ ev.preventDefault();ev.stopPropagation();
+ if(typeof window.shOpenSearchDrug==='function')window.shOpenSearchDrug({ar:item.ar||item.en||'',en:item.en||'',pr:item.pr||'',man:item.man||''});
+},true);
+var prevCart=window.cartRender;
+if(typeof prevCart==='function'){window.cartRender=function(){var r=prevCart.apply(this,arguments);decorate();setTimeout(decorate,120);setTimeout(decorate,350);return r}}
+var prevSel=window.sdPendingRender;
+if(typeof prevSel==='function'){window.sdPendingRender=function(){var r=prevSel.apply(this,arguments);decorate();setTimeout(decorate,120);return r}}
+document.addEventListener('click',function(ev){
+ if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button')){setTimeout(decorate,90);setTimeout(decorate,320)}
+},true);
+decorate();setTimeout(decorate,500);setTimeout(decorate,1200);
+try{window.appVersion=function(){return '1.4.15'}}catch(e){}
+})();
+</script>
