@@ -17971,3 +17971,46 @@ try{window.appVersion=function(){return '1.4.8'}}catch(e){}
 </script>
 
 <script>/* 1.4.10 splash stays 2s longer, heart pulsing */try{window.appVersion=function(){return '1.4.10'}}catch(e){}</script>
+
+<style id="sh-1-4-11-banner-title-strip">
+/* 1.4.11: الحتة البيضا تحت صورة بانر «جديد عندنا» تظهر بس لو البانر
+   ده نفسه له عنوان/كتابة. من غير عنوان الكارت يقف عند الصورة. */
+#homeBanners .sh-bn-track{align-items:flex-start!important}
+#homeBanners .sh-bn-track>.card{height:auto!important;min-height:0!important}
+#homeBanners .sh-bn-viewport{height:auto!important;min-height:0!important}
+#homeBanners .card.sh-bn-plain>div{display:none!important}
+#homeBanners .card.sh-bn-titled>div{height:56px!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#homeBanners.sh-bn-reserve.sh-bn-reserve-plain:empty{min-height:calc((min(100vw,520px) - 32px)*0.5375 + 54px)!important}
+</style>
+<script>
+/* 1.4.11: تصنيف كل بانر لوحده — عنوانه يحدد وجود الحتة البيضا تحته */
+(function(){
+'use strict';
+function decorate(){
+ try{
+  var box=document.getElementById('homeBanners');if(!box)return;
+  var cards=box.querySelectorAll('.card[data-bn]');
+  for(var i=0;i<cards.length;i++){
+   var cd=cards[i],titled=false,divs=cd.children;
+   for(var j=0;j<divs.length;j++){
+    if(divs[j].tagName==='DIV'&&String(divs[j].textContent||'').trim())titled=true;
+   }
+   cd.classList.toggle('sh-bn-titled',titled);
+   cd.classList.toggle('sh-bn-plain',!titled);
+  }
+  /* حجز المكان قبل التحميل: لو كل البانرات المعروفة من غير عنوان،
+     الحجز على قد الصورة بس عشان الصفحة ما تنطش لما توصل */
+  var list=null;
+  try{var ce=(typeof cGet==='function')?cGet('banners'):null;if(ce&&Array.isArray(ce.v))list=ce.v}catch(e){}
+  if((!list||!list.length)&&window.__SHB&&window.__SHB.length)list=window.__SHB;
+  var anyTitled=!!(list&&list.some(function(b){return b&&String(b.t||'').trim()}));
+  box.classList.toggle('sh-bn-reserve-plain',!!(list&&list.length&&!anyTitled));
+ }catch(e){}
+}
+var _t=null;
+function queue(){clearTimeout(_t);_t=setTimeout(decorate,40)}
+try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();setTimeout(decorate,400);
+try{window.appVersion=function(){return '1.4.11'}}catch(e){}
+})();
+</script>
