@@ -11919,6 +11919,10 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
    try{rebuildCustomItem(list)}catch(e){}
    var inp=card.querySelector('input[type="number"]');
    if(inp&&!fromInput)inp.value=String(q);
+   var nm=card.querySelector('.sh-ci-main>b');
+   if(nm){nm.classList.remove('sh-long','sh-xlong');
+    if(nm.scrollWidth>nm.clientWidth+1)nm.classList.add('sh-long');
+    if(nm.scrollWidth>nm.clientWidth+1)nm.classList.add('sh-xlong');}
    var price=card.querySelector('.sh-ci-price');
    var p=num(list[xi].pr);
    if(price&&Number.isFinite(p)&&p>0)price.textContent=fmt(p*q);
@@ -11963,7 +11967,11 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
     if(!x)return;
     if(n<1)return; /* الحذف عند الخروج من الخانة */
     x.qty=Math.min(9999,n);
-    var price=card.querySelector('.sh-ci-price');
+    var nm=card.querySelector('.sh-ci-main>b');
+   if(nm){nm.classList.remove('sh-long','sh-xlong');
+    if(nm.scrollWidth>nm.clientWidth+1)nm.classList.add('sh-long');
+    if(nm.scrollWidth>nm.clientWidth+1)nm.classList.add('sh-xlong');}
+   var price=card.querySelector('.sh-ci-price');
     var o=null;try{o=OF.find(function(v){return String(v.id)===String(x.id)})}catch(e){}
     var raw=(x.variant&&x.p!=null&&x.p!=='')?x.p:((o&&o.p!=null&&o.p!=='')?o.p:x.p);
     var p=num(raw);
@@ -18041,3 +18049,73 @@ try{window.appVersion=function(){return '1.4.11'}}catch(e){}
 
 <script>/* 1.4.12 splash extra 1.5s not 2 */try{window.appVersion=function(){return '1.4.12'}}catch(e){}</script>
 <script>/* 1.4.13 splash logo+lines shrink up to header */try{window.appVersion=function(){return '1.4.13'}}catch(e){}</script>
+
+<style id="sh-cart-premium-1414">
+/* 1.4.14: السلة زي المعاينة المعتمدة — أزرار صغيرة premium يمين جنب الصورة،
+   السعر على الشمال في نص الصف، الاسم سطر واحد كامل مش راكب على حاجة. */
+#app #cartLines>.card.sh-ci{align-items:center!important;gap:10px!important;padding:9px 11px!important;margin:0 0 9px!important;border:1px solid #e1eaf6!important;border-radius:17px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 8px 22px rgba(11,42,111,.055)!important;min-height:0!important}
+html.dark #app #cartLines>.card.sh-ci{background:#101a30!important;border-color:#24365c!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+#cartLines .sh-ci-thumb{flex:0 0 54px!important;width:54px!important;height:60px!important;min-height:60px!important;max-height:60px!important;border:1px solid #d8e5f6!important;border-radius:12px!important;background:linear-gradient(145deg,#fff,#f4f8ff)!important;box-shadow:inset 0 1px 0 #fff!important;font-size:22px!important}
+#cartLines .sh-ci-thumb img{max-height:60px!important}
+#cartLines .sh-ci-main{position:static!important;padding:0 0 0 62px!important;gap:0!important;justify-content:center!important}
+#cartLines .sh-ci-main>b{padding:0!important;min-height:0!important;font-size:14.5px!important;font-weight:800!important;color:#0b2a6f!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.4!important;letter-spacing:-.15px;text-align:right!important}
+html.dark #cartLines .sh-ci-main>b{color:#bcd0ff!important}
+#cartLines .sh-ci-main>b.sh-long{font-size:13px!important}
+#cartLines .sh-ci-main>b.sh-xlong{font-size:12px!important}
+#cartLines .sh-ci-main>small{display:block!important;width:100%!important;max-width:none!important;margin:0 0 5px!important;font-size:10.5px!important;color:#98a2b3!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.45!important;text-align:right!important}
+#cartLines .sh-ci-bottom{margin-top:0!important;min-height:28px!important;justify-content:flex-start!important}
+#cartLines .sh-ci-qty{gap:5px!important}
+#cartLines .sh-ci-qty .row{gap:5px!important}
+#cartLines .sh-ci-qty button,#cartLines .sh-ci-qty>button.sh-ci-del{
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;flex:0 0 28px!important;
+  border-radius:9px!important;border:1px solid #e0e8f4!important;background:#fff!important;color:#64748f!important;
+  font-size:14px!important;box-shadow:0 2px 7px rgba(11,42,111,.045)!important}
+#cartLines .sh-ci-qty button.sh-plus{border-color:#b9d0f2!important;background:linear-gradient(180deg,#fff,#eef4ff)!important;color:#0b3d91!important;box-shadow:0 3px 9px rgba(11,61,145,.10)!important}
+#cartLines .sh-ci-qty button.sh-minus:disabled{color:#cbd5e3!important;opacity:1!important;box-shadow:none!important}
+#cartLines .sh-ci-qty input{width:39px!important;min-width:39px!important;max-width:39px!important;flex:0 0 39px!important;height:28px!important;border:1px solid #e0e8f4!important;border-radius:9px!important;background:#fbfdff!important;font-size:14px!important;font-weight:800!important;color:#0b2a6f!important;box-shadow:inset 0 1px 3px rgba(11,42,111,.045)!important}
+#app #cartLines .sh-ci-qty>button.sh-ci-del{border-color:#f0d4d4!important;background:linear-gradient(180deg,#fff,#fff5f5)!important;box-shadow:0 2px 7px rgba(180,60,60,.06)!important}
+#app #cartLines .sh-ci-qty>button.sh-ci-del svg{width:14px!important;height:14px!important;stroke:#c94f4f;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.dark #cartLines .sh-ci-qty button{background:#14213d!important;border-color:#2c3b5f!important;color:#aebfe0!important}
+html.dark #cartLines .sh-ci-qty button.sh-plus{background:#16294d!important;border-color:#3f6fb5!important;color:#8fc0ff!important}
+html.dark #cartLines .sh-ci-qty button.sh-minus:disabled{color:#3d4c6e!important}
+html.dark #cartLines .sh-ci-qty input{background:#0d1628!important;border-color:#2c3b5f!important;color:#bcd0ff!important}
+html.dark #app #cartLines .sh-ci-qty>button.sh-ci-del{background:#3a1d24!important;border-color:#6b2b36!important}
+#cartLines .sh-ci-price{position:absolute!important;top:50%!important;left:11px!important;right:auto!important;transform:translateY(-50%)!important;min-width:52px!important;width:52px!important;margin:0!important;text-align:center!important;direction:ltr!important;font-size:16.5px!important;font-weight:900!important;color:#0b2a6f!important;line-height:1.15!important}
+#cartLines .sh-ci-price small{display:block;font-size:10px;color:#98a2b3;font-weight:700;margin-top:1px}
+html.dark #cartLines .sh-ci-price{color:#bcd0ff!important}
+#couponState{display:block;font-size:11px!important;color:#98a2b3!important;margin:6px 4px 0!important;text-align:right!important;font-weight:600}
+</style>
+<script>
+/* 1.4.14: أيقونة حذف خطية صغيرة بدل الإيموجي، والسعر رقم وتحته «جنيه». */
+(function(){
+'use strict';
+var TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7m4 4v6m4-6v6"/></svg>';
+function decorate(){
+ try{
+  document.querySelectorAll('#cartLines>.card.sh-ci').forEach(function(card){
+   var del=card.querySelector('button.sh-ci-del');
+   if(del&&!del.querySelector('svg'))del.innerHTML=TRASH;
+   var nm=card.querySelector('.sh-ci-main>b');
+   if(nm){nm.classList.remove('sh-long','sh-xlong');
+    if(nm.scrollWidth>nm.clientWidth+1)nm.classList.add('sh-long');
+    if(nm.scrollWidth>nm.clientWidth+1)nm.classList.add('sh-xlong');}
+   var price=card.querySelector('.sh-ci-price');
+   if(price&&!price.querySelector('small')){
+    var m=String(price.textContent||'').match(/([\d,]+\.?\d*)/);
+    if(m)price.innerHTML=m[1]+'<small>جنيه</small>';
+   }
+  });
+ }catch(e){}
+}
+var prevCart=window.cartRender;
+if(typeof prevCart==='function'){window.cartRender=function(){var r=prevCart.apply(this,arguments);decorate();setTimeout(decorate,120);setTimeout(decorate,320);return r}}
+document.addEventListener('click',function(ev){
+ if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button')){setTimeout(decorate,90);setTimeout(decorate,300)}
+},true);
+document.addEventListener('input',function(ev){
+ if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty'))setTimeout(decorate,120);
+},true);
+decorate();setTimeout(decorate,500);
+try{window.appVersion=function(){return '1.4.14'}}catch(e){}
+})();
+</script>
