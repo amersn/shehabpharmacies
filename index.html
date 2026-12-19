@@ -17489,3 +17489,32 @@ decorate();setTimeout(decorate,400);
 try{window.appVersion=function(){return '1.4.0'}}catch(e){}
 })();
 </script>
+<script>
+/* 1.4.1: اختيار صنف من البحث يمسح الحروف اللي كانت مكتوبة في خانة البحث،
+   عشان الخانة تبقى فاضية وجاهزة لصنف جديد والنتايج القديمة ما ترجعش تظهر */
+(function(){
+'use strict';
+function clearSearchText(){
+  ['searchQ','guestSearchQ'].forEach(function(id){
+    var q=document.getElementById(id);
+    if(q&&q.value)q.value='';
+  });
+  ['searchRes','guestSearchRes','ddDrop'].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b){b.innerHTML='';b.style.display='none'}
+  });
+}
+['__shSearchAddP','__shSearchAddD','sdSearchPick','sdSearchPickD'].forEach(function(name){
+  var prev=window[name];
+  if(typeof prev!=='function'||prev.__shClearSearch)return;
+  var wrapped=function(){
+    var r=prev.apply(this,arguments);
+    clearSearchText();
+    return r;
+  };
+  wrapped.__shClearSearch=true;
+  window[name]=wrapped;
+});
+try{window.appVersion=function(){return '1.4.1'}}catch(e){}
+})();
+</script>
