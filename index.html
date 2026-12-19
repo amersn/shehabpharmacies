@@ -16447,3 +16447,123 @@ if(typeof prevRender==='function'){
 try{window.appVersion=function(){return '1.3.0'}}catch(e){}
 })();
 </script>
+<style id="sh-131">
+/* 1.3.1: الصورة تملا مربعها (cover) بإطار أزرق رفيع — بحث وطلبك */
+.sh-row-thumb,.sh-sel-thumb{background:#fff!important;border:1.5px solid #2b6cb0!important;padding:0!important;overflow:hidden!important}
+.sh-row-thumb img,.sh-sel-thumb img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+</style>
+<script>
+/* 1.3.1: (1) صورة أصناف الأقسام/العروض في البحث وطلبك — فهرس البحث الخفيف
+   (searchIndex) بيرجع ic فاضية قصدًا عشان السرعة، فبنحمّل خريطة الصور مرة
+   واحدة في الخلفية من sections+offers ونركّبها على النتايج والسلة.
+   (2) إجمالي السلة ما يفضلش قديم بعد حذف آخر صنف.
+   (3) حفظ حالة الأوردر: optimistic + «جاري الحفظ…» واضح + رجوع عند الفشل. */
+(function(){
+'use strict';
+/* ---------- (1) خريطة صور الأصناف ---------- */
+var imgMap=null,imgLoading=null;
+function loadImgMap(){
+  if(imgMap)return Promise.resolve(imgMap);
+  if(imgLoading)return imgLoading;
+  if(typeof callC!=='function')return Promise.resolve({});
+  imgLoading=Promise.all([
+    callC('sections').catch(function(){return[]}),
+    callC('offers').catch(function(){return[]})
+  ]).then(function(both){
+    var m={};
+    (both[0]||[]).forEach(function(s){((s&&s.items)||[]).forEach(function(it){if(it&&it.id&&it.ic)m[String(it.id)]=it.ic})});
+    (both[1]||[]).forEach(function(o){if(o&&o.id&&o.ic)m[String(o.id)]=o.ic});
+    imgMap=m;
+    /* ركّب الصورة على أصناف السلة اللي من غير صورة (طلبك) واحفظها */
+    try{
+      var changed=false;
+      (CART||[]).forEach(function(x){if(x&&!x.ic&&m[String(x.id)]){x.ic=m[String(x.id)];changed=true}});
+      if(changed&&typeof cartPersist==='function')cartPersist();
+    }catch(e){}
+    try{if(document.getElementById('searchQ')&&typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}
+    try{if(typeof window.sdPendingRender==='function')window.sdPendingRender()}catch(e){}
+    return m;
+  }).catch(function(){imgLoading=null;return{}});
+  return imgLoading;
+}
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic&&o.fn==='sdSearchPick'){
+      var x=(window.__sdPRes||[])[o.i];
+      if(x&&x.id){
+        if(imgMap&&imgMap[String(x.id)])o=Object.assign({},o,{ic:imgMap[String(x.id)]});
+        else loadImgMap();
+      }
+    }
+    return prevRow(o);
+  };
+}
+/* أول ما يفتح البحث حمّل الخريطة في الخلفية */
+document.addEventListener('focusin',function(e){
+  if(e.target&&e.target.id==='searchQ')loadImgMap();
+});
+/* ---------- (2) إجمالي السلة بعد الإفراغ ---------- */
+function cartIsEmpty(){
+  try{
+    if(typeof CART!=='undefined'&&CART&&CART.length)return false;
+    var C=(typeof ccGet==='function')?ccGet():null;
+    if(C&&Array.isArray(C.ddItems)&&C.ddItems.length)return false;
+    return true;
+  }catch(e){return false}
+}
+function clearTotalsIfEmpty(){
+  if(!cartIsEmpty())return;
+  var est=document.getElementById('cartEstimate');
+  if(est){est.textContent='';est.style.display='none'}
+  var pay=document.getElementById('cartPay');
+  if(pay){pay.innerHTML='';pay.style.display='none'}
+}
+var prevCartRender=window.cartRender;
+if(typeof prevCartRender==='function'){
+  window.cartRender=function(){var r=prevCartRender.apply(this,arguments);clearTotalsIfEmpty();return r};
+}
+if(typeof window.__cartPay==='function'){
+  var prevPay=window.__cartPay;
+  window.__cartPay=function(){
+    return Promise.resolve(prevPay.apply(this,arguments)).then(function(){clearTotalsIfEmpty()});
+  };
+}
+/* ---------- (3) حفظ حالة الأوردر optimistic ---------- */
+window.upd=async function(id,b){
+  var ms=document.getElementById('ms'),me=document.getElementById('me'),srEl=document.getElementById('sr');
+  if(!ms)return;
+  var s=ms.value,e=me?me.value:'',sr=srEl?srEl.value:'';
+  var o=null;try{o=(typeof O!=='undefined'?O:[]).find(function(x){return String(x.id)==String(id)})}catch(_e){}
+  var old=o?{s:o.s,e:o.e,sr:o.sr,total:o.total,note:o.note}:null;
+  var label='';try{label=(typeof ST!=='undefined'&&ST[s])?ST[s][0]:s}catch(_e2){}
+  if(b){b.disabled=true;b.textContent='⏳ جاري الحفظ…'}
+  try{if(typeof TO==='function')TO('جاري حفظ الحالة'+(label?' «'+label+'»':'')+'…','ok')}catch(_e3){}
+  /* optimistic: الحالة تتحدث في القائمة فورًا */
+  if(o){o.s=s;o.e=e;o.sr=sr;try{if(typeof V!=='undefined'&&V=='list'&&typeof draw==='function')draw()}catch(_e4){}}
+  try{
+    await call('upd',{id:id,s:s,e:e,sr:sr});
+    var isEd=false;try{isEd=(typeof ed==='function')&&ed()}catch(_e5){}
+    if(isEd){
+      var ot=document.getElementById('orderTotal'),on=document.getElementById('orderNote');
+      await call('orderMeta',{id:id,total:ot?ot.value:'',note:on?on.value:''});
+      if(o){if(ot)o.total=ot.value;if(on)o.note=on.value}
+    }
+    try{if(typeof bustCaches==='function')bustCaches('upd')}catch(_e6){}
+    var md=document.getElementById('md');if(md)md.remove();
+    try{if(typeof TO==='function')TO('اتحفظت الحالة ✔'+(label?' — '+label:''),'ok')}catch(_e7){}
+    try{if(typeof V!=='undefined'&&V=='list'&&typeof draw==='function')draw()}catch(_e8){}
+  }catch(x){
+    /* فشل: رجّع الحالة القديمة واظهر الخطأ بوضوح */
+    if(o&&old){o.s=old.s;o.e=old.e;o.sr=old.sr;o.total=old.total;o.note=old.note;
+      try{if(typeof V!=='undefined'&&V=='list'&&typeof draw==='function')draw()}catch(_e9){}}
+    if(b){b.disabled=false;b.textContent='حفظ الحالة'}
+    var msg='';try{msg=(typeof em==='function')?em(x):String(x)}catch(_e10){msg=String(x)}
+    try{if(typeof TO==='function')TO('الحفظ فشل — الحالة رجعت زي ما كانت: '+msg,'bad')}catch(_e11){}
+    alert('الحفظ فشل — الحالة رجعت زي ما كانت.\n'+msg);
+  }
+};
+try{window.appVersion=function(){return '1.3.1'}}catch(e){}
+})();
+</script>
