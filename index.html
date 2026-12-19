@@ -16827,3 +16827,50 @@ setInterval(paint,1000);
 try{window.appVersion=function(){return '1.3.5'}}catch(e){}
 })();
 </script>
+<style id="sh-cart-thumb-136">
+/* 1.3.6: صورة الصنف في السلة قابلة للدوس وتفتح كارت الصنف */
+#cartLines .sh-ci-thumb{cursor:pointer}
+#cartLines .sh-ci-thumb:active{transform:scale(.96)}
+</style>
+<script>
+/* 1.3.6: دوسة صورة الصنف في السلة تفتح كارت الصنف
+   (زي صورة/اسم الصنف في قائمة طلبك). الصف مربوط بفهرسه في CART
+   عن طريق data-sh-cart-idx، ولو مش موجود بنطابق بالاسم. */
+(function(){
+'use strict';
+document.addEventListener('click',function(ev){
+  var th=ev.target&&ev.target.closest?ev.target.closest('#cartLines .sh-ci-thumb'):null;
+  if(!th)return;
+  var row=th.closest('[data-sh-cart-idx]')||th.closest('.card');
+  var x=null;
+  try{
+    if(row&&row.hasAttribute('data-sh-cart-idx')){
+      var idx=Number(row.dataset.shCartIdx);
+      if(idx>=0&&typeof CART!=='undefined'&&idx<CART.length)x=CART[idx];
+    }
+    if(!x&&row&&typeof CART!=='undefined'){
+      var t=(row.querySelector('b')||{}).textContent||'';
+      t=t.trim();
+      for(var j=0;j<CART.length;j++){if(CART[j]&&CART[j].t&&t.indexOf(CART[j].t)===0){x=CART[j];break}}
+    }
+  }catch(e){}
+  if(!x||x.id==null)return;
+  ev.preventDefault();ev.stopPropagation();
+  try{if(typeof window.__shSelOpenP==='function')window.__shSelOpenP(String(x.id))}catch(e){}
+},true);
+/* عنوان/وصولية للصورة بعد كل رسم للسلة */
+function tag(){
+  try{
+    document.querySelectorAll('#cartLines .sh-ci-thumb').forEach(function(th){
+      th.title='فتح كارت الصنف';th.setAttribute('role','button');th.setAttribute('aria-label','فتح كارت الصنف');
+    });
+  }catch(e){}
+}
+var prevRender=window.cartRender;
+if(typeof prevRender==='function'){
+  window.cartRender=function(){var r=prevRender.apply(this,arguments);setTimeout(tag,60);return r};
+}
+setTimeout(tag,400);
+try{window.appVersion=function(){return '1.3.6'}}catch(e){}
+})();
+</script>
