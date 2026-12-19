@@ -17358,3 +17358,134 @@ fix();
 try{window.appVersion=function(){return '1.3.9'}}catch(e){}
 })();
 </script>
+
+<style id="sh-cart-140">
+/* 1.4.0: السلة — من غير زرار سلة لوحده، السعر مكانه فوق شمال،
+   الناقص يبقى سلة مهملات عند 1، الكمية تتكتب، ومن غير رعشة.
+   أيقونات التنقل أصغر شوية. */
+html{scrollbar-gutter:stable}
+/* --- شريط التنقل أصغر --- */
+#nav{height:62px!important;padding:3px 8px calc(3px + env(safe-area-inset-bottom))!important}
+#nav .nav-item .icn{height:26px!important;font-size:22px!important;line-height:26px!important}
+#nav .nav-item .lbl{height:13px;font-size:10.5px!important;line-height:13px!important}
+#nav .nav-gap{flex:0 0 60px!important;width:60px!important}
+#nav .nav-fab{width:48px!important;height:48px!important;min-width:48px!important;top:-16px!important}
+#nav .nav-fab svg{width:22px!important;height:22px!important}
+/* --- صف السلة: أبعاد ثابتة عشان مفيش حاجة تتحرك مع أي ضغطة --- */
+#cartLines>.card.sh-ci{min-height:88px!important;contain:layout paint;transform:none!important;transition:none!important;animation:none!important}
+#cartLines .sh-ci-thumb{flex:0 0 56px!important;width:56px!important;height:68px!important;min-height:68px!important;max-height:68px!important}
+#cartLines .sh-ci-thumb:active{transform:none!important}
+#cartLines .sh-ci-main{position:relative;padding-inline-end:0!important}
+#cartLines .sh-ci-main>b{padding-inline-end:78px;min-height:19px}
+/* زرار السلة المنفصل اتشال، والسعر بقى مكانه فوق */
+#cartLines .sh-ci-del{display:none!important}
+#cartLines .sh-ci-price{position:absolute!important;top:0;inset-inline-end:0;min-width:72px!important;margin:0!important;text-align:end;font-variant-numeric:tabular-nums}
+#cartLines .sh-ci-bottom{margin-top:7px!important;min-height:38px}
+/* شريط الكمية: عرض ثابت، الرقم خانة كتابة واضحة */
+#cartLines .sh-ci-qty{width:140px!important;min-width:140px!important;max-width:140px!important;height:38px!important;box-sizing:border-box!important;justify-content:space-between!important;gap:4px!important;padding:3px 5px!important}
+#cartLines .sh-ci-qty .row{gap:4px!important;width:100%;justify-content:space-between!important}
+#cartLines .sh-ci-qty button{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex:0 0 30px!important;font-size:16px!important;transform:none!important;transition:none!important;animation:none!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cartLines .sh-ci-qty button:active{transform:none!important}
+#cartLines .sh-ci-qty button.sh-ci-minus-trash{background:#fdecec!important;color:#d32f2f!important;font-size:15px!important}
+html.dark #cartLines .sh-ci-qty button.sh-ci-minus-trash{background:#3a1f28!important}
+#cartLines .sh-ci-qty input{width:54px!important;min-width:54px!important;max-width:54px!important;flex:0 0 54px!important;height:30px!important;box-sizing:border-box!important;background:#fff!important;border:1.5px solid #c9d8f2!important;border-radius:9px!important;text-align:center!important;font-size:15px!important;font-weight:900!important;padding:2px!important;margin:0!important;font-variant-numeric:tabular-nums}
+html.dark #cartLines .sh-ci-qty input{background:#101a30!important;border-color:#2c3b5f!important;color:#dbe7ff!important}
+#cartLines button{transform:none!important;transition:none!important;animation:none!important}
+#cartEstimate{min-height:52px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+</style>
+<script>
+/* 1.4.0: الناقص في السلة يبقى سلة مهملات لما العدد 1 (زي البحث)،
+   والكمية تتكتب في الخانة، وتحديث الصف في مكانه من غير إعادة رسم
+   ولا مراقب على الشاشة كلها — المراقب على قائمة السلة بس. */
+(function(){
+'use strict';
+function qtyOf(card){
+  var inp=card.querySelector('.sh-ci-qty input')||card.querySelector('input[type="number"]');
+  var q=inp?parseInt(inp.value,10):NaN;
+  return Number.isFinite(q)&&q>=1?q:1;
+}
+function decorateCard(card){
+  var box=card.querySelector('.sh-ci-qty');
+  if(!box)return;
+  var inp=box.querySelector('input');
+  if(inp){
+    if(inp.type!=='number')inp.type='number';
+    inp.removeAttribute('readonly');
+    if(inp.getAttribute('inputmode')!=='numeric')inp.setAttribute('inputmode','numeric');
+    if(inp.getAttribute('aria-label')!=='الكمية')inp.setAttribute('aria-label','الكمية');
+    if(inp.title!=='اكتب العدد')inp.title='اكتب العدد';
+  }
+  var btns=box.querySelectorAll('button'),minus=null;
+  btns.forEach(function(b){
+    var t=(b.textContent||'').trim();
+    if(t==='−'||t==='-'||t==='🗑️'||b.dataset.sh140Minus)minus=b;
+  });
+  if(!minus&&btns.length)minus=btns[0];
+  if(!minus)return;
+  minus.dataset.sh140Minus='1';
+  var q=qtyOf(card);
+  if(q<=1){
+    if(minus.textContent!=='🗑️')minus.textContent='🗑️';
+    minus.classList.add('sh-ci-minus-trash');
+    if(minus.getAttribute('aria-label')!=='حذف الصنف')minus.setAttribute('aria-label','حذف الصنف');
+    if(minus.title!=='حذف')minus.title='حذف';
+  }else{
+    if(minus.textContent!=='−')minus.textContent='−';
+    minus.classList.remove('sh-ci-minus-trash');
+    if(minus.getAttribute('aria-label')!=='تقليل')minus.setAttribute('aria-label','تقليل');
+    if(minus.title)minus.title='';
+  }
+}
+var observed=null;
+function decorate(){
+  var lines=document.getElementById('cartLines');
+  if(!lines)return;
+  lines.querySelectorAll(':scope>.card').forEach(decorateCard);
+  if(observed!==lines){
+    observed=lines;
+    try{new MutationObserver(function(){decorate()}).observe(lines,{childList:true,subtree:true,characterData:true})}catch(e){}
+  }
+}
+var _t=null;
+function soon(){clearTimeout(_t);_t=setTimeout(decorate,60)}
+/* حذف الصنف من زرار السلة اللي مكان الناقص عند 1 */
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('#cartLines .sh-ci-qty button.sh-ci-minus-trash'):null;
+  if(!b)return;
+  var card=b.closest('.card');if(!card)return;
+  if(card.hasAttribute('data-sh-cart-idx')){
+    var idx=Number(card.dataset.shCartIdx);
+    if(typeof CART==='undefined'||!CART[idx])return;
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    CART.splice(idx,1);
+    try{cartPersist()}catch(e){}
+    try{cartRender()}catch(e){}
+    try{cartBadge()}catch(e){}
+    soon();
+    return;
+  }
+  if(card.dataset.shDrugIdx!=null&&typeof cartItemQty==='function'){
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    try{cartItemQty(Number(card.dataset.shDrugIdx),0)}catch(e){}
+    soon();
+  }
+  /* غير كده: الزرار الأصلي للصف هو اللي يحذف */
+},true);
+/* بعد أي ضغطة كمية أو كتابة رقم: حدّث شكل الناقص بس، في مكانه */
+document.addEventListener('pointerup',function(ev){
+  if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button'))soon();
+},true);
+document.addEventListener('input',function(ev){
+  if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty'))soon();
+},true);
+document.addEventListener('change',function(ev){
+  if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty'))soon();
+},true);
+var prevRender=window.cartRender;
+if(typeof prevRender==='function'){
+  window.cartRender=function(){var r=prevRender.apply(this,arguments);decorate();setTimeout(decorate,90);return r};
+}
+decorate();setTimeout(decorate,400);
+try{window.appVersion=function(){return '1.4.0'}}catch(e){}
+})();
+</script>
