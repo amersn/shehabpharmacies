@@ -16351,3 +16351,99 @@ if(typeof prevRender==='function'){
 try{window.appVersion=function(){return '1.2.9'}}catch(e){}
 })();
 </script>
+<style id="sh-130">
+/* 1.3.0: سلة أنضف + صورة بحث واضحة + طلبك من غير سلة شمال */
+.sh-cart-sub{display:none!important}
+#cartEstimate:empty{display:none!important}
+#cartAddrWrap small{display:none!important}
+.sh-row-thumb,.sh-sel-thumb{width:62px!important;height:62px!important;min-height:62px!important;flex:0 0 62px!important;background:#fff!important;border:1.5px solid #2b6cb0!important;border-radius:12px!important;padding:0!important;overflow:hidden!important}
+.sh-row-thumb img,.sh-sel-thumb img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important;background:#fff}
+.sh-sel-row{grid-template-columns:62px 1fr!important}
+.sh-sel-del{display:none!important}
+.sh-sel-names{cursor:pointer}
+.sh-sel-qty input{width:52px;min-width:52px;padding:5px 2px;text-align:center;margin:0;border:1.5px solid var(--line);border-radius:9px;font-weight:800;font-size:15px;background:var(--card,#fff);color:inherit}
+.sh-sel-qty button{width:32px;height:32px;min-height:32px;font-size:17px}
+</style>
+<script>
+/* 1.3.0: (1) شيل كلام السلة الزيادة والخانة الفاضية (2) أي ضغطة في نتيجة البحث تضيف لطلبك
+   (3) طلبك: من غير زرار سلة شمال، الاسم سطر كامل، كمية قابلة للكتابة،
+   − تبقى سلة مهملات عند 1، وضغطة الصورة/الاسم تفتح الكارت */
+(function(){
+'use strict';
+/* --- السلة: تنضيف النصوص التوضيحية الزايدة --- */
+function cleanCart(){
+  try{
+    var lines=document.getElementById('cartLines');
+    if(lines&&/السلة فاضية/.test(lines.textContent)&&!lines.querySelector('.card'))lines.textContent='';
+    var est=document.getElementById('cartEstimate');
+    if(est&&!est.textContent.trim())est.style.display='none';else if(est)est.style.display='';
+    var cs=document.getElementById('couponState');
+    if(cs)cs.style.display=(cs.textContent.trim()==='اكتب الكود ثم اضغط تطبيق')?'none':'';
+  }catch(e){}
+}
+var prevCartRender=window.cartRender;
+if(typeof prevCartRender==='function'){window.cartRender=function(){prevCartRender();cleanCart()};}
+try{new MutationObserver(cleanCart).observe(document.getElementById('app'),{childList:true,subtree:true,characterData:true});}catch(e){}
+/* --- البحث: أي ضغطة (حتى الصورة) تضيف لطلبك --- */
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    var h=prevRow(o);
+    /* زرار الصورة كان بيوقف الانتشار ويفتح الكارت — دلوقتي يضيف زي باقي الصف */
+    h=h.replace(/onclick="event\.stopPropagation\(\);[^"]*"/,'aria-hidden="true" tabindex="-1"');
+    return h;
+  };
+}
+/* --- طلبك: كمية قابلة للكتابة + حذف عند 1 + اسم يفتح الكارت --- */
+window.__shSelSetP=function(id,v){
+  var n=parseInt(v,10);
+  try{
+    for(var j=CART.length-1;j>=0;j--){if(String(CART[j].id)===String(id)){if(!n||n<1)CART.splice(j,1);else CART[j].qty=Math.min(9999,n);break}}
+    cartPersist();cartBadge();
+  }catch(e){}
+  window.sdPendingRender();
+};
+window.__shSelSetD=function(i,v){
+  var n=parseInt(v,10);
+  try{
+    var C=(typeof ccGet==='function')?(ccGet()||{}):{},list=Array.isArray(C.ddItems)?C.ddItems.slice():[];
+    if(list[i]){if(!n||n<1)list.splice(i,1);else{list[i].qty=Math.min(9999,n);list[i].t=Date.now()}}
+    var line=list.map(function(x){var l=x.ar||x.en;if(x.en)l+='\n'+x.en;if(x.pr)l+=' - '+x.pr+' ج';if(x.qty>1)l+=' × '+x.qty;return l}).join('\n');
+    if(typeof ccSet==='function')ccSet({item:line,image:C.image||'',audio:C.audio||'',notes:C.notes||'',mode:C.mode||'',addr:C.addr||'',ddItems:list});
+    cartBadge();
+  }catch(e){}
+  window.sdPendingRender();
+};
+var prevRender=window.sdPendingRender;
+if(typeof prevRender==='function'){
+  window.sdPendingRender=function(){
+    prevRender();
+    try{
+      document.querySelectorAll('.sh-sel-row').forEach(function(row){
+        var thumb=row.querySelector('.sh-sel-thumb');
+        var oc=thumb?(thumb.getAttribute('onclick')||''):'';
+        var mP=oc.match(/__shSelOpenP\('([^']+)'\)/),mD=oc.match(/__shSelOpenD\((\d+)\)/);
+        var names=row.querySelector('.sh-sel-names');
+        if(names&&oc){names.setAttribute('onclick',oc);names.title='فتح كارت الصنف';}
+        var qtyBox=row.querySelector('.sh-sel-qty');if(!qtyBox)return;
+        var btns=qtyBox.querySelectorAll('button'),b=qtyBox.querySelector('b');
+        var q=b?Math.max(1,parseInt(b.textContent,10)||1):1;
+        if(b){
+          var inp=document.createElement('input');
+          inp.type='number';inp.min='1';inp.max='9999';inp.step='1';inp.inputMode='numeric';
+          inp.value=String(q);inp.setAttribute('aria-label','الكمية');
+          inp.onchange=function(){if(mP)window.__shSelSetP(mP[1],inp.value);else if(mD)window.__shSelSetD(+mD[1],inp.value);};
+          inp.onclick=function(e){e.stopPropagation();};
+          b.replaceWith(inp);
+        }
+        if(btns[0]&&q<=1){
+          btns[0].textContent='🗑️';btns[0].setAttribute('aria-label','حذف الصنف');btns[0].title='حذف';
+          btns[0].setAttribute('onclick',mP?"__shSelDelP('"+mP[1]+"')":(mD?'__shSelDelD('+mD[1]+')':''));
+        }
+      });
+    }catch(e){}
+  };
+}
+try{window.appVersion=function(){return '1.3.0'}}catch(e){}
+})();
+</script>
