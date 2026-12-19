@@ -16805,3 +16805,25 @@ try{upd=window.upd}catch(e){}
 try{window.appVersion=function(){return '1.3.4'}}catch(e){}
 })();
 </script>
+<style id="sh-nav-emoji-135">
+/* 1.3.5: أيقونات التنقل إيموجي ملونة */
+#nav .nav-item .icn{font-size:23px;line-height:1}
+#nav .nav-item.active .icn{transform:translateY(-1px) scale(1.08)}
+</style>
+<script>
+/* 1.3.5: 🏠 الرئيسية / 🔍 البحث / 💊 الأصناف والطلبات / 🙋 حسابي */
+(function(){
+var EMOJI={home:'🏠',search:'🔍',dd:'🔍',items:'💊',mine:'💊',profile:'🙋'};
+function paint(){
+ var nav=document.getElementById('nav');if(!nav)return;
+ nav.querySelectorAll('.nav-item').forEach(function(b){
+  var t=b.getAttribute('data-t'),ic=b.querySelector('.icn');
+  if(ic&&EMOJI[t]&&ic.textContent!==EMOJI[t]){ic.textContent=EMOJI[t];ic.setAttribute('data-colored',t)}
+ });
+}
+paint();
+document.addEventListener('click',function(){setTimeout(paint,80);setTimeout(paint,400)},true);
+setInterval(paint,1000);
+try{window.appVersion=function(){return '1.3.5'}}catch(e){}
+})();
+</script>
