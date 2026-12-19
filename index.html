@@ -17523,3 +17523,249 @@ try{window.appVersion=function(){return '1.4.1'}}catch(e){}
    (التعديل نفسه في الباك إند: couponApply + cartOrder بقوا يقبلوا manager) */
 (function(){'use strict';try{window.appVersion=function(){return '1.4.2'}}catch(e){}})();
 </script>
+<style>
+/* 1.4.3: شاشة تعديل الصنف زي المعاينة المعتمدة */
+.sheet.sh143 .sheet-h{justify-content:center;border-bottom:0;padding-bottom:2px}
+.sheet.sh143 .sheet-h b{font-size:21px;text-align:center}
+.sh143-top{display:flex;gap:12px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:18px;padding:12px;align-items:center;margin-bottom:4px}
+.sh143-img{width:64px;height:64px;flex:0 0 64px;border:1.5px solid #2f6fed;border-radius:14px;background:var(--soft,#eaf1fd);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+.sh143-img img{width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
+.sh143-top .sh143-grow{flex:1;min-width:0}
+.sh143-top .row{margin:0!important}
+.sh143-top #siT{font-weight:700;margin:0}
+.sh143-top #siGimg{flex:0 0 48px!important;width:48px!important;background:var(--card,#fff)!important;border:1.5px solid var(--line)!important;border-radius:12px!important;padding:8px 0!important;margin:0!important}
+button.sh143-change{width:100%;margin:8px 0 0;padding:8px;border:1.5px dashed #9db6d8;background:var(--card,#fff);color:#1450c8;border-radius:12px;font-size:14px;font-weight:700}
+html.dark button.sh143-change{color:#9db9ff}
+.sheet.sh143 label{font-size:13px;font-weight:700}
+#siSecs.sh143-chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 2px}
+#siSecs.sh143-chips label.sh143-chip{position:relative;display:inline-flex;align-items:center;margin:0!important;padding:7px 12px!important;border-radius:999px;border:1.5px solid var(--line)!important;background:var(--card,#fff);font-size:14px;font-weight:400;color:var(--fg);cursor:pointer}
+#siSecs.sh143-chips label.sh143-chip input{position:absolute;opacity:0;width:1px;height:1px;min-width:1px;margin:0}
+#siSecs.sh143-chips label.sh143-chip.on{background:#1450c8;border-color:#1450c8!important;color:#fff;font-weight:700}
+#siSecs.sh143-chips button.sh143-all{width:auto;margin:0;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--fg);font-size:14px;font-weight:400}
+.sh143-prices{display:flex;gap:8px}
+.sh143-prices>div{flex:1;min-width:0}
+.sh143-prices input{text-align:center;font-size:17px;font-weight:800}
+.sheet.sh143 #siVars .sh-var-row{display:flex;gap:8px;margin:6px 0}
+.sheet.sh143 #siVars .sh-var-row .vn{flex:1.4;min-width:0}
+.sheet.sh143 #siVars .sh-var-row .vp{flex:1;width:auto;min-width:0;text-align:center}
+.sheet.sh143 #siVars .sh-var-row button{flex:0 0 42px;width:42px;background:var(--card,#fff);color:#c62828;border:1.5px solid var(--line)}
+button.sh143-addsize{width:100%;margin:8px 0 0;padding:8px;border:1.5px dashed #9db6d8;background:var(--card,#fff);color:#1450c8;border-radius:12px;font-size:14px;font-weight:700}
+html.dark button.sh143-addsize{color:#9db9ff}
+.sh143-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:14px;padding:9px 14px;margin-top:7px;font-size:15px;color:var(--fg);cursor:pointer}
+.sh143-toggle input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;min-width:1px;margin:0}
+.sh143-sw{width:50px;height:28px;border-radius:999px;background:#cbd6e6;position:relative;flex:0 0 50px;transition:background .15s}
+.sh143-sw:after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:right .15s}
+.sh143-sw.on{background:#16a34a}
+.sh143-sw.on:after{right:25px}
+.sh143-swipe{text-align:center;color:var(--muted,#7a8aa3);font-size:13px;margin:10px 0 0}
+.sheet.sh143 .ed-btns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:10px}
+.sheet.sh143 .ed-btns button{height:auto;padding:13px 4px;border-radius:14px;font-size:15px;width:auto}
+.sheet.sh143 .ed-btns button.sh143-save{background:#1450c8!important;color:#fff!important;border:0;font-size:16px;font-weight:800}
+.sheet.sh143 .ed-btns button.sh143-normal{background:var(--card,#fff)!important;border:1.5px solid var(--line)!important;color:var(--fg)!important}
+.sheet.sh143 .ed-btns button.sh143-del{color:#c62828!important}
+</style>
+<script>
+/* 1.4.3: تطبيق معاينة شاشة تعديل الصنف — إعادة تشكيل نفس الشاشة
+   (نفس الخانات والحفظ والحذف والمقاسات والعروض، الشكل بس اتغير) */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+var busy=false;
+function chipify(box,expanded){
+  if(!box)return;
+  var labels=[].slice.call(box.querySelectorAll('label'));
+  labels.forEach(function(lab){
+    var bx=lab.querySelector('input[data-sec]');
+    if(!bx)return;
+    lab.className='sh143-chip'+(bx.checked?' on':'');
+    lab.removeAttribute('style');
+    var sp=lab.querySelector('span');
+    if(sp)sp.textContent=sp.textContent.replace(/^🗂️\s*/,'');
+    bx.style.cssText='';
+  });
+  var allBtn=box.querySelector('.sh143-all');
+  if(labels.length>6&&!allBtn){
+    allBtn=document.createElement('button');
+    allBtn.type='button';allBtn.className='sh143-all';allBtn.textContent='➕ الكل';
+    allBtn.addEventListener('click',function(){
+      var open=box.dataset.sh143Open==='1';
+      box.dataset.sh143Open=open?'':'1';
+      allBtn.textContent=open?'➕ الكل':'➖ أقل';
+      collapse(box);
+    });
+    box.appendChild(allBtn);
+  }
+  collapse(box);
+}
+function collapse(box){
+  var labels=[].slice.call(box.querySelectorAll('label.sh143-chip'));
+  var open=box.dataset.sh143Open==='1';
+  if(open||labels.length<=6){labels.forEach(function(l){l.style.display=''});return}
+  var shown=0;
+  labels.forEach(function(l){
+    var bx=l.querySelector('input[data-sec]');
+    if(bx&&bx.checked){l.style.display='';shown++}
+  });
+  labels.forEach(function(l){
+    var bx=l.querySelector('input[data-sec]');
+    if(bx&&bx.checked)return;
+    if(shown<5){l.style.display='';shown++}else l.style.display='none';
+  });
+}
+function syncImg(sheet){
+  var box=sheet.querySelector('.sh143-img');if(!box)return;
+  var prev=G('siImgPrev');
+  var src=prev&&prev.querySelector('img')?prev.querySelector('img').getAttribute('src'):'';
+  var cur=box.querySelector('img');
+  if(src&&(!cur||cur.getAttribute('src')!==src))box.innerHTML='<img alt="" src="'+src.replace(/"/g,'&quot;')+'">';
+  else if(!src&&cur)box.innerHTML='🧴';
+}
+function placeVars(body){
+  var vars=G('siVars');if(!vars)return;
+  var wrap=vars.parentElement;
+  var slot=body.querySelector('.sh143-varslot');
+  if(!slot||!wrap||wrap===slot)return;
+  if(wrap.parentElement!==slot)slot.appendChild(wrap);
+  var lab=wrap.querySelector('label');
+  if(lab)lab.textContent='المقاسات / الأحجام';
+  var add=wrap.querySelector(':scope > button');
+  if(add&&add.textContent.indexOf('ضيف مقاس')>-1){add.textContent='➕ ضيف مقاس';add.className='sh143-addsize'}
+}
+function syncOffer(sheet){
+  var row=sheet.querySelector('.sh143-offer');
+  if(!row)return;
+  var btn=row.querySelector('#siOfferWrap button');
+  var sw=row.querySelector('.sh143-sw');
+  if(btn&&sw)sw.classList.toggle('on',(btn.title||'').indexOf('شيل من العروض')>-1);
+}
+function decorate(){
+  if(busy)return;
+  var t=G('siT');if(!t)return;
+  var sheet=t.closest?t.closest('.sheet'):null;
+  if(!sheet)return;
+  var body=sheet.querySelector('.sheet-b');if(!body)return;
+  busy=true;
+  try{
+    sheet.classList.add('sh143');
+    if(body.dataset.sh143){
+      chipify(G('siSecs'));
+      placeVars(body);
+      syncImg(sheet);
+      syncOffer(sheet);
+      var oo=G('siOO');
+      if(oo){var osw=sheet.querySelector('.sh143-oo .sh143-sw');if(osw)osw.classList.toggle('on',!!oo.checked)}
+      return;
+    }
+    body.dataset.sh143='1';
+    /* العنوان */
+    var head=sheet.querySelector('.sheet-h b');
+    if(head&&head.textContent.indexOf('✏️')<0)head.textContent='✏️ '+head.textContent;
+    /* الكارت اللي فوق: صورة + اسم + عدسة + تغيير الصورة */
+    var nameRow=t.parentElement;
+    var nameLab=body.querySelector('label[for="siT"]');
+    if(nameLab)nameLab.remove();
+    var top=document.createElement('div');top.className='sh143-top';
+    top.innerHTML='<div class="sh143-img">🧴</div><div class="sh143-grow"></div>';
+    var grow=top.querySelector('.sh143-grow');
+    grow.appendChild(nameRow);
+    var ch=document.createElement('button');
+    ch.type='button';ch.className='sh143-change';ch.textContent='📷 تغيير الصورة';
+    ch.addEventListener('click',function(){var f=G('siImg');if(f)f.click()});
+    grow.appendChild(ch);
+    body.insertBefore(top,body.firstChild);
+    var imgInp=G('siImg');
+    if(imgInp){imgInp.style.display='none';var il=body.querySelector('label[for="siImg"]');if(il)il.remove()}
+    var prev=G('siImgPrev');if(prev)prev.style.display='none';
+    syncImg(sheet);
+    /* الأقسام شيبس */
+    var secsLab=null;
+    [].slice.call(body.querySelectorAll('label')).forEach(function(l){
+      if(l.textContent.indexOf('الأقسام (تقدر')>-1)secsLab=l;
+    });
+    if(secsLab)secsLab.textContent='الأقسام';
+    var secs=G('siSecs');
+    if(secs){
+      secs.classList.add('sh143-chips');
+      chipify(secs);
+      secs.addEventListener('change',function(){chipify(secs)});
+    }
+    /* السعر وقبل الخصم والترتيب في سطر واحد بعد القسم الفرعي */
+    var prices=document.createElement('div');prices.className='sh143-prices';
+    [['siP','السعر (جنيه)'],['siW','قبل الخصم'],['siSort','الترتيب']].forEach(function(pair){
+      var inp=G(pair[0]);if(!inp)return;
+      var cell=document.createElement('div');
+      var lab=body.querySelector('label[for="'+pair[0]+'"]');
+      if(lab){lab.textContent=pair[1];cell.appendChild(lab)}
+      if(pair[0]==='siW')inp.placeholder='اختياري';
+      cell.appendChild(inp);
+      prices.appendChild(cell);
+    });
+    var sub=G('siSub');
+    if(sub&&sub.parentElement===body)body.insertBefore(prices,sub.nextSibling);
+    else body.appendChild(prices);
+    /* التفاصيل بعد الأسعار، سطر واحد */
+    var x=G('siX'),xLab=body.querySelector('label[for="siX"]');
+    if(x){x.rows=1;x.placeholder='اكتب تفاصيل الصنف…'}
+    if(xLab&&x){body.insertBefore(xLab,prices.nextSibling);body.insertBefore(x,xLab.nextSibling)}
+    /* مكان المقاسات */
+    var slot=document.createElement('div');slot.className='sh143-varslot';
+    if(x)body.insertBefore(slot,x.nextSibling);else body.appendChild(slot);
+    placeVars(body);
+    /* مفاتيح بالطلب / في العروض */
+    var oo=G('siOO');
+    if(oo){
+      var ooLab=oo.closest('label');
+      if(ooLab){
+        ooLab.className='sh143-toggle sh143-oo';
+        ooLab.removeAttribute('style');
+        var sp=ooLab.querySelector('span');
+        if(sp)sp.textContent='📦 بالطلب — يوصل خلال يوم';
+        var sw=document.createElement('span');sw.className='sh143-sw'+(oo.checked?' on':'');
+        ooLab.appendChild(sw);
+        body.insertBefore(ooLab,slot.nextSibling);
+        oo.addEventListener('change',function(){sw.classList.toggle('on',!!oo.checked)});
+      }
+    }
+    var offerWrap=G('siOfferWrap');
+    var offerRow=document.createElement('div');
+    offerRow.className='sh143-toggle sh143-offer';
+    if(offerWrap){
+      offerWrap.style.display='none';
+      offerWrap.style.marginTop='0';
+      offerRow.innerHTML='<span>🎁 في العروض</span><span class="sh143-sw"></span>';
+      offerRow.appendChild(offerWrap);
+      offerRow.addEventListener('click',function(){
+        var btn=offerWrap.querySelector('button');
+        if(btn)btn.click();
+        setTimeout(function(){syncOffer(sheet)},400);
+        setTimeout(function(){syncOffer(sheet)},1400);
+      });
+    }else{
+      offerRow.style.opacity='.55';
+      offerRow.innerHTML='<span>🎁 في العروض <small>(بعد الحفظ)</small></span><span class="sh143-sw"></span>';
+    }
+    var ooRow=body.querySelector('.sh143-oo');
+    body.insertBefore(offerRow,ooRow?ooRow.nextSibling:slot.nextSibling);
+    syncOffer(sheet);
+    /* جملة السحب + أزرار تحت */
+    var btns=body.querySelector('.ed-btns');
+    var err=G('siErr');
+    if(err&&btns)body.insertBefore(err,btns);
+    var swipe=document.createElement('p');
+    swipe.className='sh143-swipe';swipe.textContent='اسحب الشاشة لتحت للإغلاق';
+    if(btns)body.insertBefore(swipe,btns);
+    var save=G('siSave'),cancel=G('siCancel'),del=G('siDel');
+    if(save){save.className='sh143-save';save.innerHTML='✔ حفظ';save.removeAttribute('style')}
+    if(cancel){cancel.className='sh143-normal';cancel.textContent='إلغاء'}
+    if(del){del.className='sh143-normal sh143-del';del.innerHTML='🗑️ حذف';del.removeAttribute('style')}
+    if(btns){[save,cancel,del].forEach(function(b){if(b)btns.appendChild(b)})}
+  }catch(e){}
+  busy=false;
+}
+var pending=null;
+function soon(){clearTimeout(pending);pending=setTimeout(decorate,60)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+soon();
+try{window.appVersion=function(){return '1.4.3'}}catch(e){}
+})();
+</script>
