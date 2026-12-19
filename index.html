@@ -48,7 +48,7 @@ html.dark .sheet-grab{background:var(--line)}.hs{padding:4px 0 10px}.hero-shell{
 @keyframes hpCouponLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html.dark .hp-coupon-chip{background:linear-gradient(180deg,#24457c,#16294d)}
 </style><script>(function(){try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
-<script>/* 1.4.8: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},9000)}catch(e){}</script>
+<script>/* 1.4.9: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},9000)}catch(e){}</script>
 <style>
 #shSplash{transition:opacity .35s ease;cursor:pointer;overflow:hidden;padding:24px;box-sizing:border-box}
 body:has(>#shSplash) #app .lg{visibility:hidden!important}
@@ -77,13 +77,13 @@ html.sh-splashing #app,html.sh-splashing .lg,html.sh-splashing body>*:not(#shSpl
 #shSplash .sh-name span:nth-child(1){animation-delay:1.65s}
 #shSplash .sh-name span:nth-child(2){animation-delay:1.8s}
 @keyframes shWord{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
-#shSplash .sh-div{display:flex;align-items:center;gap:10px;margin:5px 0 2px;opacity:0;animation:shWord .45s ease 1.95s both}
+#shSplash .sh-div{display:flex;align-items:center;justify-content:center;gap:10px;height:34px;margin:10px 0 0;opacity:0;animation:shWord .45s ease 1.95s both}
 #shSplash .sh-div i{display:block;width:64px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#1e9e5a);transform-origin:left;animation:shLine .55s ease 1.95s both}
 #shSplash .sh-div i:last-child{background:linear-gradient(90deg,#1e9e5a,transparent);transform-origin:right}
 @keyframes shLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#shSplash .sh-heart{width:30px;height:30px;animation:shBeat .9s ease-in-out 2.1s infinite;transform-origin:center;filter:drop-shadow(0 2px 7px rgba(30,158,90,.5))}
+#shSplash .sh-heart{position:static;flex:0 0 auto;width:30px;height:30px;min-width:30px;padding:0;background:none;border:0;box-shadow:none;animation:shBeat .9s ease-in-out 2.1s infinite;transform-origin:center;filter:drop-shadow(0 2px 7px rgba(30,158,90,.5))}
 @keyframes shBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.24)}36%{transform:scale(1)}52%{transform:scale(1.15)}70%{transform:scale(1)}}
-#shSplash .sh-slogan{font:700 17px/1.4 Almarai,system-ui,Tahoma,sans-serif;color:#1e9e5a;opacity:0;animation:shWord .5s ease 2.1s both}
+#shSplash .sh-slogan{font:700 17px/1.5 Almarai,system-ui,Tahoma,sans-serif;color:#1e9e5a;margin-top:10px;opacity:0;animation:shWord .5s ease 2.1s both}
 @media (prefers-reduced-motion:reduce){
 #shSplash .sh-cup,#shSplash .sh-leaves,#shSplash .sh-name span,#shSplash .sh-div,#shSplash .sh-slogan{animation:none!important;opacity:1!important;transform:none!important}
 #shSplash .sh-swirl{animation:none!important;--shA:360deg}
@@ -17969,3 +17969,5 @@ decorate();setTimeout(decorate,400);
 try{window.appVersion=function(){return '1.4.8'}}catch(e){}
 })();
 </script>
+
+<script>/* 1.4.9 splash heart restored between name and slogan */try{window.appVersion=function(){return '1.4.9'}}catch(e){}</script>
