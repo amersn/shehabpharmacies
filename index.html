@@ -17328,3 +17328,33 @@ paint();setInterval(paint,700);
 try{window.appVersion=function(){return '1.3.8'}}catch(e){}
 })();
 </script>
+
+<style id="sh-status-139">
+/* 1.3.9: أزرار الحالة خلفية عادية، والمضغوط بس أزرق */
+#md.sh137 .sh137-opt{background:#f7faff!important;color:#33415e!important;border:1.8px solid #d5ddef!important;box-shadow:none!important}
+#md.sh137 .sh137-opt small{color:#8a94ad!important}
+#md.sh137 .sh137-opt.danger{color:#c62828!important}
+#md.sh137 .sh137-opt.warn{color:#b26a00!important}
+#md.sh137 .sh137-opt.sel{background:#0b2a6f!important;color:#fff!important;border-color:#0b2a6f!important}
+#md.sh137 .sh137-opt.sel small{color:#bcd2ff!important}
+#md.sh137 .sh137-ic{background:#fff!important;color:#33415e!important;border:1.8px solid #d5ddef!important;box-shadow:none!important}
+html.dark #md.sh137 .sh137-opt{background:#1b2745!important;color:#dbe6fb!important;border-color:#2c3b5f!important}
+html.dark #md.sh137 .sh137-opt.danger{color:#ff9a9a!important}
+html.dark #md.sh137 .sh137-opt.warn{color:#ffc46b!important}
+html.dark #md.sh137 .sh137-opt.sel{background:#0b2a6f!important;color:#fff!important;border-color:#7db4ff!important}
+html.dark #md.sh137 .sh137-ic{background:#1b2745!important;color:#e8eefc!important;border-color:#2c3b5f!important}
+</style>
+<script>
+/* 1.3.9: اسم زرار الطلب من الشركة + جملة الإغلاق بس */
+(function(){
+function fix(){
+ var b=document.querySelector('#md.sh137 .sh137-opt[data-st="ordered"]');
+ if(b&&!b.dataset.sh139){b.dataset.sh139='1';var em=b.querySelector('.em');b.innerHTML=(em?em.outerHTML:'')+'تم طلب الصنف من الشركة';}
+ var n=document.querySelector('#md.sh137 .sh137-note:last-of-type');
+ document.querySelectorAll('#md.sh137 .sh137-note').forEach(function(x){if(/اسحب/.test(x.textContent))x.textContent='اسحب الشاشة لتحت للإغلاق';});
+}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+fix();
+try{window.appVersion=function(){return '1.3.9'}}catch(e){}
+})();
+</script>
