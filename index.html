@@ -17769,3 +17769,19 @@ soon();
 try{window.appVersion=function(){return '1.4.3'}}catch(e){}
 })();
 </script>
+<style>
+/* 1.4.4: البحث والسلة — الاسم الأساسي أزرق غامق، واللغة التانية باهتة وصغيرة */
+#searchRes [data-i] b,#guestSearchRes [data-i] b,#ddDrop [data-i] b,
+.sh-sel-names b,#cartLines .sh-ci-main b{
+  color:#0b2a6f!important;font-weight:800}
+#searchRes [data-i] small,#guestSearchRes [data-i] small,
+#ddDrop [data-i] small[dir="ltr"],.sh-sel-names small,
+#cartLines .sh-ci-main small{
+  color:var(--muted,#7b8495)!important;opacity:.75;font-size:11.5px!important;font-weight:400}
+html.dark #searchRes [data-i] b,html.dark #guestSearchRes [data-i] b,
+html.dark #ddDrop [data-i] b,html.dark .sh-sel-names b,
+html.dark #cartLines .sh-ci-main b{color:#bcd0ff!important}
+</style>
+<script>
+(function(){'use strict';try{window.appVersion=function(){return '1.4.4'}}catch(e){}})();
+</script>
