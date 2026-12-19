@@ -18639,3 +18639,103 @@ try{
 try{window.appVersion=function(){return '1.4.17'}}catch(e){}
 })();
 </script>
+<style id="sh-cu-thumb-1418">
+/* 1.4.18: مكان صورة جنب اسم الصنف عاليمين في كل أصناف الكورسات — إطار أزرق غامق رفيع، الصورة تملا المربع */
+.sh-cu-thumb{flex:0 0 auto;width:52px;height:52px;border:1.5px solid #123a7a;border-radius:12px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.sh-cu-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sh-cu-opt{gap:10px!important}
+.sh-cu-opt>.sh-cu-main{flex:1 1 auto;min-width:0}
+.sh-cu-active.sel{display:flex!important;align-items:center;gap:10px}
+.sh-cu-active.sel .sh-cu-thumb{width:48px;height:48px}
+.sh-cu-active.sel>.sh-cu-main{flex:1 1 auto;min-width:0}
+</style>
+<script>
+/* ===== 1.4.18: صورة الصنف في الكورسات =====
+   مكان صورة ثابت عاليمين جنب الاسم في بدائل الكورس والصنف المختار،
+   بإطار أزرق غامق رفيع (1.5px) والصورة تملا المربع. الصورة من صور
+   الأدوية المنشورة أو من أصناف الأقسام/العروض لو موجودة؛ لو لسه
+   ما اتعملتش يفضل المكان بعلامة 💊 لحد ما صورتها تتنشر. */
+(function(){
+'use strict';
+function norm(s){
+ return String(s||'').toLowerCase()
+  .replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim();
+}
+var FORM={'اقراص':1,'كبسول':1,'كبسوله':1,'شراب':1,'امبول':1,'امبولات':1,'حقن':1,'حقنه':1,'كيس':1,'اكياس':1,'لبوس':1,'فيلم':1,'استحلاب':1,'مضغ':1,'جاميز':1,'قطع':1,'بودره':1,'كريم':1,'جل':1,'سبراي':1,'نقط':1,'عرض':1,'tab':1,'tabs':1,'cap':1,'caps':1,'capsule':1,'capsules':1,'tablet':1,'tablets':1,'syrup':1,'amp':1,'sachet':1,'sachets':1,'film':1,'ml':1,'mg':1,'gm':1,'g':1,'iu':1};
+function tokens(s){
+ return norm(s).split(' ').filter(function(w){return w&&!FORM[w]});
+}
+function sectionImg(name){
+ try{
+  var want=tokens(name);
+  var alpha=want.filter(function(w){return /[a-z\u0600-\u06FF]/.test(w)&&w.length>=3});
+  if(!alpha.length)return '';
+  var pools=[];
+  try{if(typeof SEC_CACHE!=='undefined'&&Array.isArray(SEC_CACHE))SEC_CACHE.forEach(function(sec){(sec.items||[]).forEach(function(it){pools.push(it)})})}catch(e){}
+  try{if(typeof OF!=='undefined'&&Array.isArray(OF))OF.forEach(function(it){pools.push(it)})}catch(e){}
+  var best='',bestScore=1e9;
+  pools.forEach(function(it){
+   var ic=it&&(it.ic||it.img);if(!ic)return;
+   var have={};tokens(it.t||it.name||'').forEach(function(w){have[w]=1});
+   for(var i=0;i<want.length;i++)if(!have[want[i]])return;
+   var score=Object.keys(have).length;
+   if(score<bestScore){bestScore=score;best=ic}
+  });
+  return best;
+ }catch(e){return ''}
+}
+function imgFor(name){
+ try{
+  if(typeof window.__shAnyDrugImg==='function'){
+   var s=window.__shAnyDrugImg(name,name)||window.__shAnyDrugImg('',name)||window.__shAnyDrugImg(name,'');
+   if(s)return s;
+  }
+ }catch(e){}
+ return sectionImg(name);
+}
+function fill(thumb,name){
+ if(!thumb||thumb.querySelector('img'))return;
+ var src=imgFor(name);
+ if(src){
+  var img=document.createElement('img');
+  img.src=src;img.alt='';img.loading='lazy';
+  thumb.textContent='';thumb.appendChild(img);
+ }
+}
+function decorateOne(el){
+ if(!el||el.__shCuThumb)return;
+ var b=el.querySelector('b');if(!b)return;
+ var name=(b.textContent||'').replace('✔','').trim();if(!name)return;
+ el.__shCuThumb=1;
+ var thumb=document.createElement('span');
+ thumb.className='sh-cu-thumb';thumb.textContent='💊';
+ thumb.setAttribute('data-sh-cu-name',name);
+ if(el.classList.contains('sh-cu-active')){
+  var main=document.createElement('span');main.className='sh-cu-main';
+  while(el.firstChild)main.appendChild(el.firstChild);
+  el.appendChild(thumb);el.appendChild(main);
+ }else{
+  var first=el.firstElementChild;
+  if(first&&!first.classList.contains('p'))first.classList.add('sh-cu-main');
+  el.insertBefore(thumb,el.firstChild);
+ }
+ fill(thumb,name);
+}
+function decorate(){
+ try{
+  document.querySelectorAll('.sh-cu-opt,.sh-cu-active.sel').forEach(decorateOne);
+  document.querySelectorAll('.sh-cu-thumb').forEach(function(th){
+   fill(th,th.getAttribute('data-sh-cu-name')||'');
+  });
+ }catch(e){}
+}
+var t=null;
+function soon(){clearTimeout(t);t=setTimeout(decorate,80)}
+try{
+ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+[0,600,1500,3000,6000].forEach(function(ms){setTimeout(decorate,ms)});
+try{window.appVersion=function(){return '1.4.18'}}catch(e){}
+})();
+</script>
