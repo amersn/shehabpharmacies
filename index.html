@@ -7730,7 +7730,52 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
       }
     }catch(e){}
   }
-  function decorate(){
+
+/* الاسم الإنجليزي: الشكل والعدد بدل القوسين — Congestal (20) تبقى Congestal 20 tab */
+function formOf(ar,en){
+  var t=(ar||'')+' '+(en||'');
+  if(/استحلاب|lozeng/i.test(t))return 'tab';
+  if(/كبسول|cap(sule)?\b/i.test(t))return 'cap';
+  if(/أمبول|امبول|amp(oule)?\b/i.test(t))return 'amp';
+  if(/فيال|vial/i.test(t))return 'vial';
+  if(/لبوس|supp/i.test(t))return 'supp';
+  if(/فيلم|film/i.test(t))return 'film';
+  if(/كيس|أكياس|sachet/i.test(t))return 'sachet';
+  if(/قرص|أقراص|اقراص|tab(let)?\b/i.test(t))return 'tab';
+  if(/حقن|inj/i.test(t))return 'inj';
+  return '';
+}
+function fixEnName(el,otherText){
+  if(!el||el.dataset.sh146Name)return;
+  var en=(el.textContent||'').trim();
+  if(!/[A-Za-z]/.test(en))return;
+  var ar=otherText||'';
+  var form=formOf(ar,en);
+  var out=en;
+  var m=en.match(/\(\s*(\d+)\s*([^)]*)\)\s*$/);
+  if(m){
+    var f2=formOf(m[2],m[2])||form;
+    out=en.slice(0,m.index).trim()+' '+m[1]+(f2?' '+f2:'');
+  }else if(form&&!new RegExp('\\b'+form+'\\b','i').test(en)){
+    var arCount=ar.match(/(\d+)\s*(?:قرص|أقراص|اقراص|كبسول|أمبول|امبول|كيس|أكياس|لبوس|فيلم)/);
+    var tail=en.match(/(\d+)\s*$/);
+    if(tail&&arCount&&tail[1]===arCount[1])out=en+' '+form;
+    else if(!tail)out=en+' '+form;
+    else if(!arCount&&!/مل|جم|ml|mg|g\b/i.test(en))out=en+' '+form;
+  }
+  out=out.replace(/\s+/g,' ').trim();
+  if(out!==en)el.textContent=out;
+  el.dir='ltr';el.style.textAlign='right';
+  el.dataset.sh146Name='1';
+}
+function fixNames(row,mainSel){
+  var main=row.querySelector(mainSel);if(!main)return;
+  var b=main.querySelector('b'),small=main.querySelector('small');
+  if(b)fixEnName(b,small?small.textContent:'');
+  if(small)fixEnName(small,b?b.textContent:'');
+}
+try{window.__sh146FixNames=fixNames}catch(e){}
+function decorate(){
     try{
       if(!document.querySelector('#app'))return;
       var v=(typeof V==='undefined'?'':V)||'';
@@ -16449,10 +16494,7 @@ if(typeof prevRender==='function'){
           inp.onclick=function(e){e.stopPropagation();};
           b.replaceWith(inp);
         }
-        if(btns[0]&&q<=1){
-          btns[0].textContent='🗑️';btns[0].setAttribute('aria-label','حذف الصنف');btns[0].title='حذف';
-          btns[0].setAttribute('onclick',mP?"__shSelDelP('"+mP[1]+"')":(mD?'__shSelDelD('+mD[1]+')':''));
-        }
+        /* 1.4.6: الناقص يفضل ناقص، والسلة زرار لوحده جنب الزائد */
       });
     }catch(e){}
   };
@@ -17424,17 +17466,12 @@ function decorateCard(card){
   if(!minus)return;
   minus.dataset.sh140Minus='1';
   var q=qtyOf(card);
-  if(q<=1){
-    if(minus.textContent!=='🗑️')minus.textContent='🗑️';
-    minus.classList.add('sh-ci-minus-trash');
-    if(minus.getAttribute('aria-label')!=='حذف الصنف')minus.setAttribute('aria-label','حذف الصنف');
-    if(minus.title!=='حذف')minus.title='حذف';
-  }else{
-    if(minus.textContent!=='−')minus.textContent='−';
-    minus.classList.remove('sh-ci-minus-trash');
-    if(minus.getAttribute('aria-label')!=='تقليل')minus.setAttribute('aria-label','تقليل');
-    if(minus.title)minus.title='';
-  }
+  /* 1.4.6: الناقص يفضل ناقص (باهت ومقفول عند 1 زي الصورة)، والسلة زرار لوحده */
+  if(minus.textContent!=='−')minus.textContent='−';
+  minus.classList.remove('sh-ci-minus-trash');
+  if(minus.getAttribute('aria-label')!=='تقليل')minus.setAttribute('aria-label','تقليل');
+  if(minus.title)minus.title='';
+  minus.disabled=(q<=1);
 }
 var observed=null;
 function decorate(){
@@ -17847,5 +17884,95 @@ if(typeof prevCart==='function'){
 }
 decorate();setTimeout(decorate,400);
 try{window.appVersion=function(){return '1.4.5'}}catch(e){}
+})();
+</script>
+
+<style id="sh-rows-146">
+/* 1.4.6: صف السلة وطلبك — أزرار التحكم مكانها تحت الاسم جنب الصورة:
+   سلة مهملات على الشمال جنب السالب | − | الكمية | +، والسعر على الشمال خالص فوق،
+   أزرار مربعة بإطار فاتح، الناقص باهت عند 1، الزائد أزرق، السلة حمرا. */
+/* --- السلة --- */
+#cartLines .sh-ci-main>b{padding-inline-end:78px!important}
+#cartLines .sh-ci-main>small{max-width:calc(100% - 78px)!important;margin-left:auto!important}
+#cartLines .sh-ci-bottom{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;margin-top:6px!important;min-height:42px!important;width:100%!important}
+#cartLines .sh-ci-price{position:absolute!important;top:0!important;left:0!important;right:auto!important;min-width:72px!important;margin:0!important;width:auto!important;text-align:left!important;direction:ltr!important;font-size:17px!important;color:#0b2a6f!important}
+html.dark #cartLines .sh-ci-price{color:#bcd0ff!important}
+#cartLines .sh-ci-qty{align-self:auto!important;direction:ltr!important;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;min-width:0!important;max-width:none!important;height:auto!important;background:transparent!important;border:none!important;border-radius:0!important;padding:0!important;gap:8px!important;justify-content:flex-start!important}
+#cartLines .sh-ci-qty .row{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:auto!important;justify-content:flex-start!important;align-items:center!important}
+#cartLines .sh-ci-qty button,#cartLines .sh-ci-qty>button.sh-ci-del{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;
+  border-radius:12px!important;border:1.5px solid #d7e0ef!important;background:#fff!important;color:#5b6b82!important;
+  font-size:20px!important;font-weight:800!important;padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-shadow:none!important;transform:none!important;transition:none!important;animation:none!important}
+#cartLines .sh-ci-qty button.sh-plus{border-color:#2b6cb0!important;color:#1d5fae!important}
+#cartLines .sh-ci-qty button:disabled{opacity:.45!important}
+#cartLines .sh-ci-qty input{width:64px!important;min-width:64px!important;max-width:64px!important;flex:0 0 64px!important;height:42px!important;border:1.5px solid #d7e0ef!important;border-radius:12px!important;background:#fff!important;font-size:16px!important;font-weight:900!important;color:#1d5fae!important;text-align:center!important;padding:0!important;margin:0!important;-moz-appearance:textfield!important;appearance:textfield!important}
+#cartLines .sh-ci-qty input::-webkit-outer-spin-button,#cartLines .sh-ci-qty input::-webkit-inner-spin-button,.sh-sel-qty input::-webkit-outer-spin-button,.sh-sel-qty input::-webkit-inner-spin-button{-webkit-appearance:none!important;margin:0!important}
+#app #cartLines .sh-ci-qty>button.sh-ci-del{position:static!important;border-color:#f0b4b4!important;background:#fff5f5!important;color:#d32f2f!important;font-size:18px!important}
+#app #cartLines .sh-ci-qty>button.sh-ci-del svg{width:19px!important;height:19px!important}
+html.dark #cartLines .sh-ci-qty button{background:#14213d!important;border-color:#2c3b5f!important;color:#aebfe0!important}
+html.dark #cartLines .sh-ci-qty button.sh-plus{border-color:#3f6fb5!important;color:#8fc0ff!important}
+html.dark #cartLines .sh-ci-qty input{background:#101a30!important;border-color:#2c3b5f!important;color:#bcd0ff!important}
+html.dark #app #cartLines .sh-ci-qty>button.sh-ci-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
+/* --- البحث / طلبك --- */
+.sh-sel-names{padding-inline-end:78px!important}
+.sh-sel-names .sh-sel-price{position:absolute!important;top:6px!important;left:0!important;right:auto!important;min-width:72px!important;margin:0!important;width:auto!important;text-align:left!important;direction:ltr!important;font-size:16px!important}
+.sh-sel-side{text-align:right!important}
+.sh-sel-qty{direction:ltr!important;display:inline-flex!important;align-items:center!important;gap:8px!important;margin-top:4px!important}
+.sh-sel-qty button,.sh-sel-qty>button.sh-sel-del{
+  width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;
+  border-radius:12px!important;border:1.5px solid #d7e0ef!important;background:#fff!important;color:#5b6b82!important;
+  font-size:20px!important;font-weight:800!important;padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-shadow:none!important;transform:none!important;transition:none!important;animation:none!important}
+.sh-sel-qty button.sh-plus{border-color:#2b6cb0!important;color:#1d5fae!important}
+.sh-sel-qty button:disabled{opacity:.45!important}
+.sh-sel-qty input{width:64px!important;min-width:64px!important;max-width:64px!important;flex:0 0 64px!important;height:42px!important;border:1.5px solid #d7e0ef!important;border-radius:12px!important;background:#fff!important;font-size:16px!important;font-weight:900!important;color:#1d5fae!important;text-align:center!important;padding:0!important;margin:0!important;-moz-appearance:textfield!important;appearance:textfield!important}
+.sh-sel-qty>button.sh-sel-del{position:static!important;border-color:#f0b4b4!important;background:#fff5f5!important;color:#d32f2f!important;font-size:18px!important}
+html.dark .sh-sel-qty button{background:#14213d!important;border-color:#2c3b5f!important;color:#aebfe0!important}
+html.dark .sh-sel-qty button.sh-plus{border-color:#3f6fb5!important;color:#8fc0ff!important}
+html.dark .sh-sel-qty input{background:#101a30!important;border-color:#2c3b5f!important;color:#bcd0ff!important}
+html.dark .sh-sel-qty>button.sh-sel-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
+</style>
+<script>
+/* 1.4.6: نقل زرار السلة جنب السالب في نفس سطر التحكم (سلة وطلبك)،
+   والناقص باهت ومقفول عند كمية 1 — الحذف من زرار السلة بس. */
+(function(){
+'use strict';
+function decorate(){
+  try{
+    document.querySelectorAll('#cartLines>.card.sh-ci').forEach(function(card){
+      var qty=card.querySelector('.sh-ci-qty');if(!qty)return;
+      var del=card.querySelector('button.sh-ci-del');
+      if(del){if(del.parentNode!==qty||qty.firstChild!==del)qty.insertBefore(del,qty.firstChild);
+        if(del.querySelector('svg'))del.textContent='🗑️';}
+      if(window.__sh146FixNames)window.__sh146FixNames(card,'.sh-ci-main');
+      var inp=qty.querySelector('input'),q=inp?parseInt(inp.value,10)||1:1;
+      var btns=qty.querySelectorAll('button:not(.sh-ci-del)');
+      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
+      if(btns[1])btns[1].classList.add('sh-plus');
+    });
+    document.querySelectorAll('.sh-sel-row').forEach(function(row){
+      var qty=row.querySelector('.sh-sel-qty');if(!qty)return;
+      var del=row.querySelector('button.sh-sel-del');
+      if(del&&(del.parentNode!==qty||qty.firstChild!==del))qty.insertBefore(del,qty.firstChild);
+      if(window.__sh146FixNames)window.__sh146FixNames(row,'.sh-sel-names');
+      var inp=qty.querySelector('input'),q=inp?parseInt(inp.value,10)||1:1;
+      var btns=qty.querySelectorAll('button:not(.sh-sel-del)');
+      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
+      if(btns[1])btns[1].classList.add('sh-plus');
+    });
+  }catch(e){}
+}
+var prevSel=window.sdPendingRender;
+if(typeof prevSel==='function'){window.sdPendingRender=function(){var r=prevSel.apply(this,arguments);decorate();return r}}
+var prevCart=window.cartRender;
+if(typeof prevCart==='function'){window.cartRender=function(){var r=prevCart.apply(this,arguments);decorate();setTimeout(decorate,90);setTimeout(decorate,250);return r}}
+document.addEventListener('click',function(ev){
+  if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button,.sh-sel-qty button'))setTimeout(decorate,80);
+},true);
+decorate();setTimeout(decorate,400);
+try{window.appVersion=function(){return '1.4.6'}}catch(e){}
 })();
 </script>
