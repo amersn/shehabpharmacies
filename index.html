@@ -48,9 +48,8 @@ html.dark .sheet-grab{background:var(--line)}.hs{padding:4px 0 10px}.hero-shell{
 @keyframes hpCouponLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html.dark .hp-coupon-chip{background:linear-gradient(180deg,#24457c,#16294d)}
 </style><script>(function(){try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
-<script>try{var _nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};if((sessionStorage.getItem('shehab_alive')||_nav.type==='reload')&&!/[?&]splash=1/.test(location.search))document.documentElement.classList.add('sh-warm');sessionStorage.setItem('shehab_alive','1')}catch(e){}</script>
+<script>/* 1.4.8: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},9000)}catch(e){}</script>
 <style>
-html.sh-warm #shSplash{display:none!important}
 #shSplash{transition:opacity .35s ease;cursor:pointer;overflow:hidden;padding:24px;box-sizing:border-box}
 body:has(>#shSplash) #app .lg{visibility:hidden!important}
 html.sh-splashing #app,html.sh-splashing .lg,html.sh-splashing body>*:not(#shSplash){visibility:hidden!important}
@@ -92,16 +91,9 @@ html.sh-splashing #app,html.sh-splashing .lg,html.sh-splashing body>*:not(#shSpl
 #shSplash .sh-heart,#shSplash .sh-stage::before{animation:none!important;opacity:1!important}
 }
 </style><script>
-/* سبلاش v6: طبقات اللوجو الحقيقي — إقلاع بارد بس، الاستعادة والروابط العميقة بتتخطاه، ?splash=1 للمعاينة */
+/* سبلاش: طبقات اللوجو الحقيقي — أول حاجة تظهر مع كل فتح للبرنامج */
 (function(){
-  try{
-    var q=location.search||'';
-    var force=/[?&]splash=1/.test(q);
-    if(!force){
-      if(/[?&](o|i)=/.test(q))return;
-      /* الأنيميشن يشتغل مع كل إقلاع بارد؛ الرجوع/إعادة التحميل داخل نفس الجلسة بس هو اللي يتخطاه (sh-warm) */
-    }
-  }catch(e){}
+  /* الأنيميشن يظهر أول ما البرنامج يفتح في كل مرة، من غير تخطي للجلسة أو إعادة التحميل */
   var reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   var d=document.createElement('div');d.id='shSplash';d.setAttribute('role','img');d.setAttribute('aria-label','صيدليات شهاب — صحتك تهمنا');
   d.innerHTML='<div class="sh-stage">'
@@ -118,6 +110,8 @@ html.sh-splashing #app,html.sh-splashing .lg,html.sh-splashing body>*:not(#shSpl
   (document.body||document.documentElement).appendChild(d);
   try{if(!document.body)document.addEventListener('DOMContentLoaded',function(){try{if(d.parentNode!==document.body)document.body.insertBefore(d,document.body.firstChild)}catch(e){}})}catch(e){}
   var t0=Date.now(),done=false;
+  /* مدة الأنيميشن تتحسب من اكتمال تحميل الصفحة، مش من بداية قراءة الملف، عشان يتشاف فعلًا أول ما البرنامج يفتح */
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){t0=Date.now()});
   var MIN=reduced?500:2300,MAX=reduced?900:3000;
   function hide(){
     if(done)return;done=true;
@@ -131,7 +125,7 @@ html.sh-splashing #app,html.sh-splashing .lg,html.sh-splashing body>*:not(#shSpl
     var el=Date.now()-t0;
     if((ready&&el>=MIN)||el>=MAX){clearInterval(iv);hide()}
   },100);
-  setTimeout(function(){clearInterval(iv);hide()},MAX+400);
+
 })();
 </script><div id="app"></div><script src="config.js"></script><script>
 const LOGO='https://amersn.github.io/shehabpharmacies/logo-transparent.png';
@@ -17972,6 +17966,6 @@ document.addEventListener('click',function(ev){
   if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button,.sh-sel-qty button'))setTimeout(decorate,80);
 },true);
 decorate();setTimeout(decorate,400);
-try{window.appVersion=function(){return '1.4.7'}}catch(e){}
+try{window.appVersion=function(){return '1.4.8'}}catch(e){}
 })();
 </script>
