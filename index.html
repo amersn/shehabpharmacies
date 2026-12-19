@@ -18271,3 +18271,289 @@ decorate();setTimeout(decorate,500);setTimeout(decorate,1200);
 try{window.appVersion=function(){return '1.4.15'}}catch(e){}
 })();
 </script>
+<script>
+/* 1.4.16: إصلاحات تقرير الفحص الثالث (19 ديسمبر) — كل نقطة:
+   1) رسالة نجاح كاذبة: طبقة 1.3.7 كانت تعرض «تم إرسال طلبك» بعد ما
+      الإرسال يرجع حتى لو فشل (الدالة الأصلية بتلقط الخطأ وترجع عادي)،
+      فالأوردر يبان اتبعت وهو ما اتسجلش والسلة لسه مليانة. دلوقتي رسالة
+      النجاح ما تظهرش إلا لو السلة فضيت فعلًا بعد رد السيرفر، ولو فشل
+      يظهر «لسه ما اتبعتش» مع زرار إعادة محاولة.
+   2) رسالة Firebase التقنية: التشخيص للمدير بس، والعميل يشوف كلام مفهوم.
+   3) شاشة الأصناف: أقسام خفيفة (اسم+صورة+عدد) فورًا بدل انتظار كل
+      الأصناف بصورها، مع هيكل تحميل واضح.
+   5) السلة ما تقولش «فاضية» وفيها طلب دواء مكتوب.
+   6) ملاحظات الأوردر ما تتكررش (إزالة الأسطر المكررة قبل الإرسال).
+   7) رسالة الكوبون ما تظهرش مرتين.
+   8) البحث: الرقم لوحده (500) ما يجيبش نتائج ملهاش علاقة؛ لازم كلمة
+      الاسم نفسها تطابق.
+   9) تنبيه صغير لو العنوان/المنطقة محفوظين من مرة قديمة.
+   10) الصيدلية مقفولة: الطلب بيتسجل ويتنفذ الصبح — مكتوبة صراحة. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dedupeLines(t){
+  var seen={},out=[];
+  String(t||'').split('\n').forEach(function(l){
+    var k=l.trim();if(!k)return;
+    if(seen[k])return;seen[k]=1;out.push(l);
+  });
+  return out.join('\n');
+}
+
+/* ---------- 1+6: نجاح الإرسال بعد رد السيرفر بس + ملاحظات من غير تكرار ---------- */
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__v1416){
+    var sendWrap=async function(b){
+      /* تنضيف الملاحظات المكررة قبل الإرسال */
+      try{
+        var cn=G('cartNotes');
+        if(cn&&cn.value)cn.value=dedupeLines(cn.value);
+        if(typeof ccGet==='function'&&typeof ccSet==='function'){
+          var C=ccGet();
+          if(C&&C.notes){var dn=dedupeLines(C.notes);if(dn!==C.notes)ccSet(Object.assign({},C,{notes:dn}))}
+        }
+      }catch(e){}
+      var hadItems=false;
+      try{hadItems=((typeof CART!=='undefined'&&CART&&CART.length)>0)||!!(typeof ccGet==='function'&&ccGet())}catch(e){}
+      /* حجز رسائل «تم إرسال» لحد ما نتأكد إن السلة فضيت (الأوردر اتسجل) */
+      var held=[],origToast=(typeof window.toast==='function')?window.toast:null;
+      if(origToast){
+        window.toast=function(m,k){
+          if(/تم إرسال طلبك/.test(String(m||''))){held.push([m,k]);return}
+          return origToast.apply(this,arguments);
+        };
+      }
+      var r;
+      try{r=await prevSend.apply(this,arguments)}
+      finally{if(origToast)window.toast=origToast}
+      var cleared=false;
+      try{
+        var C2=(typeof ccGet==='function')?ccGet():null;
+        cleared=(!((typeof CART!=='undefined'&&CART&&CART.length)>0))&&!C2;
+      }catch(e){}
+      if(hadItems&&cleared){
+        held.forEach(function(h){try{origToast&&origToast(h[0],h[1])}catch(e){}});
+      }else if(hadItems&&!cleared){
+        /* الإرسال ما اكتملش: مفيش رسالة نجاح، ورسالة واضحة + إعادة محاولة */
+        try{
+          var msg='لسه ما اتبعتش — الأوردر ما اتسجلش. دوس «جرّب تاني» وهنبعته على طول.';
+          if(origToast)origToast(msg,'bad');
+          var er=G('cartError');
+          if(er){
+            if(!/لسه ما اتبعتش/.test(er.textContent||''))er.textContent=msg;
+            if(!G('shRetrySend')){
+              var rb=document.createElement('button');
+              rb.type='button';rb.id='shRetrySend';rb.className='g';
+              rb.textContent='🔄 جرّب تاني';
+              rb.style.marginTop='8px';
+              rb.addEventListener('click',function(){
+                var sb=document.querySelector('#app button[onclick*="sendCartOrder"]')||b;
+                try{window.sendCartOrder(sb)}catch(e){}
+              });
+              er.parentNode&&er.parentNode.insertBefore(rb,er.nextSibling);
+            }
+          }
+        }catch(e){}
+      }
+      return r;
+    };
+    sendWrap.__v1416=1;window.sendCartOrder=sendWrap;
+    try{sendCartOrder=sendWrap}catch(e){}
+  }
+}catch(e){}
+
+/* ---------- 2: تشخيص الإشعارات للمدير بس ---------- */
+try{
+  var prevDiag=window.pushDiagnose;
+  if(typeof prevDiag==='function'&&!prevDiag.__v1416){
+    var diagWrap=function(btn){
+      var role='';try{role=(typeof S!=='undefined'&&S&&S.r)||''}catch(e){}
+      if(role!=='manager'){
+        try{if(typeof toast==='function')toast('الإشعارات هتتفعل بعد إذنك من زرار «تفعيل الإشعارات» 🔔','ok')}catch(e){}
+        return;
+      }
+      return prevDiag.apply(this,arguments);
+    };
+    diagWrap.__v1416=1;window.pushDiagnose=diagWrap;
+  }
+}catch(e){}
+
+/* ---------- 8: بحث — كلمة الاسم لازم تطابق، الرقم لوحده مش كفاية ---------- */
+try{
+  var prevScore=(typeof window.__shMatchScore==='function')?window.__shMatchScore:null;
+  var normFn=(typeof window.__shNorm==='function')?window.__shNorm:function(s){return String(s||'').toLowerCase().trim()};
+  if(prevScore&&!prevScore.__v1416){
+    var strictScore=function(item,q){
+      var qn=normFn(q);
+      var alpha=qn.split(' ').filter(function(w){return w&&!/^\d+$/.test(w)});
+      if(!alpha.length)return 0; /* بحث برقم بس = مفيش نتائج عشوائية */
+      var hay=normFn((item&&item.t)||'')+' '+normFn((item&&item.en)||'');
+      var hayWords=hay.split(' ').filter(Boolean);
+      function lev(a,b){
+        if(Math.abs(a.length-b.length)>2)return 3;
+        var prev=[],i,j;
+        for(j=0;j<=b.length;j++)prev[j]=j;
+        for(i=1;i<=a.length;i++){var cur=[i];
+          for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+          prev=cur;}
+        return prev[b.length];
+      }
+      for(var i=0;i<alpha.length;i++){
+        var w=alpha[i],ok=false;
+        if(hay.indexOf(w)>-1)ok=true;
+        else if(w.length>3){
+          for(var j=0;j<hayWords.length;j++){
+            if(hayWords[j].length>3&&lev(hayWords[j],w)<=1){ok=true;break}
+          }
+        }
+        if(!ok)return 0;
+      }
+      return prevScore(item,q)||50;
+    };
+    strictScore.__v1416=1;window.__shMatchScore=strictScore;
+  }
+}catch(e){}
+
+/* ---------- 3: الأصناف — أقسام خفيفة فورًا + هيكل تحميل ---------- */
+var lightSecs=null,lightLoading=false;
+function renderLightSecs(grid,list){
+  if(!grid||!list||!list.length)return false;
+  grid.innerHTML='';
+  list.forEach(function(sec){
+    var b=document.createElement('button');b.type='button';b.className='sh-sec-tile';
+    b.innerHTML=(sec.img?'<img loading="lazy" src="'+esc2(sec.img)+'" alt="">':'<span class="sh-sec-ico">🗂️</span>')
+      +'<span class="sh-sec-label"><span class="sh-sec-name">'+esc2(sec.name||'')+'</span><small>'+(Number(sec.count)||0)+' صنف</small></span>';
+    b.addEventListener('click',function(){try{if(typeof window.secScreenV==='function')window.secScreenV(sec.id)}catch(e){}});
+    grid.appendChild(b);
+  });
+  return true;
+}
+function loadLightSecs(){
+  if(lightSecs)return Promise.resolve(lightSecs);
+  if(lightLoading)return lightLoading;
+  try{
+    var cached=null;
+    try{cached=JSON.parse(localStorage.getItem('sh_sections_light')||'null')}catch(e){}
+    if(cached&&Array.isArray(cached)&&cached.length)lightSecs=cached;
+  }catch(e){}
+  lightLoading=(async function(){
+    try{
+      var d=await call('sectionsLight');
+      if(Array.isArray(d)&&d.length){
+        lightSecs=d;
+        try{localStorage.setItem('sh_sections_light',JSON.stringify(d))}catch(e){}
+      }
+    }catch(e){}
+    lightLoading=false;
+    return lightSecs;
+  })();
+  return lightLoading;
+}
+try{
+  var prevItems=window.itemsV;
+  if(typeof prevItems==='function'&&!prevItems.__v1416){
+    var itemsWrap=function(openSec){
+      var r=prevItems.apply(this,arguments);
+      try{
+        var grid=G('shSecGrid');
+        if(grid){
+          /* هيكل تحميل واضح بدل شاشة فاضية */
+          if(/جاري التحميل/.test(grid.textContent||'')){
+            var sk='';for(var i=0;i<6;i++)sk+='<div class="sh-sec-tile" aria-hidden="true" style="opacity:.45"><span class="sh-sec-ico">🗂️</span><span class="sh-sec-label"><span class="sh-sec-name">جاري التحميل…</span></span></div>';
+            grid.innerHTML=sk;
+          }
+          if(lightSecs)renderLightSecs(grid,lightSecs);
+          loadLightSecs().then(function(list){
+            var g2=G('shSecGrid');
+            if(g2&&list&&/جاري التحميل/.test(g2.textContent||''))renderLightSecs(g2,list);
+          });
+        }
+      }catch(e){}
+      return r;
+    };
+    itemsWrap.__v1416=1;window.itemsV=itemsWrap;
+    try{itemsV=itemsWrap}catch(e){}
+  }
+  /* تسخين خفيف بعد استقرار الرئيسية */
+  setTimeout(function(){try{if(typeof S!=='undefined'&&S&&S.t)loadLightSecs()}catch(e){}},4000);
+}catch(e){}
+
+/* ---------- 5+7+9+10 + إخفاء زرار التشخيص عن العميل ---------- */
+var lastToast={m:'',t:0};
+try{
+  var prevToast=(typeof window.toast==='function')?window.toast:null;
+  if(prevToast&&!prevToast.__v1416){
+    var toastWrap=function(m,k){
+      var now=Date.now(),txt=String(m||'');
+      /* رسالة الكوبون ظاهرة أصلًا تحت الخانة — ما تتكررش كتنبيه */
+      try{
+        var cs=G('couponState');
+        if(cs&&txt&&cs.textContent&&cs.textContent.indexOf(txt.replace(/[✅✔]/g,'').trim().slice(0,18))>-1&&txt.length>8)return;
+      }catch(e){}
+      if(txt&&txt===lastToast.m&&now-lastToast.t<3500)return;
+      lastToast={m:txt,t:now};
+      return prevToast.apply(this,arguments);
+    };
+    toastWrap.__v1416=1;window.toast=toastWrap;
+    try{toast=toastWrap}catch(e){}
+  }
+}catch(e){}
+
+function decorate1416(){
+  try{
+    /* 2) زرار التشخيص يختفي عن العميل */
+    var role='';try{role=(typeof S!=='undefined'&&S&&S.r)||''}catch(e){}
+    var diag=G('pushDiagBtn');
+    if(diag&&role&&role!=='manager')diag.style.display='none';
+
+    /* 5) السلة مش فاضية لو فيها طلب دواء */
+    var app=G('app');
+    if(app){
+      var hasManual=/طلب دواء/.test(app.textContent||'');
+      if(hasManual){
+        app.querySelectorAll('div,p,small,span').forEach(function(el){
+          if(el.children.length===0&&/السلة فاضية/.test(el.textContent||''))el.style.display='none';
+        });
+      }
+    }
+
+    /* 9) تنبيه العنوان المحفوظ */
+    var addr=G('cartAddr'),zone=G('cartZone');
+    if(addr&&!G('shSavedAddrHint')){
+      var av=String(addr.value||'').trim(),zv=zone?String(zone.value||'').trim():'';
+      if(av||zv){
+        var hint=document.createElement('div');
+        hint.id='shSavedAddrHint';
+        hint.style.cssText='font-size:12.5px;color:var(--muted,#667);margin:4px 2px 0';
+        hint.textContent='📍 هتوصل على العنوان المحفوظ'+(zv?' ('+zv+')':'')+(av?' — '+av:'')+'؟ راجعه قبل الإرسال لو اتغير.';
+        addr.parentNode&&addr.parentNode.insertBefore(hint,addr.nextSibling);
+      }
+    }
+
+    /* 10) الصيدلية مقفولة: الطلب بيتسجل ويتنفذ الصبح */
+    if(app&&!G('shClosedHint')){
+      var els=app.querySelectorAll('div,span,small,p');
+      for(var i=0;i<els.length;i++){
+        var t=String(els[i].textContent||'');
+        if(els[i].children.length<=2&&/الصيدلية (مقفولة|مغلقة)/.test(t)&&t.length<160){
+          var ch=document.createElement('div');
+          ch.id='shClosedHint';
+          ch.style.cssText='font-size:12.5px;margin-top:2px;opacity:.92';
+          ch.textContent='تقدر تبعت طلبك دلوقتي، هيتسجل ويتنفذ الصبح أول ما نفتح 🌅';
+          els[i].appendChild(ch);
+          break;
+        }
+      }
+    }
+  }catch(e){}
+}
+try{
+  var dT=null;
+  new MutationObserver(function(){clearTimeout(dT);dT=setTimeout(decorate1416,150)}).observe(document.body,{childList:true,subtree:true});
+  setTimeout(decorate1416,600);
+}catch(e){}
+try{window.appVersion=function(){return '1.4.16'}}catch(e){}
+})();
+</script>
