@@ -16702,3 +16702,45 @@ window.__shSelDelD=function(i){setQtyD(i,0)};
 try{window.appVersion=function(){return '1.3.2'}}catch(e){}
 })();
 </script>
+<style id="sh-nav-colored-133">
+/* 1.3.3: أيقونات شريط التنقل ملونة */
+#nav .nav-item .icn{width:34px;height:30px;border-radius:11px;display:inline-flex!important;align-items:center;justify-content:center;transition:background .18s,transform .18s}
+#nav .nav-item .icn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+#nav .nav-item[data-t="home"] .icn{color:#1464d8;background:#e3efff}
+#nav .nav-item[data-t="search"] .icn,#nav .nav-item[data-t="dd"] .icn{color:#e87500;background:#fff0dc}
+#nav .nav-item[data-t="items"] .icn,#nav .nav-item[data-t="mine"] .icn{color:#7c3aed;background:#f0e8ff}
+#nav .nav-item[data-t="profile"] .icn{color:#0b9b62;background:#dcf7e9}
+#nav .nav-item.active .icn{transform:translateY(-1px);box-shadow:inset 0 0 0 1.5px currentColor}
+#nav .nav-item[data-t="home"].active{color:#1464d8!important}
+#nav .nav-item[data-t="search"].active,#nav .nav-item[data-t="dd"].active{color:#e87500!important}
+#nav .nav-item[data-t="items"].active,#nav .nav-item[data-t="mine"].active{color:#7c3aed!important}
+#nav .nav-item[data-t="profile"].active{color:#0b9b62!important}
+html.dark #nav .nav-item[data-t="home"] .icn{background:#17345f;color:#7db4ff}
+html.dark #nav .nav-item[data-t="search"] .icn,html.dark #nav .nav-item[data-t="dd"] .icn{background:#4a2d10;color:#ffb35c}
+html.dark #nav .nav-item[data-t="items"] .icn,html.dark #nav .nav-item[data-t="mine"] .icn{background:#35205f;color:#c4a6ff}
+html.dark #nav .nav-item[data-t="profile"] .icn{background:#123f2c;color:#5ee0a5}
+</style>
+<script>
+/* 1.3.3: أيقونات SVG ملونة بدل الرمادية/الإيموجي */
+(function(){
+var ICONS={
+ home:"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V21h14V9.5'/><path d='M9.5 21v-6h5v6'/></svg>",
+ search:"<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='m15.5 15.5 5 5'/></svg>",
+ dd:"<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='m15.5 15.5 5 5'/></svg>",
+ items:"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/><path d='M3 10h18'/></svg>",
+ mine:"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/><path d='M3 10h18'/></svg>",
+ profile:"<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='8' r='3.6'/><path d='M4.8 20a7.2 7.2 0 0 1 14.4 0'/></svg>"
+};
+function paint(){
+ var nav=document.getElementById('nav');if(!nav)return;
+ nav.querySelectorAll('.nav-item').forEach(function(b){
+  var t=b.getAttribute('data-t'),ic=b.querySelector('.icn');
+  if(ic&&ICONS[t]&&ic.getAttribute('data-colored')!==t){ic.innerHTML=ICONS[t];ic.setAttribute('data-colored',t)}
+ });
+}
+paint();
+document.addEventListener('click',function(){setTimeout(paint,60);setTimeout(paint,350)},true);
+setInterval(paint,1000);
+try{window.appVersion=function(){return '1.3.3'}}catch(e){}
+})();
+</script>
