@@ -16744,3 +16744,64 @@ setInterval(paint,1000);
 try{window.appVersion=function(){return '1.3.3'}}catch(e){}
 })();
 </script>
+<script>
+/* 1.3.4: إصلاح حفظ حالة الأوردر.
+   السبب: طبقة 1.3.1 كانت بعد حفظ الحالة بتنادي orderMeta دايمًا
+   (للمدير والصيدلي) بإجمالي/ملاحظة فاضيين لو الخانات مش موجودة،
+   وorderMeta للمدير فقط، فالصيدلي/الاستاف الحفظ يقع بعد ما الحالة
+   اتحفظت فعلًا ويرجع الشكل للقديم كأنه ما اتحفظش، والمدير ملاحظته
+   تتمسح. دلوقتي: orderMeta بس لو خانة الإجمالي موجودة وفيها قيمة
+   وللمدير فقط، وقبل تغيير الحالة (عشان تحويل التسعير)، وفشلها ما
+   يرجعش حالة اتحفظت. وكمان تحقق واضح من ميعاد الوصول قبل الإرسال. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+window.upd=async function(id,b){
+  if(b&&b.disabled)return;
+  var ms=G('ms'); if(!ms)return;
+  var me=G('me'),srEl=G('sr');
+  var s=ms.value,e=me?me.value:'',sr=srEl?srEl.value:'';
+  var o=null;try{o=(typeof O!=='undefined'?O:[]).find(function(x){return String(x.id)==String(id)})}catch(_e){}
+  var old=o?{s:o.s,e:o.e,sr:o.sr}:null;
+  var label='';try{label=(typeof ST!=='undefined'&&ST[s])?ST[s][0]:s}catch(_e2){}
+  if(['ordered','delivering'].indexOf(s)>-1&&(!e||isNaN(Date.parse(e)))){
+    T('حدد ميعاد الوصول المتوقع الأول','bad'); if(me)me.focus(); return;
+  }
+  var oldTxt=b?b.innerHTML:'';
+  if(b){b.disabled=true;b.textContent='⏳ جاري الحفظ…'}
+  T('جاري حفظ الحالة'+(label?' «'+label+'»':'')+'…','ok');
+  try{
+    /* إجمالي التسعير الأول (للمدير بس ولو الخانة موجودة وفيها قيمة) */
+    var tot=G('orderTotal');
+    var isMgr=false;try{isMgr=(typeof S!=='undefined'&&S&&S.r==='manager')}catch(_e3){}
+    if(isMgr&&tot&&String(tot.value||'').trim()!==''){
+      var r=await call('orderMeta',{id:id,total:tot.value,note:(G('orderNote')||{}).value||''});
+      if(r&&r.quoted){
+        T('اتبعت السعر للعميل ✔ الإجمالي '+r.total+' جنيه — مستني تأكيده','ok');
+        try{bustCaches('orderMeta')}catch(_e4){}
+        var md0=G('md'); if(md0)md0.remove();
+        setTimeout(function(){try{listV()}catch(_e5){}},400);
+        return;
+      }
+      if(o)o.total=tot.value;
+    }
+    await call('upd',{id:id,s:s,e:e,sr:sr});
+    if(o){o.s=s;o.e=e;o.sr=sr}
+    try{bustCaches('upd')}catch(_e6){}
+    var md=G('md'); if(md)md.remove();
+    T('اتحفظت الحالة ✔'+(label?' — '+label:''),'ok');
+    try{if(typeof V!=='undefined'&&V=='list'&&typeof draw==='function')draw()}catch(_e7){}
+  }catch(x){
+    if(o&&old){o.s=old.s;o.e=old.e;o.sr=old.sr;
+      try{if(typeof V!=='undefined'&&V=='list'&&typeof draw==='function')draw()}catch(_e8){}}
+    if(b){b.disabled=false;b.innerHTML=oldTxt}
+    T('الحفظ فشل: '+EM(x),'bad');
+    alert('الحفظ فشل — الحالة ما اتغيرتش.\n'+EM(x));
+  }
+};
+try{upd=window.upd}catch(e){}
+try{window.appVersion=function(){return '1.3.4'}}catch(e){}
+})();
+</script>
