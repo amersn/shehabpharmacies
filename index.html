@@ -17785,3 +17785,67 @@ html.dark #cartLines .sh-ci-main b{color:#bcd0ff!important}
 <script>
 (function(){'use strict';try{window.appVersion=function(){return '1.4.4'}}catch(e){}})();
 </script>
+
+<style id="sh-trash-under-price-145">
+/* 1.4.5: زرار سلة/حذف منفصل تحت السعر في السلة وفي قائمة «طلبك» بشاشة البحث،
+   بالإضافة لسلة الناقص عند كمية 1 اللي فضلت زي ما هي. */
+/* --- السلة: إظهار زرار الحذف الأصلي تحت السعر (فوق شمال) --- */
+#cartLines .sh-ci-main>small{max-width:calc(100% - 78px);margin-left:auto}
+#app #cartLines>.card.sh-ci>button.sh-ci-del{
+  display:inline-flex!important;position:absolute!important;top:38px!important;
+  inset-inline-end:10px!important;width:34px!important;height:34px!important;
+  min-width:34px!important;min-height:34px!important;border-radius:50%!important;
+  border:1.5px solid #f5c6c6!important;background:#fdecec!important;color:#d32f2f!important;
+  padding:0!important;margin:0!important;align-items:center!important;justify-content:center!important;
+  box-shadow:none!important;transform:none!important;transition:none!important;animation:none!important;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
+#app #cartLines>.card.sh-ci>button.sh-ci-del:active{transform:none!important}
+html.dark #app #cartLines>.card.sh-ci>button.sh-ci-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
+/* --- البحث/طلبك: السعر فوق على الجنب، وزرار السلة تحته على طول --- */
+.sh-sel-row{position:relative!important;min-height:78px}
+.sh-sel-names{padding-inline-end:78px!important}
+.sh-sel-names .sh-sel-price{
+  position:absolute!important;top:6px!important;inset-inline-end:0!important;
+  min-width:72px!important;margin:0!important;text-align:end!important;
+  font-variant-numeric:tabular-nums}
+.sh-sel-row>.sh-sel-del{
+  display:grid!important;place-items:center!important;position:absolute!important;
+  top:34px!important;inset-inline-end:0!important;width:36px!important;height:36px!important;
+  min-width:36px!important;min-height:36px!important;border-radius:50%!important;
+  border:1.5px solid #f5c6c6!important;background:#fdecec!important;color:#d32f2f!important;
+  padding:0!important;margin:0!important;font-size:17px!important;line-height:1!important;
+  box-shadow:none!important;transform:none!important;transition:none!important;animation:none!important;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
+.sh-sel-row>.sh-sel-del:active{transform:none!important}
+html.dark .sh-sel-row>.sh-sel-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
+</style>
+<script>
+/* 1.4.5: أيقونة زرار حذف «طلبك» سلة مهملات 🗑️ (بدل 🧺)،
+   ونفس معالج الحذف الأصلي __shSelDelP/__shSelDelD زي ما هو. */
+(function(){
+'use strict';
+function decorate(){
+  try{
+    document.querySelectorAll('.sh-sel-row>.sh-sel-del').forEach(function(del){
+      if(del.textContent!=='🗑️')del.textContent='🗑️';
+      if(del.getAttribute('aria-label')!=='حذف الصنف')del.setAttribute('aria-label','حذف الصنف');
+      if(del.title!=='حذف')del.title='حذف';
+    });
+    document.querySelectorAll('#cartLines>.card.sh-ci>button.sh-ci-del').forEach(function(del){
+      if(del.getAttribute('aria-label')!=='إلغاء الصنف')del.setAttribute('aria-label','إلغاء الصنف');
+      if(del.title!=='حذف')del.title='حذف';
+    });
+  }catch(e){}
+}
+var prevSel=window.sdPendingRender;
+if(typeof prevSel==='function'){
+  window.sdPendingRender=function(){var r=prevSel.apply(this,arguments);decorate();return r};
+}
+var prevCart=window.cartRender;
+if(typeof prevCart==='function'){
+  window.cartRender=function(){var r=prevCart.apply(this,arguments);decorate();setTimeout(decorate,90);return r};
+}
+decorate();setTimeout(decorate,400);
+try{window.appVersion=function(){return '1.4.5'}}catch(e){}
+})();
+</script>
