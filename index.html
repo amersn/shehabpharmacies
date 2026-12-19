@@ -16245,3 +16245,73 @@ document.addEventListener('focusin',function(e){
 try{window.appVersion=function(){return '1.2.7'}}catch(e){}
 })();
 </script>
+<script>
+/* 1.2.8: صورة الصنف ظاهرة جنب الاسم في نتائج البحث وقائمة طلبك.
+   طبقة 1.2.7 استبدلت صف البحث وعدّت على طبقات صور الأدوية، فالأدوية كانت من غير صورة.
+   هنا بنسأل كل طبقات الصور المنشورة (دفعات 1-28) ونحط الصورة لو موجودة،
+   ولو ملف الصور لسه بيتحمل، إعادة البحث بعد التحميل بترجع الصف بالصورة. */
+(function(){
+'use strict';
+var FNS=['__shDrugImg','__shDrugImg2','__shDrugImg3','__shDrugImg4','__shDrugImg567','__shDrugImg8910','__shDrugImg1113','__shDrugImg1419','__shDrugImg2022','__shDrugImg2325','__shDrugImg2628'];
+function drugImg(ar,en){
+  for(var i=0;i<FNS.length;i++){
+    try{var f=window[FNS[i]];if(typeof f==='function'){var s=f(ar||'',en||'');if(s)return s}}catch(e){}
+  }
+  return '';
+}
+window.__shAnyDrugImg=drugImg;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){
+      var im=drugImg(o.t,o.en);
+      if(im)o=Object.assign({},o,{ic:im});
+    }
+    return prevRow(o);
+  };
+}
+/* قائمة طلبك: أدوية البحث تاخد صورتها كمان، وتتحفظ مع الصنف */
+var prevAddD=window.__shSearchAddD;
+if(typeof prevAddD==='function'){
+  window.__shSearchAddD=function(di){
+    var d=(window.__sdDrugRes||[])[di];
+    prevAddD(di);
+    if(!d)return;
+    try{
+      var im=drugImg(d.ar||d.en,(d.ar&&d.en)?d.en:'');
+      if(im&&typeof ccGet==='function'&&typeof ccSet==='function'){
+        var C=ccGet()||{},list=Array.isArray(C.ddItems)?C.ddItems.slice():[];
+        var ar=d.ar||d.en,en=(d.ar&&d.en)?d.en:'';
+        for(var j=0;j<list.length;j++){
+          if((list[j].ar||'')===ar&&(list[j].en||'')===en){list[j].img=im;break}
+        }
+        ccSet({item:C.item||'',image:C.image||'',audio:C.audio||'',notes:C.notes||'',mode:C.mode||'',addr:C.addr||'',ddItems:list});
+      }
+    }catch(e){}
+    try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
+  };
+}
+var prevRender=window.sdPendingRender;
+if(typeof prevRender==='function'){
+  window.sdPendingRender=function(){
+    prevRender();
+    try{
+      document.querySelectorAll('.sh-pending-row').forEach(function(row){
+        var th=row.querySelector('.sh-pending-thumb');
+        if(!th||th.querySelector('img'))return;
+        var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+        var im=drugImg(ar?ar.textContent:'',en?en.textContent:'');
+        if(im)th.innerHTML='<img src="'+im+'" alt="" loading="lazy">';
+      });
+    }catch(e){}
+  };
+}
+try{window.appVersion=function(){return '1.2.8'}}catch(e){}
+})();
+</script>
+<style id="sh-thumb-128">
+/* 1.2.8: الصورة تملا المربع كله بحد أزرق رفيع بس */
+.sh-row-thumb,.sh-sel-thumb{border:1.5px solid #2b6cb0;background:#fff;padding:0;overflow:hidden}
+.sh-row-thumb img,.sh-sel-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
