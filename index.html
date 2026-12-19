@@ -16315,3 +16315,39 @@ try{window.appVersion=function(){return '1.2.8'}}catch(e){}
 .sh-row-thumb,.sh-sel-thumb{border:1.5px solid #2b6cb0;background:#fff;padding:0;overflow:hidden}
 .sh-row-thumb img,.sh-sel-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
+<style id="sh-sel-layout-129">
+/* 1.2.9: صف طلبك — صورة + اسم + سعر، تحتها الكمية +/−، وقصادها سلة أكبر بحد رفيع */
+.sh-sel-row{display:grid;grid-template-columns:56px 1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-items:center}
+.sh-sel-thumb{grid-column:1;grid-row:1/3;width:56px;height:56px;min-height:56px}
+.sh-sel-names{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.sh-sel-names b{flex:1 1 auto;min-width:0}
+.sh-sel-names .sh-sel-price{flex:0 0 auto}
+.sh-sel-names small{flex:0 1 auto}
+.sh-sel-side{grid-column:2;grid-row:2;text-align:right}
+.sh-sel-qty{margin-top:0}
+.sh-sel-qty button{width:30px;height:30px;min-height:30px;font-size:17px}
+.sh-sel-del{grid-column:3;grid-row:1/3;width:46px;height:46px;min-height:46px;font-size:24px;border:1px solid #f0b4b4;background:transparent}
+html.dark .sh-sel-del{background:transparent;border-color:#6b2b36}
+</style>
+<script>
+/* 1.2.9: نقل السعر جنب الاسم، والسلة أكبر */
+(function(){
+'use strict';
+var prevRender=window.sdPendingRender;
+if(typeof prevRender==='function'){
+  window.sdPendingRender=function(){
+    prevRender();
+    try{
+      document.querySelectorAll('.sh-sel-row').forEach(function(row){
+        var names=row.querySelector('.sh-sel-names');
+        var price=row.querySelector('.sh-sel-side .sh-sel-price');
+        if(names&&price)names.appendChild(price);
+        var del=row.querySelector('.sh-sel-del');
+        if(del)del.textContent='🧺';
+      });
+    }catch(e){}
+  };
+}
+try{window.appVersion=function(){return '1.2.9'}}catch(e){}
+})();
+</script>
