@@ -48,7 +48,7 @@ html.dark .sheet-grab{background:var(--line)}.hs{padding:4px 0 10px}.hero-shell{
 @keyframes hpCouponLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html.dark .hp-coupon-chip{background:linear-gradient(180deg,#24457c,#16294d)}
 </style><script>(function(){try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
-<script>/* 1.4.10: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج، ويقعد ثانيتين كمان والقلب بينبض */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},11000)}catch(e){}</script>
+<script>/* 1.4.10: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج، ويقعد ثانية ونص كمان والقلب بينبض */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},10500)}catch(e){}</script>
 <style>
 #shSplash{transition:opacity .35s ease;cursor:pointer;overflow:hidden;padding:24px;box-sizing:border-box}
 body:has(>#shSplash) #app .lg{visibility:hidden!important}
@@ -112,7 +112,7 @@ html.sh-splashing #app,html.sh-splashing .lg,html.sh-splashing body>*:not(#shSpl
   var t0=Date.now(),done=false;
   /* مدة الأنيميشن تتحسب من اكتمال تحميل الصفحة، مش من بداية قراءة الملف، عشان يتشاف فعلًا أول ما البرنامج يفتح */
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){t0=Date.now()});
-  var MIN=reduced?500:4300,MAX=reduced?900:5000;
+  var MIN=reduced?500:3800,MAX=reduced?900:4500;
   function hide(){
     if(done)return;done=true;
     d.classList.add('sh-out');try{document.documentElement.classList.remove('sh-splashing')}catch(e){}
@@ -18014,3 +18014,5 @@ decorate();setTimeout(decorate,400);
 try{window.appVersion=function(){return '1.4.11'}}catch(e){}
 })();
 </script>
+
+<script>/* 1.4.12 splash extra 1.5s not 2 */try{window.appVersion=function(){return '1.4.12'}}catch(e){}</script>
