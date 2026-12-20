@@ -16329,7 +16329,7 @@ try{window.appVersion=function(){return '1.2.7'}}catch(e){}
    ولو ملف الصور لسه بيتحمل، إعادة البحث بعد التحميل بترجع الصف بالصورة. */
 (function(){
 'use strict';
-var FNS=['__shDrugImg','__shDrugImg2','__shDrugImg3','__shDrugImg4','__shDrugImg567','__shDrugImg8910','__shDrugImg1113','__shDrugImg1419','__shDrugImg2022','__shDrugImg2325','__shDrugImg2628'];
+var FNS=['__shDrugImg','__shDrugImg2','__shDrugImg3','__shDrugImg4','__shDrugImg567','__shDrugImg8910','__shDrugImg1113','__shDrugImg1419','__shDrugImg2022','__shDrugImg2325','__shDrugImg2628','__shDrugImg2934'];
 function drugImg(ar,en){
   for(var i=0;i<FNS.length;i++){
     try{var f=window[FNS[i]];if(typeof f==='function'){var s=f(ar||'',en||'');if(s)return s}}catch(e){}
@@ -18737,5 +18737,83 @@ try{
 }catch(e){}
 [0,600,1500,3000,6000].forEach(function(ms){setTimeout(decorate,ms)});
 try{window.appVersion=function(){return '1.4.19'}}catch(e){}
+})();
+</script>
+
+<script>
+/* 1.4.20: صور أدوية دفعات 29-34 (178 صنف من 180) بعد مراجعة محمد علي
+   وبصوره هو للسبعة اللي كانوا ناقصين: DG Wash منتول 125، Diamond Emifolic،
+   Diclopro SR 75، Diet Sweet 350، Dimaklaric، Dixvit، Docove.
+   لسه من غير صورة: Egy Ostoval Plus 20 وEgygastreaz 60ml (مفيش صورة نظيفة).
+   ملحوظة عدد على صوره: Diamond العبوة مكتوب 20 كبسولة والشيت 30،
+   وDixvit العبوة مكتوب 30 قرص والشيت 20 — محتاجين تأكيده/تصحيح الشيت.
+   المطابقة بالعربي الأول، والإنجليزي بأطول اسم مطابق عشان
+   Empacoza Trio XR 25/5/1000 ما تتلخبطش مع 10/5/1000. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["d29_01", "dexawest 60 mg 14 cap", "ديكساويست 60 مجم 14 كبسوله"], ["d29_02", "dexazone 0 5mg 60tab", "ديكسازون 0 5 مجم 60 قرص"], ["d29_03", "dextrafast 25mg 20 tabs", "دكسترافاست 25 مجم 20 قرص"], ["d29_04", "dg wash menthol 350 ml", "دي جي واش غسول للفم منتول 350"], ["d29_05", "dg wash 125 ml", "دي جي ووش 125 مل غسول للفم"], ["d29_06", "dg wash mouth wash with", "دي جي واش بالقرنفل مضمضه 125"], ["d29_07", "diabenor 3mg 30 tab", "ديابينور 3مجم 30قرص"], ["d29_08", "diabetonorm 15 tab", "ديابيتونورم 15 قرص"], ["d29_09", "diacalderm ointment", "دياكالديرم مرهم موضعي"], ["d29_10", "diacerein 30tab", "دياسيرين 30 كبسوله"], ["d29_11", "diacurimap 10 mg 30 tab", "دياكيوريماب 10 مجم 30 قرص"], ["d29_12", "diacurimap 25mg 30 tab", "دياكيوريماب 25مجم 30 قرص"], ["d29_13", "diaflozimet 10 1000 mg", "ديافلوزيمت 10 1000 مجم 30 قرص"], ["d29_14", "diaflozimet 5 1000 mg", "ديافلوزاميت 5 1000 مجم 30 قرص"], ["d29_15", "diamedizen 60 mr tab", "دياميدزين 60 ام ار اقراص"], ["d29_16", "diamicron 30mr 30 tab", "دياميكرون ام ار 30 مجم 30قرص"], ["d29_17", "diamond emifolic 30 cap", "دايموند ايميفوليك 30 كابسوله"], ["d29_18", "diamonrecta 5 mg 30 tab", "ديامونركتا 5 مجم 30 قرص"], ["d29_19", "diasmect 60ml susp", "دياسميكت 60مل معلق"], ["d29_20", "diastop 60ml susp", "دياستوب 60 مل معلق"], ["d29_21", "diax 200mg 12 cap", "دياكس 200 مجم 12 كبسوله"], ["d29_22", "diax 220mg 5ml susp", "دياكس 220مجم 5مل شراب 60 مل"], ["d29_23", "diclac 150 id 20 tab", "ديكلاك 150 اي دي 20 قرص"], ["d29_24", "diclac n 4 gel", "ديكلاك ان جل 4"], ["d29_25", "diclopro 150 mg 20 tab", "ديكلوبرو 150 مجم 20 قرص"], ["d29_26", "diclopro 50 mg gel", "ديكلوبرو 50 مجم جل"], ["d29_27", "diclopro 75 mg 30 tab", "ديكلوبرو 75 مجم 30 قرص"], ["d29_28", "dicynone 250mg 3 amp", "دايسينون 250مجم 3امبولات"], ["d29_29", "dicynone 500mg 14 tab", "دايسينون 500 جم 14قرص"], ["d29_30", "didder cream 75 gm", "ديدر كريم 75 جم"], ["d30_01", "diet sweet 100 tab", "دايت سويت 100 اقراص"], ["d30_02", "diet sweet 350tab", "دايت سويت 350 اقراص"], ["d30_03", "diflucan 150mg 1 cap", "ديفلوكان 150 جم 1 كبسوله"], ["d30_04", "diflustero 0 5mg eye drop", "ديفلوستيرو قطره معقم للعين 5 مللي"], ["d30_05", "digenorm 120ml syrup", "ديجينورم 120مل شراب"], ["d30_06", "digest eze 20 cap", "دايجست ايزي 20 كبسوله"], ["d30_07", "digestozyme 20 tab", "دايجستوزيم 20 قرص"], ["d30_08", "diglifloz plus xr 10 1000 mg", "ديجليفلوز بلس اكس ار 10 1000"], ["d30_09", "dilatrol 6 25mg 30 tab", "ديلاترول 6 25مجم 30قرص"], ["d30_10", "dimaklaric 21 tab", "ديماكلاريك 21 قرص"], ["d30_11", "dimra 50mg 20 tab", "ديمرا 50مجم 20اقراص"], ["d30_12", "diosed c 500mg 20 tab", "ديوسيد سي 500جم 20 قرص"], ["d30_13", "diosmin plus 30tab", "ديوزمين بلس 30قرص"], ["d30_14", "diprosalic 15g oint", "ديبروساليك 15 جم مرهم"], ["d30_15", "diprosalic 30ml", "ديبروساليك 30 مل لوسيون"], ["d30_16", "diprosone 10g cream", "ديبروزون10 جرام كريم"], ["d30_17", "dispercam 10 mg 20", "ديسبركام10 مجم 20 اقراص"], ["d30_18", "dispercam 20mg 10 tab", "ديسبركام20مجم 10اقراص"], ["d30_19", "dispercam 6 amp", "ديسبركام 6 امبول"], ["d30_20", "disprelon d 20mg 20tab", "ديسبريلون د 20مج 20قرص"], ["d30_21", "disprelone od 5mg 30 tab", "ديسبريلون ود 5 مجم 30 قرص"], ["d30_22", "divakote 500 mg e r 20 tab", "ديفاكوت 500 مجم ممتد المفعول 20"], ["d30_23", "diviton d 200 iu 10 ml", "ديفيتون دي 200و د نقط"], ["d30_24", "dixvit 10000 ui 20 tab", "ديكسفيت 10000 وحده 20 قرص"], ["d30_25", "docove 30 pieces", "دوكوف 30 قطعه"], ["d30_26", "dogmatil 50mg 30 cap", "دوجماتيل 50مجم30 كبسوله"], ["d30_27", "dogmatil fort 200mg", "دوجماتيل فورت200 مجم 10اقراص"], ["d30_28", "dolar foam cleanser 150", "دولار فوم غسول 150 مل"], ["d30_29", "dolar white 5 cream 60", "دولار وايت 5 كريم 60 جم"], ["d30_30", "dolcyl 1 gm 30 tab", "دولسيل 1جم 30قرص"], ["d31_01", "dolcyl 2mg 30 tab", "دولسيل 2مجم 30قرص"], ["d31_02", "dolcyl 3mg 30tab", "دولسيل 3مجم 30قرص"], ["d31_03", "dolnerva 30 cap", "دولنيرفا 30 كبسول"], ["d31_04", "dolo d 20 tab", "دولو دي 20 قرص"], ["d31_05", "dolphin 12 5 mg inf", "دولفين 12 5 مجم 10 اقماع"], ["d31_06", "dolphin 25 mg inf", "دولفين 25 مجم 10 اقماع"], ["d31_07", "dolphin 3 30 mg gel", "دولفين 3 30 مجم جل"], ["d31_08", "dolphin 50 mg inf 10", "دولفين 50 مجم 10 لبوس"], ["d31_09", "dolphin gel 3 60 gm", "دولفين جل 3 60 جم"], ["d31_10", "dolphin k 50 20 tab", "دولفين ك 50 20قرص"], ["d31_11", "dolphin k 75mg 6 amp", "دولفين ك 75مجم 6امبولات"], ["d31_12", "dolphin k75 sr 20cap", "دولفين ك 75 اس ار 20 كبسوله"], ["d31_13", "donazil 5 mg 30 tab", "دونازيل 5 مجم 30 قرص"], ["d31_14", "dormant 240ml liquid", "دورمانت 240مل محلول منظف"], ["d31_15", "dormival 20 caps", "دورميفال 20 كبسوله"], ["d31_16", "dosin 1mg 20 tab", "دوزين 1مجم 20 قرص"], ["d31_17", "dosin 2mg 20 tab", "دوزين 2مجم 20قرص"], ["d31_18", "dostinex 0 5mg 2 tab", "دوستينوكس 2 قرص"], ["d31_19", "downoprazol 20 mg 7", "داونوبرازول 20 مجم 7 اكياس"], ["d31_20", "downoprazol 20 mg cap", "داونوبرازول 20 مجم 14كبسوله"], ["d31_21", "downoprazol 40 mg 14cap", "داونوبرازول 40 مجم 14كبسوله"], ["d31_22", "downoprazol 40 mg 7", "داونوبرازول 40 مجم 7 اكياس"], ["d31_23", "downsterolin 10 20 mg 28", "داونستيرولين 10 20 مج 28 قرص"], ["d31_24", "doxiproct 30g oint", "دوكسيبروكت30جم مرهم"], ["d31_25", "doxirazol 30 mg 14 cap", "دوكسيرازول 30 مجم 14 كبسوله"], ["d31_26", "doxirazol 60 mg 14 cap", "دوكسيرازول 60 مجم 14 كبسوله"], ["d31_27", "doxium 500mg 30 cap", "دكسيوم 500مجم 30كبسوله"], ["d31_28", "doxycost 200 mg tab", "دوكسيكوست 200مجم 10 ق"], ["d31_29", "doxydox 100mg 10cap", "دوكسيدوكس 100مجم 10كبسوله"], ["d31_30", "dr oxygen calcium 30 tab", "دكتور اكسجين كالسيوم 30 قرص"], ["d32_01", "dr oxygen folate active b 12", "د اكسجين فول اكتيف ب 12 30"], ["d32_02", "dr oxygen suplfect 30cap", "د اوكسجين سبلفكت 30 كبسوله"], ["d32_03", "dramenex 50 mg 20tab", "درامينكس 50 مجم 20اقراص"], ["d32_04", "dropifilox otic 1", "دروبيفلوكس قطره اذن"], ["d32_05", "drospifem 21 tab", "دروسبيفيم 21 قرص"], ["d32_06", "drospinetta 28 tab", "دروسبينيتا 28 قرص"], ["d32_07", "dugofola 20 tab", "دوجوفولا 20 قرص"], ["d32_08", "dugoner 20 cap", "دوجونير 20 كبسوله"], ["d32_09", "duloxeprin 20 mg 28 tab", "دولوكسبرين 20 مجم 28 قرص"], ["d32_10", "duloxeprin 30mg", "دولوكسبرين 30مج 28كبسوله"], ["d32_11", "duoeffectum eye", "ديوافكتم قطره عين 10 مل"], ["d32_12", "duphalac 200ml syrup", "دوفالاك 200 مل معلق"], ["d32_13", "duphaston 10 mg 60 tab", "دوفاستون 10 مجم 60 قرص"], ["d32_14", "durafos amp", "ديورافوس امبول"], ["d32_15", "duricef 250mg susp", "ديوريسف 250مجم 60 مل شراب"], ["d32_16", "duricef 500mg susp", "ديورسيف 500 مجم 60 مل شراب"], ["d32_17", "durjoy 60 mg", "ديورجوي 60 مجم"], ["d32_18", "dury sachets", "ديوري اكياس"], ["d32_19", "duspatalin retard 200", "دوسبتالين ريتارد 200 مجم 30 ق"], ["d32_20", "e mox 250mg 80 ml susp", "ايموكس 250 مجم 80 مل معلق"], ["d32_21", "e mox 500 mg 16 caps", "ايموكس 500 مجم 16 كبسوله"], ["d32_22", "e moxclav 1 g 10 tab", "ايموكسكلاف 1 جم 10 اقراص"], ["d32_23", "e moxclav 156mg susp", "ايموكسكلاف156 مجم 60 مل شراب"], ["d32_24", "e moxclav 228 5 mg 75 ml", "ايموكسكلاف 228 5 مجم 75 مل"], ["d32_25", "e moxclav 625 mg 10", "ايموكسكلاف 625 مجم 10 اقراص"], ["d32_26", "e moxclav 642 9 mg 75 ml", "ايموكسكلاف 642 9 مجم 75 مل"], ["d32_27", "e moxclave 457mg susp", "ايموكسكلاف 457 مجم شرب"], ["d32_28", "e yeast 20cap", "اي يست 20 كبسول"], ["d32_29", "easyferrin 10 ml oral drops", "ايزيفرين 10 مل نقط بالفم"], ["d32_30", "easyron 30 tab", "ايزيرون 30 قرص"], ["d33_01", "ebafix hair shampoo 200ml", "ايبافكس شامبو للشعر 200مل"], ["d33_02", "ecoto 20 pieces", "ايكوتو 20 قرص"], ["d33_03", "ectomethrin 5 ad", "اكتومثرين 5 لوسيون للبالغين 50مل"], ["d33_04", "edemex 1mg 20 tab", "اديمكس 1 مج 20 قرص"], ["d33_05", "efectinix 5mg 20 tabs", "ايفكتينكس 5مجم 20قرص"], ["d33_06", "efemyo e d", "ايفيميو قطره عين"], ["d33_07", "egunaz d3 k2 20 cap", "ايجوناز دي3 و ك2 20 كبسوله"], ["d33_09", "egy totavit 100ml", "توتافيت 100مل شراب"], ["d33_10", "egycusate 50 5 mg 100ml", "ايجيكيوسات 50 5مجم 100 مللي"], ["d33_11", "egycusate plus 30 tab", "ايجيكوسات بلس 30 قرص"], ["d33_13", "egypro 5mg 30tab", "ايجيبرو 5مجم 30قرص"], ["d33_14", "elarpic 20 mg 20 tab", "الاربيك 20 مجم 20 قرص"], ["d33_15", "elballerge 30 mg 100 ml", "الباليرج 30 مجم 100 مل شراب"], ["d33_16", "elbavit 60ml syrup with", "البافيت 60 مل شراب بالحديد"], ["d33_17", "elica m 30g cream", "اليكا ام 30جرام كريم"], ["d33_18", "elicasal 30gm oint", "اليكاسال 30جرام مرهم"], ["d33_19", "elimbosis 2 5 mg 30 tab", "اليمبوسيس 2 5 مجم 30 قرص"], ["d33_20", "elimbosis 5 mg 30 tab", "اليمبوسيس 5 مجم 30 قرص"], ["d33_21", "elimolivan 160 5mg 28 tab", "ايلي موليفان 160 5 مجم 28 قرص"], ["d33_22", "eliquis 5 mg 20 tabs", "اليكوس 5مجم 20 قرص"], ["d33_23", "elonda 5 mg 2 tab", "الوندا 5 مجم 2 قرص"], ["d33_24", "elone keratin cream 2 in 1", "ايلون كيراتين كريم 120 مل"], ["d33_25", "emerest 4 mg 5 amp", "ايميرست 4 مجم 5 امبولات"], ["d33_26", "emerest 8 mg 3 amp", "ايمرست 8 مجم 3 امبول"], ["d33_27", "emetrex 20 tab", "اميتركس 20 قرص"], ["d33_28", "empacoza 10 mg 30 tab", "ايمباكوزا 10 مجم 30 قرص"], ["d33_29", "empacoza plus 10 5 mg 30", "ايمباكوزا بلاس 10 5 مجم 30 قرص"], ["d33_30", "empacoza trio xr", "ايمباكوزا تريو اكس ار 25 5 1000"], ["d34_01", "empacoza trio xr 10 5 1000", "ايمباكوزا تريو اكس ار 10 5 1000"], ["d34_02", "enemax 120ml enema", "انماكس 120 مل حقنه شرجيه"], ["d34_03", "ennervita kids 30 chew tab", "اينرفيتا كيدز 30 قرص مضغ"], ["d34_04", "enrich drops", "انريتش نقط"], ["d34_05", "enrich syrp", "انربتش شراب"], ["d34_06", "enterogermina 2b oral", "انتيروجيرمينيا 10 امبولات"], ["d34_07", "enterogermina 4billion 5ml", "انتيروجيرمينيا 4 بليون 5 مل 10 فيال"], ["d34_08", "epi dinitra 5mg 30 tab", "ابي دينيترا 5 مجم 30 قرص"], ["d34_09", "epicephin 1gm i m injection", "ابيسيفين 1 جم حقن بالعضل"], ["d34_10", "epicephin 1gm i v injection", "ابيسيفين 1 جم حقن وريد"], ["d34_11", "epicephin 2gm i v injection", "ابيسيفين 2 جم حقن وريد"], ["d34_12", "epicocillin 500 mg 16", "ابيكوسيللين 500 مجم 16 كبسوله"], ["d34_13", "epicogel 180ml susp", "ابيكوجيل 180 مل شراب"], ["d34_14", "epicomp 15g ointment", "ابيكومب 15 جرام مرهم"], ["d34_15", "epicophylline 125ml", "ابيكوفيللين125 مل شراب"], ["d34_16", "epicopred 20 mg 20 tab", "ابيكوبريد 20 مجم 20 قرص"], ["d34_17", "epicopred 5 mg 30 tab", "ابيكوبرد 5 مجم 30 قرص"], ["d34_18", "epicotil 20mg 10 tab", "ابيكوتيل 20 جم 10اقراص"], ["d34_19", "epicrom 4 eye drops", "ابيكروم 10 مل قطره للعين"], ["d34_20", "epidexone 5ml eye", "ابيدكسون 5مل قطره للعين"], ["d34_21", "epifasi 5000 iu ampol", "ابيفاسي 5000وحده امبول"], ["d34_22", "epifenac 5ml eye", "ابيفيناك5 مل قطره للعين"], ["d34_23", "epifenac 75mg 3 amp", "ابيفيناك 75 مجم 3امبولات"], ["d34_24", "epigonal75 1 ampoule", "ابيجونال 75 1 امبول"], ["d34_25", "epilat retard 20mg", "ابيلات ريتارد 20 جم 20 قرص"], ["d34_26", "epimag eff 12 sachets", "ابيماج 12كيس فوار"], ["d34_27", "epimiraflu 75 10 tab", "ابيميرافلو 75"], ["d34_28", "epinor 400 mg 14 tab", "ابينور 400 مجم 14 قرص"], ["d34_29", "epirelefan 40 mg1ml", "ايبيرلفان 40 مجم 1 مل 1 فيال"], ["d34_30", "epirovastin 10mg 7tab", "ابيروفاستين 10مجم 7اقراص"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){if(hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0]}
+  var best='',bestLen=0;
+  for(var j=0;j<R.length;j++){
+    if(hay.indexOf(' '+R[j][1]+' ')>-1&&R[j][1].length>bestLen){best=R[j][0];bestLen=R[j][1].length}
+  }
+  return best;
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=id.slice(1,3),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg2934=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v1420){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v1420=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v1420=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v1420)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v1420=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v1420=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return '1.4.20'}}catch(e){}
 })();
 </script>
