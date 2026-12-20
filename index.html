@@ -15165,18 +15165,20 @@ try{
 }catch(e){}
 
 function paintQuoteBtn(){
-  var b=G('svcQuoteBtn'); if(!b)return;
+  /* 1.4.25: كتابة textContent بنفس النص كانت بتعمل mutation، والمراقب
+     ينادي bindQuoteBtn كل 120ms فيعيد الكتابة — حلقة إعادة رسم بتخلي
+     كلام الزرار يتهز. نكتب بس لما النص يتغير فعلًا. */
+  function setText(el,t){if(el&&el.textContent!==t)el.textContent=t}
   var on=!!window.__shQuoteFirst;
-  b.classList.toggle('shq-on',on);
-  b.setAttribute('aria-pressed',on?'true':'false');
-  b.textContent=on?'✓ التسعير الأول مفعّل — دوس «إرسال طلب التسعير» تحت':'🧾 اطلب تسعير الأول قبل التأكيد';
+  var label=on?'✓ التسعير الأول مفعّل — دوس «إرسال طلب التسعير» تحت':'🧾 اطلب تسعير الأول قبل التأكيد';
+  var b=G('svcQuoteBtn');
+  if(b){b.classList.toggle('shq-on',on);b.setAttribute('aria-pressed',on?'true':'false');setText(b,label)}
   var send=document.querySelector('#app button[onclick^="corder"]');
-  if(send&&!send.disabled)send.textContent=on?'إرسال طلب التسعير':'إرسال الطلب';
+  if(send&&!send.disabled)setText(send,on?'إرسال طلب التسعير':'إرسال الطلب');
   var cb=G('shqCartBtn');
-  if(cb){cb.classList.toggle('shq-on',on);cb.setAttribute('aria-pressed',on?'true':'false');
-    cb.textContent=on?'✓ التسعير الأول مفعّل — دوس «إرسال طلب التسعير» تحت':'🧾 اطلب تسعير الأول قبل التأكيد';}
+  if(cb){cb.classList.toggle('shq-on',on);cb.setAttribute('aria-pressed',on?'true':'false');setText(cb,label)}
   var sendC=document.querySelector('#app button[onclick^="sendCartOrder"]');
-  if(sendC&&!sendC.disabled)sendC.textContent=on?'إرسال طلب التسعير':'إرسال الطلب';
+  if(sendC&&!sendC.disabled)setText(sendC,on?'إرسال طلب التسعير':'إرسال الطلب');
 }
 function bindQuoteBtn(){
   var b=G('svcQuoteBtn');
@@ -19320,3 +19322,5 @@ decorate();
 try{window.appVersion=function(){return '1.4.24'}}catch(e){}
 })();
 </script>
+
+<script>/* 1.4.25: إصلاح اهتزاز كلام زرار التسعير الأول (حلقة mutation) */try{window.appVersion=function(){return '1.4.25'}}catch(e){}</script>
