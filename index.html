@@ -15168,7 +15168,12 @@ function paintQuoteBtn(){
   /* 1.4.25: كتابة textContent بنفس النص كانت بتعمل mutation، والمراقب
      ينادي bindQuoteBtn كل 120ms فيعيد الكتابة — حلقة إعادة رسم بتخلي
      كلام الزرار يتهز. نكتب بس لما النص يتغير فعلًا. */
-  function setText(el,t){if(el&&el.textContent!==t)el.textContent=t}
+  /* 1.4.27: طبقة الأيقونات (premium) بتبدّل 🧾 في أول النص بـSVG،
+     فـtextContent عمره ما بيطابق النص بالإيموجي، والمقارنة المباشرة
+     كانت بتعيد الكتابة كل دورة مراقبة: إيموجي ⇄ SVG والأيقونة تقلب
+     والكلام يتهز. نقارن بعد شيل الإيموجي/العلامة من الطرفين. */
+  function normTx(x){return String(x||'').replace(/[🧾✓✔]/g,'').replace(/\s+/g,' ').trim()}
+  function setText(el,t){if(el&&normTx(el.textContent)!==normTx(t))el.textContent=t}
   function setOn(el,on){
     if(!el)return;
     if(el.classList.contains('shq-on')!==on)el.classList.toggle('shq-on',on);
@@ -19342,4 +19347,4 @@ try{window.appVersion=function(){return '1.4.24'}}catch(e){}
 </script>
 
 <script>/* 1.4.25: إصلاح اهتزاز كلام زرار التسعير الأول (حلقة mutation) */try{window.appVersion=function(){return '1.4.25'}}catch(e){}</script>
-<script>/* 1.4.26: اهتزاز الكلام كان قلب نص زرار الإرسال بين طبقة v109 وطبقة 1.4.22 مع الكتابة الحرة — اتفقوا على «إرسال طلب التسعير» */try{window.appVersion=function(){return '1.4.26'}}catch(e){}</script>
+<script>/* 1.4.27: قلب أيقونة زرار التسعير البنفسجي — مقارنة النص بقت بعد شيل الإيموجي عشان تبديل 🧾 بـSVG ما يعيدش الكتابة كل دورة */try{window.appVersion=function(){return '1.4.27'}}catch(e){}</script>
