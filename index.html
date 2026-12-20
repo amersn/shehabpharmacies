@@ -19386,7 +19386,7 @@ html.dark .sh-cart-count{background:#1b2f57;color:#cfeaff}
 </style>
 <script>/* 1.4.28 overlay + 1.4.29 root fixes */
 (function(){
-try{window.appVersion=function(){return '1.4.29'}}catch(e){}
+try{window.appVersion=function(){return '1.4.30'}}catch(e){}
 function G(id){return document.getElementById(id)}
 function clean(s){return String(s||'').replace(/—{2,}\s*طلب دواء\s*—{2,}/g,'طلب أصناف').replace(/طلب دواء/g,'طلب أصناف').replace(/\s*·\s*رسم\s*[\d.]+\s*ج/g,'').replace(/[—–-]{3,}/g,' ').replace(/،،+/g,'،').trim()}
 /* 27 offline */
@@ -19442,3 +19442,12 @@ function route(){var h=(location.hash||'').slice(1);try{
 if(['mine','notif','offers','settings','courses'].indexOf((location.hash||'').slice(1))>-1)setTimeout(route,300);
 })();
 </script>
+
+<style>/* 1.4.30 clipped greeting + pale offer names */
+.greet-row{margin-top:10px;padding-top:4px;overflow:visible}
+.greet-row h2{line-height:1.55!important;padding-top:2px;overflow:visible}
+.guest-hero b{line-height:1.55;display:block;padding-top:2px}
+.hero-slide .hero-name{color:#fff!important;opacity:1!important}
+#ol .offer-card .icard-name,#ol .offer-card b,.offer-card b,.sec-item .t,.sec-item b{color:#0b2a6f!important;opacity:1!important}
+html.dark #ol .offer-card .icard-name,html.dark #ol .offer-card b,html.dark .offer-card b,html.dark .sec-item .t,html.dark .sec-item b{color:#e8ecf5!important}
+</style>
