@@ -16329,7 +16329,7 @@ try{window.appVersion=function(){return '1.2.7'}}catch(e){}
    ولو ملف الصور لسه بيتحمل، إعادة البحث بعد التحميل بترجع الصف بالصورة. */
 (function(){
 'use strict';
-var FNS=['__shDrugImg','__shDrugImg2','__shDrugImg3','__shDrugImg4','__shDrugImg567','__shDrugImg8910','__shDrugImg1113','__shDrugImg1419','__shDrugImg2022','__shDrugImg2325','__shDrugImg2628','__shDrugImg2934'];
+var FNS=['__shDrugImg','__shDrugImg2','__shDrugImg3','__shDrugImg4','__shDrugImg567','__shDrugImg8910','__shDrugImg1113','__shDrugImg1419','__shDrugImg2022','__shDrugImg2325','__shDrugImg2628','__shDrugImg2934','__shDrugImg3537'];
 function drugImg(ar,en){
   for(var i=0;i<FNS.length;i++){
     try{var f=window[FNS[i]];if(typeof f==='function'){var s=f(ar||'',en||'');if(s)return s}}catch(e){}
@@ -19239,5 +19239,84 @@ try{
 }catch(e){}
 paintSend();
 try{window.appVersion=function(){return '1.4.22'}}catch(e){}
+})();
+</script>
+
+<script>
+/* 1.4.24: صور أدوية دفعات 35-37 + أسعارها المصححة (باك إند) (88 صنف من 90) بصور محمد علي التسعة:
+   Equithera 100mcg 50، Erectalis 20mg، Ezogast 40mg 28، Fam 10mg،
+   Famotak 40mg، Famotidine vial، Famotiflux 3 vial، Fangrare shower gel،
+   Fastcure 20mg 14. لسه من غير صورة: Eucavan massage spray وEXTRA GENERAL.
+   تعديل محمد علي 2026-12-20: Erectalis بقى 4 أقراص بسعر 148، وEsmorap بقى 28 قرص بسعر 276،
+   وباقي الأسعار المؤكدة في طبقة الباك إند. ملحوظة عدد: Fam العبوة 20
+   والشيت 30، Famotak العبوة 10 والشيت 20، Famotidine فيال واحدة أجنبية
+   والشيت 5 فيال — محتاجين تأكيده/تصحيح الشيت.
+   المطابقة بالعربي الأول، والإنجليزي بأطول اسم مطابق. */
+(function(){
+'use strict';
+function norm(s){return String(s||'').toLowerCase()
+  .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var R=[["d35_01", "epizithro 500 6 tab", "ابيزيثرو 500 مجم 6 قرص"], ["d35_02", "equithera 100 mcg 50", "ايكويثيرا 100 ميكروجرام 50 قرص"], ["d35_03", "eraloner 25 mg 20 tab", "ايرالونير 25 مجم 20قرص"], ["d35_04", "eraloner 50mg 20 tab", "ايرالونير 50مجم 20قرص"], ["d35_05", "erastapex 20mg 30tab", "ايراستابكس 20مجم 30قرص"], ["d35_06", "erastapex 40 mg 30tab", "ايراستابكس 40 مج 30قرص"], ["d35_07", "erastapex co", "ايراستابكس كو 40مجم 10مج 30"], ["d35_08", "erastapex co", "ايراستابكس كو 40مجم 5مج 30"], ["d35_09", "erastapex co", "ايراستابكس كو 20مجم 5مج 30"], ["d35_10", "erastapex plus", "ايراستابكس بلس 20مجم 12 5مجم"], ["d35_11", "erastapex plus", "ايراستابكس بلس 40mg 12 5mg"], ["d35_12", "erastapex trio", "ايراستابكس تريو 20مجم 5مج 12 5"], ["d35_13", "erastapex trio", "ايراستابكس تريو 40مجم 10مج 25"], ["d35_14", "erastapex trio 40 5 12 5", "ايراستابكس تريو 40 5 12 5 مجم"], ["d35_15", "erec 12 tab", "اريك 12 قرص مغلف"], ["d35_16", "erectalis 20mg 4tab", "اريكتاليس 20مجم 4قرص"], ["d35_16", "erectalis 20mg 2tab", "اريكتاليس 20مجم 2قرص"], ["d35_17", "esben lightening", "اسبن كريم تفتيح المناطق الداكنه 60 جم"], ["d35_18", "esmatac 40mg 28 cap", "ازماتك 40مجم 28كبسولات"], ["d35_19", "esmopump 20 mg 14tab", "ايزموبمب 20 مجم 14 قرص"], ["d35_20", "esmopump 40 mg 14tab", "ايزموبامب 40 مجم 14 قرص"], ["d35_21", "esmorap 40 mg 28 tab", "ازموراب 40 مجم 28 اقراص"], ["d35_21", "esmorap 40 mg 14 tab", "ازموراب 40 مجم 14 اقراص"], ["d35_22", "esomeprazole eva 40mg", "ايزوميبرازول ايفا فارما 40 مجم 20"], ["d35_23", "esomium 40mg 14cap", "ايزومـــــــيم 40مجم 14كبسوله"], ["d35_24", "esovaxole 40 mg 28 cap", "ايسوفاكسول 40 مجم 28 كبسوله"], ["d35_25", "estero map 10 mg 30 tab", "استيروماب 10 مجم 30 قرص"], ["d35_26", "estikan 10 mg 14 tab", "استيكان 10 مجم 14 قرص"], ["d35_27", "estikan 20mg 14 tab", "استيكان 20مجم 14اقراص"], ["d35_28", "eucal 50 mg cream", "يوكال 50 مجم كريم"], ["d35_29", "eucarbon 30 tab", "اوكاربون 30 قرص"], ["d36_01", "eurocox 200mg 10 tab", "يوروكوكس200 مجم 10اقراص"], ["d36_02", "euthyrox 100 mg 100 tab", "يوثيروكس 100 مجم 100 قرص"], ["d36_03", "euthyrox 25 mcg 50 tab", "يثوراكس 25 ميكروجرام 50 قرص"], ["d36_04", "euthyrox 50 mg 100 tab", "ايثوراكس 50 مجم 100 قرص"], ["d36_05", "euthyrox 75 mc 100 tab", "يوثيروكس 75 مجم 100 قرص"], ["d36_06", "eva body splash cozy", "ايفا بودي سبلاش كوزي دريم 240 مل"], ["d36_07", "eva body splash gold spell", "ايفا بودي سبلاش جولد سبيل ذهبي"], ["d36_08", "eva smokers miswak", "ايفا سموكرز بودره اسنان بالمسواك 40"], ["d36_09", "evastine 100ml oral", "ايفاستين 100مل شراب"], ["d36_10", "evastine 10mg 20 tab", "ايفاستن 10مجم 20اقراص"], ["d36_11", "evony mask 48 pcs", "ايفوني ماسك 48 قطعه"], ["d36_12", "examide 10mg 30 tab", "اكسامايد 10مجم 30قرص"], ["d36_13", "examide 20mg 20 tab", "اكسامايد 20مجم 20قرص"], ["d36_14", "examide 5mg 30tab", "اكساميد 5مجم 30قرص"], ["d36_15", "exaretic 10 mg 30 tabs", "اكساريتك 10 مجم 30 قرص"], ["d36_16", "exaretic 20 mg 30 tabs", "اكساريتك 20 مجم 30 قرص"], ["d36_17", "exeedogast 40 mg 20 cap", "اكسيدوجاست 40 مجم 20 كبسوله"], ["d36_18", "exforge hct", "اكسفورج اتش سي تي 10مج 160"], ["d36_19", "exforge hct", "اكسفورج اتش سي تي 5مج 160"], ["d36_20", "extra 50 mg cream", "اكسترا 50 مجم كريم"], ["d36_22", "extrauma 25g cream", "اكستروما 25جرام كريم"], ["d36_23", "extrauma forte 25g gel", "اكستروما فورت 25جرام جيل"], ["d36_24", "extrauma forte 40gel", "اكستروما فورت 40جرام جيل"], ["d36_25", "extreme chocolate 20", "اكستريم شيكولاته 20 قطعه"], ["d36_26", "ezacard 100 mg 30 tab", "ايزاكارد 100 مجم 30 قرص"], ["d36_27", "ezacard 75mg 30 tab", "ايزاكارد 75مجم 30قرص"], ["d36_28", "ezamol c 20 tab", "ايزامول سي 20 قرص"], ["d36_29", "ezapril 10mg 30 tab", "ايزابريل 10مجم 30قرص"], ["d36_30", "ezapril co 20 12 5 30", "ايزابريل كو 20 12 5 30 قرص"], ["d37_01", "ezogast 20mg 14cap", "ايزوجاست 20مجم 14كبسول"], ["d37_02", "ezogast 40 mg 28 cap", "ايزوجاست 40 مجم 28 كبسول"], ["d37_03", "ezoko 60 100 mg 8 tab", "ايزوكو 60 100 مجم 8 قرص"], ["d37_04", "faglozino 10 mg 30 tab", "فاجلازينو 10 مجم 30 قرص"], ["d37_05", "faktu 30g oint", "فاكتو 30جرام مرهم"], ["d37_06", "faktu 8 supp", "فاكتو 8 اقماع شرجيه"], ["d37_07", "fam 10 mg 30 tab", "فام 10 مجم 30 قرص"], ["d37_08", "famotak 20mg 20 tab", "فاموتاك 20مجم 20قرص"], ["d37_09", "famotak 40mg 20 tab", "فاموتاك 40 مجم 20 قرص"], ["d37_10", "famotidine 5 vials 2 ml", "فاموتيدين 5 فيال 2 مللي"], ["d37_11", "famotiflux 20 mg 3 vial", "فاومتيفلكس 20 مجم 3 فيال"], ["d37_12", "famotin 40mg 20 tab", "فاموتين 40 مجم 20 قرص"], ["d37_13", "famotin 20mg 20 tab", "فاموتين 20مجم 20قرص"], ["d37_14", "fangrare shower gel", "فانج رير شاور جل"], ["d37_15", "fantocal 20 tab", "فانتوكال 20 قرص"], ["d37_16", "farcocin 20 g cream", "فاركوسين 20 جرام كريم"], ["d37_17", "farcoline 20ml", "فاركولين 20 مل محلول تنفسي"], ["d37_18", "farcosolvin 120ml", "فاركوسولفين 120 مل شراب"], ["d37_19", "farcotilium 10 mg 24", "فاركوتيليام 10 مجم 24 كبسوله"], ["d37_20", "farcotilium 120ml", "فاركوتيلوم 120مل معلق"], ["d37_21", "farcovit b12 30 cap", "فاركوفيت ب12 30كبسوله"], ["d37_22", "faroviga 100 mg 12 tab", "فاروفيجا 100 مجم 12 قرص"], ["d37_23", "fast 120ml syrup", "فاست120 مل شراب"], ["d37_24", "fast move cooling spray", "فاست موف سبراي 200 مل"], ["d37_25", "fast move massage cream", "فاست موف كريم مساج 60 مجم"], ["d37_26", "fast move massage gel 60", "فاست موف مساج جل 60 جم"], ["d37_27", "fastcure 20 mg 14cap", "فاست كيور 20مج 14 كبسوله"], ["d37_28", "fastcure 40mg 14cap", "فاست كيور 40مجم 14 كبسول"], ["d37_29", "fastel 120mg 20tab", "فاستل 120 مجم 20 اقراص"], ["d37_30", "fastel 180 mg 20 tablet", "فاستل 180 مجم 20 قرص"]];
+function imgFor(ar,en){
+  var hay=' '+norm((en||'')+' '+(ar||''))+' ';
+  for(var i=0;i<R.length;i++){if(hay.indexOf(' '+R[i][2]+' ')>-1)return R[i][0]}
+  var best='',bestLen=0;
+  for(var j=0;j<R.length;j++){
+    if(hay.indexOf(' '+R[j][1]+' ')>-1&&R[j][1].length>bestLen){best=R[j][0];bestLen=R[j][1].length}
+  }
+  return best;
+}
+var loading={};
+function loadData(b,cb){
+  if(window['__shDrugImgData'+b]){cb&&cb();return}
+  if(loading[b])return;loading[b]=true;
+  var sc=document.createElement('script');sc.src='drug-img-data'+b+'.js';
+  sc.onload=function(){loading[b]=false;decorate();try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}cb&&cb()};
+  sc.onerror=function(){loading[b]=false};
+  document.head.appendChild(sc);
+}
+function srcFor(ar,en){
+  var id=imgFor(ar,en);if(!id)return '';
+  var b=id.slice(1,3),store=window['__shDrugImgData'+b];
+  if(store&&store[id])return store[id];
+  loadData(b);return '';
+}
+window.__shDrugImg3537=srcFor;
+var prevRow=window.shDDRow;
+if(typeof prevRow==='function'){
+  window.shDDRow=function(o){
+    o=o||{};
+    if(!o.ic){var im=srcFor(o.t,o.en);if(im)o=Object.assign({},o,{ic:im})}
+    return prevRow(o);
+  };
+}
+function decorate(){
+  try{
+    var card=document.getElementById('shDrugDetail');
+    if(card&&!card.__v1423){
+      var nameEl=card.querySelector('.icard-name'),enEl=card.querySelector('.sh-drug-en');
+      var im=srcFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'');
+      var ph=card.querySelector('.sh-drug-placeholder');
+      if(im&&ph){
+        var img=document.createElement('img');
+        img.src=im;img.alt=nameEl?nameEl.textContent:'';img.loading='lazy';img.decoding='async';
+        img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+        ph.replaceWith(img);card.__v1423=1;
+      }else if(ph&&!imgFor(nameEl?nameEl.textContent:'',enEl?enEl.textContent:'')){card.__v1423=1}
+    }
+    document.querySelectorAll('.sh-pending-row').forEach(function(row){
+      if(row.__v1423)return;
+      var ar=row.querySelector('.sh-pending-ar'),en=row.querySelector('.sh-pending-en');
+      var im2=srcFor(ar?ar.textContent:'',en?en.textContent:'');
+      var th=row.querySelector('.sh-pending-thumb');
+      if(im2&&th&&!th.querySelector('img')){th.innerHTML='<img src="'+im2+'" alt="" loading="lazy">';row.__v1423=1}
+      else if(!imgFor(ar?ar.textContent:'',en?en.textContent:'')){row.__v1423=1}
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+decorate();
+try{window.appVersion=function(){return '1.4.24'}}catch(e){}
 })();
 </script>
