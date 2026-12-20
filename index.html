@@ -18817,3 +18817,420 @@ decorate();
 try{window.appVersion=function(){return '1.4.21'}}catch(e){}
 })();
 </script>
+
+<style id="sh-price-confirm-1422">
+/* 1.4.22: تأكيد السعر زي المعاينة المعتمدة — الطلب على جنب والسعر كبير جنبه */
+.sh1422-box{background:var(--soft,#eef2fb);border:1.5px solid var(--line,#dbe6f5);border-radius:14px;padding:10px;margin-top:10px}
+.sh1422-flex{display:flex;gap:10px;align-items:stretch}
+.sh1422-side{flex:1 1 46%;min-width:0;background:#fff8ec;border:1.5px solid #f0dfba;border-radius:12px;padding:10px;text-align:center}
+html.dark .sh1422-side{background:#2a2113;border-color:#6b5426}
+.sh1422-side .sh1422-req{font-weight:900;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.sh1422-side small{display:block;color:var(--muted,#7b8495);font-weight:800;margin-bottom:6px}
+.sh1422-side .sh-att-zone img{width:100%!important;height:auto!important;max-height:190px;object-fit:contain!important}
+.sh1422-price{flex:1 1 54%;min-width:0;background:#e9f7ef;border:1.5px solid #bfe6cf;border-radius:12px;padding:10px;text-align:center}
+html.dark .sh1422-price{background:#123324;border-color:#1f5c3d}
+.sh1422-price .lbl{display:block;font-weight:800}
+.sh1422-price .val{display:block;font-size:21px;font-weight:900;color:#0f3d91;line-height:1.35}
+html.dark .sh1422-price .val{color:#a5e3ff}
+.sh1422-price .plus{display:block;font-weight:900;margin:2px 0}
+.sh1422-price .total{border-top:1.5px dashed #9fd3b4;margin-top:7px;padding-top:7px}
+.sh1422-price .total .val{color:#12805c;font-size:24px}
+html.dark .sh1422-price .total .val{color:#5eead4}
+.sh1422-note{display:block;margin-top:9px;color:var(--muted,#667085);line-height:1.65;font-weight:700}
+.sh1422-row{display:flex;gap:8px;margin-top:10px}
+.sh1422-row button{flex:1;min-width:0;min-height:48px;font-weight:900}
+.sh1422-ok{background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important}
+.sh1422-cancel{color:#d32f2f!important;border-color:#e5b4b4!important;background:var(--card,#fff)!important}
+.sh1422-wa{width:100%;margin-top:8px;min-height:46px;font-weight:900;color:#12805c!important;border-color:#bfe6cf!important;background:var(--card,#fff)!important}
+@media(max-width:380px){.sh1422-price .val{font-size:19px}.sh1422-price .total .val{font-size:22px}}
+</style>
+<script>
+/* 1.4.22 (2026-12-20): تطبيق معاينة تأكيد السعر المعتمدة («طبق»).
+   - روشتة/صورة/ريكورد + طلب مكتوب كتابة + «اطلب التسعير الأول» = تسعير أول.
+   - طلبات السلة/البحث المسعّرة من السيستم زي ما هي من غير تأكيد.
+   - الحالة «بانتظار تأكيد السعر من العميل» عند العميل والاستاف.
+   - العميل يشوف صورة الروشتة/الريكورد أو نص طلبه جنب سعر الأصناف +
+     رسم التوصيل حسب المنطقة = الإجمالي، بكتابة كبيرة، وتأكيد/إلغاء،
+     والواتساب بديل موجود. الاستاف نفس العرض من غير زراير تأكيد. */
+(function(){
+'use strict';
+var WAIT='بانتظار تأكيد السعر من العميل';
+function G(id){return document.getElementById(id)}
+function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+function money(v){var n=Number(v);if(!isFinite(n))return '—';return (n%1?n.toFixed(2):String(n))+' جنيه'}
+function num(v){var n=Number(v);return isFinite(n)?n:0}
+try{ if(typeof ST!=='undefined'){ST.quote=['بانتظار التسعير','#7c4dff'];ST.quoted=[WAIT,'#0f766e']} }catch(e){}
+
+/* ---------- الطلب المكتوب كتابة (نص حر من غير سعر سيستم) ----------
+   أصناف البحث المسعّرة بتتخزن ddItems ونصها بيتولّد منها — دي مش كتابة
+   حرة وما تستناش تأكيد. الكتابة الحرة هي نص زيادة عن المتولّد ده. */
+function ddGenerated(list){
+  return (list||[]).map(function(y){
+    var l=y.ar||y.en||'';
+    if(y.en&&y.ar)l+='\n'+y.en;
+    if(y.pr)l+=' - '+y.pr+' ج';
+    if((+y.qty||1)>1)l+=' × '+y.qty;
+    if(y.unit&&y.unit!=='علبة')l+=' '+y.unit;
+    return l;
+  }).join('\n').trim();
+}
+function writtenOf(C){
+  if(!C)return '';
+  var item=String(C.item||'').trim();
+  if(!item)return '';
+  var list=Array.isArray(C.ddItems)?C.ddItems:[];
+  if(!list.length)return item;
+  if(item===ddGenerated(list))return '';
+  return item;
+}
+window.__shWrittenText=writtenOf;
+
+/* شاشة الطلب: أي كتابة حرة تروح تسعير الأول زي الصورة/الريكورد */
+try{
+  var prevCorder=window.corder;
+  if(typeof prevCorder==='function'&&!prevCorder.__v1422){
+    var corderWrap=async function(b){
+      var it=(G('it')||{}).value||'';
+      if(String(it).trim()&&!window.__shQuoteFirst){
+        window.__shQuoteFirst=true;
+        T('الطلب المكتوب هيتسعّر الأول، وهنبعتلك السعر تأكد قبل التحضير');
+      }
+      var r=await prevCorder.apply(this,arguments);
+      try{ if(typeof V!=='undefined'&&V==='mine'&&typeof ccClear==='function')ccClear() }catch(e){}
+      return r;
+    };
+    corderWrap.__v1422=1;window.corder=corderWrap;try{corder=corderWrap}catch(e){}
+  }
+}catch(e){}
+
+/* السلة: لو فيها طلب مكتوب (لوحده أو مع أصناف مسعّرة) الأوردر كله
+   يروح تسعير والاستاف يسعّر الكل — زي المعاينة المعتمدة */
+async function sendCartQuote1422(b){
+  var C=(typeof ccGet==='function')?ccGet():null;
+  var written=writtenOf(C);
+  var lines=[],seen={};
+  function push(t){String(t||'').split('\n').forEach(function(l){var k=l.trim();if(k&&!seen[k]){seen[k]=1;lines.push(l)}})}
+  if(C&&Array.isArray(C.ddItems))C.ddItems.forEach(function(y){
+    push((y.ar||y.en||'')+' × '+Math.max(1,+y.qty||1)+(y.unit&&y.unit!=='علبة'?' '+y.unit:''));
+  });
+  if(written)push(written);
+  try{ (typeof CART!=='undefined'?CART:[]).forEach(function(x){
+    push((x.t||('صنف #'+x.id))+(x.variant?' — '+x.variant:'')+' × '+Math.max(1,+x.qty||1));
+  }) }catch(e){}
+  var item=lines.join('\n');
+  var img=(C&&C.image)||'',aud=(C&&C.audio)||'';
+  if(!item.trim()&&!img&&!aud)throw 'اكتب الأصناف أو أرفق صورة الروشتة الأول';
+  var mode='';try{mode=(typeof CART_MODE!=='undefined')?CART_MODE:''}catch(e){}
+  if(mode!=='delivery'&&mode!=='pickup')throw 'اختار توصيل أو استلام من الصيدلية الأول';
+  var zone='';
+  if(mode==='delivery'){
+    if(window.__cartZones&&!G('cartZone')){try{await window.__cartZones()}catch(e){}}
+    var sel=G('cartZone');zone=sel?String(sel.value||'').trim():'';
+    if(sel&&!zone)throw 'اختار منطقة التوصيل الأول';
+    var addr=(G('cartAddr')||{}).value||'';
+    if(String(addr).trim().length<5)throw 'اكتب عنوان التوصيل بالتفصيل';
+  }
+  b.disabled=true;b.textContent='جاري إرسال طلب التسعير…';
+  await call('quoteCreate',{pay:(window.__paySel?window.__paySel():'cod'),item:item,
+    notes:((G('cartNotes')||{}).value||'').trim(),image:img,audio:aud,mode:mode,zone:zone,
+    addr:(G('cartAddr')||{}).value||'',written:1});
+  window.__shQuoteFirst=false;
+  try{ CART=[];cartPersist();cartBadge() }catch(e){}
+  try{ if(typeof ccClear==='function')ccClear() }catch(e){}
+  try{ localStorage.removeItem('shehab_cart_notes') }catch(e){}
+  T('وصل طلب التسعير ✔ هنسعّره ونبعتلك السعر عشان تأكد قبل ما نحضّر أي حاجة','ok');
+  try{bustCaches('quoteCreate')}catch(e){}
+  setTimeout(function(){try{mineV()}catch(e){}},700);
+}
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__v1422){
+    var sendWrap=async function(b){
+      var C=null;try{C=(typeof ccGet==='function')?ccGet():null}catch(e){}
+      if(writtenOf(C)){
+        try{ await sendCartQuote1422(b) }
+        catch(x){
+          var er=G('cartError');if(er)er.textContent=EM(x);
+          T(EM(x),'bad');
+          if(b){b.disabled=false;b.textContent='إرسال طلب التسعير'}
+        }
+        return;
+      }
+      return prevSend.apply(this,arguments);
+    };
+    sendWrap.__v1422=1;window.sendCartOrder=sendWrap;try{sendCartOrder=sendWrap}catch(e){}
+  }
+}catch(e){}
+
+/* زرار الإرسال يقول «طلب التسعير» لما الطلب مكتوب */
+function paintSend(){
+  try{
+    var send=document.querySelector('#app button[onclick^="corder"]');
+    if(send&&!send.disabled&&String((G('it')||{}).value||'').trim())
+      send.textContent='إرسال طلب التسعير';
+    var sendC=document.querySelector('#app button[onclick^="sendCartOrder"]');
+    if(sendC&&!sendC.disabled&&typeof V!=='undefined'&&V==='cart'){
+      var C=(typeof ccGet==='function')?ccGet():null;
+      if(writtenOf(C))sendC.textContent='إرسال طلب التسعير';
+    }
+  }catch(e){}
+}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='it')paintSend()});
+
+/* ---------- عرض السعر جنب الطلب ---------- */
+function requestText(o){
+  var t=String((o&&o.i)||'');
+  t=t.replace(/^🧾\s*طلب تسعير:\s*/,'');
+  var out=[];
+  t.split('\n').forEach(function(l){
+    var s=l.trim();
+    if(!s)return;
+    if(/^🛵\s*توصيل/.test(s))return;
+    if(/^مرفقات العميل:/.test(s))return;
+    if(/^———/.test(s))return;
+    if(/^كود خصم/.test(s))return;
+    out.push(l);
+  });
+  return out.join('\n').trim();
+}
+function hasMedia(o){return !!(o&&(o.ph||(Array.isArray(o.media)&&o.media.length)))}
+function priceHTML(o){
+  var hasItems=o.itemsPrice!==''&&o.itemsPrice!=null&&isFinite(Number(o.itemsPrice));
+  if(!hasItems){
+    return '<div class="total" style="border-top:0;margin-top:0;padding-top:0"><span class="lbl">الإجمالي</span><span class="val">'+money(o.total)+'</span></div>';
+  }
+  var fee=num(o.zoneFee);
+  if(!(fee>0)&&o.m==='delivery')fee=Math.max(0,num(o.total)-num(o.itemsPrice));
+  var h='<span class="lbl">سعر الأصناف</span><span class="val">'+money(o.itemsPrice)+'</span>'
+    +'<span class="plus">+</span>';
+  if(o.m==='delivery'){
+    h+='<span class="lbl">رسم التوصيل'+(o.zone?' ('+E(o.zone)+')':'')+'</span><span class="val">'+money(fee)+'</span>';
+  }else{
+    h+='<span class="lbl">الاستلام من الصيدلية</span><span class="val">'+money(0)+'</span>';
+  }
+  h+='<div class="total"><span class="lbl">= الإجمالي</span><span class="val">'+money(o.total)+'</span></div>';
+  return h;
+}
+function ask(msg){
+  if(typeof window.shConfirm==='function')return window.shConfirm(msg);
+  return Promise.resolve(confirm(msg));
+}
+async function act(o,btn,action,sheet,role){
+  if(btn&&btn.disabled)return;
+  var msg=action==='quoteConfirm'?'تأكد الطلب بالإجمالي اللي الصيدلية سعرته؟'
+    :action==='quoteUnprice'?'تلغي التسعير اللي اتبعت للعميل عشان تعدّل السعر؟ هيوصله إشعار بالتعديل.'
+    :'تلغي طلب التسعير؟ مفيش حاجة هتتحضّر.';
+  if(!await ask(msg))return;
+  var old=btn?btn.textContent:'';
+  try{
+    if(btn){btn.disabled=true;btn.textContent=action==='quoteConfirm'?'جاري التأكيد…':'جاري الإلغاء…'}
+    await call(action,{id:String(o.id)});
+    T(action==='quoteConfirm'?'تم تأكيد الطلب ✔ الصيدلية هتحضّره دلوقتي'
+      :action==='quoteUnprice'?'اتلغى التسعير — اكتب السعر الجديد وابعت تاني':'اتلغى طلب التسعير','ok');
+    try{bustCaches(action)}catch(e){}
+    if(sheet){try{sheet.remove()}catch(e){}}
+    setTimeout(function(){
+      try{ if(role==='staff'){if(typeof listV==='function')listV()}else if(typeof mineV==='function')mineV() }catch(e){}
+    },450);
+  }catch(x){
+    T(EM(x),'bad');
+    if(btn){btn.disabled=false;btn.textContent=old}
+  }
+}
+function mkBtn(label,cls,fn){
+  var b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;
+  b.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();fn(b)});
+  return b;
+}
+function waBtn(o,role){
+  var label=role==='staff'?'💬 واتساب للعميل':'💬 أو كلّمنا واتساب';
+  return mkBtn(label,'g sh1422-wa',function(){
+    var num;
+    if(role==='staff'){
+      num=String(o.p||'').replace(/\D/g,'');
+      if(num.indexOf('00')===0)num=num.slice(2);
+      if(num.indexOf('0')===0)num='20'+num.slice(1);
+      else if(num.length===10&&num[0]==='1')num='20'+num;
+      if(num.length<11){T('رقم العميل غير صالح','bad');return}
+    }else num='201101030743';
+    var t='بخصوص طلب التسعير: '+requestText(o).split('\n')[0];
+    try{window.open('https://wa.me/'+num+'?text='+encodeURIComponent(t),'_blank','noopener')}
+    catch(e){try{location.href='https://wa.me/'+num}catch(_e){}}
+  });
+}
+function buildBox(o,role,sheet){
+  var box=document.createElement('div');
+  box.className='shq-box sh1422-box';
+  box.setAttribute('data-sh1422','1');
+  box.addEventListener('click',function(ev){ev.stopPropagation()});
+  var req=requestText(o);
+  if(hasMedia(o)&&req==='طلب من صورة الروشتة')req='';
+  var sideLabel=hasMedia(o)?'الروشتة / التسجيل':'اللي كتبته';
+  box.innerHTML='<div class="sh1422-flex">'
+    +'<div class="sh1422-side"><small>'+E(sideLabel)+'</small>'
+    +(hasMedia(o)?'<div class="sh-att-zone"></div>':'')
+    +(req?'<div class="sh1422-req">'+E(req)+'</div>':'')
+    +'</div>'
+    +'<div class="sh1422-price">'+priceHTML(o)+'</div>'
+    +'</div>'
+    +(o.note?'<small class="sh1422-note">ملاحظة الصيدلية: '+E(o.note)+'</small>':'')
+    +(role==='staff'
+      ?'<small class="sh1422-note">السعر اتبعت للعميل ووصله إشعار — مفيش تحضير ولا تغيير حالة قبل ما يأكد أو يلغي.</small>'
+      :'<small class="sh1422-note">مش هنحضّر حاجة قبل ما تأكد. السعر ثابت هنا في طلباتي.</small>');
+  try{ if(hasMedia(o)&&typeof window.__shAttFill==='function')window.__shAttFill(box,o) }catch(e){}
+  var row=document.createElement('div');row.className='sh1422-row';
+  if(role==='staff'){
+    row.appendChild(mkBtn('إلغاء التسعير وتعديل السعر','g',function(b){act(o,b,'quoteUnprice',sheet,role)}));
+  }else{
+    row.appendChild(mkBtn('✅ تأكيد الطلب','sh1422-ok',function(b){act(o,b,'quoteConfirm',sheet,role)}));
+    row.appendChild(mkBtn('إلغاء','g sh1422-cancel',function(b){act(o,b,'quoteCancel',sheet,role)}));
+  }
+  box.appendChild(row);
+  box.appendChild(waBtn(o,role));
+  return box;
+}
+function decorateQuoted(container,o,role,sheet){
+  if(!container||!o||String(o.s)!=='quoted')return;
+  container.querySelectorAll('.chip,.sh137-chip').forEach(function(ch){
+    if(ch.textContent!==WAIT)ch.textContent=WAIT;
+  });
+  container.querySelectorAll('.ord-steps,.sh-prog,.sh137-steps').forEach(function(x){
+    if(x.querySelector('.ord-step,.sh137-step'))x.remove();
+  });
+  var old=container.querySelector('.sh1422-box');
+  if(old)return;
+  var box=buildBox(o,role,sheet||null);
+  var prev=container.querySelector('.shq-box');
+  if(prev){prev.replaceWith(box)}
+  else{
+    var bar=container.querySelector('.sh137-bar,.sh-md-bar');
+    var body=sheet?(sheet.firstElementChild||sheet):container;
+    if(bar&&bar.parentNode===body)body.insertBefore(box,bar);
+    else body.appendChild(box);
+  }
+  /* المرفق القديم فوق الكارت ما يتكررش — الصورة بقت جنب السعر */
+  container.querySelectorAll(':scope > .sh-att-zone, :scope > div > .sh-att-zone').forEach(function(z){
+    if(!box.contains(z))z.style.display='none';
+  });
+  var note=container.querySelector('.sh137-cnote');
+  if(note&&/مستني تأكيده/.test(note.textContent||''))note.style.display='none';
+}
+
+/* طلباتي عند العميل */
+var mineMap={};
+function decorateMine(){
+  try{
+    if(typeof V==='undefined'||V!=='mine')return;
+    var ls=G('ls');if(!ls)return;
+    Object.keys(mineMap).forEach(function(id){
+      var o=mineMap[id];
+      if(String(o.s)!=='quoted')return;
+      var card=ls.querySelector('.card[data-oid="'+id.replace(/"/g,'')+'"]');
+      decorateQuoted(card,o,'customer',null);
+    });
+  }catch(e){}
+}
+async function refreshMineMap(){
+  try{
+    var L=await callC('mine');
+    if(Array.isArray(L)){mineMap={};L.forEach(function(o){mineMap[String(o.id)]=o})}
+  }catch(e){}
+  decorateMine();
+  setTimeout(decorateMine,700);
+  setTimeout(decorateMine,1800);
+}
+try{
+  var prevMine=window.mineV;
+  if(typeof prevMine==='function'&&!prevMine.__v1422){
+    var mineWrap=async function(){
+      var r=await prevMine.apply(this,arguments);
+      await refreshMineMap();
+      return r;
+    };
+    mineWrap.__v1422=1;window.mineV=mineWrap;try{mineV=mineWrap}catch(e){}
+  }
+}catch(e){}
+try{
+  var prevOpenMine=window.shOpenMineO;
+  if(typeof prevOpenMine==='function'&&!prevOpenMine.__v1422){
+    var openMineWrap=async function(id){
+      var r=await prevOpenMine.apply(this,arguments);
+      try{
+        await refreshMineMap();
+        var o=mineMap[String(id)],sheet=G('mmd');
+        if(o&&sheet)decorateQuoted(sheet,o,'customer',sheet);
+      }catch(e){}
+      return r;
+    };
+    openMineWrap.__v1422=1;window.shOpenMineO=openMineWrap;
+    window.openMineO=function(){return openMineWrap.apply(this,arguments)};
+  }
+}catch(e){}
+
+/* قائمة الطلبات وشيت الحالة عند الاستاف */
+function decorateStaffCards(){
+  try{
+    if(typeof V==='undefined'||V!=='list'||typeof O==='undefined'||!O)return;
+    var ls=G('ls');if(!ls)return;
+    O.forEach(function(o){
+      if(String(o.s)!=='quoted')return;
+      var card=ls.querySelector('.card[data-oid="'+String(o.id).replace(/"/g,'')+'"]');
+      decorateQuoted(card,o,'staff',null);
+    });
+  }catch(e){}
+}
+try{
+  var prevDraw=(typeof draw!=='undefined')?draw:null;
+  if(prevDraw&&!prevDraw.__v1422){
+    var drawWrap=function(){
+      var r=prevDraw.apply(this,arguments);
+      decorateStaffCards();
+      setTimeout(decorateStaffCards,600);
+      return r;
+    };
+    drawWrap.__v1422=1;draw=drawWrap;window.draw=drawWrap;
+  }
+}catch(e){}
+try{
+  var prevOpenO=window.openO;
+  if(typeof prevOpenO==='function'&&!prevOpenO.__v1422){
+    var openOWrap=function(id){
+      var r=prevOpenO.apply(this,arguments);
+      try{
+        var role='customer';
+        try{role=(typeof S!=='undefined'&&S&&S.r&&S.r!=='customer')?'staff':'customer'}catch(e){}
+        var o=null;
+        try{o=(typeof O!=='undefined'&&O)?O.find(function(x){return String(x.id)===String(id)}):null}catch(e){}
+        var sheet=G('md');
+        if(o&&sheet&&role==='staff')decorateQuoted(sheet,o,'staff',sheet);
+      }catch(e){}
+      return r;
+    };
+    openOWrap.__v1422=1;window.openO=openOWrap;try{openO=openOWrap}catch(e){}
+  }
+}catch(e){}
+
+/* أي إعادة رسم: نص الحالة الموحد + العرض الجديد يرجعوا */
+var obsT=null;
+try{
+  new MutationObserver(function(){
+    clearTimeout(obsT);
+    obsT=setTimeout(function(){
+      try{
+        document.querySelectorAll('.chip,.sh137-chip,.ord-step,.sh137-step').forEach(function(ch){
+          var t=(ch.textContent||'').trim();
+          if(t==='مستني تأكيد العميل'||t==='اتسعّر — أكّد الطلب')ch.textContent=WAIT;
+        });
+        paintSend();
+        if(typeof V!=='undefined'&&V==='mine')decorateMine();
+        if(typeof V!=='undefined'&&V==='list')decorateStaffCards();
+      }catch(e){}
+    },180);
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+paintSend();
+try{window.appVersion=function(){return '1.4.22'}}catch(e){}
+})();
+</script>
