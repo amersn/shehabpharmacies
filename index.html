@@ -19116,6 +19116,13 @@ function decorateQuoted(container,o,role,sheet){
   });
   var note=container.querySelector('.sh137-cnote');
   if(note&&/مستني تأكيده/.test(note.textContent||''))note.style.display='none';
+  /* الشريط القديم فيه نفس إلغاء التسعير/واتساب — البوكس الجديد كفاية */
+  if(sheet){
+    var dup=sheet.querySelector('#sh137QuoteUnprice');
+    if(dup)dup.style.display='none';
+    var mdBar=sheet.querySelector('.sh-md-bar');
+    if(mdBar)mdBar.style.display='none';
+  }
 }
 
 /* طلباتي عند العميل */
