@@ -2670,6 +2670,8 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var secs=homeSecList(list);
     var _oldBar=box.querySelector('#shSecChipsEl');
     var _keepScroll=_oldBar?_oldBar.scrollLeft:0;
+    var _shSy0=(window.scrollY||window.pageYOffset||0);
+    var _shBt0=box.getBoundingClientRect().top+_shSy0;
     box.innerHTML='';
     if(!secs.length)return;
     var sel=null;
@@ -2735,6 +2737,12 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         +'<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>';
       homeSecFetch(sel.id);
     }
+    try{
+      var _shNy0=(window.scrollY||window.pageYOffset||0);
+      var _shNt0=box.getBoundingClientRect().top+_shNy0;
+      var _shD0=_shNt0-_shBt0;
+      if(_shD0)window.scrollTo(0,Math.max(0,_shSy0+_shD0));
+    }catch(e){}
     try{ if(window.__shHomeCoursesStrip)window.__shHomeCoursesStrip(box) }catch(e){}
   }
   function updateFavHearts(){
@@ -20183,7 +20191,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.36'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.37'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20456,7 +20464,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.36'}}catch(e){}
+try{window.appVersion=function(){return '1.4.37'}}catch(e){}
 })();
 </script>
 
@@ -20604,3 +20612,12 @@ try{
 }catch(e){}
 })();
 </script>
+
+<style id="sh-1437">
+/* 1.4.37: (أ) صورة القسم مربعة بزوايا مدورة بدل دايرة.
+   (ب) الشاشة تفضل ثابتة لما تختار قسم، مش تطلع لفوق. */
+#shSecChipsEl .sh-chip{aspect-ratio:auto!important;overflow:visible!important}
+#shSecChipsEl .sh-chip img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;object-fit:cover!important;padding:0!important;border-radius:14px!important;display:block!important;min-height:0!important}
+#shSecChipsEl .sh-chip span{background:transparent!important}
+#homeSections .sec-wrap,#guestHomeCats .sec-wrap{scroll-margin-top:84px}
+</style>
