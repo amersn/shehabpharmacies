@@ -767,6 +767,24 @@ window.cartItemUnit=function(xi,unit){
   rebuildCustomItem(list);
   try{cartRender()}catch(e){}
 };
+/* 1.4.45 (2): حذف مرفق/طلب مكتوب من السلة — بيتشال من الخانات اللي بتتبعت */
+window.__shCartDropSlot=function(id){
+  try{
+    var C=null;try{C=ccGet()}catch(e){}
+    if(!C)return;
+    var o={};for(var k in C)o[k]=C[k];
+    o.slots=(C.slots||[]).filter(function(s){return String(s.id)!==String(id)});
+    if(!o.slots.some(function(s){return s.kind==='written'}))o.item='';
+    /* الصورة/التسجيل بيتحسبوا من الخانات المتبقية، مش من القيمة القديمة */
+    try{delete o.image;delete o.audio}catch(e){o.image='';o.audio=''}
+    ccSet(o);
+    try{var back=ccGet()||{};ORDER_IMAGE=back.image||'';ORDER_AUDIO=back.audio||''}catch(e){}
+    try{cartRender()}catch(e){}
+    try{window.__shEstimateSync&&window.__shEstimateSync()}catch(e){}
+    try{if(typeof cartBadge==='function')cartBadge()}catch(e){}
+  }catch(e){}
+};
+
 var _ucoRenderPrev=cartRender;
 cartRender=function(){_ucoRenderPrev();try{var box=$('cartLines');if(!box)return;var C=null;try{C=((typeof S!=='undefined'&&S&&S.t)?ccGet():null)}catch(_z){}if(!C)return;/* طلب دواء في السلة: صفوف زي صفوف العروض — شريط ملوّن حسب نوع الطلب
      ذهبي = أصناف من البحث/زرار + · أخضر = صورة مرفقة · بنفسجي = تسجيل صوت */
@@ -796,24 +814,38 @@ cartRender=function(){_ucoRenderPrev();try{var box=$('cartLines');if(!box)return
         card.appendChild(row2);
         box.appendChild(card);
       });
-    }else{
+    }else if(!(C.slots||[]).some(function(s){return s.kind==='written'})){
       var card=document.createElement('div');card.className='card';card.style.cssText='padding:10px 12px;border:1.5px solid var(--line);border-right:8px solid #B08A4F;border-radius:12px;margin:6px 0;background:var(--card,#fff)';
       var lt=document.createElement('b');lt.style.display='block';lt.textContent='طلبك المكتوب';card.appendChild(lt);var l1=document.createElement('div');l1.style.cssText='white-space:pre-wrap;word-break:break-word';l1.textContent=C.item;card.appendChild(l1);var ls=document.createElement('small');ls.style.cssText='display:block;color:var(--muted);margin-top:4px';ls.textContent='الإجمالي بيتحدد بعد مراجعة الصيدلية';card.appendChild(ls);box.appendChild(card);
     }
   }
-  /* مرفقات الطلب: صورة (أخضر) — تسجيل (بنفسجي) */
-  _att.forEach(function(a){
-    var r2=document.createElement('div');r2.className='card';r2.style.cssText='display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-right:8px solid '+(a.t==='image'?'#2e9e4f':'#8a50d6')+';border-radius:12px;margin:6px 0;background:var(--card,#fff)';
-    if(a.t==='image'){
-      var im=document.createElement('img');im.src=a.src;im.alt='صورة مرفقة';im.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:10px;cursor:zoom-in;flex:0 0 auto';im.onclick=function(){try{shZoomDL(a.src,'raqm-orderid.png')}catch(e){}};
-      r2.appendChild(im);
-      var lb=document.createElement('b');lb.style.cssText='flex:1;min-width:0';lb.textContent='🖼️ صورة روشتة مرفقة';r2.appendChild(lb);
+  /* 1.4.45 (2): كل مرفق وكل طلب مكتوب سطر لوحده وبزرار «حذف» واضح.
+     الحذف بيشيل الخانة من ccGet().slots، فالطلب اللي بيتبعت مش فيه المرفق. */
+  (C.slots||[]).forEach(function(s){
+    var isImg=(s.kind==='camera'||s.kind==='upload');
+    var isAud=(s.kind==='record'||s.kind==='audioUpload');
+    var isWr=(s.kind==='written');
+    if(!isImg&&!isAud&&!isWr)return;
+    var r2=document.createElement('div');r2.className='card sh-att-row';r2.setAttribute('data-slot',String(s.id));
+    r2.style.cssText='display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-right:8px solid '+(isImg?'#2e9e4f':(isAud?'#8a50d6':'#B08A4F'))+';border-radius:12px;margin:6px 0;background:var(--card,#fff)';
+    if(isWr){
+      var wic=document.createElement('div');wic.style.cssText='font-size:1.4em;flex:0 0 auto';wic.textContent='✍️';r2.appendChild(wic);
+      var wt=document.createElement('div');wt.style.cssText='flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-weight:700';wt.textContent=String(s.text||'طلب مكتوب');r2.appendChild(wt);
+    }else if(isImg){
+      var im=document.createElement('img');im.src=s.data;im.alt='صورة مرفقة';im.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:10px;cursor:zoom-in;flex:0 0 auto';im.onclick=function(){try{shZoomDL(s.data,'raqm-orderid.png')}catch(e){}};r2.appendChild(im);
+      var lb=document.createElement('b');lb.style.cssText='flex:1;min-width:0';lb.textContent=(s.kind==='camera'?'📷 صورة من الكاميرا':'🖼️ صورة مرفقة');r2.appendChild(lb);
     }else{
       var ic=document.createElement('div');ic.style.cssText='font-size:1.6em;flex:0 0 auto';ic.textContent='🎙️';r2.appendChild(ic);
-      var au=document.createElement('audio');au.controls=true;au.src=a.src;au.style.cssText='flex:1;min-width:0;height:40px';r2.appendChild(au);
-      var lb2=document.createElement('b');lb2.style.cssText='flex:0 0 auto';lb2.textContent='تسجيل';r2.appendChild(lb2);
+      var au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=s.data;au.style.cssText='flex:1;min-width:0;height:40px';r2.appendChild(au);
+      var lb2=document.createElement('b');lb2.style.cssText='flex:0 0 auto';lb2.textContent=(s.kind==='record'?'تسجيل صوتي':'تسجيل مرفوع');r2.appendChild(lb2);
     }
-    var adb=document.createElement('button');adb.type='button';adb.className='g';adb.style.cssText='width:34px;height:34px;min-width:34px;flex:0 0 auto;border-radius:50%;padding:0;color:#d32f2f';adb.textContent='✕';adb.title=a.t==='image'?'شيل الصورة':'شيل التسجيل';adb.setAttribute('aria-label',adb.title);adb.onclick=(function(t){return function(){if(t==='image'){try{ORDER_IMAGE=''}catch(_e){}ccClearAtt('image')}else{try{ORDER_AUDIO=''}catch(_e){}ccClearAtt('audio')}try{cartRender()}catch(_e){}}})(a.t);r2.appendChild(adb);
+    var adb=document.createElement('button');adb.type='button';adb.className='g sh-att-del';
+    adb.style.cssText='width:auto!important;min-width:0!important;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px!important;border-radius:12px;color:#d32f2f;border:1.5px solid #f0b4b4;background:transparent;font-weight:800;font-size:14px';
+    adb.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>حذف</span>';
+    adb.title='حذف '+(isWr?'الطلب المكتوب':(isImg?'الصورة':'التسجيل'));
+    adb.setAttribute('aria-label',adb.title);
+    adb.onclick=function(){try{window.__shCartDropSlot(s.id)}catch(e){}};
+    r2.appendChild(adb);
     box.appendChild(r2);
   });
   if(C.notes){var n1=document.createElement('small');n1.style.cssText='display:block;color:var(--muted);padding:4px 2px';n1.textContent='📝 ملاحظات: '+C.notes;box.appendChild(n1)}
@@ -19815,9 +19847,9 @@ function audioCount(slots){return countKind(slots,'record')+countKind(slots,'aud
 function addSlot(kind,data,text){
   var C=getC()||{item:'',image:'',audio:'',notes:'',mode:'',addr:'',ddItems:[]};
   var slots=(C.slots||[]).slice();
-  if(kind==='camera'&&countKind(slots,'camera')>=LIMITS.camera){T('آخرك 3 صور من الكاميرا في الأوردر الواحد','bad');return false}
-  if(kind==='upload'&&countKind(slots,'upload')>=LIMITS.upload){T('آخرك 5 صور مرفوعة في الأوردر الواحد','bad');return false}
-  if((kind==='record'||kind==='audioUpload')&&audioCount(slots)>=LIMITS.audio){T('آخرك 3 تسجيلات في الأوردر الواحد','bad');return false}
+  if(kind==='camera'&&countKind(slots,'camera')>=LIMITS.camera){T('أقصى عدد 3 صور من الكاميرا في الأوردر الواحد','bad');return false}
+  if(kind==='upload'&&countKind(slots,'upload')>=LIMITS.upload){T('أقصى عدد 5 صور في الأوردر الواحد','bad');return false}
+  if((kind==='record'||kind==='audioUpload')&&audioCount(slots)>=LIMITS.audio){T('أقصى عدد 3 تسجيلات في الأوردر الواحد','bad');return false}
   slots.push({id:uid(),kind:kind,data:data||'',text:text||''});
   C.slots=slots;setC(C);
   try{ORDER_IMAGE=(slots.filter(function(s){return s.kind==='camera'||s.kind==='upload'})[0]||{}).data||''}catch(e){}
@@ -19874,14 +19906,14 @@ async function pickImages(input,kind){
   if(!files.length)return;
   var C=getC()||{slots:[]},slots=C.slots||[];
   var room=(kind==='camera'?LIMITS.camera-countKind(slots,'camera'):LIMITS.upload-countKind(slots,'upload'));
-  if(room<=0){T(kind==='camera'?'آخرك 3 صور من الكاميرا في الأوردر الواحد':'آخرك 5 صور مرفوعة في الأوردر الواحد','bad');return}
-  if(files.length>room)T('هناخد أول '+room+' بس — ده آخر المسموح في الأوردر الواحد','bad');
+  if(room<=0){T(kind==='camera'?'أقصى عدد 3 صور من الكاميرا في الأوردر الواحد':'أقصى عدد 5 صور في الأوردر الواحد','bad');return}
+  if(files.length>room)T('أقصى عدد '+(kind==='camera'?'3':'5')+' صور في الأوردر الواحد — هناخد أول '+room+' بس','bad');
   for(var i=0;i<Math.min(files.length,room);i++){
     var du=await compress(files[i]);
     if(du)addSlot(kind,du);
   }
   decorateOrd();
-  T('اتضافت الصورة ✔ تقدر تزود لحد '+(kind==='camera'?'3 صور كاميرا':'5 صور مرفوعة'),'ok');
+  T('اتضافت الصورة ✔','ok');
 }
 window.pickOrderImage=function(input){
   var kind=(input&&input.id==='orderCamera')?'camera':'upload';
@@ -19893,7 +19925,7 @@ try{
   if(typeof prevCam==='function'){
     window.openOrderCamera=async function(){
       var C=getC()||{slots:[]};
-      if(countKind(C.slots||[],'camera')>=LIMITS.camera){T('آخرك 3 صور من الكاميرا في الأوردر الواحد','bad');return}
+      if(countKind(C.slots||[],'camera')>=LIMITS.camera){T('أقصى عدد 3 صور من الكاميرا في الأوردر الواحد','bad');return}
       await prevCam.apply(this,arguments);
       var cap=G('orderCamCapture');
       if(cap&&!cap.__v1431){
@@ -19930,7 +19962,7 @@ window.pickOrderAudio=async function(input){
   try{if(input)input.value=''}catch(e){}
   if(!files.length)return;
   var C=getC()||{slots:[]},room=LIMITS.audio-audioCount(C.slots||[]);
-  if(room<=0){T('آخرك 3 تسجيلات في الأوردر الواحد','bad');return}
+  if(room<=0){T('أقصى عدد 3 تسجيلات في الأوردر الواحد','bad');return}
   for(var i=0;i<Math.min(files.length,room);i++){
     if(files[i].size>3*1024*1024){T('التسجيل أكبر من 3 ميجابايت — اختار ملف أصغر','bad');continue}
     var du=await audioToData(files[i]);
@@ -19961,7 +19993,7 @@ try{
       var C=getC()||{slots:[]};
       var recording=false;
       try{recording=!!(typeof ORDER_RECORDER!=='undefined'&&ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive')}catch(e){}
-      if(!recording&&audioCount(C.slots||[])>=LIMITS.audio){T('آخرك 3 تسجيلات في الأوردر الواحد','bad');return}
+      if(!recording&&audioCount(C.slots||[])>=LIMITS.audio){T('أقصى عدد 3 تسجيلات في الأوردر الواحد','bad');return}
       var before='';try{before=ORDER_AUDIO||''}catch(e){}
       var r=prevToggle.apply(this,arguments);
       /* الويب: لما التسجيل يخلص ORDER_AUDIO بيتغير — نلتقطه خانة */
@@ -20033,13 +20065,13 @@ function decorateOrd(){
   var up=G('orderUpload');if(up){up.multiple=true;up.setAttribute('accept','image/*')}
   var au=G('orderAudioUpload');if(au)au.multiple=true;
   var C=getC()||{slots:[]},slots=C.slots||[];
-  /* عدّادات على الأزرار */
+  /* 1.4.45: من غير عدّادات على الأزرار — العدد بيتقال بس لما حد يعدّي الحد */
   document.querySelectorAll('#app .media-buttons button').forEach(function(b){
     var t=b.textContent||'';
-    if(/تصوير الروشتة/.test(t))b.textContent='📷 تصوير الروشتة ('+countKind(slots,'camera')+'/3)';
-    else if(/رفع صورة/.test(t))b.textContent='🖼️ رفع صورة ('+countKind(slots,'upload')+'/5)';
-    else if(/سجل بصوتك/.test(t)&&!/إنهاء|إيقاف/.test(t))b.textContent='🎙️ سجل بصوتك ('+audioCount(slots)+'/3)';
-    else if(/رفع تسجيل/.test(t))b.textContent='🎵 رفع تسجيل صوتي ('+audioCount(slots)+'/3)';
+    if(/تصوير الروشتة/.test(t))b.textContent='📷 تصوير الروشتة';
+    else if(/رفع صورة/.test(t))b.textContent='🖼️ رفع صورة';
+    else if(/سجل بصوتك/.test(t)&&!/إنهاء|إيقاف/.test(t))b.textContent='🎙️ سجل بصوتك';
+    else if(/رفع تسجيل/.test(t))b.textContent='🎵 رفع تسجيل صوتي';
   });
   var old=G('shSlotsOrd');
   var sig=slots.map(function(x){return x.id}).join(',');
@@ -20289,7 +20321,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.44'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.45'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20562,7 +20594,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.44'}}catch(e){}
+try{window.appVersion=function(){return '1.4.45'}}catch(e){}
 })();
 </script>
 
@@ -20629,33 +20661,92 @@ try{
 'use strict';
 function G(id){return document.getElementById(id)}
 function q(sel){try{return document.querySelector(sel)}catch(e){return null}}
-function reorder(){
+/* 1.4.45 (1): ترتيب السلة واحد وثابت. كان فيه طبقتين بترتب نفس العناصر بترتيب
+   مختلف (1.4.36 و1.4.40)، فكل دوسة زرار كانت الشاشة تنط بين ترتيبين. دلوقتي
+   ترتيب واحد، وبيتطبق بس لو العناصر مش على ترتيبه — فمافيش نط ولا اهتزاز. */
+/* صفوف الأصناف في السلة كانت بتترسم مرة، وبعد ~50ms طبقة تانية بتعيد بناءها
+   بمقاس أصغر — فالصفحة تنط لتحت بعد كل دوسة. بنعمل نفس التنسيق فورًا مع الرسم
+   فمافيش فرق بين أول رسم والرسم النهائي. */
+function fmtP(t){
+  var m=String(t||'').match(/([\d,]+\.?\d*)\s*ج/);if(!m)return t;
+  var n=parseFloat(m[1].replace(/,/g,''));if(!isFinite(n))return t;
+  return (Math.round(n*100)%100===0?String(Math.round(n)):n.toFixed(2))+' ج';
+}
+function imgFor(t){
   try{
-    var lines=G('cartLines');
-    if(!lines||!lines.parentNode)return;
-    var box=lines.parentNode;
-    var pick=G('cmPickup')||G('cmDelivery');
-    var modeRow=pick?pick.parentNode:null;
-    if(modeRow===box)modeRow=null;
-    var seq=[modeRow,G('cartAddrWrap'),lines,G('cartEstimate'),G('cartPay'),G('svcCod'),
-             q('label[for="cartNotes"]'),G('cartNotes'),G('cartWaBtn'),
-             G('cartError'),q('[onclick*="sendCartOrder"]')];
-    for(var i=0;i<seq.length;i++){var n=seq[i];if(n&&n.parentNode===box)box.appendChild(n)}
+    var ls=[];if(typeof CART!=='undefined')ls.push(CART);if(typeof OF!=='undefined')ls.push(OF);
+    for(var i=0;i<ls.length;i++)for(var j=0;j<ls[i].length;j++){
+      var x=ls[i][j];if(x&&x.t&&t.indexOf(x.t)===0&&x.ic)return x.ic;
+    }
+  }catch(e){}
+  return '';
+}
+function fixCi(card){
+  try{
+    if(!card||card.dataset.shCi)return;
+    var inp=card.querySelector('input[type="number"]');
+    var title=card.querySelector('b');
+    if(!inp||!title)return;
+    card.dataset.shCi='1';card.classList.add('sh-ci');card.removeAttribute('style');
+    var del=null;card.querySelectorAll('button').forEach(function(b){if(b.querySelector('svg'))del=b});
+    var qty=inp.closest('.qty-widget')||inp.parentNode;
+    var price=null;
+    card.querySelectorAll('span,small').forEach(function(s){if(s.children.length===0&&/ج/.test(s.textContent||''))price=s});
+    var sub=null;card.querySelectorAll('small').forEach(function(s){if(s!==price&&!sub)sub=s});
+    var thumb=document.createElement('div');thumb.className='sh-ci-thumb';
+    var ic=imgFor(title.textContent.trim());
+    if(ic&&/^(data:|https?:)/.test(ic)){
+      var im=document.createElement('img');im.src=ic;im.alt='';im.loading='lazy';thumb.appendChild(im);
+    }else{thumb.textContent=(ic&&ic.length<=4)?ic:'💊'}
+    var main=document.createElement('div');main.className='sh-ci-main';
+    main.appendChild(title);if(sub)main.appendChild(sub);
+    var bottom=document.createElement('div');bottom.className='sh-ci-bottom';
+    qty.classList.add('sh-ci-qty');qty.removeAttribute('style');
+    bottom.appendChild(qty);
+    if(price){price.classList.add('sh-ci-price');price.removeAttribute('style');price.textContent=fmtP(price.textContent);bottom.appendChild(price)}
+    main.appendChild(bottom);
+    while(card.firstChild)card.removeChild(card.firstChild);
+    card.appendChild(thumb);card.appendChild(main);
+    if(del){del.classList.add('sh-ci-del');del.removeAttribute('style');del.setAttribute('aria-label','إلغاء الصنف');card.appendChild(del)}
   }catch(e){}
 }
-window.__shCartOrder=reorder;
+function fixAll(){
+  try{
+    var box=G('cartLines');if(!box)return;
+    Array.prototype.forEach.call(box.children,function(c){if(c&&c.classList&&c.classList.contains('card'))fixCi(c)});
+  }catch(e){}
+}
+function ord(){
+  try{
+    var lines=G('cartLines');if(!lines||!lines.parentNode)return;
+    var box=lines.parentNode;
+    var rows=[];
+    box.querySelectorAll('button#cmDelivery,button#cmPickup').forEach(function(b){
+      var r=b.parentNode;
+      if(r&&r!==box&&rows.indexOf(r)<0)rows.push(r);
+    });
+    rows.slice(1).forEach(function(r){try{r.remove()}catch(e){}});
+    var seq=[G('cartLines'),rows[0]||null,G('cartAddrWrap'),G('cartEstimate'),G('cartPay'),
+             q('label[for="cartNotes"]'),G('cartNotes'),G('cartWaBtn'),G('svcCod'),
+             G('cartError'),q('[onclick*="sendCartOrder"]')];
+    for(var i=seq.length-2;i>=0;i--){
+      var a=seq[i],b=seq[i+1];
+      if(!a||!b||a===b)continue;
+      if(a.parentNode!==box||b.parentNode!==box)continue;
+      if(!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(a,b);
+    }
+  }catch(e){}
+}
+window.__shCartOrder=ord;
 try{
-  var pv=window.cartV;
-  if(typeof pv==='function'&&!pv.__shOrder136){
-    var cv=function(){var r=pv.apply(this,arguments);setTimeout(reorder,0);setTimeout(reorder,150);return r};
-    cv.__shOrder136=1;window.cartV=cv;try{cartV=cv}catch(e){}
-  }
-  var pm=window.cartMode;
-  if(typeof pm==='function'&&!pm.__shOrder136){
-    var cm=function(){var r=pm.apply(this,arguments);setTimeout(reorder,0);setTimeout(reorder,150);return r};
-    cm.__shOrder136=1;window.cartMode=cm;try{cartMode=cm}catch(e){}
-  }
+  ['cartV','cartRender','cartMode'].forEach(function(k){
+    var f=window[k];
+    if(typeof f!=='function'||f.__shOrder145)return;
+    var w=function(){var r=f.apply(this,arguments);try{fixAll()}catch(e){};try{ord()}catch(e){};setTimeout(function(){try{fixAll()}catch(e){};try{ord()}catch(e){}},60);return r};
+    w.__shOrder145=1;window[k]=w;try{if(k==='cartV')cartV=w;if(k==='cartRender')cartRender=w;if(k==='cartMode')cartMode=w}catch(e){}
+  });
 }catch(e){}
+setTimeout(ord,400);
 })();
 </script>
 
@@ -20801,10 +20892,7 @@ function order(){
     /* 1.4.40 (4): خانة توصيل/استلام واحدة بس — أي نسخة زيادة بتتشال */
     rows.slice(1).forEach(function(r){try{r.remove()}catch(e){}});
     if(modeRow.parentNode!==box)return;
-    /* 1.4.40 (4): الترتيب — الأصناف، وبعدهم توصيل/استلام، وبعدهم خانة السعر */
-    if(!(lines.compareDocumentPosition(modeRow)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(modeRow,lines.nextSibling);
-    var est=G('cartEstimate');
-    if(est&&est.parentNode===box&&!(modeRow.compareDocumentPosition(est)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(est,modeRow.nextSibling);
+    /* 1.4.45: الترتيب بقى في طبقة واحدة (__shCartOrder) — هنا بس شيل الخانة المكررة */
   }catch(e){}
 }
 try{
@@ -21168,6 +21256,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #app .item-addbar .qty-mini{flex:1 1 auto!important;min-width:0!important}
 </style>
 
+<style id="sh-1445-att-del">
+/* 1.4.45 (2): زرار «حذف» للمرفقات في السلة — أحمر واضح، ومش بيتأثر بقواعد الزراير العامة */
+#app #cartLines .sh-att-del,
+#app #cartLines button.sh-att-del{
+  color:#d32f2f!important;border:1.5px solid #f0b4b4!important;background:#fff!important;
+  font-weight:900!important;font-size:14px!important;line-height:1!important;
+  padding:9px 12px!important;min-height:0!important;height:auto!important;width:auto!important;
+  min-width:0!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;gap:6px!important;
+}
+html.dark #app #cartLines .sh-att-del,
+html.dark #app #cartLines button.sh-att-del{background:#1c2744!important;border-color:#7a3b3b!important;color:#ff8a8a!important}
+#app #cartLines .sh-att-del svg{width:17px!important;height:17px!important;display:block!important}
+#app #cartLines .sh-att-row{row-gap:6px}
+</style>
 <style id="sh-1444-qty">
 /* 1.4.44: خانة الكمية في شريط كارت الصنف كانت بتتعصر لعرض 6px فالرقم ماكانش بيبان.
    الستيبر ياخد مقاسه الطبيعي وخانة الرقم يبقى لها عرض ثابت. */
