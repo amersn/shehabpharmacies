@@ -2805,7 +2805,27 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     wrap.appendChild(row);
     box.appendChild(wrap);
     if(sel.items&&sel.items.length){
-      sel.items.slice(0,7).forEach(function(it){row.appendChild(secItemCard(it,sel.id,true))});
+      /* 1.4.50: القسم بيتعمّر كارت كارت بترتيبه بدل ما يظهر كله مرة واحدة، عشان
+         الرئيسية تبان بتفتح قدام العميل. المساحة بتتحجز بمقاس الكروت الحقيقي
+         قبل ما نشيلها، فمفيش أي نطة في الصفحة وقت التعبئة. */
+      var _its=sel.items.slice(0,7);
+      var _cards=[];
+      for(var _ci=0;_ci<_its.length;_ci++){try{_cards.push(secItemCard(_its[_ci],sel.id,true))}catch(e){}}
+      _cards.forEach(function(c){row.appendChild(c)});
+      var _rowH=row.offsetHeight||0;
+      if(_cards.length>1&&_rowH>40){
+        for(var _ri=1;_ri<_cards.length;_ri++){try{row.removeChild(_cards[_ri])}catch(e){}}
+        row.style.minHeight=_rowH+'px';
+        var _rn=1;
+        (function _step(){
+          try{
+            if(!row.isConnected)return;
+            if(_rn>=_cards.length){row.style.minHeight='';return}
+            row.appendChild(_cards[_rn++]);
+            if(_rn<_cards.length)setTimeout(_step,60);else setTimeout(function(){try{row.style.minHeight=''}catch(e){}},80);
+          }catch(e){}
+        })();
+      }
     }else{
       row.innerHTML='<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>'
         +'<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>'
@@ -20344,7 +20364,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.49'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.50'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20617,7 +20637,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.49'}}catch(e){}
+try{window.appVersion=function(){return '1.4.50'}}catch(e){}
 })();
 </script>
 
