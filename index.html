@@ -529,7 +529,11 @@ function shPushHint(){
 }
 async function notifV(){V='notify';app(`<h2>🔔 إشعارات الطلبات</h2><small>البريد اختياري. أضفه لو حابب توصلك رسالة عند تسجيل الطلب أو تحديث حالته. يمكنك ربط تيليجرام أيضًا.</small><input id="notifyEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني (اختياري)"><button onclick="saveNotifyEmail(this)">حفظ البريد</button><div id="ne" class="err"></div><hr><div id="tgstatus">جاري تحميل حالة تيليجرام…</div><button class="g" onclick="makeTelegramLink(this)">ربط حساب Telegram</button><p><a id="tgurl" hidden target="_blank" rel="noopener">افتح رابط الربط في Telegram واضغط Start</a></p><small>لا يمكن للبوت إرسال رسالة قبل أن تبدأه. كل رابط ربط صالح لعشر دقائق ولمرة واحدة.</small>`);try{const s=await call('settings');$('notifyEmail').value=s.email||'';$('tgstatus').textContent=s.telegram?'✅ Telegram مربوط بهذا الحساب':'Telegram غير مربوط'}catch(x){$('tgstatus').textContent=em(x)}}
 async function saveNotifyEmail(b){try{b.disabled=1;await call('setEmail',{email:$('notifyEmail').value});$('ne').textContent='تم حفظ البريد ✔'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}
-async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');let _drew=false;if(ce&&ce.v&&ce.v.length){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero();_drew=true}var _d=null;try{_d=await homeDataOnce()}catch(_e){}let _nv=(_d&&Array.isArray(_d.offers)&&_d.offers.length)?_d.offers:null;if(!_nv){try{const _fv=await call('offers');if(Array.isArray(_fv)){if(_fv.length){_nv=_fv;try{RC.offers={t:Date.now(),v:_fv};lsSet('offers',RC.offers)}catch(_ce){}}else{_nv=[];try{delete RC.offers;lsDel('offers')}catch(_ce){}}}}catch(_fe){}}if(_nv===null&&OF&&OF.length)_nv=OF;if(_nv===null){const _ce2=cGet('offers');if(_ce2&&Array.isArray(_ce2.v)&&_ce2.v.length)_nv=_ce2.v}if(_nv===null)_nv=[];const _same=_drew&&window.__shDataSig&&__shDataSig(_nv)===__shDataSig(OF);OF=_nv;if(HI>=featuredOffers().length)HI=0;const _ofEl=$('of');if(!_same||(_ofEl&&!_ofEl.querySelector('.hero-card,.hero-slide')))drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
+async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');let _drew=false;if(ce&&ce.v&&ce.v.length){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero();_drew=true}
+/* 1.4.49: العروض ليها نداء لوحدها وبتترسم أول ما توصل — قبل ما الأقسام تتحمّل.
+   لو الكاش لسه طازة (45 ثانية) مش بيتبعت أي نداء زيادة. */
+try{const _ownP=callC('offers').catch(function(){return null});_ownP.then(function(v){try{if(Array.isArray(v)&&v.length&&(v!==OF)){OF=v;if(HI>=featuredOffers().length)HI=0;drawHero()}}catch(_oe){}})}catch(_oe2){}
+var _d=null;try{_d=await homeDataOnce()}catch(_e){}let _nv=(_d&&Array.isArray(_d.offers)&&_d.offers.length)?_d.offers:null;if(!_nv){try{const _fv=await call('offers');if(Array.isArray(_fv)){if(_fv.length){_nv=_fv;try{RC.offers={t:Date.now(),v:_fv};lsSet('offers',RC.offers)}catch(_ce){}}else{_nv=[];try{delete RC.offers;lsDel('offers')}catch(_ce){}}}}catch(_fe){}}if(_nv===null&&OF&&OF.length)_nv=OF;if(_nv===null){const _ce2=cGet('offers');if(_ce2&&Array.isArray(_ce2.v)&&_ce2.v.length)_nv=_ce2.v}if(_nv===null)_nv=[];const _same=_drew&&window.__shDataSig&&__shDataSig(_nv)===__shDataSig(OF);OF=_nv;if(HI>=featuredOffers().length)HI=0;const _ofEl=$('of');if(!_same||(_ofEl&&!_ofEl.querySelector('.hero-card,.hero-slide')))drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
 const featuredOffers=()=>OF.filter(o=>o.f);
 
 function heroInner(o,pri){return (o.ic?'<img src="'+esc(o.ic)+'" alt="" '+(pri?'fetchpriority="high"':'loading="lazy"')+' decoding="async">':'')+'<b>'+esc(o.t)+'</b>'+prices(o)+(o.x?'<small>'+esc(o.x)+'</small>':'')+(o.count?'<div class="rating-note">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+o.count+' تقييم</div>':'')}
@@ -20340,7 +20344,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.48'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.49'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20613,7 +20617,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.48'}}catch(e){}
+try{window.appVersion=function(){return '1.4.49'}}catch(e){}
 })();
 </script>
 
@@ -21315,8 +21319,9 @@ html.dark #app #cartLines button.sh-att-del{background:#1c2744!important;border-
 #cartFab{transition:none!important;animation:none!important;transform:none!important}
 body #cartFabWrap#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 88px)!important;transition:none!important}
 body.sh-fab-up #cartFabWrap#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 172px)!important}
-body.sh-item-open #cartFabWrap#cartFabWrap,
-body.sh-v70-bar #cartFabWrap#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 172px)!important}
+/* 1.4.49: مفيش كلاس تاني بيحرك الزرار — مكان واحد بس بيتحكم فيه sh-fab-up.
+   ولو الكيبورد فتح (خانة كتابة عليها فوكس) الزرار بيختفي بدل ما ينط لفوق وتحت. */
+/* ملاحظة 1.4.49: الزرار ما بيتخفيش وهو بيكتب — مكانه بس اللي ثابت. */
 #cartFabWrap[hidden]{display:none!important}
 </style>
 <script>
@@ -21370,29 +21375,45 @@ var tries=0;
   if(w){install(w);return}
   if(tries++<300)setTimeout(hook,50);
 })();
-/* ---- مكان واحد: فوق شريط الإضافة لو ظاهر، وإلا تحت عادي ---- */
-var up=null;
-function bars(){
-  var b=document.querySelector('.item-addbar,.offer-actionbar,#shDrugBar,#itemAddBar');
-  if(!b)return false;
-  try{
-    var r=b.getBoundingClientRect();
-    return r.height>10&&r.top<window.innerHeight&&getComputedStyle(b).display!=='none';
-  }catch(e){return false}
+/* ---- 1.4.49: مكان واحد ثابت — مفيش أي اعتماد على التمرير أو إعادة الرسم ----
+   قبل كده الشرط كان (r.top < ارتفاع الشاشة) على أي شريط إضافة، والشريط لو كان جوه
+   المحتوى بيتحرك مع السكرول فكان بيقلب الزرار بين 88 و172 كل ما يتزحلق = اهتزاز.
+   دلوقتي: الشريط الثابت بس (position:fixed) هو اللي بيرفع الزرار، ولازم الحالة
+   تفضل ثابتة 400ms قبل ما تتطبق، ومفيش تغيير أكتر من مرة كل ثانية. */
+var up=null,upSince=0,upAt=0;
+function fixedBar(){
+  var bars=document.querySelectorAll('.item-addbar,.offer-actionbar,#shDrugBar,#itemAddBar');
+  for(var i=0;i<bars.length;i++){
+    var b=bars[i];
+    try{
+      var cs=getComputedStyle(b);
+      if(cs.display==='none'||cs.visibility==='hidden')continue;
+      if(cs.position!=='fixed')continue;
+      var r=b.getBoundingClientRect();
+      if(r.height>10&&r.top<window.innerHeight&&r.bottom>0)return true;
+    }catch(e){}
+  }
+  return false;
 }
 function place(){
-  var u=bars();
-  if(u===up)return;
-  up=u;
+  var u=fixedBar();
+  var now=Date.now();
+  if(u===up){upSince=now;return}
+  /* الحالة الجديدة لازم تفضل ثابتة 400ms + مفيش تغيير خلال آخر ثانية */
+  if(now-upSince<400)return;
+  if(now-upAt<1000)return;
+  up=u;upAt=now;upSince=now;
   try{document.body.classList.toggle('sh-fab-up',u)}catch(e){}
 }
 var t=null;
 function soon(){if(t)return;t=setTimeout(function(){t=null;place();},120)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
-window.addEventListener('resize',soon);
-window.addEventListener('scroll',soon,{passive:true});
 place();
-/* الزرار نفسه يتحسب مع كل تغيير في السلة/الشاشة */
-setInterval(function(){try{if(window.__shFabShow)window.__shFabShow()}catch(e){}place()},1200);
+/* الزرار نفسه يتحسب مع كل تغيير في السلة/الشاشة — قراءة فقط، مفيش كتابة لو مفيش تغيير */
+setInterval(function(){
+  try{var w2=G('cartFabWrap');if(w2&&!w2.__sh1448)install(w2)}catch(e){}
+  try{if(window.__shFabShow)window.__shFabShow()}catch(e){}
+  place();
+},1200);
 })();
 </script>
