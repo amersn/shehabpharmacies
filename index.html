@@ -20513,3 +20513,42 @@ try{
 }catch(e){}
 })();
 </script>
+
+<script>
+/* 1.4.36 (7): ترتيب السلة — العنوان ومنطقة التوصيل الأول، بعدهم الإجمالي اللي
+   فيه سطر التوصيل، بعدهم طريقة الدفع، وبعدهم زر الإرسال. الرسم الأساسي كان
+   بيحط الإجمالي فوق المنطقة اللي بتحدد رسم التوصيل، فالعميل يشوف رقم قبل
+   اللي بيحدده. في وضع الاستلام نفس الترتيب: العنوان مخفي ومفيش منطقة ولا رسم. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function q(sel){try{return document.querySelector(sel)}catch(e){return null}}
+function reorder(){
+  try{
+    var lines=G('cartLines');
+    if(!lines||!lines.parentNode)return;
+    var box=lines.parentNode;
+    var pick=G('cmPickup')||G('cmDelivery');
+    var modeRow=pick?pick.parentNode:null;
+    if(modeRow===box)modeRow=null;
+    var seq=[modeRow,G('cartAddrWrap'),lines,G('cartEstimate'),G('cartPay'),G('svcCod'),
+             q('label[for="cartNotes"]'),G('cartNotes'),G('cartWaBtn'),
+             G('cartError'),q('[onclick*="sendCartOrder"]')];
+    for(var i=0;i<seq.length;i++){var n=seq[i];if(n&&n.parentNode===box)box.appendChild(n)}
+  }catch(e){}
+}
+window.__shCartOrder=reorder;
+try{
+  var pv=window.cartV;
+  if(typeof pv==='function'&&!pv.__shOrder136){
+    var cv=function(){var r=pv.apply(this,arguments);setTimeout(reorder,0);setTimeout(reorder,150);return r};
+    cv.__shOrder136=1;window.cartV=cv;try{cartV=cv}catch(e){}
+  }
+  var pm=window.cartMode;
+  if(typeof pm==='function'&&!pm.__shOrder136){
+    var cm=function(){var r=pm.apply(this,arguments);setTimeout(reorder,0);setTimeout(reorder,150);return r};
+    cm.__shOrder136=1;window.cartMode=cm;try{cartMode=cm}catch(e){}
+  }
+}catch(e){}
+})();
+</script>
