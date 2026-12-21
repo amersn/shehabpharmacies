@@ -6196,7 +6196,8 @@ html.dark .sh-push-hint{background:#1D4FA8}
     if(window.ccSet)ccSet({item:line,image:(cur&&cur.image)||'',audio:(cur&&cur.audio)||'',notes:notes||(cur&&cur.notes)||'',mode:(cur&&cur.mode)||'',addr:(cur&&cur.addr)||'',ddItems:list});
     try{cartBadge()}catch(e){}
     try{cartToast('طلب دواء','تم الإضافة للسلة ✓')}catch(e){}
-    try{sdClose()}catch(e){}
+    /* 1.4.36: بعد الإضافة بنقفل كارت الصنف بس — نص البحث والنتايج بتفضل زي ما هي */
+    try{SD_SEL=null;var _rb=G2('searchRes');if(_rb)_rb.innerHTML='';if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}
     try{sdPendingRender()}catch(e){}
   };
   function sdDoSearch(){
@@ -17731,14 +17732,13 @@ try{window.appVersion=function(){return '1.4.0'}}catch(e){}
 (function(){
 'use strict';
 function clearSearchText(){
-  ['searchQ','guestSearchQ'].forEach(function(id){
-    var q=document.getElementById(id);
-    if(q&&q.value)q.value='';
-  });
+  /* 1.4.36: مش بنمسح نص البحث — العميل يضيف كذا صنف ورا بعض. بنقفل كارت
+     الصنف المختار بس ونرجّع نتايج نفس الكلمة. */
   ['searchRes','guestSearchRes','ddDrop'].forEach(function(id){
     var b=document.getElementById(id);
-    if(b){b.innerHTML='';b.style.display='none'}
+    if(b){b.innerHTML='';b.style.display=''}
   });
+  try{if(typeof window.__sdRerun==='function')window.__sdRerun()}catch(e){}
 }
 ['__shSearchAddP','__shSearchAddD','sdSearchPick','sdSearchPickD'].forEach(function(name){
   var prev=window[name];
