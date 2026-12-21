@@ -20289,7 +20289,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.42'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.43'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20562,7 +20562,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.42'}}catch(e){}
+try{window.appVersion=function(){return '1.4.43'}}catch(e){}
 })();
 </script>
 
@@ -21154,3 +21154,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setTimeout(sync,500);
 })();
 </script>
+
+<style id="sh-1443-addbtn">
+/* 1.4.43: زرار «أضف للسلة» في شريط كارت الصنف كان بيتعصر على 32px والكلام بيتكسر
+   راسي، لأن قاعدة .qty-mini button (38px !important) كانت بتغلب قاعدة الشريط. */
+#app .item-addbar .qty-mini button.qty-add,
+#app .item-addbar button.qty-add{
+  width:auto!important;min-width:0!important;flex:1 1 auto!important;
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  padding:0 14px!important;font-size:15px!important;line-height:1.2!important;
+}
+#app .item-addbar .qty-mini{flex:1 1 auto!important;min-width:0!important}
+</style>
