@@ -2665,6 +2665,20 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
      أول قسم متعلم افتراضيًا وأصنافه ظاهرة تحته، والدوس على قسم تاني
      بيحمّل أصنافه هو بس ويعرضها في نفس المكان. اسم القسم المختار
      ظاهر تحت الشريط وجنبه «مشاهدة الكل». */
+  /* 1.4.39 (1): بلوك الأقسام تحت زرار «مشاركة التطبيق» ما يفضلش فاضي —
+     سكيلتون واضح وهو بيحمّل، ورسالة لو مفيش أقسام خالص. */
+  function homeSecLoading(box){
+    if(!box)return;
+    box.innerHTML=(typeof secSkeletonHTML==='function'?secSkeletonHTML():'')
+      +'<div class="card" style="text-align:center;color:var(--muted,#7b8495);font-weight:800">'
+      +'<div>⏳ جاري تحميل الأقسام…</div></div>';
+  }
+  function homeSecEmpty(box){
+    if(!box)return;
+    box.innerHTML='<div class="card" style="text-align:center"><b>مفيش أقسام متاحة دلوقتي</b><br>'
+      +'<small style="color:var(--muted,#7b8495)">اسحب لتحت لتحديث الصفحة، أو جرّب تاني.</small><br>'
+      +'<button type="button" class="g" style="width:auto;margin-top:8px;padding:8px 18px" onclick="try{loadHomeSections()}catch(e){}">🔄 حاول تاني</button></div>';
+  }
   function renderHomeSections(box,list,selectedId){
     if(!box)return;
     var secs=homeSecList(list);
@@ -2673,7 +2687,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var _shSy0=(window.scrollY||window.pageYOffset||0);
     var _shBt0=box.getBoundingClientRect().top+_shSy0;
     box.innerHTML='';
-    if(!secs.length)return;
+    if(!secs.length){homeSecLoading(box);return}
     var sel=null;
     var want=String(selectedId||HOME_SEC_SELECTED||'');
     secs.forEach(function(sec){if(String(sec.id)===want)sel=sec});
@@ -2805,7 +2819,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       var _d=null;
       try{ _d=(typeof window.__shHomeData==='function')?await window.__shHomeData():null }catch(_e){ _d=null }
       list=(_d&&Array.isArray(_d.sections))?_d.sections:await callC('sections')
-    }catch(e){ var b0=G('homeSections'); if(b0&&!SEC_READY)b0.innerHTML=''; return }
+    }catch(e){ var b0=G('homeSections'); if(b0&&!SEC_READY)homeSecLoading(b0); return }
     var _newList=Array.isArray(list)?list:[];
     var _cnt=function(l){return (l||[]).reduce(function(a,x){return a+((x&&x.items)||[]).length},0)};
     if(_d&&_d.partial&&SEC_READY&&_cnt(SEC_CACHE)>_cnt(_newList)){
@@ -2820,6 +2834,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     try{window.__shSecPartial=(_d&&_d.partial)?1:0}catch(e){}
     var box2=G('homeSections');
     if(box2&&(!_same||!box2.querySelector('.sec-wrap'))){renderHomeSections(box2,SEC_CACHE);try{ shSecChips(box2,SEC_CACHE) }catch(e){}}
+    if(box2&&!_newList.length)homeSecEmpty(box2);
     favP.then(function(){ updateFavHearts() }).catch(function(){});
   }
   /* ---------- شريط الأقسام: chips أفقية فوق قايمة الأقسام ---------- */
@@ -3620,7 +3635,9 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       WRAP.hidden=!show;
       if(!show)return;
       var n=cartCount();
-      FAB.innerHTML='🛒'+(n>0?'<span class="cart-count">'+(n>99?'99+':n)+'</span>':'');
+      /* 1.4.39 (3): بنرسم الزرار مرة واحدة لكل عدد — إعادة الرسم كل شوية
+         كانت بتخلي الأيقونة تتغيّر بين إيموجي وSVG والزرار يهتز ويغيّر شكله. */
+      if(FAB.__shN!==n){FAB.__shN=n;FAB.innerHTML='🛒'+(n>0?'<span class="cart-count">'+(n>99?'99+':n)+'</span>':'')}
       FAB.setAttribute('aria-label','سلة العروض'+(n?' ('+n+' صنف)':''));
       /* لو فيه شريط «أضف للسلة» في صفحة العرض، نرفع الزرار شوية فوقه */
       try{WRAP.style.bottom=document.querySelector('.offer-actionbar')?'calc(env(safe-area-inset-bottom) + 128px)':''}catch(e){}
@@ -3755,21 +3772,66 @@ html.dark .search-card img.ic{background:#141c30}
   function G(id){return document.getElementById(id)}
 
   /* ---------- (2) زووم الصورة (lightbox) ---------- */
+  /* 1.4.39 (4): تحميل الصورة فعليًا (blob) بدل لينك href="#" اللي كان بيرجّع
+     لصفحة تانية. أي فشل بيظهر كرسالة — مفيش تنقّل بره الشاشة. */
+  function zoomDownload(src,name){
+    if(!src)return;
+    name=name||'shehab-photo.jpg';
+    function toast(m,k){try{if(typeof TO==='function')TO(m,k)}catch(e){}}
+    function direct(){
+      try{
+        var a=document.createElement('a');a.href=src;a.download=name;a.rel='noopener';
+        document.body.appendChild(a);a.click();a.remove();toast('بدأ تحميل الصورة ✔','ok');
+      }catch(e){toast('تعذر تحميل الصورة — جرّب تاني','bad')}
+    }
+    function blobOf(){
+      if(String(src).indexOf('data:')===0){
+        var m=String(src).split(','),meta=m[0]||'',b64=m[1]||'';
+        var bin=atob(b64),arr=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+        return Promise.resolve(new Blob([arr],{type:(meta.split(':')[1]||'image/jpeg').split(';')[0]||'image/jpeg'}));
+      }
+      return fetch(src,{credentials:'omit'}).then(function(r){if(!r||!r.ok)throw new Error('fetch');return r.blob()});
+    }
+    Promise.resolve().then(blobOf).then(function(bl){
+      var url=URL.createObjectURL(bl);
+      var a=document.createElement('a');a.href=url;a.download=name;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}},5000);
+      toast('بدأ تحميل الصورة ✔','ok');
+    }).catch(function(){
+      /* لو الصورة من سيرفر تاني والـfetch اتمنع: نحملها بالطريقة المباشرة
+         لو data:، وإلا رسالة واضحة من غير ما نخرج من الشاشة */
+      if(String(src).indexOf('data:')===0)direct();
+      else toast('تعذر تحميل الصورة — جرّب تاني','bad');
+    });
+  }
   function ensureZoom(){
     var z=G('imgZoom'); if(z)return z;
     z=document.createElement('div'); z.id='imgZoom'; z.hidden=true;
-    z.innerHTML='<button type="button" id="imgZoomClose" aria-label="إغلاق">✕</button><img id="imgZoomPic" alt=""><a id="imgZoomDL" download href="#" aria-label="تحميل الصورة" hidden>⬇️</a>';
+    z.innerHTML='<button type="button" id="imgZoomClose" aria-label="إغلاق">✕</button><img id="imgZoomPic" alt=""><button type="button" id="imgZoomDL" aria-label="تحميل الصورة" hidden>⬇️ تحميل الصورة</button>';
     document.body.appendChild(z);
+    var dlb=G('imgZoomDL');
+    if(dlb&&!dlb.__shDl){
+      dlb.__shDl=1;dlb.__1433=1;
+      dlb.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        var pic=G('imgZoomPic');
+        zoomDownload(pic?(pic.currentSrc||pic.src||pic.getAttribute('src')||''):'',dlb.getAttribute('data-name')||'shehab-photo.jpg');
+      },true);
+    }
     z.addEventListener('click',function(){ z.hidden=true; var p=G('imgZoomPic'); if(p)p.removeAttribute('src'); });
     return z;
   }
-  function zoomImg(src,alt,dlName){ if(!src)return; var z=ensureZoom(); G('imgZoomPic').src=src; G('imgZoomPic').alt=alt||''; var dl=G('imgZoomDL'); if(dl){ dl.href=src; dl.setAttribute('download',dlName||'shehab-photo.jpg'); dl.hidden=false } z.hidden=false; }
+  function zoomImg(src,alt,dlName){ if(!src)return; var z=ensureZoom(); G('imgZoomPic').src=src; G('imgZoomPic').alt=alt||''; var dl=G('imgZoomDL'); if(dl){ dl.setAttribute('data-name',dlName||'shehab-photo.jpg'); dl.hidden=false } z.hidden=false; }
   window.zoomImg=zoomImg;
   document.addEventListener('click',function(e){
     var t=e.target;
     if(!t||t.tagName!=='IMG')return;
     if(t.id==='imgZoomPic')return;
     if(t.closest&&t.closest('.hero-card'))return; /* كارت السلايدر بيفتح العرض زي ما هو */
+    /* 1.4.39 (7): صورة الصنف في العروض/الأقسام/طلبك بتفتح كارت الصنف نفسه */
+    if(t.closest&&t.closest('.offer-card,.sec-item,.sh-sel-thumb,.sh-ci-thumb'))return;
     var zoom=false;
     if(t.classList&&t.classList.contains('zoomable'))zoom=true;
     else if(t.closest&&(t.closest('.offer-detail')||t.closest('.sec-screen-head')))zoom=true;
@@ -12412,7 +12474,6 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
       +'<div class="icard-name sh-name2">'+E(drug.ar)+'</div>'
       +details
       +'<div class="icard-price">'+(drug.pr?'<span class="now">'+E(drug.pr)+' ج</span>':'<span class="now">السعر عند المراجعة</span>')+'</div>'
-      +'<div class="sh-drug-note">السعر بيتأكد من الصيدلية عند تأكيد الطلب.</div>'
       +'</div></div>'
       +'<div class="sh-drug-spacer"></div>'
       +'<div class="item-addbar sh-drug-bar" id="shDrugBar"></div>';
@@ -17111,15 +17172,23 @@ document.addEventListener('click',function(ev){
       for(var j=0;j<CART.length;j++){if(CART[j]&&CART[j].t&&t.indexOf(CART[j].t)===0){x=CART[j];break}}
     }
   }catch(e){}
-  if(!x||x.id==null)return;
   ev.preventDefault();ev.stopPropagation();
-  try{if(typeof window.__shSelOpenP==='function')window.__shSelOpenP(String(x.id))}catch(e){}
+  /* 1.4.39 (5): دوسة صورة الصنف في السلة تفتحها كبيرة وتقدر تحمّلها */
+  var _im=th.querySelector('img');
+  var _src=_im?(_im.currentSrc||_im.src||_im.getAttribute('src')||''):'';
+  if(!_src){
+    if(x&&x.id!=null)try{if(typeof window.__shSelOpenP==='function')window.__shSelOpenP(String(x.id))}catch(e){}
+    return;
+  }
+  var _nm=String((x&&x.t)||'shehab-photo').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40)+'.jpg';
+  try{if(typeof window.zoomImg==='function')window.zoomImg(_src,(x&&x.t)||'صورة الصنف',_nm)}catch(e){}
+  try{if(typeof window.fixZoom==='function')window.fixZoom()}catch(e){}
 },true);
 /* عنوان/وصولية للصورة بعد كل رسم للسلة */
 function tag(){
   try{
     document.querySelectorAll('#cartLines .sh-ci-thumb').forEach(function(th){
-      th.title='فتح كارت الصنف';th.setAttribute('role','button');th.setAttribute('aria-label','فتح كارت الصنف');
+      th.title='عرض الصورة وتحميلها';th.setAttribute('role','button');th.setAttribute('aria-label','عرض الصورة وتحميلها');
     });
   }catch(e){}
 }
@@ -20200,7 +20269,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.38'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.39'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20473,7 +20542,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.38'}}catch(e){}
+try{window.appVersion=function(){return '1.4.39'}}catch(e){}
 })();
 </script>
 
@@ -20638,3 +20707,134 @@ try{
 #md.sh137>div{max-height:94vh!important;overflow-y:auto!important}
 #md .sh137-bar{position:sticky;bottom:0;z-index:2}
 </style>
+<style id="sh-1439-cartx">
+/* 1.4.39 (2): زرار الإكس اللي فوق في السلة مالوش لازمة وبيغطي عدد الأصناف — بيتشال */
+#app .sh-cart-sheet .sh-close-x,
+#app .sh-cart-sheet>.sh-close-x,
+#app .sh-cart-sheet>button[aria-label="إغلاق"],
+#app .sh-cart-sheet>button[aria-label="رجوع"]{display:none!important}
+#app .sh-cart-head{gap:10px!important;padding:0!important}
+#app .sh-cart-count{position:static!important;margin-inline-start:0!important;z-index:auto!important}
+</style>
+<script>
+/* 1.4.39 (2): أي زرار إكس/رجوع بيتحط جوه السلة أو فوق عدد الأصناف بيتشال
+   (السلة بتتقفل بالسحب من المقبض أو بزرار الرجوع في الموبايل). */
+(function(){
+'use strict';
+function isX(b){
+  try{
+    var t=(b.textContent||'').trim();
+    if(b.id==='imgZoomDL'||b.id==='imgZoomClose')return false;
+    if(t==='✕'||t==='×'||t==='✖')return true;
+    var al=(b.getAttribute('aria-label')||'').trim();
+    var ti=(b.title||'').trim();
+    return al==='إغلاق'||al==='رجوع'||ti==='إغلاق'||ti==='رجوع';
+  }catch(e){return false}
+}
+function clean(){
+  try{
+    var sheet=document.querySelector('.sh-cart-sheet');
+    if(!sheet)return;
+    var count=sheet.querySelector('.sh-cart-count');
+    var cr=count?count.getBoundingClientRect():null;
+    sheet.querySelectorAll('button').forEach(function(b){
+      if(!isX(b))return;
+      if(b.closest('#imgZoom'))return;
+      var over=false;
+      if(cr&&cr.width&&cr.height){
+        var r=b.getBoundingClientRect();
+        if(r.width&&r.height)over=!(r.right<=cr.left||r.left>=cr.right||r.bottom<=cr.top||r.top>=cr.bottom);
+      }
+      if(b.closest('.sh-cart-head')||over){b.style.setProperty('display','none','important');b.setAttribute('data-sh-x','1')}
+    });
+  }catch(e){}
+}
+var t=null;
+try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(clean,80)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
+setTimeout(clean,300);setTimeout(clean,1200);setTimeout(clean,2500);
+})();
+</script>
+<style id="sh-1439-fab">
+/* 1.4.39 (3): زرار السلة العائم بشكل وحجم واحد في كل الشاشات (مربع بزوايا مدورة 54×54) */
+#cartFab{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;max-width:54px!important;max-height:54px!important;box-sizing:border-box!important;border-radius:16px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;line-height:1!important;transform:none!important;animation:none!important;transition:none!important;font-size:0!important}
+#cartFab .sh-ic{width:24px!important;height:24px!important;margin:0!important;display:grid!important;place-items:center!important}
+#cartFab .sh-ic svg,#cartFab>svg{width:24px!important;height:24px!important;display:block!important}
+#cartFab .cart-count{position:absolute!important;top:-4px!important;inset-inline-end:-4px!important;height:19px!important;min-width:19px!important;padding:0 4px!important;line-height:19px!important;font-size:11px!important;border-radius:99px!important;background:#d32f2f!important;color:#fff!important;text-align:center!important;font-weight:800!important}
+</style>
+<script>
+/* 1.4.39 (6): «توصيل أو استلام» قبل أي خانة سعر في السلة (الإجمالي واللي هيندفع).
+   الترتيب كان بيتظبط مرة واحدة وقت الفتح، وأي إعادة رسم كانت بتقدر ترجّع
+   خانة السعر فوق زرار التوصيل. الكود ده بيفرض الترتيب بعد كل رسم. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function order(){
+  try{
+    var lines=G('cartLines');if(!lines||!lines.parentNode)return;
+    var box=lines.parentNode;
+    var pick=G('cmPickup')||G('cmDelivery');
+    var modeRow=pick?pick.parentNode:null;
+    if(!modeRow||modeRow===box||modeRow.parentNode!==box)return;
+    [G('cartLines'),G('cartEstimate'),G('cartPay')].forEach(function(el){
+      if(!el||el.parentNode!==box)return;
+      if(!(modeRow.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(modeRow,el);
+    });
+  }catch(e){}
+}
+try{
+  ['cartV','cartRender','cartMode'].forEach(function(k){
+    var f=window[k];
+    if(typeof f!=='function'||f.__shOrder139)return;
+    var w=function(){var r=f.apply(this,arguments);setTimeout(order,0);setTimeout(order,120);return r};
+    w.__shOrder139=1;window[k]=w;try{if(k==='cartV')cartV=w;if(k==='cartRender')cartRender=w;if(k==='cartMode')cartMode=w}catch(e){}
+  });
+}catch(e){}
+setTimeout(order,400);setTimeout(order,1200);setTimeout(order,2400);
+})();
+</script>
+<style id="sh-1439-del">
+/* 1.4.39 (9): زرار حذف الصنف بشكل وحجم واحد في البحث والسلة (كان بيهتز ويغيّر شكله) */
+.sh-sel-del,
+#app button[aria-label="حذف الصنف"],
+#app button[aria-label="إلغاء الصنف"],
+#app #cartLines .sh-ci-del{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex:0 0 34px!important;padding:0!important;margin:0!important;border-radius:12px!important;border:1.5px solid var(--line,#e6ecf5)!important;background:var(--soft,#eef3fb)!important;color:#d32f2f!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transform:none!important;animation:none!important;transition:none!important;font-size:0!important;line-height:1!important}
+.sh-sel-del svg,
+#app button[aria-label="حذف الصنف"] svg,
+#app button[aria-label="إلغاء الصنف"] svg,
+#app #cartLines .sh-ci-del svg{width:17px!important;height:17px!important;display:block!important}
+</style>
+<script>
+/* 1.4.39 (9): زرار الرجوع في الموبايل يقفل أعلى حاجة مفتوحة (عارض الصورة،
+   نافذة الطلب، أي مودال، أو شاشة المساعد) بدل ما يخرج من التطبيق. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function shown(el){try{return !!el&&!el.hidden&&getComputedStyle(el).display!=='none'}catch(e){return false}}
+function closeTop(){
+  var z=G('imgZoom');
+  if(shown(z)){z.hidden=true;var p=G('imgZoomPic');if(p)p.removeAttribute('src');return true}
+  var md=G('md');
+  if(md&&md.parentNode){try{md.remove()}catch(e){}return true}
+  var ms=document.querySelectorAll('.m');
+  if(ms.length){try{ms[ms.length-1].remove()}catch(e){}return true}
+  var fm=G('followModal');
+  if(fm&&fm.parentNode){try{fm.remove()}catch(e){}return true}
+  var mods=document.querySelectorAll('[id$="Modal"]');
+  for(var i=mods.length-1;i>=0;i--){var m=mods[i];if(m.parentNode&&shown(m)){try{m.remove()}catch(e){}return true}}
+  var sh=document.querySelector('.sheet');
+  if(sh&&sh.parentNode){try{sh.remove()}catch(e){}return true}
+  return false;
+}
+var prevPop=(typeof onpopstate==='function')?onpopstate:null;
+onpopstate=function(e){
+  var closed=false;
+  try{closed=closeTop()}catch(_e){closed=false}
+  if(closed){
+    /* استهلكنا الرجوع: نرجّع نفس الحالة عشان نفضل على نفس الشاشة */
+    try{history.pushState({appScreen:(G('app')||{}).innerHTML,appView:(typeof V!=='undefined'?V:'')},'',location.href)}catch(_e2){}
+    return;
+  }
+  if(typeof prevPop==='function')return prevPop.apply(this,arguments);
+};
+})();
+</script>
