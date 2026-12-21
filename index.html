@@ -19795,8 +19795,11 @@ function writtenOfItem(item,dd){
 }
 function normalize(C){
   if(!C||typeof C!=='object')return C;
-  var slots=Array.isArray(C.slots)?C.slots.filter(function(s){return s&&KIND_LABEL[s.kind]}):[];
-  if(!slots.length){
+  var hadSlots=Array.isArray(C.slots);
+  var slots=hadSlots?C.slots.filter(function(s){return s&&KIND_LABEL[s.kind]}):[];
+  /* 1.4.47: لو الخانات اتحطت فاضية عن قصد (حذف آخر مرفق) مابنرجّعهاش من
+     image/audio القديمين — التوليد ده للحفظ القديم اللي مالوش خانات بس */
+  if(!hadSlots){
     var w=writtenOfItem(C.item,C.ddItems);
     if(w)slots.push({id:uid(),kind:'written',text:w});
     if(C.image)slots.push({id:uid(),kind:'upload',data:C.image});
@@ -20321,7 +20324,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.46'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.47'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20594,7 +20597,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.46'}}catch(e){}
+try{window.appVersion=function(){return '1.4.47'}}catch(e){}
 })();
 </script>
 
