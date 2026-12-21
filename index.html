@@ -772,7 +772,7 @@ cartRender=function(){_ucoRenderPrev();try{var box=$('cartLines');if(!box)return
      ذهبي = أصناف من البحث/زرار + · أخضر = صورة مرفقة · بنفسجي = تسجيل صوت */
   var _att=[];
   try{var _cc2=ccGet()||{};if(_cc2.image)_att.push({t:'image',src:_cc2.image});if(_cc2.audio)_att.push({t:'audio',src:_cc2.audio})}catch(_ae){}
-  if(C.item){
+  if(C.item||(C.ddItems&&C.ddItems.length)){/* 1.4.41: صفوف طلب الدواء تترسم حتى لو مفيش طلب مكتوب (أصناف من البحث/الزرار) */
     var _hdr=document.createElement('small');_hdr.style.cssText='display:block;color:var(--muted);padding:4px 2px 0';_hdr.textContent='🧾 طلب دواء';box.appendChild(_hdr);
     var _rows=(C.ddItems&&C.ddItems.length)?C.ddItems:null;
     if(_rows){
@@ -2689,7 +2689,8 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   }
   function renderHomeSections(box,list,selectedId){
     if(!box)return;
-    var secs=homeSecList(list);
+    /* 1.4.41 (7): قسم من غير اسم ومن غير صورة مايتعرضش كدايرة فاضية */
+    var secs=homeSecList(list).filter(function(x){return String((x&&x.name)||'').trim()||String((x&&x.img)||'').trim()});
     var _oldBar=box.querySelector('#shSecChipsEl');
     var _keepScroll=_oldBar?_oldBar.scrollLeft:0;
     var _shSy0=(window.scrollY||window.pageYOffset||0);
@@ -11055,7 +11056,7 @@ body.sh-cart-open{overflow:visible}
    head.appendChild(count);
    var sub=document.createElement('div');sub.className='sh-cart-sub';sub.textContent='راجع طلبك قبل ما تبعته';
    sheet.insertBefore(sub,sheet.firstChild);sheet.insertBefore(head,sheet.firstChild);sheet.insertBefore(grab,sheet.firstChild);
-   function updCount(){var n=0;try{n=(CART||[]).reduce(function(s,x){return s+(Number(x.qty)||0)},0);var C=(typeof ccGet==='function')?ccGet():null;((C&&C.ddItems)||[]).forEach(function(y){n+=Math.max(1,+y.qty||1)});if(C&&String(C.item||'').trim())n+=1;if(C&&C.image)n+=1;if(C&&C.audio)n+=1}catch(e){}var _t=n?(n+' صنف'):'فاضية';if(count.textContent!==_t)count.textContent=_t}
+   function updCount(){var n=0;try{n=(CART||[]).reduce(function(s,x){return s+(Number(x.qty)||0)},0);var C=(typeof ccGet==='function')?ccGet():null;var _d=(C&&Array.isArray(C.ddItems))?C.ddItems:[];_d.forEach(function(y){n+=Math.max(1,+y.qty||1)});/* 1.4.41: العدد = السطور اللي بتترسم بس: طلب الدواء المكتوب بيتحسب واحد لو مفيش أصناف مفصّلة، والمرفقات مش أصناف */if(C&&!_d.length&&(String(C.item||'').trim()||C.image||C.audio))n+=1}catch(e){}var _t=n?(n+' صنف'):'فاضية';if(count.textContent!==_t)count.textContent=_t}
    updCount();
    try{new MutationObserver(updCount).observe(sheet,{childList:true,subtree:true,characterData:true})}catch(e){}
    /* ترتيب العناصر: أول زرارين، الأصناف، الكوبون، الملخص، التوصيل/الاستلام، الملاحظات، الدفع، الإرسال أخيرًا */
@@ -20288,7 +20289,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.40'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.41'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20561,7 +20562,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.40'}}catch(e){}
+try{window.appVersion=function(){return '1.4.41'}}catch(e){}
 })();
 </script>
 
@@ -20884,4 +20885,248 @@ onpopstate=function(e){
    فوقه بعد ما نزّلنا التوصيل/الاستلام. نخلي مكان تحته يقدر المحتوى يتزحلق لفوقه. */
 #app .sh-cart-sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 #app .sh-cart-sheet #cartEstimate,#app .sh-cart-sheet #cartPay{margin-bottom:10px}
+</style>
+
+<style id="sh-1441-orders">
+/* 1.4.41 (2): كارت الطلب في «طلباتي» كان شكله زرار ومش بيفتح أي حاجة — بقى بيفتح تفاصيل الطلب. */
+#ls .card[data-oid]{cursor:pointer}
+</style>
+<script>
+/* 1.4.41 (2): فتح تفاصيل الطلب بالضغط على الكارت في «طلباتي».
+   mineV بترسم الكروت من غير onclick، فبنربطها من هنا بتفويض واحد على المستند،
+   وبنسيب أي زرار أو لينك جوه الكارت يشتغل لوحده زي ما هو. */
+(function(){
+'use strict';
+document.addEventListener('click',function(ev){
+  try{
+    if(typeof V==='undefined'||V!=='mine')return;
+    var t=ev.target;if(!t||!t.closest)return;
+    var card=t.closest('#ls .card[data-oid]');if(!card)return;
+    if(t.closest('button,a,input,select,textarea,label'))return;
+    var id=card.getAttribute('data-oid');if(!id)return;
+    if(typeof window.shOpenMineO!=='function')return;
+    ev.preventDefault();
+    window.shOpenMineO(id);
+  }catch(e){}
+},true);
+})();
+</script>
+
+<style id="sh-1441-send">
+/* 1.4.41 (3): رسالة الخطأ تحت زرار الإرسال كانت بتتقطع نصّها، والزرار اللازق
+   كان بيغطي آخر سطر في السلة. الزرار بقى في مكانه الطبيعي آخر الشيت والرسالة فوقه. */
+#app .sh-cart-sheet button[onclick^="sendCartOrder"]{position:static!important;box-shadow:none!important;margin-top:10px!important}
+#app .sh-cart-sheet #cartError{margin:10px 0 2px!important;position:relative;z-index:2;min-height:0}
+#app .sh-cart-sheet #cartError:empty{display:none!important}
+</style>
+<script>
+/* 1.4.41 (3): الفاليديشن قبل أي إرسال.
+   كان اللي ينسى منطقة التوصيل يشوف «لسه ما اتبعتش — الأوردر ما اتسجلش. دوس جرّب تاني»،
+   وده بيوهمه إن الطلب فشل وهو أصلاً ما اتبعتش. بقى يشوف سبب المشكلة الحقيقي،
+   وزرار «جرّب تاني» بيتشال لما يكون الخطأ من الفاليديشن. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function say(msg,el){
+  var er=G('cartError');
+  if(er){er.textContent=msg}
+  var rb=G('shRetrySend');if(rb&&rb.parentNode)rb.parentNode.removeChild(rb);
+  try{if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  try{if(el&&el.focus)el.focus({preventScroll:true})}catch(e){}
+  try{if(typeof toast==='function')toast(msg,'bad')}catch(e){}
+}
+var prevSend=window.sendCartOrder;
+if(typeof prevSend==='function'&&!prevSend.__v1441){
+  var sendWrap=async function(b){
+    var mode='';try{mode=String((typeof CART_MODE!=='undefined'&&CART_MODE)||'')}catch(e){}
+    if(!mode){say('اختار توصيل أو استلام من الصيدلية',G('cmDelivery'));return}
+    if(mode==='delivery'){
+      var z=G('cartZone');
+      if(!z||!String(z.value||'').trim()){say('اختار منطقة التوصيل الأول',z||G('cartZoneWrap'));return}
+      var a=G('cartAddr');
+      if(!a||String(a.value||'').trim().length<5){say('اكتب عنوان التوصيل بالتفصيل',a);return}
+    }
+    var er=G('cartError');if(er)er.textContent='';
+    var rb=G('shRetrySend');if(rb&&rb.parentNode)rb.parentNode.removeChild(rb);
+    return prevSend.apply(this,arguments);
+  };
+  sendWrap.__v1441=1;window.sendCartOrder=sendWrap;
+  try{sendCartOrder=sendWrap}catch(e){}
+}
+})();
+</script>
+
+<script>
+/* 1.4.41 (4): زرار «توصيل / استلام» في مكان واحد.
+   كان مع «استلام» يقف فوق الأصناف، ومع «توصيل» ينزل تحت الأصناف، فالعميل يدوّر عليه.
+   بقى على طول فوق سطر الإجمالي مباشرة في الوضعين. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function place(){
+  try{
+    if(typeof V==='undefined'||V!=='cart')return;
+    var sheet=document.querySelector('.sh-cart-sheet');if(!sheet)return;
+    var row=G('cmDelivery')?G('cmDelivery').parentNode:(G('cmPickup')?G('cmPickup').parentNode:null);
+    if(!row||row.parentNode!==sheet)return;
+    var est=G('cartEstimate')||G('cartPay');
+    if(!est||est.parentNode!==sheet)return;
+    if(row.nextElementSibling===est)return;
+    sheet.insertBefore(row,est);
+  }catch(e){}
+}
+var t=null;
+function soon(){clearTimeout(t);t=setTimeout(place,60)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place);else place();
+})();
+</script>
+
+<style id="sh-1441-ordersheet">
+/* 1.4.41 (5): زرار واتساب في شيت الطلب كان أيقونة لوحدها من غير كلام. */
+#mmd .sh-ord-wa{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+</style>
+<script>
+/* 1.4.41 (5): شيت تفاصيل الطلب كان بيطلع فيه زرارين «إلغاء الطلب» متطابقين
+   (كل طبقة بتضيف واحد)، وزرار واتساب كان أيقونة من غير أي كلام.
+   بنسيب أول زرار من كل نص مكرر، وبندّي الواتساب لابل واضح. */
+(function(){
+'use strict';
+function fix(){
+  try{
+    var m=document.getElementById('mmd');if(!m)return;
+    m.querySelectorAll('button').forEach(function(b){
+      if(b.dataset.sh1441wa)return;
+      var txt=(b.textContent||'').replace(/\s+/g,' ').trim();
+      var al=b.getAttribute('aria-label')||b.title||'';
+      if(!txt&&/واتساب/.test(al)){
+        b.dataset.sh1441wa='1';
+        var s=document.createElement('span');s.textContent='واتساب';s.style.marginInlineStart='6px';
+        b.appendChild(s);
+      }
+    });
+    /* نفس الزرار متكرر: نسيب اللي عليه كلام، ونخفي الأيقونة المكررة */
+    var groups={};
+    m.querySelectorAll('button').forEach(function(b){
+      if(b.dataset.sh1441hid)return;
+      var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+      var al=(b.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
+      var k=t||al;if(!k)return;
+      (groups[k]=groups[k]||[]).push(b);
+    });
+    Object.keys(groups).forEach(function(k){
+      var arr=groups[k];if(arr.length<2)return;
+      var keep=null;
+      for(var i=0;i<arr.length;i++){if((arr[i].textContent||'').trim()){keep=arr[i];break}}
+      if(!keep)keep=arr[0];
+      arr.forEach(function(b){if(b!==keep){b.dataset.sh1441hid='1';b.style.setProperty('display','none','important')}});
+    });
+  }catch(e){}
+}
+var t=null;
+function soon(){clearTimeout(t);t=setTimeout(fix,80)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+/* بعض الطبقات بتعيد رسم الشيت باستمرار، فالفيكس بيتأكد كمان كل نص ثانية */
+try{setInterval(fix,500)}catch(e){}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+})();
+</script>
+
+<style id="sh-1441-totals">
+/* 1.4.41 (6): (أ) «إجمالي الأصناف» اللي كان ملزوق فوق اسم الصنف جوه سطره اتشال،
+   السطر بقى فيه الاسم والكمية والسعر بس.
+   (ب) إجمالي واحد بس في السلة: كارت «💵 السعر اللي هيندفع» هو المعتمد،
+   وكارت #cartEstimate بيتخفي لما يكون موجود عشان مايتكررش نفس الأرقام مرتين. */
+#app .sh-cart-sheet #cartLines .sh-ci-lbl{display:none!important}
+#app .sh-cart-sheet #cartLines .sh-ci-price{flex:0 0 auto!important;min-width:0!important}
+</style>
+<script>
+/* 1.4.41 (6): إجمالي واحد بس في السلة. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function oneTotal(){
+  try{
+    if(typeof V==='undefined'||V!=='cart')return;
+    var est=G('cartEstimate'),pay=G('cartPay');
+    if(!est)return;
+    var payOn=!!(pay&&pay.offsetParent!==null&&(pay.textContent||'').trim());
+    var want=payOn?'none':'';
+    if(est.style.display!==want)est.style.display=want;
+  }catch(e){}
+}
+try{setInterval(oneTotal,500)}catch(e){}
+try{new MutationObserver(function(){setTimeout(oneTotal,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',oneTotal);else oneTotal();
+})();
+</script>
+
+<style id="sh-1441-home-head">
+/* 1.4.41 (8): سطر الترحيب في الرئيسية كان بوكس «الصيدلية مقفولة» بيتغطى عليه
+   (margin-top سالب) وبادج المواعيد بيتقطع من اليمين (white-space:nowrap).
+   بقوا تحت بعض في عمود عادي، والبادج بيلف جوه الشاشة. */
+.greet-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 10px!important;min-width:0!important}
+.sh-greet-sub{align-items:center!important;flex-wrap:wrap!important;gap:6px 10px!important;min-width:0!important;max-width:100%!important}
+.sh-greet-sub .sh-open-pill{flex:0 1 auto!important;max-width:100%!important}
+.sh-open-pill{white-space:normal!important;max-width:100%!important}
+.sh-open-pill .sh-op-row,.sh-open-pill .sh-op-hrs{white-space:normal!important}
+.sh-closed-msg{margin-top:0!important;white-space:normal!important;flex:1 1 100%!important;min-width:0!important;text-align:start!important;box-sizing:border-box!important}
+</style>
+
+<style id="sh-1441-nav">
+/* 1.4.41 (9): (أ) لابلات البار السفلي كانت بتتقطع من أطراف الشاشة — كل تابة
+   بقت تاخد مساحة متساوية واللابل بيلف جوه التابة بدل ما يتقص.
+   (ب) الأفاتار العائم وسلة العروض كانوا بيغطوا آخر محتوى الشاشة — اتصغّروا
+   واتظبط مكانهم، والمحتوى بقى يقدر يتزحلق لفوق عنهم. */
+#nav{display:flex!important;align-items:flex-end!important;justify-content:space-around!important;gap:2px!important;padding:4px 6px!important;overflow:visible!important;box-sizing:border-box!important}
+#nav .nav-item{flex:1 1 0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
+#nav .nav-item .lbl{display:block!important;max-width:100%!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-size:11px!important;line-height:1.2!important;text-align:center!important}
+#nav .nav-item svg,#nav .nav-item .icn,#nav .nav-item img{flex:0 0 auto!important;max-width:26px!important;max-height:26px!important}
+#app{padding-bottom:220px!important}
+#shBotFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;left:12px!important;bottom:calc(150px + env(safe-area-inset-bottom))!important}
+#cartFabWrap{bottom:calc(88px + env(safe-area-inset-bottom))!important;pointer-events:none!important}
+#cartFabWrap>*{pointer-events:auto!important}
+#cartFabWrap button{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+</style>
+
+<style id="sh-1441-itembar">
+/* 1.4.41 (10): (أ) شريط كارت الصنف كان بيفضل نصه فاضي بعد الإضافة (ستيبر لوحده
+   من غير أي زرار). بقى فيه زرار «روح للسلة» في النص الفاضي.
+   (ب) رسالة «تم الإضافة للسلة» كانت بتنزل فوق الستيبر — اترفعت فوق الشريط. */
+#app .item-addbar,#shDrugBar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+#app .item-addbar .sh-1441-cart{flex:1 1 auto!important;min-width:0!important;margin:0!important;background:#0b2a6f!important;color:#fff!important;border-color:#0b2a6f!important;font-weight:800!important}
+body.sh-itembar-on #toastBox{bottom:calc(170px + env(safe-area-inset-bottom))!important}
+</style>
+<script>
+/* 1.4.41 (10): الشريط اللي تحت كارت الصنف مايفضلش نصه فاضي. */
+(function(){
+'use strict';
+function fix(){
+  try{
+    var bar=document.getElementById('shDrugBar');
+    try{document.body.classList.toggle('sh-itembar-on',!!bar)}catch(e){}
+    if(!bar)return;
+    if(bar.querySelector('.sh-1441-cart'))return;
+    var kids=bar.children;
+    if(kids.length!==1||!kids[0].classList.contains('qty-mini'))return;
+    var b=document.createElement('button');
+    b.type='button';b.className='g sh-1441-cart';b.textContent='🛒 روح للسلة';
+    b.addEventListener('click',function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      try{ if(typeof cartV==='function')cartV() }catch(e){}
+    });
+    bar.insertBefore(b,bar.firstChild);
+  }catch(e){}
+}
+try{setInterval(fix,600)}catch(e){}
+try{new MutationObserver(function(){setTimeout(fix,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+})();
+</script>
+
+<style id="sh-1441-cartempty">
+/* 1.4.41 (11): السلة كانت بتطلع سطر فاضي (بار فاضي) تحت الأصناف.
+   السبب إن كل div مباشر جوه #cartLines بيتعمله شكل كارت، وفيه div فاضي
+   (خانة محجوزة لصفوف إضافية) كان بيترسم كبار فاضي. الفاضي بيتخفي. */
+#app .sh-cart-sheet #cartLines>div:empty{display:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
 </style>
