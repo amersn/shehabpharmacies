@@ -12423,7 +12423,7 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
     if(box)box.remove();
   }
   function renderDrugBar(){
-    var bar=document.getElementById('shDrugBar');
+    var bar=document.getElementById('shDrugBar')||document.getElementById('itemAddBar');
     if(!bar||!drug)return;
     var q=drugQty();
     bar.innerHTML='<div class="qty-mini"></div>';
@@ -20289,7 +20289,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.41'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.42'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20562,7 +20562,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.41'}}catch(e){}
+try{window.appVersion=function(){return '1.4.42'}}catch(e){}
 })();
 </script>
 
@@ -21103,7 +21103,7 @@ body.sh-itembar-on #toastBox{bottom:calc(170px + env(safe-area-inset-bottom))!im
 'use strict';
 function fix(){
   try{
-    var bar=document.getElementById('shDrugBar');
+    var bar=document.getElementById('shDrugBar')||document.getElementById('itemAddBar');
     try{document.body.classList.toggle('sh-itembar-on',!!bar)}catch(e){}
     if(!bar)return;
     if(bar.querySelector('.sh-1441-cart'))return;
@@ -21130,3 +21130,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    (خانة محجوزة لصفوف إضافية) كان بيترسم كبار فاضي. الفاضي بيتخفي. */
 #app .sh-cart-sheet #cartLines>div:empty{display:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
 </style>
+
+<script>
+/* 1.4.42: شارة عدد السلة كانت بتفضل قديمة بعد حذف آخر سطر، وبتختلف عن عدد
+   السطور المكتوبة في الشيت. نخليها تتبع نفس الرقم اللي في هيدر السلة. */
+(function(){
+  var t=null;
+  function sync(){
+    try{
+      var h=document.querySelector('.sh-cart-count'); if(!h)return;
+      var fab=document.getElementById('cartFab'); if(!fab)return;
+      var b=fab.querySelector('.cart-count'); if(!b)return;
+      var m=(h.textContent||'').match(/[0-9]+/); var n=m?parseInt(m[0],10):0;
+      if(n>0){ b.textContent=String(n); b.hidden=false; b.removeAttribute('hidden'); }
+      else { b.textContent=''; b.hidden=true; b.setAttribute('hidden',''); }
+    }catch(e){}
+  }
+  function queue(){ clearTimeout(t); t=setTimeout(sync,60) }
+  window.__shSyncCartBadge=sync;
+  var prev=window.cartRender;
+  if(typeof prev==='function'){ window.cartRender=function(){ var r=prev.apply(this,arguments); setTimeout(sync,0); return r } }
+  try{ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true}) }catch(e){}
+  setTimeout(sync,500);
+})();
+</script>
