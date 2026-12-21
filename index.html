@@ -20552,3 +20552,55 @@ try{
 }catch(e){}
 })();
 </script>
+
+<script>
+/* 1.4.36 (8): في السلة إجماليين بنفس الاسم. اللي في كارت الصنف بقى اسمه
+   «إجمالي الأصناف»، و«الإجمالي» يفضل واحد بس تحت، وهو اللي فيه رسم التوصيل. */
+(function(){
+'use strict';
+function label(){
+  try{
+    var box=document.getElementById('cartLines');if(!box)return;
+    var rows=box.querySelectorAll('.sh-ci');
+    for(var i=0;i<rows.length;i++){
+      var row=rows[i];
+      if(row.querySelector('.sh-ci-lbl'))continue;
+      var price=row.querySelector('.sh-ci-price');
+      if(!price)continue;
+      price.style.setProperty('flex','0 0 72px','important');
+      price.style.setProperty('min-width','72px','important');
+      var lbl=document.createElement('small');
+      lbl.className='sh-ci-lbl';
+      lbl.style.cssText='display:block;font-weight:700;line-height:1.35;color:var(--muted,#7b8495);white-space:nowrap;margin-bottom:1px';
+      lbl.style.setProperty('font-size','9px','important');
+      lbl.style.setProperty('letter-spacing','-.1px','important');
+      lbl.textContent='إجمالي الأصناف';
+      price.insertBefore(lbl,price.firstChild);
+    }
+    /* أي سطر تاني في كارت الصنف مكتوب عليه «الإجمالي للكمية» بيتسمى «إجمالي الأصناف» */
+    var walk=box.querySelectorAll('*');
+    for(var k=0;k<walk.length;k++){
+      var e2=walk[k];
+      if(e2.children.length)continue;
+      var t2=String(e2.textContent||'');
+      if(t2.indexOf('الإجمالي للكمية')>-1){
+        e2.textContent=t2.replace(/الإجمالي للكمية/g,'إجمالي الأصناف');
+      }
+    }
+  }catch(e){}
+}
+window.__shItemLabel=label;
+try{
+  var pv=window.cartV;
+  if(typeof pv==='function'&&!pv.__shLbl136){
+    var cv=function(){var r=pv.apply(this,arguments);setTimeout(label,0);setTimeout(label,180);return r};
+    cv.__shLbl136=1;window.cartV=cv;try{cartV=cv}catch(e){}
+  }
+  var pr=window.cartRender;
+  if(typeof pr==='function'&&!pr.__shLbl136){
+    var cr=function(){var r=pr.apply(this,arguments);setTimeout(label,0);setTimeout(label,120);return r};
+    cr.__shLbl136=1;window.cartRender=cr;try{cartRender=cr}catch(e){}
+  }
+}catch(e){}
+})();
+</script>
