@@ -168,10 +168,26 @@ try{window.__shTop=shTop}catch(e){}onpopstate=e=>{if(e.state&&e.state.appScreen!
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const em=x=>typeof x=='string'?x:'تأكد من الاتصال بالإنترنت';
 const GS=!!(window.google&&google.script&&google.script.run);
-const call=async(a,o={})=>{const b=JSON.stringify({a,t:S.t,...o});
+const __shCallRaw=async(a,o={})=>{const b=JSON.stringify({a,t:S.t,...o});
 if(GS)return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{r=JSON.parse(r);r.ok?(bustCaches(a),ok(r.data)):no(r.err)}).withFailureHandler(e=>no(new Error(e&&e.message?e.message:String(e||'فشل تنفيذ الطلب في Apps Script')))).api(b));
 if(typeof API=='undefined'||API.includes('PASTE'))throw 'رابط الخادم لسه ما اتحطش في ملف config.js';
 let _last,_killed=false;for(let _i=0;_i<3;_i++){var _ac=null,_to=null;_killed=false;try{const _opt={method:'POST',body:b};if(typeof AbortController!=='undefined'){_ac=new AbortController();_opt.signal=_ac.signal;_to=setTimeout(function(){_killed=true;try{_ac.abort()}catch(e){}},30000)}const r=await(await fetch(API,_opt)).json();if(!r.ok)throw r.err;bustCaches(a);return r.data}catch(_x){if(typeof _x==='string')throw _x;if(!/^(homeData|offers|sections|banners|mine|list|profile|inbox|couponsActive|loyaltyGet|pubBrowse|pubItem|tips|pubHours|pairStatus|pairStart|diag|dRateMine|favorites|healthGet|myReserves|measList|pushStatus|sectionsAdmin)$/.test(a))throw _x;_last=_x;if(_killed)throw 'السيرفر أخد وقت طويل في الرد — حاول تاني';await new Promise(z=>setTimeout(z,400*(_i+1)))}finally{if(_to)clearTimeout(_to)}}throw _last};
+/* 1.4.48: نداء واحد لكل قراءة — نفس الطلب اللي بيتكرر في نفس اللحظة بيرجع نفس الوعد بدل
+   ما يتبعت للخادم تاني. الرئيسية كانت بتبعت banners 8 مرات و pubBrowse 9 مرات في أول
+   ثانيتين، والخادم بيرد على كل واحد لوحده (كل واحد ~200-440KB صور)، فالعروض والأقسام
+   كانت بتوصل بعد ~20 ثانية. دلوقتي الطلبات المتكررة بتتشارك نفس النداء. */
+const __shReadActs=/^(homeData|offers|sections|homeSection|banners|pubBrowse|pubItem|sectionsAdmin|couponsActive|tips|pubHours|botChoices|healthGet|pushStatus|pairStatus|pairStart|diag)$/;
+const __shFlight=Object.create(null);
+const call=(a,o={})=>{
+  if(!__shReadActs.test(String(a)))return __shCallRaw(a,o);
+  let k=String(a)+'|';try{k+=JSON.stringify(o||{})}catch(e){k+='?'}
+  if(__shFlight[k])return __shFlight[k];
+  const p=__shCallRaw(a,o);
+  __shFlight[k]=p;
+  const done=function(){if(__shFlight[k]===p)delete __shFlight[k]};
+  p.then(done,done);
+  return p;
+};
 /* ---- perf: client-side memory + localStorage cache + retry ---- */
 const RC={};
 function lsGet(a){try{const s=localStorage.getItem('shc_'+a);if(!s)return null;const o=JSON.parse(s);return(o&&o.v!==undefined)?o:null}catch(e){return null}}
@@ -20324,7 +20340,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.47'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.48'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20597,7 +20613,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.47'}}catch(e){}
+try{window.appVersion=function(){return '1.4.48'}}catch(e){}
 })();
 </script>
 
@@ -21055,15 +21071,18 @@ if(typeof prevSend==='function'&&!prevSend.__v1441){
 'use strict';
 function G(id){return document.getElementById(id)}
 function place(){
+  /* 1.4.48: توصيل/استلام يفضلوا فوق بلوك العنوان/المنطقة على طول، والبلوك تحتهم.
+     قبل كده الدالة دي كانت بتنقل الزرارين فوق سطر الإجمالي (فوق بلوك العنوان)،
+     فأول ما تدوس توصيل الزرارين ينطوا لفوق ويرجعوا ينزلوا. دلوقتي الترتيب بيتثبت
+     مرة واحدة وبعدها مفيش أي حركة. */
   try{
     if(typeof V==='undefined'||V!=='cart')return;
     var sheet=document.querySelector('.sh-cart-sheet');if(!sheet)return;
     var row=G('cmDelivery')?G('cmDelivery').parentNode:(G('cmPickup')?G('cmPickup').parentNode:null);
-    if(!row||row.parentNode!==sheet)return;
-    var est=G('cartEstimate')||G('cartPay');
-    if(!est||est.parentNode!==sheet)return;
-    if(row.nextElementSibling===est)return;
-    sheet.insertBefore(row,est);
+    var addr=G('cartAddrWrap');
+    if(!row||!addr||row.parentNode!==sheet||addr.parentNode!==sheet)return;
+    if(row.nextElementSibling===addr)return;
+    sheet.insertBefore(row,addr);
   }catch(e){}
 }
 var t=null;
@@ -21284,3 +21303,96 @@ html.dark #app #cartLines button.sh-att-del{background:#1c2744!important;border-
   padding:0!important;text-align:center!important;box-sizing:border-box!important;
 }
 </style>
+
+<style id="sh-1448-fab">
+/* 1.4.48: زرار السلة العائم ما يهزش وما يومضش على أي شاشة.
+   كان فيه 3 طبقات بتكتب مكانه (inline + body.sh-item-open + body.sh-v70-bar)
+   وكل واحدة بـ!important، وفيه transition على bottom .18s، فأي تبديل بين
+   الحالتين كان بيعمل حركة نط لفوق ولتحت. وكمان طبقة بتخفيه (السلة فاضية)
+   وطبقة تانية بتظهره (chrome)، فالزرار كان بيظهر ويختفي كل ~1.5 ثانية.
+   دلوقتي: مكان واحد بيتحكم فيه كلاس sh-fab-up بس، ومن غير أي transition. */
+#cartFabWrap{transition:none!important;animation:none!important}
+#cartFab{transition:none!important;animation:none!important;transform:none!important}
+body #cartFabWrap#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 88px)!important;transition:none!important}
+body.sh-fab-up #cartFabWrap#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 172px)!important}
+body.sh-item-open #cartFabWrap#cartFabWrap,
+body.sh-v70-bar #cartFabWrap#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 172px)!important}
+#cartFabWrap[hidden]{display:none!important}
+</style>
+<script>
+/* 1.4.48: (1) مكان زرار السلة العائم ثابت — كلاس واحد بس، من غير أنيميشن.
+   (2) ظهوره واختفاؤه بقى له حاكم واحد: الشاشات اللي فيها توكن بس، أو الزائر
+   لو في سلته أصناف. قبل كده كانت 3 طبقات بتكتب hidden في نفس اللحظة. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+function view(){try{return String((typeof V!=='undefined'&&V)||'')}catch(e){return ''}}
+var AUTH=['auth','fp','rs','gphone','gcode','pairwait','pairdone'];
+function cartCount(){
+  var n=0;
+  try{n=(typeof CART!=='undefined'&&CART?CART:[]).reduce(function(a,x){return a+(Number(x.qty)||0)},0)}catch(e){}
+  try{var C=(typeof ccGet==='function')?ccGet():null;(C&&C.ddItems||[]).forEach(function(y){n+=Math.max(1,Number(y.qty)||1)})}catch(e){}
+  return n;
+}
+function wantShow(){
+  var v=view();
+  if(AUTH.indexOf(v)>-1||v==='cart')return false;
+  if(logged())return true;
+  return cartCount()>0;
+}
+/* ---- حاكم واحد لـ hidden ---- */
+function install(w){
+  if(!w||w.__sh1448)return;
+  w.__sh1448=1;
+  var real=!!w.hidden;
+  function apply(forceHidden){
+    try{real=w.hasAttribute('hidden')}catch(e){}
+    /* q = الزرار مخفي؟ (عكس wantShow) */
+    var q=(forceHidden===undefined)?(!wantShow()):!!forceHidden;
+    if(q===real)return;
+    real=q;
+    if(q)w.setAttribute('hidden','');else w.removeAttribute('hidden');
+  }
+  try{
+    Object.defineProperty(w,'hidden',{
+      configurable:true,
+      get:function(){return real},
+      set:function(){apply()}
+    });
+  }catch(e){}
+  window.__shFabShow=apply;
+  apply();
+}
+var tries=0;
+(function hook(){
+  var w=G('cartFabWrap');
+  if(w){install(w);return}
+  if(tries++<300)setTimeout(hook,50);
+})();
+/* ---- مكان واحد: فوق شريط الإضافة لو ظاهر، وإلا تحت عادي ---- */
+var up=null;
+function bars(){
+  var b=document.querySelector('.item-addbar,.offer-actionbar,#shDrugBar,#itemAddBar');
+  if(!b)return false;
+  try{
+    var r=b.getBoundingClientRect();
+    return r.height>10&&r.top<window.innerHeight&&getComputedStyle(b).display!=='none';
+  }catch(e){return false}
+}
+function place(){
+  var u=bars();
+  if(u===up)return;
+  up=u;
+  try{document.body.classList.toggle('sh-fab-up',u)}catch(e){}
+}
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;place();},120)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+window.addEventListener('resize',soon);
+window.addEventListener('scroll',soon,{passive:true});
+place();
+/* الزرار نفسه يتحسب مع كل تغيير في السلة/الشاشة */
+setInterval(function(){try{if(window.__shFabShow)window.__shFabShow()}catch(e){}place()},1200);
+})();
+</script>
