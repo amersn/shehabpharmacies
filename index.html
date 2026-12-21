@@ -20289,7 +20289,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.43'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.44'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20562,7 +20562,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.43'}}catch(e){}
+try{window.appVersion=function(){return '1.4.44'}}catch(e){}
 })();
 </script>
 
@@ -21166,4 +21166,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   padding:0 14px!important;font-size:15px!important;line-height:1.2!important;
 }
 #app .item-addbar .qty-mini{flex:1 1 auto!important;min-width:0!important}
+</style>
+
+<style id="sh-1444-qty">
+/* 1.4.44: خانة الكمية في شريط كارت الصنف كانت بتتعصر لعرض 6px فالرقم ماكانش بيبان.
+   الستيبر ياخد مقاسه الطبيعي وخانة الرقم يبقى لها عرض ثابت. */
+#app .item-addbar .qty-mini{flex:0 0 auto!important;min-width:0!important;width:auto!important}
+#app .item-addbar .qty-mini input,
+#app .item-addbar .qty-mini input[type=number],
+#app .item-addbar .qty-mini input[type=text]{
+  flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;
+  padding:0!important;text-align:center!important;box-sizing:border-box!important;
+}
 </style>
