@@ -17391,7 +17391,16 @@ function openStatusSheet(id){
     }).catch(function(x){del.disabled=false;T(EM(x),'bad');alert(EM(x))});
   });
 }
-try{ openO=openStatusSheet; window.openO=openStatusSheet }catch(e){}
+/* 1.4.38: لو شيت الطلب الجديد فشل لأي سبب، نرجع للشيت القديم بدل ما الدوسة تطلع على الفاضي. */
+try{
+  var __shPrevOpenO=(typeof openO==='function')?openO:null;
+  var __shOpenO=function(id){
+    var ok=false;
+    try{ openStatusSheet(id); ok=!!document.getElementById('md') }catch(e){ ok=false }
+    if(!ok){ try{ if(__shPrevOpenO)__shPrevOpenO(id) }catch(e2){} }
+  };
+  openO=__shOpenO; window.openO=__shOpenO;
+}catch(e){}
 
 /* ---------- حفظ الحالة: ميعاد الوصول مع «تم الطلب» بس ---------- */
 window.upd=async function(id,b){
@@ -20191,7 +20200,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.37'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.38'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20464,7 +20473,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.37'}}catch(e){}
+try{window.appVersion=function(){return '1.4.38'}}catch(e){}
 })();
 </script>
 
@@ -20620,4 +20629,12 @@ try{
 #shSecChipsEl .sh-chip img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;object-fit:cover!important;padding:0!important;border-radius:14px!important;display:block!important;min-height:0!important}
 #shSecChipsEl .sh-chip span{background:transparent!important}
 #homeSections .sec-wrap,#guestHomeCats .sec-wrap{scroll-margin-top:84px}
+</style>
+
+<style id="sh-1438">
+/* 1.4.38: شيت الطلب يقدر يعمل سكرول (كان مقصوص على 94vh من غير overflow،
+   فالمحتوى اللي تحت ما كانش بيتشاف والشاشة بتبان واقفة)، وخلفية غامقة تحته. */
+#md>div{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:94vh!important}
+#md.sh137>div{max-height:94vh!important;overflow-y:auto!important}
+#md .sh137-bar{position:sticky;bottom:0;z-index:2}
 </style>
