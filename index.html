@@ -19451,3 +19451,649 @@ if(['mine','notif','offers','settings','courses'].indexOf((location.hash||'').sl
 #ol .offer-card .icard-name,#ol .offer-card b,.offer-card b,.sec-item .t,.sec-item b{color:#0b2a6f!important;opacity:1!important}
 html.dark #ol .offer-card .icard-name,html.dark #ol .offer-card b,html.dark .offer-card b,html.dark .sec-item .t,html.dark .sec-item b{color:#e8ecf5!important}
 </style>
+
+<style id="sh-1431">
+/* 1.4.31: ترحيب سطرين + خانات طلب مستقلة + شريط أقسام يبدّل في مكانه */
+.greet-row{display:block!important}
+.greet-row h2{display:block;width:100%}
+.sh-greet-sub{display:flex;align-items:center;gap:10px;margin-top:6px}
+.sh-greet-sub .sh-open-pill{flex:0 0 auto}
+.sh-greet-sub{width:100%;align-items:flex-start}
+#shClosedHint{display:none!important}
+.sh-closed-msg{flex:1 1 auto;min-width:0;margin-inline-start:auto;text-align:left;font-size:12.5px;font-weight:700;line-height:1.55;color:var(--muted,#667085)}
+html.dark .sh-closed-msg{color:#b9c6de}
+.sh-slot-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line,#d7e0f2);border-radius:14px;margin:8px 0;background:var(--card,#fff)}
+.sh-slot-row .sh-slot-ic{font-size:24px;flex:0 0 auto}
+.sh-slot-row .sh-slot-tx{flex:1 1 auto;min-width:0;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.sh-slot-row .sh-slot-tx small{display:block;color:var(--muted,#667085);font-weight:600}
+.sh-slot-row img.sh-slot-thumb{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1.5px solid #2b6cb0;flex:0 0 auto}
+.sh-slot-row audio{flex:1 1 auto;min-width:0;height:38px}
+.sh-slot-del{flex:0 0 auto;width:42px;height:42px;min-height:42px;border-radius:12px;padding:0;font-size:20px;color:#d32f2f;border:1px solid #f0b4b4;background:transparent}
+.sh-sel-del{font-size:22px!important}
+.sh-sel-qty button[disabled]{opacity:.35}
+#shSecChipsEl{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#shSecChipsEl::-webkit-scrollbar{display:none}
+#shSecChipsEl .sh-chip{flex:0 0 auto;width:auto!important;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
+#shSecChipsEl .sh-chip img{width:26px;height:26px;object-fit:cover;border-radius:50%}
+#shSecChipsEl .sh-chip.sh-chip-on{background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important}
+.sh-sec-hdr{display:flex;align-items:center;gap:10px}
+.sh-sec-hdr .sh-sec-title{flex:1 1 auto}
+.sh-sec-all{flex:0 0 auto;width:auto!important;padding:6px 18px;border-radius:999px;font-weight:800}
+</style>
+<script>
+/* 1.4.31 (2026-12-21): نقاط عمل الأوردر والرئيسية.
+   1) الترحيب سطر، وتحته شارة مفتوحة/مغلقة، ولو مغلقة جنبها شمال رسالة
+      «ابعت دلوقتي ويتنفذ الصبح» على سطرين.
+   2) زرار الناقص يفضل ناقص (باهت عند كمية 1) والزبالة زرار لوحدها
+      🗑️ دايمًا — ما بتتحولش لناقص لما الكمية تزيد.
+   3) الأصناف اللي اتبحث عنها ما بتتكتبش في خانة الكتابة؛ الكتابة
+      الحرة لوحدها، وكل حاجة خانة مستقلة في السلة تحت بعض:
+      مكتوب / أصناف مختارة / صور كاميرا (3) / صور مرفوعة (5) /
+      تسجيلات (3 إجمالًا: مسجلة + مرفوعة).
+   4) المدير يقدر يعمل كل حاجة العميل بيعملها (الباك إند كمان اتعدل).
+   5) الأقسام: عنوان «الأقسام» وجنبه «الكل»، تحته شريط أزرار بيتحرك
+      يمين وشمال، أول قسم متعلم وأصنافه تحته، والدوس على قسم تاني
+      يبدل الأصناف في نفس المكان. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+var LIMITS={camera:3,upload:5,audio:3};
+var KIND_LABEL={written:'✍️ طلب مكتوب',camera:'📷 صورة من الكاميرا',upload:'🖼️ صورة مرفوعة',record:'🎙️ تسجيل صوتي',audioUpload:'🎵 تسجيل مرفوع'};
+function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+/* ---------- نموذج الخانات ---------- */
+var rawGet=(typeof ccGet==='function')?ccGet:null;
+var rawSet=(typeof ccSet==='function')?ccSet:null;
+function writtenOfItem(item,dd){
+  var t=String(item||'').trim();
+  if(!t||t==='طلب صوتي'||t==='طلب مرفق')return '';
+  try{
+    if(typeof window.__shWrittenText==='function')
+      return window.__shWrittenText({item:t,ddItems:Array.isArray(dd)?dd:[]})||'';
+  }catch(e){}
+  return t;
+}
+function normalize(C){
+  if(!C||typeof C!=='object')return C;
+  var slots=Array.isArray(C.slots)?C.slots.filter(function(s){return s&&KIND_LABEL[s.kind]}):[];
+  if(!slots.length){
+    var w=writtenOfItem(C.item,C.ddItems);
+    if(w)slots.push({id:uid(),kind:'written',text:w});
+    if(C.image)slots.push({id:uid(),kind:'upload',data:C.image});
+    if(C.audio)slots.push({id:uid(),kind:'record',data:C.audio});
+  }
+  C.slots=slots;
+  C.item=slots.filter(function(s){return s.kind==='written'}).map(function(s){return s.text}).join('\n');
+  var im=slots.filter(function(s){return s.kind==='camera'||s.kind==='upload'})[0];
+  var au=slots.filter(function(s){return s.kind==='record'||s.kind==='audioUpload'})[0];
+  C.image=im?im.data:''; C.audio=au?au.data:'';
+  return C;
+}
+function getC(){try{return rawGet?normalize(rawGet()):null}catch(e){return null}}
+function setC(C){
+  if(!rawSet||!C)return;
+  normalize(C);
+  /* ضغط التخزين: لو المتصفح رفض الحجم، ما ندعيش إن المرفق اتحفظ */
+  try{rawSet(C)}catch(e){T('المرفقات كبيرة على ذاكرة الجهاز — قلّل عدد الصور أو حجمها','bad');throw e}
+  try{
+    var back=rawGet?rawGet():null;
+    if(back&&(back.slots||[]).length<(C.slots||[]).length)
+      T('المرفقات كبيرة على ذاكرة الجهاز — آخر مرفق ما اتحفظش','bad');
+  }catch(e){}
+}
+if(rawGet){ccGet=getC;try{window.ccGet=getC}catch(e){}}
+if(rawSet){
+  var wrappedSet=function(C){
+    if(!C||typeof C!=='object'){rawSet(C);return}
+    var cur=getC()||{};
+    var slots=Array.isArray(C.slots)?C.slots.slice():(cur.slots||[]).slice();
+    /* كتابة حرة جديدة جاية من شاشة الطلب تبقى خانة مكتوبة مستقلة،
+       وأصناف البحث (ddItems) عمرها ما تدخل خانة الكتابة */
+    var w=writtenOfItem(C.item,C.ddItems||cur.ddItems);
+    if(w&&!slots.some(function(s){return s.kind==='written'&&s.text===w}))
+      slots.push({id:uid(),kind:'written',text:w});
+    if(C.image&&!slots.some(function(s){return s.data===C.image}))
+      slots.push({id:uid(),kind:'camera',data:C.image});
+    if(C.audio&&!slots.some(function(s){return s.data===C.audio}))
+      slots.push({id:uid(),kind:'record',data:C.audio});
+    var out={};for(var k in cur)out[k]=cur[k];for(var k2 in C)out[k2]=C[k2];
+    out.slots=slots;
+    setC(out);
+  };
+  ccSet=wrappedSet;try{window.ccSet=wrappedSet}catch(e){}
+}
+function countKind(slots,kind){return slots.filter(function(s){return s.kind===kind}).length}
+function audioCount(slots){return countKind(slots,'record')+countKind(slots,'audioUpload')}
+function addSlot(kind,data,text){
+  var C=getC()||{item:'',image:'',audio:'',notes:'',mode:'',addr:'',ddItems:[]};
+  var slots=(C.slots||[]).slice();
+  if(kind==='camera'&&countKind(slots,'camera')>=LIMITS.camera){T('آخرك 3 صور من الكاميرا في الأوردر الواحد','bad');return false}
+  if(kind==='upload'&&countKind(slots,'upload')>=LIMITS.upload){T('آخرك 5 صور مرفوعة في الأوردر الواحد','bad');return false}
+  if((kind==='record'||kind==='audioUpload')&&audioCount(slots)>=LIMITS.audio){T('آخرك 3 تسجيلات في الأوردر الواحد','bad');return false}
+  slots.push({id:uid(),kind:kind,data:data||'',text:text||''});
+  C.slots=slots;setC(C);
+  try{ORDER_IMAGE=(slots.filter(function(s){return s.kind==='camera'||s.kind==='upload'})[0]||{}).data||''}catch(e){}
+  try{ORDER_AUDIO=(slots.filter(function(s){return s.kind==='record'||s.kind==='audioUpload'})[0]||{}).data||''}catch(e){}
+  return true;
+}
+function removeSlot(id){
+  var C=getC();if(!C)return;
+  C.slots=(C.slots||[]).filter(function(s){return s.id!==id});
+  setC(C);
+  try{ORDER_IMAGE=C.image||'';ORDER_AUDIO=C.audio||''}catch(e){}
+  decorateOrd();decorateCart();
+  try{if(typeof cartBadge==='function')cartBadge()}catch(e){}
+}
+window.__shSlots={get:function(){var C=getC();return C?(C.slots||[]):[]},add:addSlot,remove:removeSlot,limits:LIMITS};
+
+/* ---------- خانة الكتابة ما يوصلهاش أصناف البحث ---------- */
+function guardTextbox(){
+  var it=G('it');if(!it)return;
+  var C=getC();if(!C)return;
+  var dd=Array.isArray(C.ddItems)?C.ddItems:[];
+  if(dd.length&&it.value&&!writtenOfItem(it.value,dd))it.value='';
+  /* النص المكتوب بقى خانة لوحده تحت — خانة الكتابة لكتابة جديدة */
+  var v=String(it.value||'').trim();
+  if(v&&(C.slots||[]).some(function(s){return s.kind==='written'&&s.text===v}))it.value='';
+}
+
+/* ---------- الصور: كاميرا 3 / رفع 5 ---------- */
+function compress(file){
+  return new Promise(function(resolve){
+    var r=new FileReader();
+    r.onload=function(){
+      var i=new Image();
+      i.onload=function(){
+        var k=Math.min(1,1100/Math.max(i.width,i.height));
+        var c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
+        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+        x.drawImage(i,0,0,c.width,c.height);
+        var du=c.toDataURL('image/jpeg',.62);
+        if(du.length>900000)du=c.toDataURL('image/jpeg',.45);
+        resolve(du);
+      };
+      i.onerror=function(){resolve('')};
+      i.src=r.result;
+    };
+    r.onerror=function(){resolve('')};
+    r.readAsDataURL(file);
+  });
+}
+async function pickImages(input,kind){
+  var files=[].slice.call((input&&input.files)||[]);
+  try{if(input)input.value=''}catch(e){}
+  if(!files.length)return;
+  var C=getC()||{slots:[]},slots=C.slots||[];
+  var room=(kind==='camera'?LIMITS.camera-countKind(slots,'camera'):LIMITS.upload-countKind(slots,'upload'));
+  if(room<=0){T(kind==='camera'?'آخرك 3 صور من الكاميرا في الأوردر الواحد':'آخرك 5 صور مرفوعة في الأوردر الواحد','bad');return}
+  if(files.length>room)T('هناخد أول '+room+' بس — ده آخر المسموح في الأوردر الواحد','bad');
+  for(var i=0;i<Math.min(files.length,room);i++){
+    var du=await compress(files[i]);
+    if(du)addSlot(kind,du);
+  }
+  decorateOrd();
+  T('اتضافت الصورة ✔ تقدر تزود لحد '+(kind==='camera'?'3 صور كاميرا':'5 صور مرفوعة'),'ok');
+}
+window.pickOrderImage=function(input){
+  var kind=(input&&input.id==='orderCamera')?'camera':'upload';
+  pickImages(input,kind);
+};
+/* كاميرا جوه التطبيق: كل لقطة خانة كاميرا مستقلة */
+try{
+  var prevCam=window.openOrderCamera;
+  if(typeof prevCam==='function'){
+    window.openOrderCamera=async function(){
+      var C=getC()||{slots:[]};
+      if(countKind(C.slots||[],'camera')>=LIMITS.camera){T('آخرك 3 صور من الكاميرا في الأوردر الواحد','bad');return}
+      await prevCam.apply(this,arguments);
+      var cap=G('orderCamCapture');
+      if(cap&&!cap.__v1431){
+        cap.__v1431=1;
+        cap.addEventListener('click',function(){
+          setTimeout(function(){
+            try{
+              if(typeof ORDER_IMAGE!=='undefined'&&ORDER_IMAGE){
+                var cur=getC()||{slots:[]};
+                if(!(cur.slots||[]).some(function(s){return s.data===ORDER_IMAGE})){
+                  addSlot('camera',ORDER_IMAGE);decorateOrd();
+                }
+              }
+            }catch(e){}
+          },350);
+        });
+      }
+    };
+    try{openOrderCamera=window.openOrderCamera}catch(e){}
+  }
+}catch(e){}
+
+/* ---------- التسجيلات: 3 إجمالًا ---------- */
+function audioToData(file){
+  return new Promise(function(resolve){
+    var r=new FileReader();
+    r.onload=function(){resolve(String(r.result||''))};
+    r.onerror=function(){resolve('')};
+    r.readAsDataURL(file);
+  });
+}
+window.pickOrderAudio=async function(input){
+  var files=[].slice.call((input&&input.files)||[]);
+  try{if(input)input.value=''}catch(e){}
+  if(!files.length)return;
+  var C=getC()||{slots:[]},room=LIMITS.audio-audioCount(C.slots||[]);
+  if(room<=0){T('آخرك 3 تسجيلات في الأوردر الواحد','bad');return}
+  for(var i=0;i<Math.min(files.length,room);i++){
+    if(files[i].size>3*1024*1024){T('التسجيل أكبر من 3 ميجابايت — اختار ملف أصغر','bad');continue}
+    var du=await audioToData(files[i]);
+    if(du)addSlot('audioUpload',du);
+  }
+  decorateOrd();
+};
+/* التسجيل المباشر (ويب + أندرويد): النتيجة خانة تسجيل جديدة */
+try{
+  var prevNative=window.__shNativeRecResult;
+  if(typeof prevNative==='function'){
+    window.__shNativeRecResult=function(ok,payload){
+      var before=null;try{before=ORDER_AUDIO}catch(e){}
+      prevNative.apply(this,arguments);
+      if(ok&&payload&&String(payload).indexOf('data:audio/')===0){
+        var C=getC()||{slots:[]};
+        if(!(C.slots||[]).some(function(s){return s.data===payload})){
+          if(addSlot('record',payload))decorateOrd();
+        }
+      }
+    };
+  }
+}catch(e){}
+try{
+  var prevToggle=window.toggleOrderRecording;
+  if(typeof prevToggle==='function'){
+    window.toggleOrderRecording=function(b){
+      var C=getC()||{slots:[]};
+      var recording=false;
+      try{recording=!!(typeof ORDER_RECORDER!=='undefined'&&ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive')}catch(e){}
+      if(!recording&&audioCount(C.slots||[])>=LIMITS.audio){T('آخرك 3 تسجيلات في الأوردر الواحد','bad');return}
+      var before='';try{before=ORDER_AUDIO||''}catch(e){}
+      var r=prevToggle.apply(this,arguments);
+      /* الويب: لما التسجيل يخلص ORDER_AUDIO بيتغير — نلتقطه خانة */
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
+        try{
+          if(typeof ORDER_AUDIO!=='undefined'&&ORDER_AUDIO&&ORDER_AUDIO!==before){
+            clearInterval(iv);
+            var cur=getC()||{slots:[]};
+            if(!(cur.slots||[]).some(function(s){return s.data===ORDER_AUDIO})){
+              if(addSlot('record',ORDER_AUDIO))decorateOrd();
+            }
+          }
+        }catch(e){}
+        if(tries>240)clearInterval(iv);
+      },500);
+      return r;
+    };
+  }
+}catch(e){}
+window.removeOrderImage=function(){
+  var C=getC();if(!C)return;
+  C.slots=(C.slots||[]).filter(function(s){return s.kind!=='camera'&&s.kind!=='upload'});
+  setC(C);try{ORDER_IMAGE=''}catch(e){}decorateOrd();
+};
+window.removeOrderAudio=function(){
+  var C=getC();if(!C)return;
+  C.slots=(C.slots||[]).filter(function(s){return s.kind!=='record'&&s.kind!=='audioUpload'});
+  setC(C);try{ORDER_AUDIO=''}catch(e){}decorateOrd();
+};
+
+/* ---------- عرض الخانات في شاشة الطلب والسلة ---------- */
+function slotRow(s,idx){
+  var row=document.createElement('div');row.className='sh-slot-row';row.setAttribute('data-slot',s.id);
+  var label=KIND_LABEL[s.kind]+(idx?' '+idx:'');
+  if(s.kind==='written'){
+    row.innerHTML='<span class="sh-slot-ic">✍️</span><div class="sh-slot-tx"><small>'+E(label)+'</small>'+E(s.text)+'</div>';
+  }else if(s.kind==='camera'||s.kind==='upload'){
+    row.innerHTML='<img class="sh-slot-thumb" alt="'+E(label)+'"><div class="sh-slot-tx">'+E(label)+'<small>هيتسعّر مع الطلب</small></div>';
+    row.querySelector('img').src=s.data;
+  }else{
+    row.innerHTML='<span class="sh-slot-ic">'+(s.kind==='record'?'🎙️':'🎵')+'</span><div class="sh-slot-tx" style="flex:0 0 auto">'+E(label)+'</div>';
+    var au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=s.data;
+    row.appendChild(au);
+  }
+  var del=document.createElement('button');
+  del.type='button';del.className='g sh-slot-del';del.textContent='🗑️';
+  del.setAttribute('aria-label','شيل '+label);del.title='شيل';
+  del.addEventListener('click',function(){removeSlot(s.id)});
+  row.appendChild(del);
+  return row;
+}
+function slotsBox(id){
+  var C=getC();var slots=C?(C.slots||[]):[];
+  var box=document.createElement('div');box.id=id;
+  if(!slots.length)return box;
+  var counters={};
+  slots.forEach(function(s){
+    counters[s.kind]=(counters[s.kind]||0)+1;
+    var total=countKind(slots,s.kind);
+    box.appendChild(slotRow(s,total>1?counters[s.kind]:0));
+  });
+  return box;
+}
+function decorateOrd(){
+  var it=G('it');if(!it)return;
+  guardTextbox();
+  var up=G('orderUpload');if(up){up.multiple=true;up.setAttribute('accept','image/*')}
+  var au=G('orderAudioUpload');if(au)au.multiple=true;
+  var C=getC()||{slots:[]},slots=C.slots||[];
+  /* عدّادات على الأزرار */
+  document.querySelectorAll('#app .media-buttons button').forEach(function(b){
+    var t=b.textContent||'';
+    if(/تصوير الروشتة/.test(t))b.textContent='📷 تصوير الروشتة ('+countKind(slots,'camera')+'/3)';
+    else if(/رفع صورة/.test(t))b.textContent='🖼️ رفع صورة ('+countKind(slots,'upload')+'/5)';
+    else if(/سجل بصوتك/.test(t)&&!/إنهاء|إيقاف/.test(t))b.textContent='🎙️ سجل بصوتك ('+audioCount(slots)+'/3)';
+    else if(/رفع تسجيل/.test(t))b.textContent='🎵 رفع تسجيل صوتي ('+audioCount(slots)+'/3)';
+  });
+  var old=G('shSlotsOrd');
+  var sig=slots.map(function(x){return x.id}).join(',');
+  if(!old||old.getAttribute('data-sig')!==sig){
+    var box=slotsBox('shSlotsOrd');box.setAttribute('data-sig',sig);
+    var anchor=G('orderPreview')||it;
+    if(old)old.replaceWith(box);
+    else if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);
+  }
+  var pv=G('orderPreview');if(pv&&pv.innerHTML)pv.innerHTML='';
+  var vs=G('voiceState');
+  if(vs&&slots.some(function(s){return s.kind==='record'||s.kind==='audioUpload'})&&!/جاري التسجيل|إيقاف مؤقت/.test(vs.textContent||''))vs.innerHTML='';
+}
+function decorateCart(){
+  var lines=G('cartLines');if(!lines)return;
+  /* شيل كروت المكتوب/المرفق القديمة — الخانات بتعرض كل حاجة لوحدها */
+  lines.querySelectorAll('.card,div').forEach(function(el){
+    if(el.id==='shSlotsCart'||el.closest('#shSlotsCart'))return;
+    var t=(el.textContent||'').trim();
+    if(el.children.length<=3&&(/طلبك المكتوب/.test(t)||/^📎 مرفق/.test(t)||/مرفق مع الطلب/.test(t)))
+      el.style.display='none';
+  });
+  var C=getC()||{slots:[]};
+  var sig=(C.slots||[]).map(function(x){return x.id}).join(',');
+  var old=G('shSlotsCart');
+  if(!old||old.getAttribute('data-sig')!==sig){
+    var box=slotsBox('shSlotsCart');box.setAttribute('data-sig',sig);
+    if(old)old.replaceWith(box);
+    else lines.appendChild(box);
+  }
+}
+
+/* ---------- الإرسال: كل المرفقات تروح للباك إند ---------- */
+try{
+  var prevCall=window.call;
+  if(typeof prevCall==='function'&&!prevCall.__v1431){
+    var callWrap=function(action,payload){
+      try{
+        if(payload&&typeof payload==='object'&&['quoteCreate','corder','cartOrder'].indexOf(action)>-1){
+          var C=getC();var slots=C?(C.slots||[]):[];
+          var images=slots.filter(function(s){return s.kind==='camera'||s.kind==='upload'})
+            .map(function(s){return{kind:s.kind,data:s.data}});
+          var audios=slots.filter(function(s){return s.kind==='record'||s.kind==='audioUpload'})
+            .map(function(s){return{kind:s.kind,data:s.data}});
+          var written=slots.filter(function(s){return s.kind==='written'}).map(function(s){return s.text}).join('\n');
+          if(action==='cartOrder'){
+            payload.custom=payload.custom||{};
+            payload.custom.images=images;payload.custom.audios=audios;
+            payload.custom.slots=slots.map(function(s){return{kind:s.kind,text:s.text||''}});
+            if(written&&String(payload.custom.item||'').indexOf(written)<0)
+              payload.custom.item=(String(payload.custom.item||'').trim()+'\n'+written).trim();
+            if(images.length)payload.custom.image=images[0].data;
+            if(audios.length)payload.custom.audio=audios[0].data;
+          }else{
+            payload.images=images;payload.audios=audios;
+            payload.slots=slots.map(function(s){return{kind:s.kind,text:s.text||''}});
+            if(written&&String(payload.item||'').indexOf(written)<0)
+              payload.item=(String(payload.item||'').trim()+'\n✍️ طلب مكتوب: '+written).trim();
+            if(images.length)payload.image=images[0].data;
+            if(audios.length)payload.audio=audios[0].data;
+          }
+        }
+      }catch(e){}
+      return prevCall.apply(this,arguments);
+    };
+    callWrap.__v1431=1;window.call=callWrap;try{call=callWrap}catch(e){}
+  }
+}catch(e){}
+/* أي خانة مكتوب/صورة/تسجيل = تسعير الأول للكل */
+try{
+  var prevSendCart=window.sendCartOrder;
+  if(typeof prevSendCart==='function'&&!prevSendCart.__v1431){
+    var sendWrap=function(b){
+      try{
+        var C=getC();
+        if(C&&(C.slots||[]).length)window.__shQuoteFirst=true;
+      }catch(e){}
+      return prevSendCart.apply(this,arguments);
+    };
+    sendWrap.__v1431=1;window.sendCartOrder=sendWrap;try{sendCartOrder=sendWrap}catch(e){}
+  }
+}catch(e){}
+/* شاشة الطلب: الكتابة تبقى خانة، ولو مفيش غير مرفقات ما نمنعش الإضافة للسلة */
+try{
+  var prevCorder=window.corder;
+  if(typeof prevCorder==='function'&&!prevCorder.__v1431){
+    var corderWrap=async function(b){
+      var it=G('it');
+      var C=getC()||{slots:[]};
+      var hasSlots=(C.slots||[]).length>0;
+      var typed=it?String(it.value||'').trim():'';
+      if(typed&&!writtenOfItem(typed,C.ddItems))typed='';
+      var fake=false;
+      if(it&&!typed&&hasSlots){it.value='طلب مرفق';fake=true}
+      try{await prevCorder.apply(this,arguments)}finally{
+        if(fake&&it&&document.body.contains(it)&&it.value==='طلب مرفق')it.value='';
+      }
+    };
+    corderWrap.__v1431=1;window.corder=corderWrap;try{corder=corderWrap}catch(e){}
+  }
+}catch(e){}
+
+/* ---------- الزبالة تفضل زبالة والناقص يفضل ناقص ---------- */
+function fixQtyRows(){
+  document.querySelectorAll('#cartLines button.sh-ci-del,#cartLines .sh-ci-del').forEach(function(del){
+    if(del.textContent.trim()!=='🗑️')del.textContent='🗑️';
+  });
+  document.querySelectorAll('.sh-sel-row').forEach(function(row){
+    var del=row.querySelector('.sh-sel-del');
+    if(del&&del.textContent.trim()!=='🗑️')del.textContent='🗑️';
+    var qty=row.querySelector('.sh-sel-qty');if(!qty)return;
+    /* الزبالة جوه سطر الكمية أول زرار — الناقص هو أول زرار غيرها */
+    var minus=qty.querySelector('button:not(.sh-sel-del)');if(!minus)return;
+    if(minus.textContent.trim()!=='−')minus.textContent='−';
+    minus.setAttribute('aria-label','تقليل');
+    var inp=qty.querySelector('input'),b=qty.querySelector('b');
+    var q=parseInt(inp?inp.value:(b?b.textContent:'1'),10)||1;
+    minus.disabled=q<=1;
+  });
+}
+try{
+  ['__shSelQtyP','__shSelQtyD'].forEach(function(name){
+    var prev=window[name];
+    if(typeof prev==='function'&&!prev.__v1431){
+      var wrap=function(key,d){
+        /* الناقص عند كمية 1 ما يحذفش — الحذف بالزبالة بس */
+        try{
+          var cur=1;
+          if(name==='__shSelQtyP'){
+            for(var j=0;j<(typeof CART!=='undefined'?CART:[]).length;j++)
+              if(String(CART[j].id)===String(key)){cur=Math.max(1,+CART[j].qty||1);break}
+          }else{
+            var C=getC()||{};cur=Math.max(1,+(((C.ddItems||[])[key])||{}).qty||1);
+          }
+          if(d<0&&cur<=1){fixQtyRows();return}
+        }catch(e){}
+        var r=prev.apply(this,arguments);
+        setTimeout(fixQtyRows,30);
+        return r;
+      };
+      wrap.__v1431=1;window[name]=wrap;
+    }
+  });
+}catch(e){}
+
+/* ---------- الترحيب: سطر، وتحته الشارة والرسالة شمالها ---------- */
+function decorateGreet(){
+  var row=document.querySelector('.greet-row');if(!row)return;
+  var pill=row.querySelector('[data-sh-open]');if(!pill)return;
+  var sub=row.querySelector('.sh-greet-sub');
+  if(!sub){
+    sub=document.createElement('div');sub.className='sh-greet-sub';
+    row.appendChild(sub);
+  }
+  if(pill.parentNode!==sub)sub.appendChild(pill);
+  /* شيل رسالة الصبح من جوه الشارة لو طبقة قديمة حطتها هناك */
+  pill.querySelectorAll('*').forEach(function(el){
+    if(/يتنفذ الصبح|ابعت طلبك دلوقتي|تقدر تبعت/.test(el.textContent||''))el.remove();
+  });
+  [].slice.call(pill.childNodes).forEach(function(n){
+    if(n.nodeType===3&&/يتنفذ|تقدر تبعت/.test(n.textContent||''))n.remove();
+  });
+  var closed=pill.classList.contains('is-closed')||/مغلقة|مقفولة/.test(pill.textContent||'');
+  var msg=sub.querySelector('.sh-closed-msg');
+  if(closed){
+    if(!msg){
+      msg=document.createElement('div');msg.className='sh-closed-msg';
+      msg.innerHTML='تقدر تبعت طلبك دلوقتي<br>وهيتنفذ الصبح أول ما نفتح 🌅';
+      sub.appendChild(msg);
+    }
+  }else if(msg)msg.remove();
+  /* زرار دخول الزائر ينزل تحت الشارة مش جنب الترحيب */
+  var login=row.querySelector('button');
+  if(login&&login.parentNode===row)row.appendChild(login);
+}
+/* نفس الترتيب في هيرو الزائر: الشارة وجنبها شمال رسالة الصبح */
+function decorateGuestHero(){
+  document.querySelectorAll('.guest-hero [data-sh-open]').forEach(function(pill){
+    pill.querySelectorAll('*').forEach(function(el){
+      if(/يتنفذ الصبح|ابعت طلبك دلوقتي|تقدر تبعت/.test(el.textContent||''))el.remove();
+    });
+    [].slice.call(pill.childNodes).forEach(function(n){
+      if(n.nodeType===3&&/يتنفذ|تقدر تبعت/.test(n.textContent||''))n.remove();
+    });
+    var sub=pill.closest('.sh-greet-sub');
+    if(!sub){
+      sub=document.createElement('div');sub.className='sh-greet-sub';
+      pill.parentNode.insertBefore(sub,pill);sub.appendChild(pill);
+    }
+    var closed=pill.classList.contains('is-closed')||/مغلقة|مقفولة/.test(pill.textContent||'');
+    var msg=sub.querySelector('.sh-closed-msg');
+    if(closed&&!msg){
+      msg=document.createElement('div');msg.className='sh-closed-msg';
+      msg.style.color='inherit';
+      msg.innerHTML='تقدر تبعت طلبك دلوقتي<br>وهيتنفذ الصبح أول ما نفتح 🌅';
+      sub.appendChild(msg);
+    }else if(!closed&&msg)msg.remove();
+  });
+}
+
+/* ---------- الأقسام: شريط يبدل في مكانه ---------- */
+var secSelected='';
+function decorateSections(){
+  var box=G('homeSections');if(!box)return;
+  var hd=box.querySelector('.sh-sec-hdr');
+  var wraps=[].slice.call(box.querySelectorAll(':scope > .sec-wrap'));
+  if(hd){
+    var title=hd.querySelector('.sh-sec-title');
+    if(title&&title.textContent.trim()!=='🗂️ الأقسام')title.textContent='🗂️ الأقسام';
+    if(!hd.querySelector('.sh-sec-all')){
+      var all=document.createElement('button');
+      all.type='button';all.className='g sh-sec-all';all.textContent='الكل';
+      all.addEventListener('click',function(){
+        var t=hd.querySelector('.sh-sec-title');
+        if(t)t.click();
+      });
+      var add=hd.querySelector('.sh-add-sec');
+      if(add)hd.insertBefore(all,add);else hd.appendChild(all);
+    }
+  }
+  var bar=G('shSecChipsEl');
+  if(!bar||!wraps.length)return;
+  if(!bar.__v1431){
+    /* نسخة نضيفة: من غير لف تلقائي ولا تكرار ولا فتح شاشة تانية */
+    var clean=bar.cloneNode(false);clean.__v1431=1;
+    [].slice.call(bar.children).forEach(function(ch){
+      if(ch.getAttribute('aria-hidden')==='true')return;
+      clean.appendChild(ch.cloneNode(true));
+    });
+    bar.replaceWith(clean);bar=clean;
+    bar.addEventListener('click',function(ev){
+      var t=ev.target&&ev.target.closest?ev.target.closest('.sh-chip'):null;
+      if(!t)return;
+      ev.preventDefault();ev.stopPropagation();
+      selectSection(t.getAttribute('data-sid'),(t.textContent||'').trim());
+    });
+  }
+  if(hd&&bar.previousElementSibling!==hd)hd.insertAdjacentElement('afterend',bar);
+  /* أول قسم متعلم وأصنافه ظاهرة على طول */
+  var chips=[].slice.call(bar.querySelectorAll('.sh-chip'));
+  if(!secSelected&&chips.length){
+    var firstName=(wraps[0].querySelector('.sec-head h2')||{}).textContent||'';
+    var match=chips.filter(function(c){return firstName.indexOf((c.textContent||'').trim())>-1})[0]||chips[0];
+    secSelected=match.getAttribute('data-sid')||(match.textContent||'').trim();
+  }
+  applySection();
+  function selectSection(sid,name){
+    secSelected=sid||name;
+    applySection();
+  }
+  function applySection(){
+    var chips2=[].slice.call(bar.querySelectorAll('.sh-chip'));
+    var selName='';
+    chips2.forEach(function(c){
+      var on=(c.getAttribute('data-sid')||'')===String(secSelected)||(c.textContent||'').trim()===String(secSelected);
+      c.classList.toggle('sh-chip-on',on);
+      if(on)selName=(c.textContent||'').trim();
+    });
+    var shown=false;
+    wraps.forEach(function(w){
+      var h=(w.querySelector('.sec-head h2')||{}).textContent||'';
+      var on=selName&&h.indexOf(selName)>-1;
+      w.style.display=on?'':'none';
+      if(on)shown=true;
+    });
+    if(!shown&&wraps.length)wraps[0].style.display='';
+  }
+}
+
+/* ---------- المدير: مفيش «للعملاء فقط» في الواجهة ---------- */
+function fixManagerUI(){
+  try{
+    if(typeof S==='undefined'||!S||S.r!=='manager')return;
+    document.querySelectorAll('#app .err,#app [role="alert"]').forEach(function(el){
+      if((el.textContent||'').trim()==='للعملاء فقط')el.textContent='';
+    });
+  }catch(e){}
+}
+
+var scanT=null;
+function scan(){
+  /* طبقة 1.4.16 بتحط رسالة الصبح جوه الشارة — مكانها دلوقتي جنبها شمال،
+     فبنسيب عنصر مخفي بنفس الـid عشان ما ترجعش تحطها جوه */
+  if(!G('shClosedHint')){
+    var h=document.createElement('div');h.id='shClosedHint';h.style.display='none';
+    document.body.appendChild(h);
+  }
+  try{decorateGreet();decorateGuestHero()}catch(e){}
+  try{decorateSections()}catch(e){}
+  try{fixQtyRows()}catch(e){}
+  try{if(G('it'))decorateOrd()}catch(e){}
+  try{if(G('cartLines'))decorateCart()}catch(e){}
+  try{fixManagerUI()}catch(e){}
+}
+try{
+  new MutationObserver(function(){
+    clearTimeout(scanT);scanT=setTimeout(scan,150);
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+scan();
+try{window.appVersion=function(){return '1.4.31'}}catch(e){}
+})();
+</script>
