@@ -202,7 +202,7 @@ function homeDataOnce(){
     if(!Array.isArray(d.sections))d.sections=[];
     if(!Array.isArray(d.favs))d.favs=[];
     try{if(typeof d.delivery!=='undefined'){DELIVERY_ON=!!d.delivery;localStorage.setItem('shehab_delivery',DELIVERY_ON?'1':'0')}}catch(e){}
-    try{RC.offers={t:Date.now(),v:d.offers};lsSet('offers',RC.offers)}catch(e){}
+    try{if(d.offers.length){RC.offers={t:Date.now(),v:d.offers};lsSet('offers',RC.offers)}else{var _oc=cGet('offers');if(_oc&&Array.isArray(_oc.v)&&_oc.v.length)d.offers=_oc.v}}catch(e){}
     try{if(d.partial){window.__shSecPartial=1;RC.homesec={t:Date.now(),v:d.sections};lsSet('homesec',RC.homesec)}else{window.__shSecPartial=0;RC.sections={t:Date.now(),v:d.sections};lsSet('sections',RC.sections)}}catch(e){}
     try{if(Array.isArray(d.banners)&&d.banners.length){RC.banners={t:Date.now(),v:d.banners};lsSet('banners',RC.banners)}}catch(e){}
     try{if(d.hours&&window.__shHoursSet)window.__shHoursSet(d.hours)}catch(e){}
@@ -513,7 +513,7 @@ function shPushHint(){
 }
 async function notifV(){V='notify';app(`<h2>🔔 إشعارات الطلبات</h2><small>البريد اختياري. أضفه لو حابب توصلك رسالة عند تسجيل الطلب أو تحديث حالته. يمكنك ربط تيليجرام أيضًا.</small><input id="notifyEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني (اختياري)"><button onclick="saveNotifyEmail(this)">حفظ البريد</button><div id="ne" class="err"></div><hr><div id="tgstatus">جاري تحميل حالة تيليجرام…</div><button class="g" onclick="makeTelegramLink(this)">ربط حساب Telegram</button><p><a id="tgurl" hidden target="_blank" rel="noopener">افتح رابط الربط في Telegram واضغط Start</a></p><small>لا يمكن للبوت إرسال رسالة قبل أن تبدأه. كل رابط ربط صالح لعشر دقائق ولمرة واحدة.</small>`);try{const s=await call('settings');$('notifyEmail').value=s.email||'';$('tgstatus').textContent=s.telegram?'✅ Telegram مربوط بهذا الحساب':'Telegram غير مربوط'}catch(x){$('tgstatus').textContent=em(x)}}
 async function saveNotifyEmail(b){try{b.disabled=1;await call('setEmail',{email:$('notifyEmail').value});$('ne').textContent='تم حفظ البريد ✔'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}
-async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');let _drew=false;if(ce&&ce.v&&ce.v.length){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero();_drew=true}var _d=null;try{_d=await homeDataOnce()}catch(_e){}const _nv=(_d&&Array.isArray(_d.offers))?_d.offers:await callC('offers');const _same=_drew&&window.__shDataSig&&__shDataSig(_nv)===__shDataSig(OF);OF=_nv;if(HI>=featuredOffers().length)HI=0;if(!_same)drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
+async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');let _drew=false;if(ce&&ce.v&&ce.v.length){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero();_drew=true}var _d=null;try{_d=await homeDataOnce()}catch(_e){}let _nv=(_d&&Array.isArray(_d.offers)&&_d.offers.length)?_d.offers:null;if(!_nv){try{const _fv=await call('offers');if(Array.isArray(_fv)){if(_fv.length){_nv=_fv;try{RC.offers={t:Date.now(),v:_fv};lsSet('offers',RC.offers)}catch(_ce){}}else{_nv=[];try{delete RC.offers;lsDel('offers')}catch(_ce){}}}}catch(_fe){}}if(_nv===null&&OF&&OF.length)_nv=OF;if(_nv===null){const _ce2=cGet('offers');if(_ce2&&Array.isArray(_ce2.v)&&_ce2.v.length)_nv=_ce2.v}if(_nv===null)_nv=[];const _same=_drew&&window.__shDataSig&&__shDataSig(_nv)===__shDataSig(OF);OF=_nv;if(HI>=featuredOffers().length)HI=0;const _ofEl=$('of');if(!_same||(_ofEl&&!_ofEl.querySelector('.hero-card,.hero-slide')))drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
 const featuredOffers=()=>OF.filter(o=>o.f);
 
 function heroInner(o,pri){return (o.ic?'<img src="'+esc(o.ic)+'" alt="" '+(pri?'fetchpriority="high"':'loading="lazy"')+' decoding="async">':'')+'<b>'+esc(o.t)+'</b>'+prices(o)+(o.x?'<small>'+esc(o.x)+'</small>':'')+(o.count?'<div class="rating-note">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+o.count+' تقييم</div>':'')}
@@ -1445,7 +1445,7 @@ var end=function(ev,cancelled){if(!down||(ev.pointerId!=null&&ev.pointerId!==pid
 sl.addEventListener('pointerup',function(ev){end(ev,false)});
 sl.addEventListener('pointercancel',function(ev){end(ev,true)});
 sl.addEventListener('pointerleave',function(){if(!down)HSL.paused=false})}
-try{drawHero=function(){var e=q('of');if(!e)return;var a=featuredOffers();if(a.length<2)a=(typeof OF!=='undefined'&&OF&&OF.length)?OF.slice(0,10):a;if(!a.length){e.innerHTML='<div class="card">مفيش عروض حاليًا</div>';return}HI=(HI+a.length)%a.length;var list=a.slice(0,10);try{window.__heroList=list}catch(x){}if(!(HSL.i>=0&&HSL.i<list.length))HSL.i=0;HI=HSL.i;e.innerHTML='<div class="hero-slide" id="heroSlide"></div>';heroPaint(0);heroWire();heroAuto();setTimeout(heroMarkDots,0);try{window.__shDrawBanners&&window.__shDrawBanners()}catch(_be){}};stepHero=function(){};window.heroGoto=function(i){try{var list=window.__heroList||[];if(list.length<2)return;i=Number(i);if(!isFinite(i)||i===HSL.i)return;var dir=i>HSL.i?1:-1;HSL.i=i;heroPaint(dir,1);heroMarkDots();HSL.paused=true;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},3500)}catch(e){}}}catch(e){}
+try{drawHero=function(){var e=q('of');if(!e)return;if((typeof OF==='undefined'||!OF||!OF.length)&&typeof cGet==='function'){try{var _oc2=cGet('offers');if(_oc2&&Array.isArray(_oc2.v)&&_oc2.v.length)OF=_oc2.v}catch(_e2){}}var a=featuredOffers();if(a.length<2)a=(typeof OF!=='undefined'&&OF&&OF.length)?OF.slice(0,10):a;if(!a.length){e.innerHTML='<div class="card">مفيش عروض حاليًا</div>';return}HI=(HI+a.length)%a.length;var list=a.slice(0,10);try{window.__heroList=list}catch(x){}if(!(HSL.i>=0&&HSL.i<list.length))HSL.i=0;HI=HSL.i;e.innerHTML='<div class="hero-slide" id="heroSlide"></div>';heroPaint(0);heroWire();heroAuto();setTimeout(heroMarkDots,0);try{window.__shDrawBanners&&window.__shDrawBanners()}catch(_be){}};stepHero=function(){};window.heroGoto=function(i){try{var list=window.__heroList||[];if(list.length<2)return;i=Number(i);if(!isFinite(i)||i===HSL.i)return;var dir=i>HSL.i?1:-1;HSL.i=i;heroPaint(dir,1);heroMarkDots();HSL.paused=true;clearTimeout(HSL.pt);HSL.pt=setTimeout(function(){HSL.paused=false},3500)}catch(e){}}}catch(e){}
 
 var OFF_Q='';
 try{var drawOBase=drawO;drawO=function(){if(!OFF_Q){drawOBase();return}var all=OF;try{OF=all.filter(function(o){return String(o.t||'').toLowerCase().indexOf(OFF_Q)>-1||String(o.x||'').toLowerCase().indexOf(OFF_Q)>-1})}catch(e){}drawOBase();OF=all};var offVBase=offV;offV=async function(){var _p=offVBase.apply(this,arguments),_ins=function(){var ap=q('app');var hd=ap?ap.querySelector('h2'):null;if(!hd||q('offSearch'))return;OFF_Q='';var box=document.createElement('div');box.innerHTML=`<input id='offSearch' placeholder='🔍 دوّر على عرض بالاسم' autocomplete='off'>`;hd.insertAdjacentElement('afterend',box.firstChild);var inp=q('offSearch');inp.value='';inp.addEventListener('input',function(){OFF_Q=String(inp.value||'').trim().toLowerCase();try{drawO()}catch(e){}})};_ins();await _p;_ins()}}catch(e){}
@@ -20170,7 +20170,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.34'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.35'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20443,6 +20443,6 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.34'}}catch(e){}
+try{window.appVersion=function(){return '1.4.35'}}catch(e){}
 })();
 </script>
