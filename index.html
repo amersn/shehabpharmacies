@@ -19501,6 +19501,8 @@ try{window.appVersion=function(){return '1.4.24'}}catch(e){}
 #app{padding-bottom:118px!important}
 html.dark h1,html.dark h2,html.dark h3,html.dark .list-head h2{color:#eaf1ff!important}
 html.dark .lg{background:#fff;border-radius:16px;padding:6px 10px;box-sizing:border-box}
+/* 1.4.36: لوجو الهيدر في الوضع الليلي — أكبر شوية ومن غير هالة الضوء اللي بتغبّشه على الموبايل */
+html.dark .topbar .lg{height:64px!important;padding:3px 8px!important;border-radius:14px;filter:none!important;box-shadow:0 1px 8px rgba(0,0,0,.35)}
 html.dark .m>div,html.dark .card{color:#eaf1ff}
 .sh-offline{position:fixed;top:0;left:0;right:0;z-index:99999;background:#b71c1c;color:#fff;text-align:center;padding:8px;font-weight:800}
 .sh-skel{height:86px;border-radius:14px;margin:8px 0;background:linear-gradient(90deg,#e8eef7,#f6f9fd,#e8eef7);background-size:200% 100%;animation:shsk 1.2s infinite}
@@ -20181,7 +20183,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.35'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.36'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20454,7 +20456,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.35'}}catch(e){}
+try{window.appVersion=function(){return '1.4.36'}}catch(e){}
 })();
 </script>
 
