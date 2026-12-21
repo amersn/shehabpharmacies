@@ -530,8 +530,9 @@ function shPushHint(){
 async function notifV(){V='notify';app(`<h2>🔔 إشعارات الطلبات</h2><small>البريد اختياري. أضفه لو حابب توصلك رسالة عند تسجيل الطلب أو تحديث حالته. يمكنك ربط تيليجرام أيضًا.</small><input id="notifyEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني (اختياري)"><button onclick="saveNotifyEmail(this)">حفظ البريد</button><div id="ne" class="err"></div><hr><div id="tgstatus">جاري تحميل حالة تيليجرام…</div><button class="g" onclick="makeTelegramLink(this)">ربط حساب Telegram</button><p><a id="tgurl" hidden target="_blank" rel="noopener">افتح رابط الربط في Telegram واضغط Start</a></p><small>لا يمكن للبوت إرسال رسالة قبل أن تبدأه. كل رابط ربط صالح لعشر دقائق ولمرة واحدة.</small>`);try{const s=await call('settings');$('notifyEmail').value=s.email||'';$('tgstatus').textContent=s.telegram?'✅ Telegram مربوط بهذا الحساب':'Telegram غير مربوط'}catch(x){$('tgstatus').textContent=em(x)}}
 async function saveNotifyEmail(b){try{b.disabled=1;await call('setEmail',{email:$('notifyEmail').value});$('ne').textContent='تم حفظ البريد ✔'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}
 async function makeTelegramLink(b){try{b.disabled=1;const x=await call('tgLink');$('tgurl').href=x.url;$('tgurl').hidden=false;$('tgstatus').textContent='اضغط الرابط ثم Start لإتمام الربط'}catch(x){$('ne').textContent=em(x)}finally{b.disabled=0}}async function loadO(){try{const ce=cGet('offers');let _drew=false;if(ce&&ce.v&&ce.v.length){OF=ce.v;if(HI>=featuredOffers().length)HI=0;drawHero();_drew=true}
-/* 1.4.49: العروض ليها نداء لوحدها وبتترسم أول ما توصل — قبل ما الأقسام تتحمّل.
-   لو الكاش لسه طازة (45 ثانية) مش بيتبعت أي نداء زيادة. */
+/* 1.4.51: نداء العروض بيفضل (اتقاس: العروض بتظهر عنده بعد ~3.2 ثانية بدل ما
+   تستنى رد الرئيسية الكبير 6.6-23 ثانية)، وبيترسم فورًا. ولو اتأخر أو فشل،
+   العروض بتترسم من رد الرئيسية نفسه في loadHomeSections تحت. */
 try{const _ownP=callC('offers').catch(function(){return null});_ownP.then(function(v){try{if(Array.isArray(v)&&v.length&&(v!==OF)){OF=v;if(HI>=featuredOffers().length)HI=0;drawHero()}}catch(_oe){}})}catch(_oe2){}
 var _d=null;try{_d=await homeDataOnce()}catch(_e){}let _nv=(_d&&Array.isArray(_d.offers)&&_d.offers.length)?_d.offers:null;if(!_nv){try{const _fv=await call('offers');if(Array.isArray(_fv)){if(_fv.length){_nv=_fv;try{RC.offers={t:Date.now(),v:_fv};lsSet('offers',RC.offers)}catch(_ce){}}else{_nv=[];try{delete RC.offers;lsDel('offers')}catch(_ce){}}}}catch(_fe){}}if(_nv===null&&OF&&OF.length)_nv=OF;if(_nv===null){const _ce2=cGet('offers');if(_ce2&&Array.isArray(_ce2.v)&&_ce2.v.length)_nv=_ce2.v}if(_nv===null)_nv=[];const _same=_drew&&window.__shDataSig&&__shDataSig(_nv)===__shDataSig(OF);OF=_nv;if(HI>=featuredOffers().length)HI=0;const _ofEl=$('of');if(!_same||(_ofEl&&!_ofEl.querySelector('.hero-card,.hero-slide')))drawHero()}catch(x){const e=$('of');if(e&&!OF.length)e.textContent=em(x)}}
 const featuredOffers=()=>OF.filter(o=>o.f);
@@ -2901,6 +2902,8 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       try{ _d=(typeof window.__shHomeData==='function')?await window.__shHomeData():null }catch(_e){ _d=null }
       list=(_d&&Array.isArray(_d.sections))?_d.sections:await callC('sections')
     }catch(e){ var b0=G('homeSections'); if(b0&&!SEC_READY)homeSecLoading(b0); return }
+    /* 1.4.51: العروض الأول من نفس الرد، وبعدها الأقسام — الرد واحد فالترتيب هنا بس */
+    try{if(_d&&Array.isArray(_d.offers)&&_d.offers.length){var _ofn=_d.offers;if(!OF.length||window.__shDataSig&&__shDataSig(_ofn)!==__shDataSig(OF)){OF=_ofn;if(HI>=featuredOffers().length)HI=0;drawHero()}}}catch(_ofe){}
     var _newList=Array.isArray(list)?list:[];
     var _cnt=function(l){return (l||[]).reduce(function(a,x){return a+((x&&x.items)||[]).length},0)};
     if(_d&&_d.partial&&SEC_READY&&_cnt(SEC_CACHE)>_cnt(_newList)){
@@ -20364,7 +20367,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.50'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.51'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20637,7 +20640,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.50'}}catch(e){}
+try{window.appVersion=function(){return '1.4.51'}}catch(e){}
 })();
 </script>
 
@@ -21435,5 +21438,149 @@ setInterval(function(){
   try{if(window.__shFabShow)window.__shFabShow()}catch(e){}
   place();
 },1200);
+})();
+</script>
+
+<style id="sh-1451">
+/* 1.4.51: مؤشر «بيتحدّث» صغير وهادي — بدل ما العميل يستنى سكلتون */
+#shUpdChip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#5b6b86;background:#eef3fb;border:1px solid #dbe6f6;border-radius:999px;padding:3px 10px;margin:6px 2px 0;line-height:1.4}
+html.dark #shUpdChip{background:#1c2744;border-color:#2c4468;color:#a8bcdd}
+#shUpdChip i{width:6px;height:6px;border-radius:50%;background:#1e9e5a;display:inline-block;animation:shUpdPulse 1.1s ease-in-out infinite}
+@keyframes shUpdPulse{0%,100%{opacity:.35}50%{opacity:1}}
+#app .sh-cart-sheet button[onclick^="sendCartOrder"][disabled]{opacity:.75}
+</style>
+<script>
+/* 1.4.51: افتتاح فوري من آخر صورة محفوظة (IndexedDB) — العروض والأقسام زي ما كانوا
+   آخر مرة، مع مؤشر «بيتحدّث»، وبعدها البيانات الجديدة بتحل مكانها.
+   حراسة الأسعار: أي حاجة معروضة من الصورة دي للعرض بس — زرار إرسال الطلب بيتقفل
+   وإجمالي السلة بيتكتب جنبه إن الأسعار بتتحدّث، لحد ما البيانات الجديدة توصل. */
+(function(){
+'use strict';
+var SNAP_MAX=12*60*60*1000;   /* 12 ساعة: العروض والأسعار بتتغير يوميًا، فصورة أقدم من كده منعرضهاش */
+function G(id){return document.getElementById(id)}
+function view(){try{return String((typeof V!=='undefined'&&V)||'')}catch(e){return ''}}
+function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+function onHome(){var v=view();return v==='home'||v==='guestHome'||v===''}
+function chip(on){
+  try{
+    var c=G('shUpdChip');
+    if(!on){if(c&&c.parentNode)c.parentNode.removeChild(c);return}
+    if(c)return;
+    var ap=G('app');if(!ap)return;
+    c=document.createElement('div');c.id='shUpdChip';c.innerHTML='<i></i> بيتحدّث…';
+    var gr=ap.querySelector('.greet-row');
+    if(gr&&gr.parentNode===ap)gr.insertAdjacentElement('afterend',c);else ap.insertBefore(c,ap.firstChild);
+  }catch(e){}
+}
+function fresh(){
+  window.__shFresh=true;
+  window.__shStale=false;
+  chip(false);
+  try{markStale()}catch(e){}
+}
+window.__shMarkFresh=fresh;
+/* 1.4.51: لو البيانات الجديدة ماوصلتش، الحراسة بتتفتح لوحدها بعد 20 ثانية —
+   عميل واقف في صيدلية شغالة مايصحّش يتقفل عليه زرار الإرسال. */
+var STALE_MAX=20000,staleT=null;
+function failOpen(){
+  window.__shStale=false;
+  chip(false);
+  try{markStale()}catch(e){}
+}
+window.__shFailOpen=failOpen;
+window.__shStartStale=function(){try{startStale()}catch(e){}};
+function startStale(){
+  window.__shStale=true;
+  if(staleT)clearTimeout(staleT);
+  staleT=setTimeout(function(){try{failOpen()}catch(e){}},STALE_MAX);
+}
+function stale(){
+  var b=document.querySelector('#app .sh-cart-sheet button[onclick^="sendCartOrder"]');
+  if(!b)return;
+  if(window.__shStale){
+    b.disabled=true;
+    if((b.textContent||'').indexOf('بتتحدّث')<0)b.textContent='🔄 الأسعار بتتحدّث…';
+  }else{
+    b.disabled=false;
+    if((b.textContent||'').indexOf('بتتحدّث')>-1)b.textContent='إرسال الطلب';
+  }
+}
+function markStale(){try{stale()}catch(e){}}
+/* إرسال الطلب مقفول لحد ما البيانات الجديدة توصل */
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__sh1451){
+    var w=async function(){
+      if(window.__shStale){try{if(typeof toast==='function')toast('الأسعار بتتحدّث دلوقتي — ثانية واحدة','bad')}catch(e){}return}
+      return prevSend.apply(this,arguments);
+    };
+    w.__sh1451=1;window.sendCartOrder=w;try{sendCartOrder=w}catch(e){}
+  }
+}catch(e){}
+try{
+  var prevCR=window.cartRender;
+  if(typeof prevCR==='function'&&!prevCR.__sh1451){
+    var cr=function(){var r=prevCR.apply(this,arguments);try{stale()}catch(e){};return r};
+    cr.__sh1451=1;window.cartRender=cr;try{cartRender=cr}catch(e){}
+  }
+}catch(e){}
+/* --- قراءة الصورة المحفوظة أول ما الصفحة تفتح --- */
+var applied=false;
+function applySnap(snap){
+  if(applied||!snap||!onHome())return;
+  applied=true;
+  var used=false;
+  try{
+    if(snap.offers&&Array.isArray(snap.offers.v)&&snap.offers.v.length){
+      if(typeof OF!=='undefined'&&(!OF.length)){OF=snap.offers.v;try{if(HI>=featuredOffers().length)HI=0;drawHero();used=true}catch(e){}}
+    }
+  }catch(e){}
+  try{
+    if(snap.sections&&Array.isArray(snap.sections.v)&&snap.sections.v.length){
+      var box0=G('homeSections');
+      var empty=!box0||!box0.querySelector('.sec-item')||!!box0.querySelector('.skel');
+      var ready=false;try{ready=!!SEC_READY}catch(e){}
+      if(!ready||empty){
+        try{SEC_CACHE=snap.sections.v;SEC_READY=true}catch(e){}
+        var box=G('homeSections');
+        if(box){try{renderHomeSections(box,snap.sections.v);try{shSecChips(box,snap.sections.v)}catch(e){}}catch(e){}}
+        used=true;
+      }
+    }
+  }catch(e){}
+  if(used){chip(true);try{startStale()}catch(e){}}
+}
+try{
+  var rq=indexedDB.open('shehab-home-cache',1);
+  rq.onupgradeneeded=function(){try{rq.result.createObjectStore('kv')}catch(e){}};
+  rq.onsuccess=function(){
+    var db=rq.result;var snap={};
+    try{
+      var st=db.transaction('kv','readonly').objectStore('kv');
+      ['offers','sections'].forEach(function(k){
+        var g=st.get(k);
+        g.onsuccess=function(){
+          var e=g.result;
+          if(!e||e.v===undefined)return;
+          if(Date.now()-(Number(e.t)||0)>SNAP_MAX)return;
+          snap[k]=e;
+          if(snap.offers&&snap.sections)applySnap(snap);
+          else if(snap.sections)applySnap(snap);
+        };
+      });
+    }catch(e){}
+  };
+}catch(e){}
+/* البيانات الجديدة: أي رد ناجح للرئيسية/الاستعراض بيعتبر الأسعار محدّثة */
+try{
+  if(!window.__shFreshHook){
+    window.__shFreshHook=1;
+    var _hd=window.__shHomeData;
+    if(typeof _hd==='function'){
+      window.__shHomeData=function(){return _hd.apply(this,arguments).then(function(d){try{fresh()}catch(e){}return d},function(e){try{failOpen()}catch(_e){};throw e})};
+    }
+  }
+}catch(e){}
+setInterval(function(){try{stale()}catch(e){}},1500);
 })();
 </script>
