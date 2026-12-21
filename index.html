@@ -2673,11 +2673,19 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       +'<div class="card" style="text-align:center;color:var(--muted,#7b8495);font-weight:800">'
       +'<div>⏳ جاري تحميل الأقسام…</div></div>';
   }
+  /* 1.4.40 (2): مفيش رسالة «مفيش أقسام» خالص — لو الأقسام رجعت فاضية بنفضل
+     نعرض التحميل/السكيلتون، وبنعيد المحاولة في الخلفية بهدوء (بفاصل بيكبر
+     لحد 60 ثانية) بدل ما نقول للعميل إن مفيش أقسام. */
+  var __shSecRetryN=0,__shSecRetryT=null;
   function homeSecEmpty(box){
     if(!box)return;
-    box.innerHTML='<div class="card" style="text-align:center"><b>مفيش أقسام متاحة دلوقتي</b><br>'
-      +'<small style="color:var(--muted,#7b8495)">اسحب لتحت لتحديث الصفحة، أو جرّب تاني.</small><br>'
-      +'<button type="button" class="g" style="width:auto;margin-top:8px;padding:8px 18px" onclick="try{loadHomeSections()}catch(e){}">🔄 حاول تاني</button></div>';
+    homeSecLoading(box);
+    try{clearTimeout(__shSecRetryT)}catch(e){}
+    var _d=Math.min(60000,10000*Math.pow(2,Math.min(__shSecRetryN,3)));
+    __shSecRetryN++;
+    __shSecRetryT=setTimeout(function(){
+      try{ if(G('homeSections')&&typeof window.loadHomeSections==='function')window.loadHomeSections() }catch(e){}
+    },_d);
   }
   function renderHomeSections(box,list,selectedId){
     if(!box)return;
@@ -2830,6 +2838,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     }
     var _same=SEC_READY&&window.__shDataSig&&__shDataSig(_newList)===__shDataSig(SEC_CACHE);
     SEC_CACHE=_newList;
+    if(_newList.length)__shSecRetryN=0;   /* 1.4.40 (2): رجعت الأقسام — الفاصل يرجع من الأول */
     SEC_READY=true;
     try{window.__shSecPartial=(_d&&_d.partial)?1:0}catch(e){}
     var box2=G('homeSections');
@@ -3620,6 +3629,9 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       WRAP=document.createElement('div');WRAP.id='cartFabWrap';
       FAB=document.createElement('button');FAB.id='cartFab';FAB.type='button';
       FAB.setAttribute('aria-label','سلة العروض');FAB.title='سلة العروض';
+      /* 1.4.40 (1): الأيقونة SVG ثابتة من أول رسم — مفيش إيموجي يتبدّل بـSVG
+         ولا innerHTML بيتكتب تاني، فالزرار شكله ما بيتغيّرش خالص. */
+      FAB.innerHTML='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="9.5" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/></svg></span><span class="cart-count" hidden></span>';
       FAB.addEventListener('click',function(){try{if(typeof cartV==='function')cartV()}catch(e){}});
       WRAP.appendChild(FAB);document.body.appendChild(WRAP);
     }
@@ -3635,9 +3647,16 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       WRAP.hidden=!show;
       if(!show)return;
       var n=cartCount();
-      /* 1.4.39 (3): بنرسم الزرار مرة واحدة لكل عدد — إعادة الرسم كل شوية
-         كانت بتخلي الأيقونة تتغيّر بين إيموجي وSVG والزرار يهتز ويغيّر شكله. */
-      if(FAB.__shN!==n){FAB.__shN=n;FAB.innerHTML='🛒'+(n>0?'<span class="cart-count">'+(n>99?'99+':n)+'</span>':'')}
+      /* 1.4.40 (1): الشارة بس هي اللي بتتغيّر، ونصها بيتكتب لما يختلف فعلاً.
+         الأيقونة مرسومة مرة واحدة في build() وinnerHTML ما بيتلمسش تاني. */
+      var bd=FAB.querySelector('.cart-count');
+      if(bd){
+        var _nTxt=n>0?(n>99?'99+':String(n)):'';
+        if(bd.textContent!==_nTxt)bd.textContent=_nTxt;
+        var _hide=n<=0;
+        if(bd.hidden!==_hide)bd.hidden=_hide;
+      }
+      FAB.__shN=n;
       FAB.setAttribute('aria-label','سلة العروض'+(n?' ('+n+' صنف)':''));
       /* لو فيه شريط «أضف للسلة» في صفحة العرض، نرفع الزرار شوية فوقه */
       try{WRAP.style.bottom=document.querySelector('.offer-actionbar')?'calc(env(safe-area-inset-bottom) + 128px)':''}catch(e){}
@@ -20269,7 +20288,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.39'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.40'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20542,7 +20561,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.39'}}catch(e){}
+try{window.appVersion=function(){return '1.4.40'}}catch(e){}
 })();
 </script>
 
@@ -20762,9 +20781,8 @@ setTimeout(clean,300);setTimeout(clean,1200);setTimeout(clean,2500);
 #cartFab .cart-count{position:absolute!important;top:-4px!important;inset-inline-end:-4px!important;height:19px!important;min-width:19px!important;padding:0 4px!important;line-height:19px!important;font-size:11px!important;border-radius:99px!important;background:#d32f2f!important;color:#fff!important;text-align:center!important;font-weight:800!important}
 </style>
 <script>
-/* 1.4.39 (6): «توصيل أو استلام» قبل أي خانة سعر في السلة (الإجمالي واللي هيندفع).
-   الترتيب كان بيتظبط مرة واحدة وقت الفتح، وأي إعادة رسم كانت بتقدر ترجّع
-   خانة السعر فوق زرار التوصيل. الكود ده بيفرض الترتيب بعد كل رسم. */
+/* 1.4.40 (4): «توصيل أو استلام» تحت الأصناف وفوق خانة السعر مباشرة، وخانة واحدة بس
+   (كان فوق خالص). الكود ده بيفرض الترتيب بعد كل رسم. */
 (function(){
 'use strict';
 function G(id){return document.getElementById(id)}
@@ -20772,13 +20790,20 @@ function order(){
   try{
     var lines=G('cartLines');if(!lines||!lines.parentNode)return;
     var box=lines.parentNode;
-    var pick=G('cmPickup')||G('cmDelivery');
-    var modeRow=pick?pick.parentNode:null;
-    if(!modeRow||modeRow===box||modeRow.parentNode!==box)return;
-    [G('cartLines'),G('cartEstimate'),G('cartPay')].forEach(function(el){
-      if(!el||el.parentNode!==box)return;
-      if(!(modeRow.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(modeRow,el);
+    var rows=[];
+    box.querySelectorAll('button#cmDelivery,button#cmPickup').forEach(function(b){
+      var r=b.parentNode;
+      if(r&&r!==box&&rows.indexOf(r)<0)rows.push(r);
     });
+    if(!rows.length)return;
+    var modeRow=rows[0];
+    /* 1.4.40 (4): خانة توصيل/استلام واحدة بس — أي نسخة زيادة بتتشال */
+    rows.slice(1).forEach(function(r){try{r.remove()}catch(e){}});
+    if(modeRow.parentNode!==box)return;
+    /* 1.4.40 (4): الترتيب — الأصناف، وبعدهم توصيل/استلام، وبعدهم خانة السعر */
+    if(!(lines.compareDocumentPosition(modeRow)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(modeRow,lines.nextSibling);
+    var est=G('cartEstimate');
+    if(est&&est.parentNode===box&&!(modeRow.compareDocumentPosition(est)&Node.DOCUMENT_POSITION_FOLLOWING))box.insertBefore(est,modeRow.nextSibling);
   }catch(e){}
 }
 try{
@@ -20838,3 +20863,25 @@ onpopstate=function(e){
 };
 })();
 </script>
+
+<style id="sh-1440-fab">
+/* 1.4.40 (1): شارة العدد ما تظهرش وهي فاضية، وما تغيّرش مقاس الزرار. */
+#cartFab .cart-count[hidden]{display:none!important}
+#cartFab .cart-count{box-sizing:border-box!important;max-width:26px!important;overflow:hidden!important}
+</style>
+
+<style id="sh-1440-chips">
+/* 1.4.40 (3): مربعات الأقسام في الرئيسية كانت كبيرة (كانت بتطلع 170px بسبب
+   width:auto القديمة) — بقت 22% من عرض الصف، والصورة والاسم اتصغّروا معاها. */
+.sh-chips{min-height:0!important;align-items:flex-start!important;padding:4px 2px 10px!important}
+#shSecChipsEl .sh-chip{flex:0 0 22%!important;width:22%!important;min-width:0!important;max-width:none!important;border-radius:13px!important}
+#shSecChipsEl .sh-chip img{flex:0 0 auto!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:cover!important;padding:0!important;border-radius:12px!important}
+#shSecChipsEl .sh-chip span{flex:0 0 auto!important;font-size:10.5px!important;line-height:1.3!important;padding:4px 2px 6px!important}
+</style>
+
+<style id="sh-1440b">
+/* 1.4.40: زرار الإرسال اللازق كان بيغطي سطر «إجمالي الأصناف» اللي بقى آخر حاجة
+   فوقه بعد ما نزّلنا التوصيل/الاستلام. نخلي مكان تحته يقدر المحتوى يتزحلق لفوقه. */
+#app .sh-cart-sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+#app .sh-cart-sheet #cartEstimate,#app .sh-cart-sheet #cartPay{margin-bottom:10px}
+</style>
