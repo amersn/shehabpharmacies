@@ -47,7 +47,7 @@ html.dark .sheet-grab{background:var(--line)}.hs{padding:4px 0 10px}.hero-shell{
 .hp-coupon-chip small{font-weight:600;opacity:.9}
 @keyframes hpCouponLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html.dark .hp-coupon-chip{background:linear-gradient(180deg,#24457c,#16294d)}
-</style><script>(function(){try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
+</style><script>(function(){try{window.__shDeepBoot=(location.hash||'').slice(1)}catch(_db){};try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
 <script>/* 1.4.10: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج، ويقعد ثانية ونص كمان والقلب بينبض */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},10500)}catch(e){}</script>
 <style>
 #shSplash{transition:opacity .35s ease;cursor:pointer;overflow:hidden;padding:24px;box-sizing:border-box}
@@ -19558,15 +19558,26 @@ var t=null;try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(deco
 document.addEventListener('DOMContentLoaded',decorate);setTimeout(decorate,800);
 /* 7 mine skeleton + retry: wrap mineV */
 try{var _mine=window.mineV;if(typeof _mine==='function'){window.mineV=function(){var r=_mine.apply(this,arguments);setTimeout(function(){var ls=G('ls');if(ls&&/جاري التحميل/.test(ls.textContent))ls.innerHTML='<div class="sh-skel"></div><div class="sh-skel"></div><div class="sh-skel"></div>'},50);return r}}}catch(e){}
-/* 28 deep links */
-function route(){var h=(location.hash||'').slice(1);try{
- if(h==='mine'&&typeof mineV==='function')mineV();
- else if(h==='notif'&&typeof notificationCenter==='function')notificationCenter();
+/* 28 deep links — 1.4.36: الرابط بيتقرأ قبل ما التطبيق يكتب الـhash بتاعه.
+   المشكلة: أي app() بيعمل replaceState للـhash باسم الشاشة، فبعد أول رسم
+   location.hash بيبقى #home والرابط الأصلي بيضيع. الحل: نمسك الرابط من
+   الأول، ونروّح عليه بعد أول رسم للرئيسية. */
+var _shDeepIn=window.__shDeepBoot||(location.hash||'').slice(1);
+function route(h0){var h=String(h0||'').replace(/^#/,'');try{
+ if((h==='mine'||h==='orders')&&typeof mineV==='function'){if(typeof S!=='undefined'&&S.r&&S.r!=='customer')listV();else mineV()}
+ else if((h==='notif'||h==='notifications')&&typeof notificationCenter==='function')notificationCenter();
  else if(h==='offers'&&typeof offV==='function')offV();
- else if(h==='settings'&&typeof infoV==='function')infoV();
+ else if(h==='settings'){if(typeof settingsV==='function')settingsV();else if(typeof infoV==='function')infoV()}
  else if(h==='courses'&&typeof coursesV==='function')coursesV();
 }catch(e){}}
-if(['mine','notif','offers','settings','courses'].indexOf((location.hash||'').slice(1))>-1)setTimeout(route,300);
+if(['mine','orders','notif','notifications','offers','settings','courses'].indexOf(_shDeepIn)>-1){
+ var _shHomeV=window.homeV;
+ if(typeof _shHomeV==='function'){
+  var _shRouted=false;
+  window.homeV=function(){var r=_shHomeV.apply(this,arguments);if(!_shRouted){_shRouted=true;var _h='#'+_shDeepIn;setTimeout(function(){route(_h)},150)}return r};
+  try{homeV=window.homeV}catch(e){}
+ }
+}
 })();
 </script>
 
