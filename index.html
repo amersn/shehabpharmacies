@@ -2601,6 +2601,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   var FAVS_READY=false;
   async function ensureFavs(){ if(FAVS_READY)return; try{ if(typeof window.__shHomeData==='function'){ var _hd=await window.__shHomeData(); if(_hd&&Array.isArray(_hd.favs)){ FAVS=_hd.favs.map(String); FAVS_READY=true } } }catch(e){} if(FAVS_READY)return; try{ if(!Array.isArray(FAVS)||!FAVS.length){ var l=await call('favoriteList'); FAVS=Array.isArray(l)?l.map(String):FAVS } FAVS_READY=true }catch(e){} }
   var SEC_CACHE=[],SEC_READY=false;
+  var HOME_SEC_SELECTED='',HOME_SEC_LOADING='',HOME_SEC_SIG='';
   /* تصفير الكاش والمفضلة عند تسجيل الخروج (عشان محدش يشوف بيانات مستخدم تاني) */
   try{ window.__shResetCatalog=function(){ FAVS_READY=false; SEC_READY=false; SEC_CACHE=[]; try{ FAVS=[] }catch(e){} } }catch(e){}
   /* هيكل وهمي (سكيلتون) يظهر فورًا مكان الأقسام بدل الفراغ */
@@ -2616,7 +2617,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   function allSectionsV(list){
     V='allsec'; run('<h2>🗂️ كل الأقسام</h2><div id="allSecGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0"></div><button class="g" type="button" onclick="homeV()">⬅️ رجوع للرئيسية</button>');
     var g=G('allSecGrid'); if(!g)return;
-    (list||SEC_CACHE||[]).filter(function(x){return x&&x.items&&x.items.length}).forEach(function(sec){
+    (list||SEC_CACHE||[]).filter(function(x){return x&&((x.items&&x.items.length)||Number(x.count)>0)}).forEach(function(sec){
       var c=document.createElement('button');c.type='button';c.className='g';
       c.style.cssText='display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:18px;font-weight:800';
       c.innerHTML=(sec.img?('<img loading="lazy" src="'+E(sec.img)+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:14px">'):'<span style="font-size:34px">🗂️</span>')+'<span>'+E(sec.name||'')+'</span>';
@@ -2624,34 +2625,114 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       g.appendChild(c);
     });
   }
-  function renderHomeSections(box,list){
-    box.innerHTML='';
-    try{
-      var hd=document.createElement('div');hd.className='sh-sec-hdr row';
-      var can=(typeof isStaff==='function')&&isStaff();
-      hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ كل الأقسام</h2>'+(can?'<button type="button" class="g sh-add-sec" title="إضافة قسم جديد">＋ إضافة قسم</button>':'');
-      box.appendChild(hd);
-      try{ if(window.__shHomeCoursesStrip)window.__shHomeCoursesStrip(box) }catch(e){}
-      var _t=hd.querySelector('.sh-sec-title');if(_t){_t.style.cursor='pointer';_t.addEventListener('click',function(){allSectionsV(list)})}
-      if(can){var ab=hd.querySelector('.sh-add-sec');if(ab)ab.addEventListener('click',function(){try{window.secAdminV()}catch(e){}})}
-    }catch(e){}
-    var _secs=(list||[]).filter(function(sec){return sec&&sec.items&&sec.items.length});
-    var _io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){_io.unobserve(en.target);var f=en.target._fill;if(f){en.target._fill=null;f()}}})},{rootMargin:'700px'}):null;
-    _secs.forEach(function(sec,_si){
-      var wrap=document.createElement('div');wrap.className='sec-wrap';
-      var head=document.createElement('div');head.className='sec-head';
-      head.innerHTML='<h2>'+(sec.img?('<img class="sec-ico" loading="lazy" decoding="async" src="'+E(sec.img)+'" alt="'+E(sec.name||'')+'">'):'🗂️')+' '+E(sec.name||'')+'</h2>';
-      (function(sid){var _h=head.querySelector('h2');if(_h){_h.style.cursor='pointer';_h.addEventListener('click',function(){secScreenV(sid)})}})(sec.id);
-      var more=document.createElement('button');more.type='button';more.className='g sec-more';more.textContent='الكل';
-      (function(sid){more.addEventListener('click',function(){secScreenV(sid)})})(sec.id);
-      head.appendChild(more);
-      wrap.appendChild(head);
-      var row=document.createElement('div');row.className='sec-home-grid';
-      wrap.appendChild(row);
-      box.appendChild(wrap);
-      var _fill=function(){sec.items.slice(0,7).forEach(function(it){row.appendChild(secItemCard(it,sec.id,true))})};
-      if(_io&&_si>=2){wrap._fill=_fill;row.style.minHeight='150px';_io.observe(wrap)}else _fill();
+  function homeSecList(list){
+    return (Array.isArray(list)?list:[]).filter(function(sec){
+      return sec&&sec.id!==undefined&&((sec.items&&sec.items.length)||Number(sec.count)>0);
     });
+  }
+  function homeSecFetch(id){
+    id=String(id||'');
+    if(!id||HOME_SEC_LOADING===id)return;
+    HOME_SEC_LOADING=id;
+    call('homeSection',{id:id}).then(function(sec){
+      HOME_SEC_LOADING='';
+      if(!sec||String(sec.id)!==id)return;
+      var found=false;
+      SEC_CACHE=(SEC_CACHE||[]).map(function(x){
+        if(String(x.id)===id){found=true;return Object.assign({},x,sec)}
+        return x;
+      });
+      if(!found)SEC_CACHE.push(sec);
+      try{window.__shSecPartial=1}catch(e){}
+      var box=G('homeSections');
+      if(box&&HOME_SEC_SELECTED===id)renderHomeSections(box,SEC_CACHE,id);
+    }).catch(function(e){
+      HOME_SEC_LOADING='';
+      var box=G('homeSections');
+      var grid=box&&box.querySelector('.sec-home-grid');
+      if(grid&&HOME_SEC_SELECTED===id){
+        grid.innerHTML='';
+        var card=document.createElement('div');card.className='card';
+        card.innerHTML='<b>مقدرناش نحمّل أصناف القسم ده.</b><br>';
+        var rb=document.createElement('button');rb.type='button';rb.className='g';rb.textContent='🔄 حاول تاني';
+        rb.style.marginTop='8px';
+        rb.addEventListener('click',function(){homeSecFetch(id);renderHomeSections(box,SEC_CACHE,id)});
+        card.appendChild(rb);grid.appendChild(card);
+      }
+    });
+  }
+  /* الرئيسية: شريط أقسام ثابت (سكرول يدوي بس، من غير لف تلقائي)،
+     أول قسم متعلم افتراضيًا وأصنافه ظاهرة تحته، والدوس على قسم تاني
+     بيحمّل أصنافه هو بس ويعرضها في نفس المكان. اسم القسم المختار
+     ظاهر تحت الشريط وجنبه «مشاهدة الكل». */
+  function renderHomeSections(box,list,selectedId){
+    if(!box)return;
+    var secs=homeSecList(list);
+    box.innerHTML='';
+    if(!secs.length)return;
+    var sel=null;
+    var want=String(selectedId||HOME_SEC_SELECTED||'');
+    secs.forEach(function(sec){if(String(sec.id)===want)sel=sec});
+    if(!sel)sel=secs[0];
+    HOME_SEC_SELECTED=String(sel.id);
+    HOME_SEC_SIG=secs.map(function(x){return String(x.id)}).join(',')+'|'+HOME_SEC_SELECTED+'|'+((sel.items||[]).length);
+    var hd=document.createElement('div');hd.className='sh-sec-hdr row';
+    var can=(typeof isStaff==='function')&&isStaff();
+    hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ الأقسام</h2>';
+    var allBtn=document.createElement('button');
+    allBtn.type='button';allBtn.className='g sh-sec-all';allBtn.textContent='الكل';
+    allBtn.addEventListener('click',function(){allSectionsV(secs)});
+    hd.appendChild(allBtn);
+    if(can){
+      var ab=document.createElement('button');
+      ab.type='button';ab.className='g sh-add-sec';ab.title='إضافة قسم جديد';ab.textContent='＋ إضافة قسم';
+      ab.addEventListener('click',function(){try{window.secAdminV()}catch(e){}});
+      hd.appendChild(ab);
+    }
+    box.appendChild(hd);
+    var bar=document.createElement('div');
+    bar.className='sh-chips';bar.id='shSecChipsEl';
+    bar.setAttribute('role','tablist');bar.setAttribute('aria-label','أقسام الصيدلية');
+    secs.forEach(function(sec){
+      var c=document.createElement('button');
+      c.type='button';c.className='g sh-chip'+(String(sec.id)===HOME_SEC_SELECTED?' sh-chip-on':'');
+      c.title=sec.name||'';c.setAttribute('aria-label','قسم '+(sec.name||''));
+      c.setAttribute('role','tab');
+      c.setAttribute('aria-selected',String(sec.id)===HOME_SEC_SELECTED?'true':'false');
+      c.setAttribute('data-sid',String(sec.id));
+      var im=document.createElement('img');im.alt='';im.loading='lazy';
+      if(sec.img)im.src=sec.img;im.onerror=function(){im.style.display='none'};
+      var sp=document.createElement('span');sp.textContent=sec.name||'';
+      c.appendChild(im);c.appendChild(sp);
+      c.addEventListener('click',function(){
+        if(HOME_SEC_SELECTED===String(sec.id))return;
+        HOME_SEC_SELECTED=String(sec.id);
+        renderHomeSections(box,secs,sec.id);
+      });
+      bar.appendChild(c);
+    });
+    box.appendChild(bar);
+    var wrap=document.createElement('div');wrap.className='sec-wrap';
+    wrap.setAttribute('data-sid',String(sel.id));
+    var head=document.createElement('div');head.className='sec-head';
+    head.innerHTML='<h2>'+(sel.img?('<img class="sec-ico" loading="lazy" decoding="async" src="'+E(sel.img)+'" alt="'+E(sel.name||'')+'">'):'🗂️')+' '+E(sel.name||'')+'</h2>';
+    var more=document.createElement('button');
+    more.type='button';more.className='g sec-more';more.textContent='مشاهدة الكل';
+    more.addEventListener('click',function(){secScreenV(sel.id)});
+    head.appendChild(more);
+    wrap.appendChild(head);
+    var row=document.createElement('div');row.className='sec-home-grid';
+    wrap.appendChild(row);
+    box.appendChild(wrap);
+    if(sel.items&&sel.items.length){
+      sel.items.slice(0,7).forEach(function(it){row.appendChild(secItemCard(it,sel.id,true))});
+    }else{
+      row.innerHTML='<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>'
+        +'<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>'
+        +'<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>';
+      homeSecFetch(sel.id);
+    }
+    try{ if(window.__shHomeCoursesStrip)window.__shHomeCoursesStrip(box) }catch(e){}
   }
   function updateFavHearts(){
     try{
@@ -2732,62 +2813,18 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   }
   /* ---------- شريط الأقسام: chips أفقية فوق قايمة الأقسام ---------- */
   function shSecChips(box,secs){
-    var old=G('shSecChipsEl'); if(old&&old.parentNode)old.parentNode.removeChild(old);
     if(!box||!Array.isArray(secs)||!secs.length)return;
-    var bar=document.createElement('div'); bar.className='sh-chips'; bar.id='shSecChipsEl';
-    secs.forEach(function(s){
-      var c=document.createElement('button'); c.type='button'; c.className='g sh-chip';
-      c.title=(s&&s.name)||''; c.setAttribute('aria-label','قسم '+(s&&s.name||''));
-      if(s&&s.id!==undefined)c.setAttribute('data-sid',String(s.id));
-      var im=document.createElement('img'); im.alt=''; im.loading='lazy'; if(s&&s.img)im.src=s.img; im.onerror=function(){im.style.display='none'};
-      var sp=document.createElement('span'); sp.textContent=(s&&s.name)||'';
-      c.appendChild(im); c.appendChild(sp);
-      bar.appendChild(c);
-    });
-    /* تفويض نقرة واحد يشتغل على الأصلي والمكرر (للّف السلس) */
-    bar.addEventListener('click',function(ev){
-      var t=ev.target&&ev.target.closest?ev.target.closest('.sh-chip'):null;
-      if(!t||!t.getAttribute('data-sid'))return;
-      ev.stopPropagation();
-      try{secScreenV(t.getAttribute('data-sid'))}catch(e){}
-    });
-    var _hd=box.querySelector('.sh-sec-hdr'); if(_hd&&_hd.parentNode){if(_hd.nextSibling)box.insertBefore(bar,_hd.nextSibling);else box.appendChild(bar)} else box.insertBefore(bar,box.firstChild);
-    try{shSecAutoScroll(bar)}catch(e){}
+    var list=homeSecList(secs);
+    if(!list.length)return;
+    /* لو الشريط مرسوم أصلًا بنفس الأقسام، ما نرسمش تاني ولا نكرر أزرار */
+    var bar=G('shSecChipsEl');
+    var sig=list.map(function(x){return String(x.id)}).join(',');
+    if(bar&&box.contains(bar)&&HOME_SEC_SIG.indexOf(sig+'|')===0)return;
+    if(!SEC_CACHE||!SEC_CACHE.length)SEC_CACHE=list;
+    renderHomeSections(box,list);
   }
-  /* سكرول أفقي تلقائي هادي — بيقف نهائيًا أول ما المستخدم يلمس/يدوس */
-  function shSecAutoScroll(bar){
-    if(!bar||bar.getAttribute('data-autos'))return; bar.setAttribute('data-autos','1');
-    var paused=false;
-    var stop=function(){paused=true};
-    bar.addEventListener('pointerdown',stop,{passive:true});
-    bar.addEventListener('touchstart',stop,{passive:true});
-    bar.addEventListener('wheel',stop,{passive:true});
-    document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
-    /* نسخة مكرّرة عشان اللف يرجع من الأول من غير قفزة */
-    var kids=[].slice.call(bar.children);
-    kids.forEach(function(k){var cl=k.cloneNode(true);cl.setAttribute('aria-hidden','true');bar.appendChild(cl)});
-    var rtl=false;try{rtl=getComputedStyle(bar).direction==='rtl'}catch(e){}
-    var last=Date.now();
-    setInterval(function(){
-      if(paused)return;
-      var now=Date.now(),dt=Math.min(now-last,120);last=now;
-      if(document.hidden)return;
-      var half=bar.scrollWidth/2;
-      if(half>bar.clientWidth){
-        var px=dt*0.021; /* ~21 بكسل/ثانية — هادي */
-        try{
-          if(rtl){
-            /* في RTL القيمة بتتسالب: بنطرح عشان نمشي شمال، ولما نوصل للنص بترجع من الأول */
-            bar.scrollLeft-=px;
-            if(bar.scrollLeft<=-half)bar.scrollLeft+=half;
-          }else{
-            bar.scrollLeft+=px;
-            if(bar.scrollLeft>=half)bar.scrollLeft-=half;
-          }
-        }catch(e){}
-      }
-    },16);
-  }
+  /* اللف التلقائي اتشال: الشريط ثابت وبيتحرك بإيد العميل بس */
+  function shSecAutoScroll(bar){return}
   /* رندر فوري من الكاش — بيشتغل مع أول رسم للشاشة الرئيسية من غير انتظار نتورك */
   function secFastRender(){
     var b=G('homeSections'); if(!b)return;
@@ -2836,7 +2873,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var sec=null;
     for(var i=0;i<SEC_CACHE.length;i++){if(String(SEC_CACHE[i].id)===String(id)){sec=SEC_CACHE[i];break}}
     renderSecScreen(sec,id);
-    if(sec&&window.__shSecPartial)secScreenAppendFull(id);
+    if(sec&&(window.__shSecPartial||!(sec.items||[]).length||(Number(sec.count)>0&&(sec.items||[]).length<Number(sec.count))))secScreenAppendFull(id);
   }
   async function secScreenAppendFull(id){
     try{
@@ -7924,19 +7961,36 @@ function decorate(){
   function offerOrGuest(id){try{if(isGuest()){window.__shGuestView('o'+id)}else{offerV(id)}}catch(e){}}
 
   /* ---------- guest browse data + home ---------- */
-  var GB=null;
-  function loadBrowse(){
-    if(GB)return Promise.resolve(GB);
-    try{
-      var raw=localStorage.getItem('shehab_guest_browse');
-      if(raw){var o=JSON.parse(raw);if(o&&o.t&&Date.now()-o.t<10*60*1000&&o.v){GB=o.v;return Promise.resolve(GB)}}
-    }catch(e){}
+  var GB=null,GB_SEC_SELECTED='',GB_FULL_P=null,GB_SEC_LOADING='',GB_SEC_P=null;
+  function loadBrowse(full){
+    if(GB&&(!full||!GB.partial))return Promise.resolve(GB);
+    if(full&&GB_FULL_P)return GB_FULL_P;
+    if(!full){
+      try{
+        var raw=localStorage.getItem('shehab_guest_browse');
+        if(raw){var o=JSON.parse(raw);if(o&&o.t&&Date.now()-o.t<10*60*1000&&o.v){GB=o.v;return Promise.resolve(GB)}}
+      }catch(e){}
+    }
     var timeout=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},12000)});
-    return Promise.race([call('pubBrowse'),timeout]).then(function(d){
+    var pr=Promise.race([call('pubBrowse',full?{full:1}:{}),timeout]).then(function(d){
       GB=d&&d.offers?d:{offers:[],sections:[]};
       try{localStorage.setItem('shehab_guest_browse',JSON.stringify({t:Date.now(),v:GB}))}catch(e){}
       return GB;
     });
+    if(full){GB_FULL_P=pr;pr.catch(function(){GB_FULL_P=null})}
+    return pr;
+  }
+  function guestSecFetch(id){
+    id=String(id||'');
+    if(GB_SEC_LOADING===id&&GB_SEC_P)return GB_SEC_P;
+    GB_SEC_LOADING=id;
+    GB_SEC_P=call('homeSection',{id:id}).then(function(sec){
+      GB_SEC_LOADING='';GB_SEC_P=null;
+      if(!sec||!GB)return null;
+      GB.sections=(GB.sections||[]).map(function(x){return String(x.id)===id?Object.assign({},x,sec):x});
+      return sec;
+    }).catch(function(e){GB_SEC_LOADING='';GB_SEC_P=null;throw e});
+    return GB_SEC_P;
   }
   function gDisc(o){try{var p=+String(o.p||'').replace(',','.'),w=+String(o.w||'').replace(',','.');if(o.p&&o.w&&isFinite(p)&&isFinite(w)&&w>p)return Math.round((w-p)/w*100)}catch(e){}return 0}
   function guestOfferCard(o){
@@ -7964,11 +8018,61 @@ function decorate(){
       }
       var cats=G('guestHomeCats');
       if(cats){
-        var secs=(data.sections||[]).slice(0,8);
-        cats.innerHTML=secs.map(function(s){
-          return '<div class="sec-wrap" style="margin-top:12px"><div class="sec-head"><h2>'+E(s.name)+'</h2><button class="g" style="width:auto;font-size:12px" onclick="try{shGuestSectionV(\''+E(s.id)+'\')}catch(e){}">كل الأصناف</button></div>'
-            +'<div class="sec-home-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+(s.items||[]).slice(0,6).map(guestItemCard).join('')+'</div></div>';
-        }).join('')||'';
+        var secs=(data.sections||[]).filter(function(x){return x&&((x.items&&x.items.length)||Number(x.count)>0)});
+        if(!secs.length){cats.innerHTML=''}
+        else{
+          var sel=null;
+          secs.forEach(function(x){if(String(x.id)===GB_SEC_SELECTED)sel=x});
+          if(!sel)sel=secs[0];
+          GB_SEC_SELECTED=String(sel.id);
+          cats.innerHTML='';
+          var hd=document.createElement('div');hd.className='sh-sec-hdr row';
+          hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ الأقسام</h2>';
+          var allBtn=document.createElement('button');
+          allBtn.type='button';allBtn.className='g sh-sec-all';allBtn.textContent='الكل';
+          allBtn.addEventListener('click',function(){try{window.shGuestAllSectionsV()}catch(e){}});
+          hd.appendChild(allBtn);cats.appendChild(hd);
+          var bar=document.createElement('div');
+          bar.className='sh-chips';bar.id='shSecChipsEl';
+          bar.setAttribute('role','tablist');bar.setAttribute('aria-label','أقسام الصيدلية');
+          secs.forEach(function(sec){
+            var c=document.createElement('button');
+            c.type='button';c.className='g sh-chip'+(String(sec.id)===GB_SEC_SELECTED?' sh-chip-on':'');
+            c.setAttribute('data-sid',String(sec.id));
+            c.setAttribute('aria-selected',String(sec.id)===GB_SEC_SELECTED?'true':'false');
+            var im=document.createElement('img');im.alt='';im.loading='lazy';
+            if(sec.img)im.src=sec.img;im.onerror=function(){im.style.display='none'};
+            var sp=document.createElement('span');sp.textContent=sec.name||'';
+            c.appendChild(im);c.appendChild(sp);
+            c.addEventListener('click',function(){
+              if(GB_SEC_SELECTED===String(sec.id))return;
+              GB_SEC_SELECTED=String(sec.id);
+              paintGuest(GB);
+              if(!(sec.items||[]).length){
+                guestSecFetch(sec.id).then(function(){if(GB_SEC_SELECTED===String(sec.id))paintGuest(GB)}).catch(function(){});
+              }
+            });
+            bar.appendChild(c);
+          });
+          cats.appendChild(bar);
+          var wrap=document.createElement('div');wrap.className='sec-wrap';
+          wrap.setAttribute('data-sid',String(sel.id));
+          var head=document.createElement('div');head.className='sec-head';
+          head.innerHTML='<h2>'+E(sel.name)+'</h2>';
+          var more=document.createElement('button');
+          more.type='button';more.className='g sec-more';more.textContent='مشاهدة الكل';
+          more.addEventListener('click',function(){try{shGuestSectionV(sel.id)}catch(e){}});
+          head.appendChild(more);wrap.appendChild(head);
+          var grid=document.createElement('div');
+          grid.className='sec-home-grid';
+          grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+          if(sel.items&&sel.items.length)grid.innerHTML=sel.items.slice(0,6).map(guestItemCard).join('');
+          else{
+            grid.innerHTML='<div class="card">جاري تحميل أصناف القسم…</div>';
+            guestSecFetch(sel.id).then(function(){if(GB_SEC_SELECTED===String(sel.id))paintGuest(GB)}).catch(function(){});
+          }
+          wrap.appendChild(grid);cats.appendChild(wrap);
+        }
       }
       decorate();
     }catch(e){}
@@ -7993,6 +8097,19 @@ function decorate(){
     });
     try{navSync()}catch(e){}
   };
+  window.shGuestAllSectionsV=function(){
+    V='guestAllSec';
+    var secs=((GB&&GB.sections)||[]).filter(function(x){return x&&((x.items&&x.items.length)||Number(x.count)>0)});
+    var h='<div class="row" style="align-items:center"><button class="g" style="width:auto" onclick="try{shGuestHomeV()}catch(e){}">⬅️ الرئيسية</button><h2 style="margin:0">🗂️ كل الأقسام</h2></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">'
+      +secs.map(function(sec){
+        return '<button type="button" class="g" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:18px;font-weight:800" onclick="try{shGuestSectionV(\''+E(sec.id)+'\')}catch(e){}">'
+          +(sec.img?('<img loading="lazy" src="'+E(sec.img)+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:14px">'):'<span style="font-size:34px">🗂️</span>')
+          +'<span>'+E(sec.name||'')+'</span></button>';
+      }).join('')+'</div>';
+    try{app(h)}catch(e){}
+    decorate();
+  };
   window.shGuestSectionV=function(id){
     V='guestSec';
     var sec=null;try{sec=(GB&&GB.sections||[]).find(function(s){return String(s.id)===String(id)})}catch(e){}
@@ -8000,6 +8117,9 @@ function decorate(){
     var h='<div class="row" style="align-items:center"><button class="g" style="width:auto" onclick="try{shGuestHomeV()}catch(e){}">⬅️ الرئيسية</button><h2 style="margin:0">'+E(sec.name)+'</h2></div><div id="guestSecGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">'+(sec.items||[]).map(guestItemCard).join('')+'</div>';
     try{app(h)}catch(e){}
     decorate();
+    if(Number(sec.count)>0&&(sec.items||[]).length<Number(sec.count)){
+      loadBrowse(true).then(function(){if(V==='guestSec')window.shGuestSectionV(id)}).catch(function(){});
+    }
   };
 
   /* ---------- guest search ---------- */
@@ -8062,6 +8182,7 @@ function decorate(){
     var box=G('guestSearchRes'); if(!box)return;
     q=String(q||'').trim();
     if(!q){box.innerHTML='';return}
+    if(GB&&GB.partial)loadBrowse(true).then(function(){var inp=G('guestSearchQ');runGuestSearch(inp?inp.value:q)}).catch(function(){});
     var rows=guestSearchRows(q);
     var emptyHtml='<div class="card"><b>مفيش نتائج لـ «'+E(q)+'».</b><br><small>ممكن يكون الصنف مش موجود حاليًا — اطلبه وهنعلمك أول ما يتوفر.</small><br><button class="g" style="margin-top:8px" onclick="try{requestItemV({item:\''+E(q).replace(/'/g,'')+'\',source:\'search\'})}catch(e){}">🔎 اطلب الصنف ده</button></div>';
     var h=rows.length?rows.map(guestResultRow).join(''):'';
@@ -19996,72 +20117,7 @@ function decorateGuestHero(){
 
 /* ---------- الأقسام: شريط يبدل في مكانه ---------- */
 var secSelected='';
-function decorateSections(){
-  var box=G('homeSections');if(!box)return;
-  var hd=box.querySelector('.sh-sec-hdr');
-  var wraps=[].slice.call(box.querySelectorAll(':scope > .sec-wrap'));
-  if(hd){
-    var title=hd.querySelector('.sh-sec-title');
-    if(title&&title.textContent.trim()!=='🗂️ الأقسام')title.textContent='🗂️ الأقسام';
-    if(!hd.querySelector('.sh-sec-all')){
-      var all=document.createElement('button');
-      all.type='button';all.className='g sh-sec-all';all.textContent='الكل';
-      all.addEventListener('click',function(){
-        var t=hd.querySelector('.sh-sec-title');
-        if(t)t.click();
-      });
-      var add=hd.querySelector('.sh-add-sec');
-      if(add)hd.insertBefore(all,add);else hd.appendChild(all);
-    }
-  }
-  var bar=G('shSecChipsEl');
-  if(!bar||!wraps.length)return;
-  if(!bar.__v1431){
-    /* نسخة نضيفة: من غير لف تلقائي ولا تكرار ولا فتح شاشة تانية */
-    var clean=bar.cloneNode(false);clean.__v1431=1;
-    [].slice.call(bar.children).forEach(function(ch){
-      if(ch.getAttribute('aria-hidden')==='true')return;
-      clean.appendChild(ch.cloneNode(true));
-    });
-    bar.replaceWith(clean);bar=clean;
-    bar.addEventListener('click',function(ev){
-      var t=ev.target&&ev.target.closest?ev.target.closest('.sh-chip'):null;
-      if(!t)return;
-      ev.preventDefault();ev.stopPropagation();
-      selectSection(t.getAttribute('data-sid'),(t.textContent||'').trim());
-    });
-  }
-  if(hd&&bar.previousElementSibling!==hd)hd.insertAdjacentElement('afterend',bar);
-  /* أول قسم متعلم وأصنافه ظاهرة على طول */
-  var chips=[].slice.call(bar.querySelectorAll('.sh-chip'));
-  if(!secSelected&&chips.length){
-    var firstName=(wraps[0].querySelector('.sec-head h2')||{}).textContent||'';
-    var match=chips.filter(function(c){return firstName.indexOf((c.textContent||'').trim())>-1})[0]||chips[0];
-    secSelected=match.getAttribute('data-sid')||(match.textContent||'').trim();
-  }
-  applySection();
-  function selectSection(sid,name){
-    secSelected=sid||name;
-    applySection();
-  }
-  function applySection(){
-    var chips2=[].slice.call(bar.querySelectorAll('.sh-chip'));
-    var selName='';
-    chips2.forEach(function(c){
-      var on=(c.getAttribute('data-sid')||'')===String(secSelected)||(c.textContent||'').trim()===String(secSelected);
-      c.classList.toggle('sh-chip-on',on);
-      if(on)selName=(c.textContent||'').trim();
-    });
-    var shown=false;
-    wraps.forEach(function(w){
-      var h=(w.querySelector('.sec-head h2')||{}).textContent||'';
-      var on=selName&&h.indexOf(selName)>-1;
-      w.style.display=on?'':'none';
-      if(on)shown=true;
-    });
-    if(!shown&&wraps.length)wraps[0].style.display='';
-  }
-}
+function decorateSections(){return}
 
 /* ---------- المدير: مفيش «للعملاء فقط» في الواجهة ---------- */
 function fixManagerUI(){
@@ -20097,3 +20153,15 @@ scan();
 try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 })();
 </script>
+<style id="sh-1432">
+/* 1.4.32: شريط الأقسام ثابت — سكرول يدوي بس، من غير لف تلقائي ولا تكرار */
+#shSecChipsEl{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:6px 2px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:auto;align-items:stretch}
+#shSecChipsEl::-webkit-scrollbar{display:none}
+#shSecChipsEl .sh-chip{flex:0 0 auto}
+#shSecChipsEl .sh-chip.sh-chip-on{border:3px solid #0f3d91!important;box-shadow:0 0 0 2px #7fb0ff!important}
+#shSecChipsEl .sh-chip.sh-chip-on span{background:#0f3d91!important;color:#fff!important}
+#homeSections .sec-head,#guestHomeCats .sec-head{display:flex;align-items:center;gap:10px}
+#homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
+#homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
+</style>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.32'}}catch(e){}</script>
