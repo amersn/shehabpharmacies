@@ -20396,7 +20396,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.67'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.68'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20669,7 +20669,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.67'}}catch(e){}
+try{window.appVersion=function(){return '1.4.68'}}catch(e){}
 })();
 </script>
 
@@ -22072,7 +22072,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.67'}}catch(e){}
+try{window.appVersion=function(){return '1.4.68'}}catch(e){}
 })();
 </script>
 
@@ -23120,6 +23120,51 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   function soon(){ if(t)return; t=setTimeout(function(){ t=null; try{tidyCards()}catch(e){}; try{fixLabels()}catch(e){} },160) }
   try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
   [0,300,900,1800,3200].forEach(function(ms){setTimeout(function(){try{tidyCards();fixLabels()}catch(e){}},ms)});
+})();
+
+</script>
+
+<script id="sh-1468">
+/* 1.4.68: «حفظ الحالة» بقى سريع — الحفظ بيبعت quiet:1 فيرد فورًا بعد الكتابة،
+   والإشعارات (واتساب/إيميل/دفع) بتتبعت في نداء تاني notifyOrder بعد الحفظ من غير ما نستناه. */
+(function(){
+  'use strict';
+  if(window.__sh1468)return; window.__sh1468=1;
+  function notifyLater(id,s,e){
+    try{
+      var t=''; try{t=localStorage.getItem('t')||''}catch(e1){}
+      if(!t||!id)return;
+      try{ fetch(API,{method:'POST',body:JSON.stringify({a:'notifyOrder',t:t,id:String(id),s:String(s||''),e:String(e||''),v:'1.4.68'})}).catch(function(){}) }catch(e2){}
+    }catch(e3){}
+  }
+  var prev=window.upd;
+  if(typeof prev==='function'&&!prev.__v1468){
+    var wrap=function(id,b){
+      var s='',e='';
+      try{ s=(document.getElementById('ms')||{}).value||'' }catch(e1){}
+      try{ e=(document.getElementById('me')||{}).value||'' }catch(e2){}
+      var of=window.fetch, done=false;
+      if(typeof of==='function'){
+        window.fetch=function(u,o){
+          try{
+            if(o&&typeof o.body==='string'&&o.body.indexOf('"a":"upd"')>-1){
+              var j=JSON.parse(o.body);
+              if(j&&j.a==='upd'&&!j.quiet){ j.quiet=1; o=Object.assign({},o,{body:JSON.stringify(j)}) }
+            }
+          }catch(e3){}
+          return arguments.length>1?of.call(this,u,o):of.call(this,u);
+        };
+      }
+      var restore=function(){ if(!done){done=true; try{window.fetch=of}catch(e4){} } };
+      var p;
+      try{ p=prev.apply(this,arguments) }catch(e5){ restore(); throw e5 }
+      if(p&&typeof p.then==='function'){
+        p.then(function(){ restore(); if(s&&s!=='new')notifyLater(id,s,e) }, function(){ restore() });
+      }else{ restore(); if(s&&s!=='new')notifyLater(id,s,e) }
+      return p;
+    };
+    wrap.__v1468=1; window.upd=wrap;
+  }
 })();
 
 </script>
