@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.56'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.57'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.56'}}catch(e){}
+try{window.appVersion=function(){return '1.4.57'}}catch(e){}
 })();
 </script>
 
@@ -22044,7 +22044,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.56'}}catch(e){}
+try{window.appVersion=function(){return '1.4.57'}}catch(e){}
 })();
 </script>
 
@@ -22136,4 +22136,290 @@ function soon(){if(t)return;t=setTimeout(function(){t=null;reorder()},180)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setTimeout(reorder,600);setTimeout(reorder,1600);setTimeout(reorder,3200);setTimeout(reorder,6000);
 })();
+</script>
+<style id="sh-1457">
+/* 1.4.57: دفعة الأخطاء السريعة (5، 4، 6، 7، 2، 9) */
+#shEmptyCart{margin:14px 0;padding:18px 14px;border:1.5px dashed var(--line,#e6ecf5);border-radius:16px;text-align:center;background:var(--soft,#eef2fb)}
+#shEmptyCart .sh-ec-ico{font-size:34px;line-height:1;margin-bottom:6px}
+#shEmptyCart b{display:block;font-size:17px;color:var(--b,#0b2a6f);margin-bottom:4px}
+#shEmptyCart small{display:block;color:var(--muted,#6b7a90);font-size:12.5px;line-height:1.6;margin-bottom:12px}
+#shEmptyCart button{width:auto;padding:10px 18px;margin:0 auto}
+#shOrderNo{margin:10px 0;padding:12px 14px;border-radius:14px;background:#e8f5e9;border:1.5px solid #b7e0bb;color:#1b5e20;font-weight:800;text-align:center}
+#shOrderNo b{display:block;font-size:15px;letter-spacing:.3px}
+#shOrderNo small{display:block;font-weight:600;color:#33691e;font-size:12px;margin:4px 0 8px}
+#shOrderNo button{width:auto;padding:7px 16px;font-size:12.5px;background:#1b5e20;color:#fff}
+.sh-ordno{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--soft,#eef2fb);border:1.5px solid var(--line,#e6ecf5);border-radius:10px;padding:6px 10px;margin:6px 0}
+.sh-ordno b{font-size:13px;word-break:break-all}
+.sh-ordno button{width:auto!important;flex:0 0 auto;padding:6px 12px;font-size:12px;margin:0}
+#shNoOffers{padding:16px 10px;color:var(--muted,#6b7a90);font-size:13px;text-align:center;width:100%}
+
+</style>
+<script>
+/* 1.4.57: دفعة الأخطاء السريعة
+   (5) شيل زرار الإرسال على واتساب من السلة
+   (4) السلة الفاضية: الفورم كله يختفي + «السلة فاضية» وزرار كمّل شراء
+   (6) العرض يظهر بس لو سعره أقل فعلًا + زرار «أضف»
+   (7) دمج النتائج المكررة
+   (2) عدد الأصناف من اللي بيتعرض فعلًا + إخفاء القسم الفاضي
+   (9) رقم الطلب بعد الإرسال وفي «طلباتي» مع زرار نسخ
+*/
+(function(){
+  if(window.__sh1457)return; window.__sh1457=1;
+  var PID=0;
+  function Q(s,r){try{return (r||document).querySelector(s)}catch(e){return null}}
+  function QQ(s,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(s))}catch(e){return []}}
+  function T(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function AR(n){return String(n==null?'':n).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+  function N(s){var m=AR(s).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(String(m[0]).replace(',','.')):NaN}
+  function hide(el){if(el&&el.getAttribute('data-sh57h')!=='1'){el.setAttribute('data-sh57h','1');el.style.display='none'}}
+  function unhide(el){if(el&&el.getAttribute('data-sh57h')==='1'){el.removeAttribute('data-sh57h');el.style.display=''}}
+
+  function copyText(t,btn){
+    var ok=function(){if(btn){var o=btn.textContent;btn.textContent='✔ اتنسخ';setTimeout(function(){btn.textContent=o},1500)}};
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(String(t)).then(ok,ok);return} }catch(e){}
+    try{ var ta=document.createElement('textarea');ta.value=String(t);ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');ta.remove();ok() }catch(e){}
+  }
+  function copyBtn(t){
+    var b=document.createElement('button');b.type='button';b.className='g';b.textContent='نسخ';
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();copyText(t,b)};
+    return b;
+  }
+
+  /* ---------- (5) زرار واتساب في السلة ---------- */
+  function noWa(){
+    var w=document.getElementById('cartWaBtn'); if(w&&w.parentNode)w.parentNode.removeChild(w);
+    var lines=document.getElementById('cartLines'); if(!lines)return;
+    var scope=lines.closest('.sh-cart-sheet')||document.getElementById('app'); if(!scope)return;
+    QQ('button',scope).forEach(function(b){
+      var t=T(b);
+      if(/واتساب/.test(t)&&/(ابعت|إرسال|أرسل|الأوردر|أوردر)/.test(t)&&b.parentNode)b.parentNode.removeChild(b);
+    });
+  }
+
+  /* ---------- (4) السلة الفاضية ---------- */
+  function cartHost(){var l=document.getElementById('cartLines');if(!l)return null;return l.closest('.sh-cart-sheet')||document.getElementById('app')}
+  function cartEmpty(){
+    var l=document.getElementById('cartLines'); if(!l)return null;
+    var rows=QQ('.card',l).filter(function(c){return c.getAttribute('data-sh57h')!=='1'&&c.style.display!=='none'});
+    var custom=0;
+    try{var C=(typeof window.ccGet==='function')?window.ccGet():null;custom=(C&&((C.ddItems&&C.ddItems.length)||String(C.item||'').trim()||C.image||C.audio))?1:0}catch(e){}
+    return rows.length===0&&!custom;
+  }
+  var cartHid=[];
+  function hideCart(el){ if(el&&el.getAttribute('data-sh57c')!=='1'){el.setAttribute('data-sh57c','1');el.style.display='none';cartHid.push(el)} }
+  function restoreCart(){
+    cartHid.forEach(function(el){ el.removeAttribute('data-sh57c'); el.style.display='' });
+    cartHid=[];
+  }
+  function keepShopping(){
+    try{
+      var s=Q('.sh-cart-sheet');
+      if(s){
+        var x=QQ('button',s).filter(function(b){var t=(b.getAttribute('aria-label')||'')+' '+T(b);return /إغلاق|قفل|رجوع|×|✕/.test(t)})[0];
+        if(x){x.click();return}
+      }
+      var bd=Q('.sh-cart-backdrop')||Q('.sh-sheet-backdrop');
+      if(bd){bd.click();return}
+    }catch(e){}
+    try{ if(typeof window.homeV==='function'){window.homeV();return} }catch(e){}
+    try{ if(typeof window.shGuestHomeV==='function'){window.shGuestHomeV();return} }catch(e){}
+  }
+  function paintEmpty(){
+    var l=document.getElementById('cartLines'), host=cartHost();
+    var box=document.getElementById('shEmptyCart');
+    if(!l||!host){ if(box)box.remove(); return }
+    if(!cartEmpty()){ if(box)box.remove(); restoreCart(); return }
+    if(!box){
+      box=document.createElement('div'); box.id='shEmptyCart';
+      box.innerHTML='<div class="sh-ec-ico">🛒</div><b>السلة فاضية</b><small>لسه مفيش أصناف في السلة. اختار من الأقسام أو العروض وارجع كمّل طلبك.</small>';
+      var btn=document.createElement('button'); btn.type='button'; btn.className='g'; btn.textContent='🛍️ كمّل شراء';
+      btn.onclick=function(e){e.preventDefault();e.stopPropagation();keepShopping()};
+      box.appendChild(btn);
+    }
+    if(box.parentNode!==host)host.appendChild(box);
+    Array.prototype.slice.call(host.children).forEach(function(ch){
+      if(ch===box)return;
+      if(ch.classList&&(ch.classList.contains('sh-cart-head')||ch.classList.contains('sh-cart-grab')||ch.classList.contains('sh-cart-sub')))return;
+      if(ch.tagName==='H2')return;
+      hideCart(ch);
+    });
+  }
+
+  /* ---------- (6) العروض: خصم حقيقي بس + زرار «أضف» ---------- */
+  function offers(){
+    QQ('#ol, #guestOffers').forEach(function(box){
+      var live=0;
+      QQ('.offer-card',box).forEach(function(c){
+        var now=N(T(Q('.icard-price .now',c))), was=N(T(Q('.icard-price .was',c)));
+        if(isFinite(now)&&isFinite(was)&&was>now){ live++; unhide(c) }
+        else hide(c);
+      });
+      var note=box.querySelector('#shNoOffers');
+      if(!live){ if(!note){note=document.createElement('div');note.id='shNoOffers';note.textContent='مفيش عروض بخصم حقيقي دلوقتي — تابعنا قريب.';box.appendChild(note)} }
+      else if(note)note.remove();
+    });
+    QQ('button').forEach(function(b){
+      var t=T(b);
+      if(t==='🛒 أضف للسلة'||t==='🛒 أضف الصنف للسلة')b.textContent='أضف';
+    });
+  }
+
+  /* ---------- (7) دمج النتائج المكررة ---------- */
+  function dedupe(){
+    var seen={};
+    QQ('.offer-card[data-id]').forEach(function(c){
+      var p=c.parentNode; if(!p)return;
+      if(!p.__sh57p)p.__sh57p='p'+(++PID);
+      var id=String(c.getAttribute('data-id')||'').trim();
+      var nm=T(Q('.icard-name',c)).replace(/\s+/g,' ');
+      var kId=id?(p.__sh57p+'|'+id):'';
+      var kNm=nm?(p.__sh57p+'|n:'+nm):'';
+      if((kId&&seen[kId])||(kNm&&seen[kNm])){ hide(c); return }
+      if(kId)seen[kId]=1; if(kNm)seen[kNm]=1;
+      if(c.getAttribute('data-sh57h')!=='1'||c.getAttribute('data-sh57dup')==='1')unhide(c);
+    });
+  }
+
+  /* ---------- (2) عدد الأصناف من اللي بيتعرض + إخفاء القسم الفاضي ---------- */
+  function sections(){
+    QQ('.sec-wrap').forEach(function(w){
+      var items=QQ('.sec-item',w).filter(function(i){return i.style.display!=='none'&&i.getAttribute('data-sh57h')!=='1'});
+      if(!items.length)hide(w); else unhide(w);
+    });
+    QQ('.sec-head, .sec-wrap, #allSecGrid, #guestSecGrid, .card').forEach(function(host){
+      QQ('*',host).forEach(function(e){
+        if(e.children.length)return;
+        var t=T(e);
+        if(!/^\d+\s*صنف$/.test(t))return;
+        var n=QQ('.sec-item, .offer-card, .card[data-id]',host).filter(function(i){
+          return i.style.display!=='none'&&i.getAttribute('data-sh57h')!=='1'&&i.getAttribute('data-sh57off')!=='1';
+        }).length;
+        if(T(e)!==(n+' صنف'))e.textContent=n+' صنف';
+        if(!n){ var wrap=e.closest('.sec-wrap, button, .card'); if(wrap&&wrap!==host)hide(wrap); else if(wrap)hide(wrap) }
+      });
+    });
+  }
+
+  /* ---------- (9) رقم الطلب ---------- */
+  var LAST='shehab_last_order';
+  function orderNo(id){
+    try{localStorage.setItem(LAST,String(id))}catch(e){}
+    var app=document.getElementById('app'); if(!app)return;
+    var box=document.getElementById('shOrderNo');
+    if(!box){box=document.createElement('div');box.id='shOrderNo'}
+    box.innerHTML='';
+    var b=document.createElement('b');b.textContent='رقم طلبك: '+id;box.appendChild(b);
+    var s=document.createElement('small');s.textContent='احفظ الرقم ده — هتلاقيه في «طلباتي»';box.appendChild(s);
+    box.appendChild(copyBtn(String(id)));
+    if(!box.parentNode)app.insertBefore(box,app.firstChild);
+  }
+  try{ window.__sh57OrderNo=function(id){orderNo(id)} }catch(e){}
+  function findOrderId(o,depth){
+    depth=depth||0; if(!o||typeof o!=='object'||depth>4)return '';
+    var keys=['id','orderId','order_id','order','n','no','num','code'];
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i];
+      if(Object.prototype.hasOwnProperty.call(o,k)){
+        var v=o[k];
+        if(typeof v==='string'&&v.length>=4&&v.length<=40&&!/^(ok|true|false|new|ordered)$/i.test(v))return v;
+        if(typeof v==='number'&&v>999)return String(v);
+        if(v&&typeof v==='object'){var r=findOrderId(v,depth+1);if(r)return r}
+      }
+    }
+    return '';
+  }
+  try{
+    var of=window.fetch;
+    if(typeof of==='function'&&!of.__sh57){
+      window.fetch=function(u,opt){
+        var body=''; try{body=(opt&&opt.body)?String(opt.body):''}catch(e){}
+        var hit=body.indexOf('cartOrder')>=0;
+        var pr=of.apply(this,arguments);
+        if(hit){
+          try{
+            pr.then(function(res){
+              try{ res.clone().json().then(function(j){ var id=findOrderId((j&&j.data)||j); if(id)orderNo(id) }).catch(function(){}) }catch(e){}
+            }).catch(function(){});
+          }catch(e){}
+        }
+        return pr;
+      };
+      window.fetch.__sh57=1;
+    }
+  }catch(e){}
+  function myOrders(){
+    QQ('#ls .card[data-oid]').forEach(function(c){
+      if(c.querySelector('.sh-ordno'))return;
+      var id=c.getAttribute('data-oid'); if(!id)return;
+      var row=document.createElement('div');row.className='sh-ordno';
+      var b=document.createElement('b');b.textContent='رقم الطلب: '+id;
+      row.appendChild(b);row.appendChild(copyBtn(id));
+      c.insertBefore(row,c.firstChild);
+    });
+  }
+
+
+  /* ---------- (تجميد فتح الطلب) الشيت يفتح من الكاش فورًا ---------- */
+  var lastMine=null, mineAt=0, mineFlight=null;
+  try{
+    var pc=window.callC;
+    if(typeof pc==='function'&&!pc.__sh57){
+      window.callC=function(){
+        var pr=pc.apply(this,arguments);
+        try{ pr.then(function(l){ if(Array.isArray(l)){lastMine=l;mineAt=Date.now()} }).catch(function(){}) }catch(e){}
+        return pr;
+      };
+      window.callC.__sh57=1;
+    }
+  }catch(e){}
+  try{ window.__sh57Cache=function(l){ if(Array.isArray(l)){lastMine=l;mineAt=Date.now()} } }catch(e){}
+  function findMine(id){
+    var o=null;
+    try{ if(Array.isArray(lastMine))o=lastMine.filter(function(x){return String(x.id)===String(id)})[0]||null }catch(e){}
+    if(!o){ try{ o=(window.O||[]).filter(function(x){return String(x.id)===String(id)})[0]||null }catch(e){} }
+    return o;
+  }
+  try{
+    var po=window.shOpenMineO;
+    if(typeof po==='function'&&!po.__sh57){
+      var fast=function(id){
+        id=String(id||'');
+        try{ if(document.getElementById('mmd')&&document.getElementById('mmd').offsetParent!==null)return }catch(e){}
+        var o=findMine(id);
+        if(!o)return po.apply(this,arguments);
+        var real=window.callC, list=(Array.isArray(lastMine)&&lastMine.length)?lastMine:[o];
+        var out;
+        window.callC=function(){return Promise.resolve(list)};
+        try{ out=po.call(this,id) }finally{ setTimeout(function(){window.callC=real},0) }
+        try{
+          if(!mineFlight&&Date.now()-mineAt>60000){
+            mineFlight=(function(){ try{return Promise.resolve(real()) }catch(e){return Promise.reject(e)} })()
+              .then(function(l){ if(Array.isArray(l)){lastMine=l;mineAt=Date.now()} })
+              .catch(function(){})
+              .then(function(){mineFlight=null});
+          }
+        }catch(e){}
+        return out;
+      };
+      fast.__sh57=1;
+      window.shOpenMineO=fast;
+    }
+  }catch(e){}
+
+  var t=null;
+  function run(){
+    t=null;
+    try{noWa()}catch(e){}
+    try{paintEmpty()}catch(e){}
+    try{offers()}catch(e){}
+    try{dedupe()}catch(e){}
+    try{sections()}catch(e){}
+    try{myOrders()}catch(e){}
+  }
+  function soon(){ if(t)return; t=setTimeout(run,220) }
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  document.addEventListener('click',function(){setTimeout(soon,80)},true);
+  [0,300,900,1800,3500,6000].forEach(function(ms){setTimeout(run,ms)});
+})();
+
 </script>
