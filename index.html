@@ -20396,7 +20396,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.62'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.63'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20669,7 +20669,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.62'}}catch(e){}
+try{window.appVersion=function(){return '1.4.63'}}catch(e){}
 })();
 </script>
 
@@ -22072,7 +22072,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.62'}}catch(e){}
+try{window.appVersion=function(){return '1.4.63'}}catch(e){}
 })();
 </script>
 
@@ -22854,6 +22854,116 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   try{
     var m=sessionStorage.getItem('sh_ordered_msg');
     if(m){ sessionStorage.removeItem('sh_ordered_msg'); setTimeout(function(){ try{ window.toast&&window.toast(m,'ok') }catch(e){} },900) }
+  }catch(e){}
+})();
+
+</script>
+
+<script id="sh-1463">
+/* 1.4.63: (1) رسالة خطأ التسعير تظهر جوه الشيت — التوست كان تحت الشيت (z-index 70 مقابل 500)،
+   (2) خطوات الحالة فوق تتبع الحالة اللي تتختار بدل ما تفضل على «جديد»،
+   (3) «حفظ الحالة» يقفل الشيت فورًا والكتابة تكمّل في الخلفية بدل ما الشيت يعلّق. */
+(function(){
+  'use strict';
+  if(window.__sh1463)return; window.__sh1463=1;
+  function G(id){return document.getElementById(id)}
+  try{
+    var st=document.createElement('style'); st.id='sh1463-css';
+    st.textContent='#toastBox{z-index:900!important}.sh1463-err{display:block;color:#b3261e;font-weight:800;margin:8px 0;background:#fdecea;border:1px solid #f5c2c0;border-radius:10px;padding:8px 10px;white-space:pre-wrap}';
+    document.head.appendChild(st);
+  }catch(e){}
+
+  function inlineErr(msg){
+    try{
+      var md=G('md'); if(!md||!msg)return;
+      var old=md.querySelector('.sh1463-err'); if(old)old.remove();
+      var d=document.createElement('div'); d.className='sh1463-err'; d.textContent=String(msg);
+      var bar=md.querySelector('.sh137-bar')||md.querySelector('.sh-md-bar')||md.firstElementChild;
+      if(bar&&bar.parentNode)bar.parentNode.insertBefore(d,bar);
+      else md.appendChild(d);
+      try{d.scrollIntoView({block:'nearest'})}catch(e2){}
+    }catch(e){}
+  }
+
+  /* (1) خطأ التسعير كان بيتبعت كـtoast تحت الشيت — نلتقطه ونعرضه جوه الشيت */
+  try{
+    var prevSend=window.shqSendPrice;
+    if(typeof prevSend==='function'&&!prevSend.__v1463){
+      var sendWrap=async function(id,btn){
+        var cap=null, ot=window.toast;
+        window.toast=function(m,k){ cap={m:m,k:k}; return ot.apply(this,arguments) };
+        try{ return await prevSend.call(this,id,btn) }
+        finally{
+          window.toast=ot;
+          if(cap&&cap.k==='bad') inlineErr(cap.m);
+        }
+      };
+      sendWrap.__v1463=1; window.shqSendPrice=sendWrap;
+    }
+  }catch(e){}
+
+  /* (2) خطوات الحالة تتبع الحالة المختارة (الشيت بيستخدم sh137-step) */
+  function stepsFor(stVal,isDelivery){
+    var flow=(typeof FLOW!=='undefined'&&FLOW&&FLOW.slice)?FLOW.slice():['new','arrived','done'];
+    if(!isDelivery)flow=flow.filter(function(x){return x!=='delivering'});
+    if(stVal&&flow.indexOf(stVal)<0){
+      var di=flow.indexOf('done');
+      if(stVal==='delivering'&&di>-1)flow.splice(di,0,stVal); else flow.push(stVal);
+    }
+    var cur=flow.indexOf(stVal); if(cur<0)cur=0;
+    var L=(typeof ST!=='undefined'&&ST)?ST:((typeof LBL!=='undefined')?LBL:{});
+    return '<div class="sh137-steps">'+flow.map(function(k,i){
+      var cls='sh137-step'+(i<cur?' done':(i===cur?' on':''));
+      var lab=(L[k]&&L[k][0])||L[k]||k;
+      return '<span class="'+cls+'"><i></i>'+lab+'</span>';
+    }).join('<span class="sh137-arrow">←</span>')+'</div>';
+  }
+  function labelOf(stVal){
+    var L=(typeof ST!=='undefined'&&ST)?ST:((typeof LBL!=='undefined')?LBL:{});
+    return (L[stVal]&&L[stVal][0])||L[stVal]||stVal||'';
+  }
+  document.addEventListener('click',function(ev){
+    try{
+      var t=ev.target;
+      var b=(t&&t.closest)?t.closest('.sh137-opt'):null;
+      if(!b)return;
+      var md=G('md'); if(!md)return;
+      var stVal=b.getAttribute('data-st')||'';
+      var row=md.querySelector('.sh137-steps')||md.querySelector('.ord-steps');
+      if(row){
+        var steps=row.querySelectorAll('.sh137-step,.ord-step').length;
+        var isDelivery=(row.textContent.indexOf('مندوب')>-1)||steps>=4;
+        var box=document.createElement('div'); box.innerHTML=stepsFor(stVal,isDelivery);
+        var fresh=box.firstElementChild;
+        if(fresh)row.parentNode.replaceChild(fresh,row);
+      }
+      var chip=md.querySelector('.sh137-chip');
+      if(chip&&stVal)chip.textContent=labelOf(stVal);
+    }catch(e){}
+  },true);
+
+  /* (3) حفظ الحالة: الشيت يقفل فورًا */
+  try{
+    var prevUpd=window.upd;
+    if(typeof prevUpd==='function'&&!prevUpd.__v1463){
+      var updWrap=function(id,b){
+        var label='';
+        try{ var sel=document.querySelector('#md .sh137-opt.sel'); label=sel?(sel.textContent||'').trim():'' }catch(e){}
+        var p;
+        try{ p=prevUpd.apply(this,arguments) }catch(e){ return }
+        setTimeout(function(){
+          try{ var md=G('md'); if(md)md.remove() }catch(e){}
+          try{
+            if(label){
+              var chip=document.querySelector('#ls .card[data-oid="'+String(id)+'"] .chip');
+              if(chip)chip.textContent=label;
+            }
+          }catch(e){}
+        },0);
+        return p;
+      };
+      updWrap.__v1463=1; window.upd=updWrap;
+    }
   }catch(e){}
 })();
 
