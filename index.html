@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.59'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.60'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.59'}}catch(e){}
+try{window.appVersion=function(){return '1.4.60'}}catch(e){}
 })();
 </script>
 
@@ -22044,7 +22044,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.59'}}catch(e){}
+try{window.appVersion=function(){return '1.4.60'}}catch(e){}
 })();
 </script>
 
@@ -22676,6 +22676,32 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       window.sendCartOrder=w;
     }
   }catch(e){}
+})();
+
+</script>
+<script id="sh-1460">
+/* 1.4.60: فشل تحميل «طلباتي» ما يسبش الشاشة على خطأ خام — رسالة واضحة وزرار محاولة، والمحتوى اللي كان ظاهر يفضل زي ما هو */
+(function(){
+  if(window.__sh1460)return; window.__sh1460=1;
+  function T(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function fixListError(){
+    var ls=document.getElementById('ls'); if(!ls)return;
+    if(ls.querySelector('#shLsRetry'))return;
+    var t=T(ls);
+    if(!t||t.length>160)return;
+    if(!/NetworkError|Failed to fetch|تأكد من الاتصال|Script error|undefined|null/i.test(t))return;
+    if(!/طلباتي/.test(document.body.innerText||''))return;
+    ls.innerHTML='<div class="card"><b>مقدرناش نحمّل طلباتك دلوقتي</b><div class="rating-note">يمكن النت قطع — اللي كان على الشاشة قبل كده زي ما هو.</div></div>';
+    var b=document.createElement('button');
+    b.type='button'; b.className='g'; b.id='shLsRetry'; b.textContent='🔄 حاول تاني';
+    b.style.cssText='width:auto;margin-top:8px;padding:8px 14px;border-radius:10px';
+    b.onclick=function(){ ls.textContent='جاري التحميل…'; try{ window.mineV&&window.mineV() }catch(e){} };
+    ls.querySelector('.card').appendChild(b);
+  }
+  var t=null;
+  function soon(){ if(t)return; t=setTimeout(function(){t=null;try{fixListError()}catch(e){}},250) }
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  [0,600,1500,3000,6000].forEach(function(ms){setTimeout(function(){try{fixListError()}catch(e){}},ms)});
 })();
 
 </script>
