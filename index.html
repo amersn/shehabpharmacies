@@ -47,7 +47,35 @@ html.dark .sheet-grab{background:var(--line)}.hs{padding:4px 0 10px}.hero-shell{
 .hp-coupon-chip small{font-weight:600;opacity:.9}
 @keyframes hpCouponLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html.dark .hp-coupon-chip{background:linear-gradient(180deg,#24457c,#16294d)}
-</style><script>(function(){try{window.__shDeepBoot=(location.hash||'').slice(1)}catch(_db){};try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
+</style><script>(function(){try{
+if(window.__shObsGuard)return;window.__shObsGuard=1;
+var N=window.MutationObserver;if(!N||!N.prototype)return;
+var queue=[],seen=[],sched=false,busy=false,dirty=false,extra=0;
+function has(cb){for(var i=0;i<seen.length;i++){if(seen[i]===cb)return true}return false}
+function raf(f){return (window.requestAnimationFrame||function(g){return setTimeout(g,16)})(f)}
+function flush(){
+  sched=false;if(busy)return;
+  var batch=queue;queue=[];seen=[];
+  busy=true;dirty=false;
+  for(var i=0;i<batch.length;i++){try{batch[i]()}catch(e){}}
+  busy=false;
+  if(dirty&&extra<2){
+    extra++;sched=true;queue=batch.slice();seen=batch.slice();raf(flush);
+  }else if(!dirty){extra=0}
+}
+function schedule(){if(sched||busy)return;sched=true;raf(flush)}
+function Wrapped(cb){
+  var w=function(){
+    if(busy){dirty=true;return}
+    if(has(cb))return;
+    seen.push(cb);queue.push(cb);schedule();
+  };
+  return new N(w);
+}
+Wrapped.prototype=N.prototype;
+window.MutationObserver=Wrapped;
+}catch(e){}})();
+</script><script>(function(){try{window.__shDeepBoot=(location.hash||'').slice(1)}catch(_db){};try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
 <script>/* 1.4.10: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج، ويقعد ثانية ونص كمان والقلب بينبض */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},10500)}catch(e){}</script>
 <style>
 #shSplash{transition:opacity .35s ease;cursor:pointer;overflow:hidden;padding:24px;box-sizing:border-box}
@@ -20368,7 +20396,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.61'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.62'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20669,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.61'}}catch(e){}
+try{window.appVersion=function(){return '1.4.62'}}catch(e){}
 })();
 </script>
 
@@ -22044,7 +22072,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.61'}}catch(e){}
+try{window.appVersion=function(){return '1.4.62'}}catch(e){}
 })();
 </script>
 
@@ -22707,11 +22735,11 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </script>
 
 <script id="sh-1461">
-/* 1.4.61: الإرسال بقى idempotent — rid ثابت للسلة، ولو الرد ضاع بنسأل «طلباتي» قبل ما نقول للعميل إن الطلب ما اتسجلش، والسلة بتفضى عند النجاح المؤكد بس */
+/* 1.4.62: الإرسال بقى idempotent — rid ثابت للسلة، ولو الرد ضاع بنسأل «طلباتي» قبل ما نقول للعميل إن الطلب ما اتسجلش، والسلة بتفضى عند النجاح المؤكد بس */
 (function(){
   'use strict';
   if(window.__sh1461) return; window.__sh1461=1;
-  var VER='1.4.61';
+  var VER='1.4.62';
   function cartKey(){
     try{ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i); if(/^shehab_cart_[0-9a-f-]{8,}$/i.test(k)) return k} }catch(e){}
     return '';
