@@ -20396,7 +20396,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.66'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.67'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20669,7 +20669,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.66'}}catch(e){}
+try{window.appVersion=function(){return '1.4.67'}}catch(e){}
 })();
 </script>
 
@@ -22072,7 +22072,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.66'}}catch(e){}
+try{window.appVersion=function(){return '1.4.67'}}catch(e){}
 })();
 </script>
 
@@ -23063,6 +23063,63 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   }
   try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
   [0,300,900,1800,3500].forEach(function(ms){setTimeout(function(){try{tidyHead();offersState()}catch(e){}},ms)});
+})();
+
+</script>
+
+<script id="sh-1467">
+/* 1.4.67: كارت الطلب عند العميل: رقم طلب واحد بس (اللي فوق بنسخه)، والإجمالي في سطر مضغوط،
+   والدفع/الملاحظات مش سايبة فراغ كبير. + مسافة مضمونة في شيب الحالة واسم الحالة. */
+(function(){
+  'use strict';
+  if(window.__sh1467)return; window.__sh1467=1;
+  try{
+    var st=document.createElement('style'); st.id='sh1467-css';
+    st.textContent=
+      '#ls .card .sh-oid{display:none!important}'
+      +'#ls .card .profile-field{padding:7px 11px!important;margin:6px 0!important;min-height:0!important}'
+      +'#ls .card .profile-field small{display:inline-block!important;margin:0 0 2px!important;font-size:12px!important}'
+      +'#ls .card .profile-field strong{display:inline-block!important;font-size:15px!important;margin:0!important}'
+      +'#ls .card .sh-cancel-row{margin-top:6px!important}'
+      +'#ls .card .svc-row{margin-top:6px!important}'
+      +'#ls .card br{display:none}'
+      +'.chip,.sh137-chip,.ord-step,.sh137-step{word-spacing:.08em}';
+    document.head.appendChild(st);
+  }catch(e){}
+
+  function tidyCards(){
+    try{
+      var ls=document.getElementById('ls'); if(!ls)return;
+      var cards=ls.querySelectorAll('.card');
+      for(var i=0;i<cards.length;i++){
+        var c=cards[i];
+        var oid=c.querySelector('.sh-oid');
+        if(oid&&c.querySelector('.sh-ordno')){ if(oid.parentNode)oid.parentNode.removeChild(oid) }
+        // merge a lone total row into one line: "الإجمالي 135 جنيه"
+        var pf=c.querySelectorAll('.profile-field');
+        for(var k=0;k<pf.length;k++){
+          var s=pf[k].querySelector('small'), v=pf[k].querySelector('strong');
+          if(s&&v&&/الإجمالي/.test(s.textContent||'')){ pf[k].classList.add('sh1467-total') }
+        }
+      }
+    }catch(e){}
+  }
+  function fixLabels(){
+    try{
+      var els=document.querySelectorAll('.chip,.sh137-chip,.ord-step,.sh137-step');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.children.length)continue;
+        var t=el.textContent||'';
+        var f=t.replace(/([\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF])(?=\S)/g,'$1 ').replace(/\s{2,}/g,' ');
+        if(f!==t)el.textContent=f;
+      }
+    }catch(e){}
+  }
+  var t=null;
+  function soon(){ if(t)return; t=setTimeout(function(){ t=null; try{tidyCards()}catch(e){}; try{fixLabels()}catch(e){} },160) }
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  [0,300,900,1800,3200].forEach(function(ms){setTimeout(function(){try{tidyCards();fixLabels()}catch(e){}},ms)});
 })();
 
 </script>
