@@ -2792,7 +2792,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       bar.appendChild(c);
     });
     box.appendChild(bar);
-    if(_keepScroll){bar.scrollLeft=_keepScroll;requestAnimationFrame(function(){bar.scrollLeft=_keepScroll})}
+    try{window.__shKeepChipVisible(bar,(typeof sel!=='undefined'&&sel&&sel.id)||HOME_SEC_SELECTED)}catch(e){if(_keepScroll){bar.scrollLeft=_keepScroll}}
     var wrap=document.createElement('div');wrap.className='sec-wrap';
     wrap.setAttribute('data-sid',String(sel.id));
     var head=document.createElement('div');head.className='sec-head';
@@ -8226,7 +8226,7 @@ function decorate(){
             bar.appendChild(c);
           });
           cats.appendChild(bar);
-          if(_keepScroll){bar.scrollLeft=_keepScroll;requestAnimationFrame(function(){bar.scrollLeft=_keepScroll})}
+          try{window.__shKeepChipVisible(bar,GB_SEC_SELECTED)}catch(e){if(_keepScroll){bar.scrollLeft=_keepScroll}}
           var wrap=document.createElement('div');wrap.className='sec-wrap';
           wrap.setAttribute('data-sid',String(sel.id));
           var head=document.createElement('div');head.className='sec-head';
@@ -9746,7 +9746,8 @@ html.dark .sh-open-pill.is-closed{background:#3a1a18;color:#ff9d97;border-color:
     return arNum(h12)+(m?':'+arNum(String(m).padStart(2,'0')):'')+' '+per}
   function paint(){
     var open=isOpen(),els=document.querySelectorAll('[data-sh-open]');
-    var html='<span class="sh-op-row"><span class="sh-op-dot"></span>'+(open?'الصيدلية مفتوحة':'الصيدلية مغلقة')+'</span><span class="sh-op-hrs">من '+fmtT(H.open)+' حتى '+fmtT(H.close)+'</span>';
+    /* 1.4.52: السطر التاني «حتى …» بس — وقت الفتح لو مقفولة، ووقت القفل لو مفتوحة */
+    var html='<span class="sh-op-row"><span class="sh-op-dot"></span><b class="sh-op-st">'+(open?'الصيدلية مفتوحة':'الصيدلية مغلقة')+'</b></span><span class="sh-op-hrs">حتى '+fmtT(open?H.close:H.open)+'</span>';
     for(var i=0;i<els.length;i++){els[i].className='sh-open-pill '+(open?'is-open':'is-closed');if(els[i].innerHTML!==html)els[i].innerHTML=html}
   }
   window.__shOpenPaint=paint;
@@ -20285,8 +20286,8 @@ function decorateGreet(){
   if(closed){
     if(!msg){
       msg=document.createElement('div');msg.className='sh-closed-msg';
-      msg.innerHTML='تقدر تبعت طلبك دلوقتي<br>وهيتنفذ الصبح أول ما نفتح';
-      sub.appendChild(msg);
+      msg.innerHTML='تقدر تبعت طلبك دلوقتي وهيتنفذ الصبح';
+      row.appendChild(msg);
     }
   }else if(msg)msg.remove();
   /* زرار دخول الزائر ينزل تحت الشارة مش جنب الترحيب */
@@ -20312,7 +20313,7 @@ function decorateGuestHero(){
     if(closed&&!msg){
       msg=document.createElement('div');msg.className='sh-closed-msg';
       msg.style.color='inherit';
-      msg.innerHTML='تقدر تبعت طلبك دلوقتي<br>وهيتنفذ الصبح أول ما نفتح';
+      msg.innerHTML='تقدر تبعت طلبك دلوقتي وهيتنفذ الصبح';
       sub.appendChild(msg);
     }else if(!closed&&msg)msg.remove();
   });
@@ -20367,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.51'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.55'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20640,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.51'}}catch(e){}
+try{window.appVersion=function(){return '1.4.55'}}catch(e){}
 })();
 </script>
 
@@ -20853,6 +20854,9 @@ try{
    (ب) الشاشة تفضل ثابتة لما تختار قسم، مش تطلع لفوق. */
 #shSecChipsEl .sh-chip{aspect-ratio:auto!important;overflow:visible!important}
 #shSecChipsEl .sh-chip img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;object-fit:cover!important;padding:0!important;border-radius:14px!important;display:block!important;min-height:0!important}
+#shSecChipsEl .sh-chip{gap:0!important;justify-content:flex-start!important;align-content:flex-start!important;row-gap:0!important}
+#shSecChipsEl .sh-chip.sh-chip-on img{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+#shSecChipsEl .sh-chip img{align-self:stretch!important;min-width:100%!important;max-width:none!important;border-radius:0!important;box-shadow:none!important}
 #shSecChipsEl .sh-chip span{background:transparent!important}
 #homeSections .sec-wrap,#guestHomeCats .sec-wrap{scroll-margin-top:84px}
 </style>
@@ -21584,6 +21588,384 @@ try{
 setInterval(function(){try{stale()}catch(e){}},1500);
 })();
 </script>
+
+<style id="sh-1452-greet">
+/* 1.4.52: شارة حالة الصيدلية في نفس سطر الترحيب جنب الاسم، والرسالة اللي تحتها سطر واحد.
+   قبل كده الشارة كانت بتنزل سطر لوحدها (flex-wrap + flex:1 1 100%)، والرسالة كانت سطرين. */
+#app .greet-row{display:grid!important;grid-template-columns:auto auto 1fr!important;align-items:center!important;column-gap:8px!important;row-gap:6px!important;min-width:0!important}
+#app .greet-row>h2{grid-column:1!important;grid-row:1!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:1rem!important;line-height:1.35!important}
+#app .greet-row>h2 small{font-size:.78em!important;opacity:.85}
+#app .greet-row .sh-greet-sub{grid-column:2!important;grid-row:1!important;justify-self:end!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;min-width:0!important;max-width:100%!important;margin:0!important}
+#app .greet-row .sh-open-pill{flex:0 0 auto!important;padding:3px 9px!important;gap:0!important;font-size:11.5px!important;line-height:1.3!important;white-space:nowrap!important;border-radius:999px!important}
+#app .greet-row .sh-open-pill .sh-op-row{font-weight:900!important;gap:5px!important;white-space:nowrap!important;font-size:11.5px!important}
+#app .greet-row .sh-open-pill .sh-op-st{font-weight:900!important}
+#app .greet-row .sh-open-pill .sh-op-hrs{font-size:10px!important;font-weight:700!important;opacity:.8;white-space:nowrap!important;line-height:1.25!important}
+#app .greet-row .sh-open-pill .sh-op-dot{width:8px!important;height:8px!important;flex:0 0 8px!important}
+/* الرسالة تحت الشارة: سطر واحد ما يتكسرش */
+#app .greet-row .sh-closed-msg{grid-column:1 / -1!important;grid-row:2!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;line-height:1.4!important;text-align:right!important;margin:2px 0 0!important;padding:5px 10px!important}
+/* على الشاشات الضيقة (360px) نصغّر شوية كمان عشان السطر يفضل سطر */
+@media (max-width:374px){
+  #app .greet-row>h2{font-size:.95rem!important}
+  #app .greet-row .sh-open-pill{padding:3px 8px!important}
+  #app .greet-row .sh-open-pill .sh-op-row{font-size:10.5px!important}
+  #app .greet-row .sh-open-pill .sh-op-hrs{font-size:9px!important}
+  #app .greet-row .sh-closed-msg{font-size:10.5px!important;padding:4px 8px!important}
+}
+html.dark #app .greet-row .sh-closed-msg{color:#b9c6de}
+</style>
+
+<style id="sh-1452-chips">
+/* 1.4.52: اسم القسم الطويل كان بيطلع بره الكارت ويتطبع فوق القسم اللي جنبه
+   («ترطيب البشرة» فوق «مستحضرات أخرى»). دلوقتي الاسم بيلف على سطرين جوه الكارت
+   وبينقص لو أطول، والكارت نفسه بيقص أي زيادة. */
+#shSecChipsEl{overflow-x:auto!important}
+#shSecChipsEl .sh-chip{overflow:hidden!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;align-items:stretch!important}
+#shSecChipsEl .sh-chip img{flex:0 0 auto!important}
+#shSecChipsEl .sh-chip span{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  overflow:hidden!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  line-height:1.28!important;max-height:2.56em!important;
+  padding:3px 2px 5px!important;text-align:center!important;text-overflow:ellipsis!important;
+}
+</style>
+<script>
+/* 1.4.52 (متوقف في 1.4.55): مقاس خط اسم القسم بقى بيتظبط في 1.4.55 مع قياس الكلمة،
+   عشان ما يحصلش قطع لكلمة. السكربت ده سايبينه بس مش بيعمل حاجة. */
+(function(){
+'use strict';
+var SIZES=[12.5,11.5,10.5,9.5];
+function fit(){
+  try{
+    document.querySelectorAll('#shSecChipsEl .sh-chip span.__shFitOff').forEach(function(sp){
+      if(sp.__shFit)return;
+      sp.__shFit=1;
+      if(!sp.clientHeight)return;
+      for(var i=0;i<SIZES.length;i++){
+        sp.style.setProperty('font-size',SIZES[i]+'px','important');
+        if(sp.scrollHeight<=sp.clientHeight+2)break;
+      }
+    });
+  }catch(e){}
+}
+window.__shFitChips=fit;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;fit()},200)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(fit,900);setTimeout(fit,2200);setTimeout(fit,4500);
+})();
+</script>
+
+<style id="sh-1452-att">
+/* 1.4.52: المرفقات اللي مش صور (PDF/مستند/داتا مش صورة) كانت بتتعرض كنص base64
+   وتكسر عرض الصفحة. دلوقتي: شريحة ملف واضحة، ومفيش أي سلسلة طويلة تطلع كنص. */
+#app .sh-att-zone,#app #cartLines .card,#app .sh-slot-row,.sh-att-row{max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+.sh-att-file{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;box-sizing:border-box;text-align:right;padding:9px 12px;border-radius:12px;border:1.5px dashed var(--line,#d7e0f2);background:var(--soft,#eef3fb);color:var(--b,#0b2a6f);font-size:12.5px;font-weight:800;line-height:1.3;cursor:pointer;overflow:hidden}
+.sh-att-file b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sh-att-file small{display:block;font-weight:700;font-size:10.5px;opacity:.75;white-space:nowrap}
+.sh-att-file .sh-af-ic{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgba(11,42,111,.08);line-height:1}
+html.dark .sh-att-file .sh-af-ic{background:rgba(188,208,255,.14)}
+.sh-att-file>span:last-child{min-width:0;flex:1 1 auto}
+html.dark .sh-att-file{background:#1c2744;border-color:#2c4468;color:#bcd0ff}
+/* أي سلسلة طويلة مش متقطعة ما تكسرش عرض الصفحة */
+#app{overflow-x:hidden}
+#app *{max-width:100%}
+</style>
+<script>
+/* 1.4.52: حارس عام للمرفقات — أي حاجة مش صورة حقيقية تتحول لشريحة ملف،
+   وأي base64 اتطبع كنص يتشال ويتبدل بشريحة. بيمسح كل الصفحة كل شوية. */
+(function(){
+'use strict';
+var MAXTXT=60;
+function isRealImg(s){return typeof s==='string'&&(/^data:image\//i.test(s)||/^https?:/i.test(s)||/^blob:/i.test(s))}
+function looksB64(s){
+  if(typeof s!=='string')return false;
+  var t=s.replace(/\s+/g,'');
+  if(t.length<MAXTXT)return false;
+  return /^[A-Za-z0-9+/=]+$/.test(t.slice(0,200));
+}
+function mimeOf(s){
+  var m=/^data:([^;,]+)/i.exec(s||'');
+  return m?m[1].toLowerCase():'';
+}
+function kindOf(s){
+  var m=mimeOf(s);
+  if(!m)return 'file';
+  if(/^image\//.test(m))return 'image';
+  if(/^audio\//.test(m))return 'audio';
+  if(/^video\//.test(m))return 'video';
+  if(/pdf/.test(m))return 'pdf';
+  return 'file';
+}
+function labelFor(kind,alt){
+  if(alt&&/\.(pdf|docx?|xlsx?|pptx?|zip|rar|txt|csv|heic|heif|png|jpe?g)$/i.test(alt))return alt.slice(0,40);
+  return kind==='pdf'?'ملف PDF':kind==='audio'?'تسجيل صوتي':kind==='video'?'فيديو':'مرفق';
+}
+function chip(kind,label){
+  var d=document.createElement('div');d.className='sh-att-file';d.setAttribute('role','button');
+  var ic=(kind==='pdf'||kind==='file')
+    ?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
+    :'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
+  d.innerHTML='<span class="sh-af-ic">'+ic+'</span><span><b>'+(label||'مرفق')+'</b><small>'+(kind==='pdf'?'ملف PDF — مش صورة':kind==='audio'?'تسجيل صوتي — مش صورة':'الملف مش صورة')+'</small></span>';
+  d.title='الملف مش صورة — مينفعش يتعرض هنا';
+  d.addEventListener('click',function(ev){ev.stopPropagation();try{if(typeof TO==='function')TO('الملف ده مش صورة — هنراجعه من الصيدلية','bad')}catch(e){}});
+  return d;
+}
+function fixImg(im){
+  if(im.__sh1452)return;
+  /* 1.4.53: صور الأصناف ليها بديل خاص (صورة مؤقتة) مش شريحة ملف */
+  try{if(im.classList&&im.classList.contains('ic'))return;if(im.closest&&im.closest('.tile,.icard,.sec-item,.sh-sec-card'))return}catch(e){}
+  var src=im.getAttribute('src')||'';
+  var alt=im.getAttribute('alt')||'';
+  if(looksB64(alt)){im.setAttribute('alt','مرفق');alt='مرفق'}
+  if(src&&/^data:/i.test(src)&&kindOf(src)!=='image'){
+    im.__sh1452=1;
+    var c=chip(kindOf(src),labelFor(kindOf(src),alt));
+    try{im.replaceWith(c)}catch(e){try{im.style.display='none'}catch(_e){}}
+    return;
+  }
+  if(src&&!isRealImg(src)&&!/^\//.test(src)&&!/^\./.test(src)){
+    /* src مش رابط ومش صورة (زي base64 خام) */
+    im.__sh1452=1;
+    try{im.replaceWith(chip('file','مرفق'))}catch(e){try{im.style.display='none'}catch(_e){}}
+    return;
+  }
+  /* صورة تالفة أو داتا كبيرة: لو مافتحتش، شريحة ملف بدل أيقونة مكسورة */
+  if(src&&/^data:/i.test(src)&&!im.__sh1452err){
+    im.__sh1452err=1;
+    im.addEventListener('error',function(){
+      if(im.__sh1452)return;
+      im.__sh1452=1;
+      var k2=kindOf(im.getAttribute('src')||'');
+      if(k2==='image')k2='file';
+      try{im.replaceWith(chip(k2,labelFor(k2,alt)))}catch(e){try{im.style.display='none'}catch(_e){}}
+    });
+    if(im.complete&&im.naturalWidth===0&&/^data:image\/(png|jpe?g|gif|webp|bmp|avif)/i.test(src)){
+      im.__sh1452=1;
+      var lab2=labelFor('file',alt);
+      try{im.replaceWith(chip('file',lab2))}catch(e){try{im.style.display='none'}catch(_e){}}
+    }
+  }
+}
+function fixTextNodes(){
+  try{
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
+    var hits=[];
+    var n;
+    while((n=walker.nextNode())){
+      var t=n.nodeValue;
+      if(!t||t.length<MAXTXT)continue;
+      if(!looksB64(t))continue;
+      var p=n.parentNode;
+      if(!p||p.__sh1452)continue;
+      if(/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))continue;
+      hits.push(n);
+      if(hits.length>8)break;
+    }
+    hits.forEach(function(node){
+      try{
+        var p=node.parentNode;
+        p.__sh1452=1;
+        node.nodeValue='';
+        if(p&&!p.querySelector('.sh-att-file')){
+          var c=chip('file','مرفق');
+          if(p.appendChild)p.appendChild(c);
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+}
+function sweep(){
+  try{document.querySelectorAll('img').forEach(fixImg)}catch(e){}
+  try{fixTextNodes()}catch(e){}
+}
+window.__shAttSweep=sweep;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;sweep()},250)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcset','style']})}catch(e){}
+/* zoomImg: ما يفتحش عارض صورة على حاجة مش صورة */
+try{
+  var zi=window.zoomImg;
+  if(typeof zi==='function'&&!zi.__sh1452){
+    var w=function(src){
+      if(src&&((/^data:/i.test(src)&&kindOf(src)!=='image')||(looksB64(src)&&!/^data:image\//i.test(src)))){
+        try{if(typeof TO==='function')TO('الملف ده مش صورة — مينفعش يتعرض','bad')}catch(e){}
+        return;
+      }
+      return zi.apply(this,arguments);
+    };
+    w.__sh1452=1;window.zoomImg=w;
+  }
+}catch(e){}
+setTimeout(sweep,600);setTimeout(sweep,2000);setTimeout(sweep,5000);
+})();
+</script>
+
+<style id="sh-1453">
+/* 1.4.53 (1): أسماء الأقسام تظهر كاملة — مفيش قص، خانة سطرين والصغر بالتدريج */
+#shSecChipsEl .sh-chip{overflow:hidden!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important}
+#shSecChipsEl .sh-chip img{flex:1 1 auto!important;min-height:52px!important}
+#shSecChipsEl .sh-chip span{flex:0 0 auto!important}
+#shSecChipsEl .sh-chip span{
+  -webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important;
+  display:block!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;
+}
+/* 1.4.53 (2): ممنوع طبع سعر مش رقم أو بايتات صورة جوه كارت صنف */
+.sh-no-price{display:inline-block;font-weight:800;font-size:11.5px;color:var(--m,#667);background:rgba(11,42,111,.06);border-radius:8px;padding:2px 8px}
+html.dark .sh-no-price{background:rgba(188,208,255,.12);color:#b9c6de}
+</style>
+<script>
+/* 1.4.53: (1) اسم القسم الكامل لازم يبان — بنصغر الخط خطوة خطوة لحد ما يدخل في سطرين.
+   (2) أي كارت صنف فيه سعر مش رقم أو بيانات صورة بتطبع كنص: السعر يتشال ويظهر بداله
+   «السعر عند الطلب»، والسعر القديم الغلط يتخفي، والصورة الغلط تتحول لصورة مؤقتة. */
+(function(){
+'use strict';
+var SIZES=[12.5,11.5,10.5,9.5,8.5,7.5,6.5];
+function fitChips(){
+  try{
+    var probe=document.getElementById('shFitProbe');
+    if(!probe){probe=document.createElement('span');probe.id='shFitProbe';
+      probe.style.cssText='position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap';
+      document.body.appendChild(probe)}
+    document.querySelectorAll('#shSecChipsEl .sh-chip span').forEach(function(sp){
+      var card=sp.closest('.sh-chip');if(!card)return;
+      var txt=sp.textContent||'';
+      function metrics(){
+        var cs=getComputedStyle(sp);
+        var lh=parseFloat(cs.lineHeight)||12;
+        var padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0;
+        var padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
+        var avail=sp.clientWidth-padL-padR;
+        probe.style.cssText='position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:normal;box-sizing:content-box';
+        probe.style.font=cs.font;
+        probe.style.lineHeight=lh+'px';
+        probe.style.width=avail+'px';
+        probe.textContent=txt;
+        var lines=Math.max(1,Math.round((probe.scrollHeight+1)/lh));
+        probe.style.whiteSpace='nowrap';
+        probe.style.width='auto';
+        var widest=0;
+        txt.split(/\s+/).forEach(function(w){if(!w)return;probe.textContent=w;var wd=probe.getBoundingClientRect().width;if(wd>widest)widest=wd});
+        probe.textContent='';
+        return {lines:lines,widest:widest,avail:avail};
+      }
+      var best=null;
+      for(var i=0;i<SIZES.length;i++){
+        sp.style.setProperty('font-size',SIZES[i]+'px','important');
+        var m=metrics();
+        if(m.lines<=2&&m.widest<=m.avail+1){best=SIZES[i];break}
+      }
+      if(!best){
+        for(var k=0;k<SIZES.length;k++){
+          if(SIZES[k]<9)break;
+          sp.style.setProperty('font-size',SIZES[k]+'px','important');
+          var m2=metrics();
+          if(m2.lines<=3&&m2.widest<=m2.avail+1){best=SIZES[k];break}
+        }
+      }
+      if(!best)best=7.5;
+      sp.style.setProperty('font-size',best+'px','important');
+    });
+  }catch(e){}
+}var PH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="14" fill="#eef3fb"/><path d="M42 48h36l5 40H37z" fill="none" stroke="#9fb2d4" stroke-width="6"/><path d="M50 48a10 10 0 0 1 20 0" fill="none" stroke="#9fb2d4" stroke-width="6"/></svg>');
+var PRICE_SEL='.tile .pr .p,.tile .pr .offer-was,.icard-price .now,.icard-price .was,.pp,.ia-price,.sh-sug-price,.sh-sug-was,.sh-course-price';
+function isNumText(t){
+  var m=String(t||'').replace(/جنيه|ج/g,'').replace(/[\s,]/g,'');
+  if(!m)return false;
+  return /^\d+(\.\d+)?$/.test(m);
+}
+function fixPrice(el){
+  if(el.__sh53)return;
+  var txt=el.textContent||'';
+  if(isNumText(txt))return;
+  el.__sh53=1;
+  var cls=el.className||'';
+  if(/offer-was|\bwas\b/.test(cls)){el.style.setProperty('display','none','important');el.textContent='';return}
+  el.innerHTML='<span class="sh-no-price">السعر عند الطلب</span>';
+}
+function fixImg(im){
+  if(im.__sh53)return;
+  im.__sh53=1;
+  var src=im.getAttribute('src')||'';
+  if(/^data:image\//i.test(src)||/^https?:/i.test(src)||/^blob:/i.test(src))return;
+  im.setAttribute('src',PH);im.setAttribute('alt','مفيش صورة');
+}
+function sweep(){
+  try{fitChips()}catch(e){}
+  try{document.querySelectorAll(PRICE_SEL).forEach(fixPrice)}catch(e){}
+  try{document.querySelectorAll('img.ic').forEach(fixImg)}catch(e){}
+  try{
+    document.querySelectorAll('.tile .pr,.icard-price').forEach(function(pr){
+      if(pr.__sh53)return;
+      if(pr.querySelector('.sh-no-price'))return;
+      var txt=(pr.textContent||'').replace(/\s+/g,'');
+      var nums=txt.replace(/جنيه|ج/g,'');
+      if(/^\d+(\.\d+)?$/.test(nums))return;
+      if(pr.querySelector('.p,.now'))return; /* السعر موجود وغالبًا اتصلح فوق */
+      pr.__sh53=1;
+      var sp=document.createElement('span');sp.className='sh-no-price';sp.textContent='السعر عند الطلب';
+      pr.appendChild(sp);
+    });
+    /* 1.4.53: لو السعر الحالي رقم سليم، مفيش أي بديل يتعرض جنبه */
+    document.querySelectorAll('.tile .pr,.icard-price').forEach(function(pr){
+      var ph=pr.querySelector('.sh-no-price');
+      if(!ph)return;
+      var cur=pr.querySelector('.p,.now');
+      if(cur&&isNumText(cur.textContent)){try{ph.remove()}catch(e){}}
+    });
+  }catch(e){}
+  try{
+    document.querySelectorAll('.tile .pr').forEach(function(pr){
+    });
+  }catch(e){}
+  try{
+    document.querySelectorAll('.tile .sh-att-file,.icard .sh-att-file').forEach(function(c){
+      var im=document.createElement('img');im.className='ic';im.setAttribute('alt','مفيش صورة');im.setAttribute('src',PH);
+      try{c.replaceWith(im)}catch(e){}
+    });
+  }catch(e){}
+  /* أي بيانات صورة اتطبعتها كنص جوه كارت: تتشال */
+  try{
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n,hits=[];
+    while((n=w.nextNode())){
+      var t=n.nodeValue||'';
+      if(t.length<40)continue;
+      if(t.indexOf('base64,')<0&&!/^[A-Za-z0-9+/=]{40,}$/.test(t.replace(/\s+/g,'')))continue;
+      var p=n.parentNode;
+      if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))continue;
+      hits.push(n);
+      if(hits.length>8)break;
+    }
+    hits.forEach(function(node){try{node.nodeValue=''}catch(e){}});
+  }catch(e){}
+}
+window.__shSweep53=sweep;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;sweep()},220)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})}catch(e){}
+setTimeout(sweep,700);setTimeout(sweep,1800);setTimeout(sweep,4000);setTimeout(sweep,8000);
+})();
+</script>
+
+<style id="sh-1454">
+/* 1.4.54: «حتى ٨ صباحًا» في نفس سطر «الصيدلية مغلقة» جوه الشارة — الشارة سطر واحد.
+   الشارة بقت أعرض، فالاسم بيعمل «…» بدل ما يزحم الشارة أو الأيقونات. */
+#app .greet-row{grid-template-columns:minmax(0,auto) auto 1fr!important;column-gap:8px!important}
+#app .greet-row .sh-open-pill{
+  display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:center!important;gap:6px!important;
+  white-space:nowrap!important;max-width:100%!important;
+}
+#app .greet-row .sh-open-pill .sh-op-row{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;margin:0!important}
+#app .greet-row .sh-open-pill .sh-op-hrs{display:inline!important;margin:0!important;padding:0!important;white-space:nowrap!important;border:0!important}
+#app .greet-row .sh-open-pill .sh-op-hrs::before{content:"·";margin:0 4px;opacity:.5}
+@media (max-width:374px){
+  #app .greet-row .sh-open-pill{padding:3px 7px!important;gap:4px!important}
+  #app .greet-row .sh-open-pill .sh-op-row{font-size:10.5px!important}
+  #app .greet-row .sh-open-pill .sh-op-hrs{font-size:9px!important}
+  #app .greet-row .sh-open-pill .sh-op-hrs::before{margin:0 3px}
+}
+</style>
 <script>
 /* 1.4.52: صور أصناف دفعات 38-150 + صور ناقصة مؤكدة + Axe Black بصورة محمد علي.
    المطابقة بالعربي الأول، والإنجليزي بأطول اسم مطابق. ملفات البيانات
@@ -21662,7 +22044,64 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.52'}}catch(e){}
+try{window.appVersion=function(){return '1.4.55'}}catch(e){}
 })();
 </script>
 
+<style id="sh-1455">
+/* 1.4.55: كارت القسم — الصورة بلوك لوحده فوق، وتحتها شريط فيه اسم القسم على الشمال
+   بمسافة صغيرة من الطرفين، ومش متداخل مع الصورة. */
+#shSecChipsEl .sh-chip{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  padding:0!important;overflow:hidden!important;border-radius:14px!important;
+  aspect-ratio:auto!important;height:auto!important;min-height:0!important;
+  background:var(--card,#fff)!important;border:1px solid var(--line,#d7e0f2)!important;
+}
+#shSecChipsEl .sh-chip img{
+  display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  object-fit:cover!important;object-position:center!important;
+  padding:0!important;margin:0!important;border-radius:0!important;
+  flex:0 0 auto!important;min-height:0!important;
+}
+#shSecChipsEl .sh-chip span{
+  display:block!important;width:100%!important;flex:0 0 auto!important;
+  margin:0!important;padding:6px 9px 7px!important;
+  text-align:left!important;direction:rtl!important;
+  font-size:11.5px!important;line-height:1.32!important;
+  background:transparent!important;color:var(--fg,#0b2a6f)!important;
+  border-top:1px solid rgba(11,42,111,.07)!important;
+  white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;
+  box-sizing:border-box!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  -webkit-line-clamp:unset!important;max-height:none!important;
+}
+#shSecChipsEl .sh-chip.sh-chip-on{background:#0f3d91!important;border-color:#0f3d91!important;border-width:1px!important;box-shadow:0 0 0 2px rgba(15,61,145,.35)!important;color:#fff!important}
+#shSecChipsEl .sh-chip.sh-chip-on span{color:#fff!important;border-top-color:rgba(255,255,255,.2)!important}
+html.dark #shSecChipsEl .sh-chip{background:#1c2744!important;border-color:#2c4468!important}
+html.dark #shSecChipsEl .sh-chip span{color:#e6eeff!important;border-top-color:rgba(255,255,255,.08)!important}
+@media (max-width:374px){
+  #shSecChipsEl .sh-chip span{padding:5px 8px 6px!important;font-size:11px!important}
+}
+</style>
+
+<script>
+/* 1.4.55: شريط الأقسام يفضل عند القسم المختار — بالدوس أو بالاختيار البرمجي. */
+(function(){
+'use strict';
+window.__shKeepChipVisible=function(bar,sid){
+  if(!bar)return;
+  function go(){
+    try{
+      var on=null;
+      if(sid!=null&&sid!=='')on=bar.querySelector('.sh-chip[data-sid="'+String(sid)+'"]');
+      if(!on)on=bar.querySelector('.sh-chip.sh-chip-on')||bar.querySelector('.sh-chip[aria-selected="true"]');
+      if(!on)return;
+      var br=bar.getBoundingClientRect(),or=on.getBoundingClientRect();
+      if((or.left<br.left+2)||(or.right>br.right-2)){ if(on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'}) }
+    }catch(e){}
+  }
+  go();requestAnimationFrame(go);setTimeout(go,80);setTimeout(go,300);
+};
+})();
+</script>
