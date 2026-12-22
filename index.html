@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.52'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.53'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.52'}}catch(e){}
+try{window.appVersion=function(){return '1.4.53'}}catch(e){}
 })();
 </script>
 
@@ -21710,6 +21710,8 @@ function chip(kind,label){
 }
 function fixImg(im){
   if(im.__sh1452)return;
+  /* 1.4.53: صور الأصناف ليها بديل خاص (صورة مؤقتة) مش شريحة ملف */
+  try{if(im.classList&&im.classList.contains('ic'))return;if(im.closest&&im.closest('.tile,.icard,.sec-item,.sh-sec-card'))return}catch(e){}
   var src=im.getAttribute('src')||'';
   var alt=im.getAttribute('alt')||'';
   if(looksB64(alt)){im.setAttribute('alt','مرفق');alt='مرفق'}
@@ -21793,5 +21795,133 @@ try{
   }
 }catch(e){}
 setTimeout(sweep,600);setTimeout(sweep,2000);setTimeout(sweep,5000);
+})();
+</script>
+
+<style id="sh-1453">
+/* 1.4.53 (1): أسماء الأقسام تظهر كاملة — مفيش قص، خانة سطرين والصغر بالتدريج */
+#shSecChipsEl .sh-chip{overflow:hidden!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important}
+#shSecChipsEl .sh-chip img{flex:1 1 auto!important;min-height:52px!important}
+#shSecChipsEl .sh-chip span{flex:0 0 auto!important}
+#shSecChipsEl .sh-chip span{
+  -webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important;
+  display:block!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;
+}
+/* 1.4.53 (2): ممنوع طبع سعر مش رقم أو بايتات صورة جوه كارت صنف */
+.sh-no-price{display:inline-block;font-weight:800;font-size:11.5px;color:var(--m,#667);background:rgba(11,42,111,.06);border-radius:8px;padding:2px 8px}
+html.dark .sh-no-price{background:rgba(188,208,255,.12);color:#b9c6de}
+</style>
+<script>
+/* 1.4.53: (1) اسم القسم الكامل لازم يبان — بنصغر الخط خطوة خطوة لحد ما يدخل في سطرين.
+   (2) أي كارت صنف فيه سعر مش رقم أو بيانات صورة بتطبع كنص: السعر يتشال ويظهر بداله
+   «السعر عند الطلب»، والسعر القديم الغلط يتخفي، والصورة الغلط تتحول لصورة مؤقتة. */
+(function(){
+'use strict';
+var SIZES=[12.5,11.5,10.5,9.5,8.5,7.5,6.5];
+function fitChips(){
+  try{
+    document.querySelectorAll('#shSecChipsEl .sh-chip span').forEach(function(sp){
+      var card=sp.closest('.sh-chip');if(!card)return;
+      var best=null;
+      function linesAt(){
+        var cs=getComputedStyle(sp);
+        var lh=parseFloat(cs.lineHeight)||12;
+        var pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+        return Math.ceil((sp.scrollHeight-pad-1)/lh);
+      }
+      for(var i=0;i<SIZES.length;i++){
+        sp.style.setProperty('font-size',SIZES[i]+'px','important');
+        if(linesAt()<=2){best=SIZES[i];break}
+      }
+      if(!best){
+        /* لو سطرين هيخلّوه صغير أوي، نسمح بتلات سطور بخط مقروء */
+        for(var k=0;k<SIZES.length;k++){
+          if(SIZES[k]<9.5)break;
+          sp.style.setProperty('font-size',SIZES[k]+'px','important');
+          if(linesAt()<=3){best=SIZES[k];break}
+        }
+      }
+      if(!best)best=6.5;
+      sp.style.setProperty('font-size',best+'px','important');
+    });
+  }catch(e){}
+}
+var PH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="14" fill="#eef3fb"/><path d="M42 48h36l5 40H37z" fill="none" stroke="#9fb2d4" stroke-width="6"/><path d="M50 48a10 10 0 0 1 20 0" fill="none" stroke="#9fb2d4" stroke-width="6"/></svg>');
+var PRICE_SEL='.tile .pr .p,.tile .pr .offer-was,.icard-price .now,.icard-price .was,.pp,.ia-price,.sh-sug-price,.sh-sug-was,.sh-course-price';
+function isNumText(t){
+  var m=String(t||'').replace(/جنيه|ج/g,'').replace(/[\s,]/g,'');
+  if(!m)return false;
+  return /^\d+(\.\d+)?$/.test(m);
+}
+function fixPrice(el){
+  if(el.__sh53)return;
+  var txt=el.textContent||'';
+  if(isNumText(txt))return;
+  el.__sh53=1;
+  var cls=el.className||'';
+  if(/offer-was|\bwas\b/.test(cls)){el.style.setProperty('display','none','important');el.textContent='';return}
+  el.innerHTML='<span class="sh-no-price">السعر عند الطلب</span>';
+}
+function fixImg(im){
+  if(im.__sh53)return;
+  im.__sh53=1;
+  var src=im.getAttribute('src')||'';
+  if(/^data:image\//i.test(src)||/^https?:/i.test(src)||/^blob:/i.test(src))return;
+  im.setAttribute('src',PH);im.setAttribute('alt','مفيش صورة');
+}
+function sweep(){
+  try{fitChips()}catch(e){}
+  try{document.querySelectorAll(PRICE_SEL).forEach(fixPrice)}catch(e){}
+  try{document.querySelectorAll('img.ic').forEach(fixImg)}catch(e){}
+  try{
+    document.querySelectorAll('.tile .pr,.icard-price').forEach(function(pr){
+      if(pr.__sh53)return;
+      if(pr.querySelector('.sh-no-price'))return;
+      var txt=(pr.textContent||'').replace(/\s+/g,'');
+      var nums=txt.replace(/جنيه|ج/g,'');
+      if(/^\d+(\.\d+)?$/.test(nums))return;
+      if(pr.querySelector('.p,.now'))return; /* السعر موجود وغالبًا اتصلح فوق */
+      pr.__sh53=1;
+      var sp=document.createElement('span');sp.className='sh-no-price';sp.textContent='السعر عند الطلب';
+      pr.appendChild(sp);
+    });
+    /* 1.4.53: لو السعر الحالي رقم سليم، مفيش أي بديل يتعرض جنبه */
+    document.querySelectorAll('.tile .pr,.icard-price').forEach(function(pr){
+      var ph=pr.querySelector('.sh-no-price');
+      if(!ph)return;
+      var cur=pr.querySelector('.p,.now');
+      if(cur&&isNumText(cur.textContent)){try{ph.remove()}catch(e){}}
+    });
+  }catch(e){}
+  try{
+    document.querySelectorAll('.tile .pr').forEach(function(pr){
+    });
+  }catch(e){}
+  try{
+    document.querySelectorAll('.tile .sh-att-file,.icard .sh-att-file').forEach(function(c){
+      var im=document.createElement('img');im.className='ic';im.setAttribute('alt','مفيش صورة');im.setAttribute('src',PH);
+      try{c.replaceWith(im)}catch(e){}
+    });
+  }catch(e){}
+  /* أي بيانات صورة اتطبعتها كنص جوه كارت: تتشال */
+  try{
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n,hits=[];
+    while((n=w.nextNode())){
+      var t=n.nodeValue||'';
+      if(t.length<40)continue;
+      if(t.indexOf('base64,')<0&&!/^[A-Za-z0-9+/=]{40,}$/.test(t.replace(/\s+/g,'')))continue;
+      var p=n.parentNode;
+      if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))continue;
+      hits.push(n);
+      if(hits.length>8)break;
+    }
+    hits.forEach(function(node){try{node.nodeValue=''}catch(e){}});
+  }catch(e){}
+}
+window.__shSweep53=sweep;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;sweep()},220)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})}catch(e){}
+setTimeout(sweep,700);setTimeout(sweep,1800);setTimeout(sweep,4000);setTimeout(sweep,8000);
 })();
 </script>
