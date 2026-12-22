@@ -20396,7 +20396,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.63'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.66'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20669,7 +20669,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.63'}}catch(e){}
+try{window.appVersion=function(){return '1.4.66'}}catch(e){}
 })();
 </script>
 
@@ -22072,7 +22072,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.63'}}catch(e){}
+try{window.appVersion=function(){return '1.4.66'}}catch(e){}
 })();
 </script>
 
@@ -22965,6 +22965,104 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       updWrap.__v1463=1; window.upd=updWrap;
     }
   }catch(e){}
+})();
+
+</script>
+
+<script id="sh-1466">
+/* 1.4.66: (أ) هيدر شيت الطلب: العميل/التليفون/الطريقة/الدفع في بلوك واحد بعناوين مصطفّة والشيب لوحده،
+   (ب) هيدر الرئيسية: توب بار أقصر من غير الشريط الأبيض الزايد،
+   (ج) صف الترحيب + شيب «الصيدلية مفتوحة» ما يخرجش بره الشاشة (يلف سطر تاني بدل ما يتقص)،
+   (د) «العروض» وهي بتتحمل: بلوك صغير بدل الفراغ الكبير 260px. */
+(function(){
+  'use strict';
+  if(window.__sh1466)return; window.__sh1466=1;
+  function G(id){return document.getElementById(id)}
+  try{
+    var st=document.createElement('style'); st.id='sh1466-css';
+    st.textContent=
+      /* (أ) شيت الطلب */
+      '.sh137-head .sh1463-chipwrap{display:flex;justify-content:flex-start;margin:6px 0 2px}'
+      +'.sh1463-meta{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:10px 0 6px;align-items:baseline}'
+      +'.sh1463-meta .k{color:#5b6b85;font-size:12.5px;font-weight:800;white-space:nowrap}'
+      +'.sh1463-meta .v{font-weight:800;color:#12233f;overflow-wrap:anywhere;line-height:1.45}'
+      +'html.dark .sh1463-meta .k{color:#9fb0c9}html.dark .sh1463-meta .v{color:#e8eefb}'
+      /* (ب) توب بار أقصر */
+      +'.topbar{padding:6px 16px 4px!important;min-height:0!important}'
+      +'#app>.topbar{margin-top:-16px!important}'
+      /* (ج) صف الترحيب ما يفيضش */
+      +'.greet-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px 8px!important;overflow:visible!important}'
+      +'.greet-row h2{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}'
+      +'.greet-row .sh-greet-sub{flex:0 1 auto!important;max-width:100%!important;margin-top:0!important;min-width:0!important}'
+      +'.greet-row .sh-open-pill{flex:0 1 auto!important;max-width:100%!important;white-space:normal!important}'
+      /* (د) العروض وهي بتتحمل */
+      +'#of.sh1466-loading{height:auto!important;min-height:0!important;overflow:visible!important}'
+      +'.sh1466-skel{display:flex;gap:10px;padding:4px 0 8px}'
+      +'.sh1466-skel i{flex:0 0 46%;height:150px;border-radius:16px;background:linear-gradient(90deg,#eef2fb 25%,#e3e9f6 37%,#eef2fb 63%);background-size:400% 100%;animation:sh1466sk 1.3s ease infinite;display:block}'
+      +'@keyframes sh1466sk{0%{background-position:100% 0}100%{background-position:0 0}}';
+    document.head.appendChild(st);
+  }catch(e){}
+
+  /* (أ) هيدر شيت الطلب */
+  function tidyHead(){
+    try{
+      var md=G('md'); if(!md)return;
+      var head=md.querySelector('.sh137-head'); if(!head||head.dataset.sh1463)return;
+      var row=head.querySelector('.sh137-custrow'); if(!row)return;
+      var small=row.querySelector('small'); if(!small)return;
+      var chip=row.querySelector('.sh137-chip');
+      var lines=String(small.innerText||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);
+      var l1=lines[0]||'', l2=lines[1]||'';
+      var nm=l1, ph='';
+      var dash=l1.split('—');
+      if(dash.length>1){nm=dash[0].trim();ph=dash.slice(1).join('—').trim()}
+      var mode=l2, pay='';
+      var pm=l2.match(/الدفع:\s*([^·]+)/);
+      if(pm)pay=pm[1].trim();
+      if(pm)mode=l2.replace(/·?\s*الدفع:.*$/,'').trim();
+      var html='<div class="sh1463-meta">'
+        +(nm?'<span class="k">العميل</span><span class="v">'+nm+'</span>':'')
+        +(ph?'<span class="k">التليفون</span><span class="v" dir="ltr" style="text-align:start">'+ph+'</span>':'')
+        +(mode?'<span class="k">الطريقة</span><span class="v">'+mode+'</span>':'')
+        +(pay?'<span class="k">الدفع</span><span class="v">'+pay+'</span>':'')
+        +'</div>';
+      row.innerHTML=html;
+      if(chip){ var wrap=document.createElement('div'); wrap.className='sh1463-chipwrap'; wrap.appendChild(chip); head.appendChild(wrap) }
+      head.dataset.sh1463='1';
+    }catch(e){}
+  }
+
+  /* (د) بلوك تحميل للعروض بدل الفراغ */
+  function offersState(){
+    try{
+      var of=G('of'); if(!of)return;
+      var cards=of.querySelectorAll('.offer-card,.card,.icard,.tile').length;
+      var txt=String(of.textContent||'').replace(/\s+/g,' ').trim();
+      var loading=cards===0;
+      if(loading){
+        of.classList.add('sh1466-loading');
+        if(!of.querySelector('.sh1466-skel')&&/جاري التح|بيتحدّث/.test(txt)){
+          var sk=document.createElement('div'); sk.className='sh1466-skel';
+          sk.innerHTML='<i></i><i></i>';
+          of.appendChild(sk);
+        }
+      }else{
+        of.classList.remove('sh1466-loading');
+        var old=of.querySelector('.sh1466-skel'); if(old)old.remove();
+      }
+    }catch(e){}
+  }
+
+  var t=null;
+  function soon(){
+    if(t)return;
+    t=setTimeout(function(){ t=null;
+      try{tidyHead()}catch(e){}
+      try{offersState()}catch(e){}
+    },150);
+  }
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  [0,300,900,1800,3500].forEach(function(ms){setTimeout(function(){try{tidyHead();offersState()}catch(e){}},ms)});
 })();
 
 </script>
