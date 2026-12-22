@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.58'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.59'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.58'}}catch(e){}
+try{window.appVersion=function(){return '1.4.59'}}catch(e){}
 })();
 </script>
 
@@ -22044,7 +22044,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.58'}}catch(e){}
+try{window.appVersion=function(){return '1.4.59'}}catch(e){}
 })();
 </script>
 
@@ -22622,6 +22622,60 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
   window.addEventListener('resize',soon);
   [0,400,1200,2500,5000].forEach(function(ms){setTimeout(run,ms)});
+})();
+
+</script>
+<script id="sh-1459">
+/* 1.4.59: رقم الطلب بعد الإرسال — من رد السيرفر، ولو مش موجود من أحدث طلب في «طلباتي» */
+(function(){
+  if(window.__sh1459)return; window.__sh1459=1;
+  function T(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function copyBtn(t){
+    var b=document.createElement('button');b.type='button';b.className='g';b.textContent='نسخ';
+    b.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      var ok=function(){var o=b.textContent;b.textContent='✔ اتنسخ';setTimeout(function(){b.textContent=o},1500)};
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(String(t)).then(ok,ok);return} }catch(e){}
+      try{var ta=document.createElement('textarea');ta.value=String(t);ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok()}catch(e){}
+    };
+    return b;
+  }
+  function show(id){
+    id=String(id||'').trim(); if(!id)return;
+    try{localStorage.setItem('shehab_last_order',id)}catch(e){}
+    var app=document.getElementById('app'); if(!app)return;
+    var box=document.getElementById('shOrderNo');
+    if(!box){box=document.createElement('div');box.id='shOrderNo'}
+    box.innerHTML='';
+    var b=document.createElement('b');b.textContent='رقم طلبك: '+id;box.appendChild(b);
+    var s=document.createElement('small');s.textContent='احفظ الرقم ده — هتلاقيه في «طلباتي»';box.appendChild(s);
+    box.appendChild(copyBtn(id));
+    if(!box.parentNode)app.insertBefore(box,app.firstChild);
+  }
+  function newest(list){
+    if(!Array.isArray(list)||!list.length)return '';
+    var a=list.slice().sort(function(x,y){return (Number(y.d||y.date||0)||0)-(Number(x.d||x.date||0)||0)});
+    return String((a[0]&&(a[0].id||a[0].ID))||'');
+  }
+  try{
+    var prev=window.sendCartOrder;
+    if(typeof prev==='function'&&!prev.__sh59){
+      var w=async function(){
+        var r=await prev.apply(this,arguments);
+        try{
+          var id=(r&&(r.id||r.orderId))||'';
+          if(id){ show(id); return r }
+          var L=null;
+          try{ L=await (typeof window.callC==='function'?window.callC('mine'):null) }catch(e){}
+          var nid=newest(L);
+          if(nid)show(nid);
+        }catch(e){}
+        return r;
+      };
+      w.__sh59=1;
+      window.sendCartOrder=w;
+    }
+  }catch(e){}
 })();
 
 </script>
