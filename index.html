@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.55'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.56'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.55'}}catch(e){}
+try{window.appVersion=function(){return '1.4.56'}}catch(e){}
 })();
 </script>
 
@@ -22044,7 +22044,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.55'}}catch(e){}
+try{window.appVersion=function(){return '1.4.56'}}catch(e){}
 })();
 </script>
 
@@ -22066,14 +22066,14 @@ try{window.appVersion=function(){return '1.4.55'}}catch(e){}
 #shSecChipsEl .sh-chip span{
   display:block!important;width:100%!important;flex:0 0 auto!important;
   margin:0!important;padding:6px 9px 7px!important;
-  text-align:left!important;direction:rtl!important;
+  text-align:center!important;direction:rtl!important;
   font-size:11.5px!important;line-height:1.32!important;
   background:transparent!important;color:var(--fg,#0b2a6f)!important;
   border-top:1px solid rgba(11,42,111,.07)!important;
   white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;
   box-sizing:border-box!important;
   height:46px!important;min-height:46px!important;max-height:46px!important;
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
   -webkit-line-clamp:unset!important;max-height:none!important;
 }
 #shSecChipsEl .sh-chip.sh-chip-on{background:#0f3d91!important;border-color:#0f3d91!important;border-width:1px!important;box-shadow:0 0 0 2px rgba(15,61,145,.35)!important;color:#fff!important}
@@ -22103,5 +22103,37 @@ window.__shKeepChipVisible=function(bar,sid){
   }
   go();requestAnimationFrame(go);setTimeout(go,80);setTimeout(go,300);
 };
+})();
+</script>
+
+<script>
+/* 1.4.56: «مستحضرات أخرى» آخر قسم دايمًا — في شريط الرئيسية وفي قايمة «كل الأقسام».
+   الترتيب بيتظبط في الواجهة بس، من غير أي تغيير في بيانات السيرفر. */
+(function(){
+'use strict';
+var RX=/مستحضرات\s*أخر/;
+function lastIn(container,itemSel){
+  try{
+    var items=Array.prototype.slice.call(container.querySelectorAll(itemSel));
+    var hit=null;
+    for(var i=0;i<items.length;i++){if(RX.test(items[i].textContent||''))hit=items[i]}
+    if(hit&&container.lastElementChild!==hit){container.appendChild(hit);return hit}
+  }catch(e){}
+  return null;
+}
+function reorder(){
+  var bar=document.getElementById('shSecChipsEl');
+  if(bar){
+    var moved=lastIn(bar,'.sh-chip');
+    if(moved&&moved.classList.contains('sh-chip-on')&&window.__shKeepChipVisible){try{window.__shKeepChipVisible(bar,moved.getAttribute('data-sid'))}catch(e){}}
+  }
+  var g=document.getElementById('allSecGrid');
+  if(g)lastIn(g,'button');
+}
+window.__shOrderLast=reorder;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;reorder()},180)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(reorder,600);setTimeout(reorder,1600);setTimeout(reorder,3200);setTimeout(reorder,6000);
 })();
 </script>
