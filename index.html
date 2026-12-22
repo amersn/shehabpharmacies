@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.57'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.58'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.57'}}catch(e){}
+try{window.appVersion=function(){return '1.4.58'}}catch(e){}
 })();
 </script>
 
@@ -22044,7 +22044,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.57'}}catch(e){}
+try{window.appVersion=function(){return '1.4.58'}}catch(e){}
 })();
 </script>
 
@@ -22420,6 +22420,208 @@ setTimeout(reorder,600);setTimeout(reorder,1600);setTimeout(reorder,3200);setTim
   try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
   document.addEventListener('click',function(){setTimeout(soon,80)},true);
   [0,300,900,1800,3500,6000].forEach(function(ms){setTimeout(run,ms)});
+})();
+
+</script>
+<style id="sh-1458">
+/* 1.4.58: سطر التوصيل والإجمالي */
+#shTotal58{margin:8px 0 4px;padding:10px 12px;border:1.5px solid var(--line,#e6ecf5);border-radius:12px;background:var(--soft,#eef2fb)}
+#shTotal58 .sh-t58-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;padding:2px 0}
+#shTotal58 .sh-t58-row b{white-space:nowrap}
+#shTotal58 .sh-t58-net{border-top:1px dashed var(--line,#e6ecf5);margin-top:6px;padding-top:6px;font-weight:800;font-size:15px;color:var(--b,#0b2a6f)}
+#shTotal58 .sh-t58-warn{color:#a15c00;background:#fff6e6;border:1px solid #ffd699;border-radius:10px;padding:8px 10px;justify-content:center;text-align:center;font-weight:700}
+/* 1.4.58: مفيش زرار «روح للسلة» على الصنف — الإضافة بس */
+#app .sh-1441-cart,.sh-1441-cart{display:none!important;visibility:hidden!important;width:0!important;height:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
+/* 1.4.58: شريط المختار — ما يغطيش محتوى */
+body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.sh-cu-bottom{z-index:53!important}
+
+</style>
+<script>
+/* 1.4.58: دفعة السلة والأسعار (3) — العنوان والمنطقة المحفوظين + الإجمالي شامل التوصيل
+   (1) و (8) لسه — يتكتبوا فوق البلوك ده في نفس الملف
+*/
+(function(){
+  if(window.__sh1458)return; window.__sh1458=1;
+  function Q(s,r){try{return (r||document).querySelector(s)}catch(e){return null}}
+  function QQ(s,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(s))}catch(e){return []}}
+  function T(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function AR(n){return String(n==null?'':n).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+  function N(s){var m=AR(s).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(String(m[0]).replace(',','.')):NaN}
+
+  function savedZone(){
+    var z='';
+    try{ var C=(typeof window.ccGet==='function')?window.ccGet():null; z=(C&&C.zone)||'' }catch(e){}
+    if(!z){ try{ z=localStorage.getItem('shehab_cart_zone')||'' }catch(e){} }
+    return String(z||'').trim();
+  }
+  function zoneSelect(){ return Q('#cartZone') || Q('#cartZoneWrap select') }
+  /* لو مفيش منطقة محفوظة، نستنتجها من العنوان المحفوظ نفسه (اسم المنطقة مكتوب في العنوان) */
+  function zoneFromAddr(sel){
+    var a=Q('#cartAddr'); var addr=String(a&&a.value||'').replace(/\s+/g,' ').trim();
+    if(!addr)return '';
+    var best='';
+    QQ('option',sel).forEach(function(o){
+      var v=String(o.value||'').trim();
+      if(!v)return;
+      if(addr.indexOf(v)>=0&&v.length>best.length)best=v;
+    });
+    return best;
+  }
+
+  /* 1) المنطقة: لو الفائمة موجودة والمنطقة المحفوظة مش مختارة، نختارها ونبلّغ التطبيق */
+  function applyZone(){
+    var sel=zoneSelect(); if(!sel)return false;
+    var want=savedZone()||zoneFromAddr(sel); if(!want)return false;
+    var opt=QQ('option',sel).filter(function(o){return String(o.value||o.textContent||'').trim()===want})[0];
+    if(!opt)return false;
+    if(String(sel.value||'')!==want){
+      sel.value=opt.value;
+      try{ sel.dispatchEvent(new Event('change',{bubbles:true})) }catch(e){ try{ sel.onchange&&sel.onchange() }catch(_e){} }
+      try{ window.__cartPay&&window.__cartPay() }catch(e){}
+      return true;
+    }
+    return false;
+  }
+
+  /* 2) العنوان: يتقرا من البروفايل لو الخانة فاضية */
+  function fillAddr(){
+    var a=Q('#cartAddr'); if(!a||String(a.value||'').trim())return;
+    try{ if(typeof window.loadCartAddr==='function'){ window.loadCartAddr(); return } }catch(e){}
+    try{
+      if(typeof window.call==='function')window.call('profile').then(function(u){ if(u&&u.address&&!String(a.value||'').trim())a.value=u.address }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* 3) الإجمالي شامل التوصيل — سطر ظاهر دايمًا تحت إجمالي الأصناف */
+  function feeOf(){
+    var fee=0,zone='';
+    try{
+      var sel=zoneSelect();
+      if(sel&&sel.value){
+        var zs=window.__shZonesCache||[];
+        var z=zs.filter(function(x){return x.name===sel.value})[0];
+        if(z){fee=Number(z.fee)||0;zone=z.name}
+      }
+    }catch(e){}
+    return {fee:fee,zone:zone};
+  }
+  function isDelivery(){
+    try{ if(typeof window.CART_MODE!=='undefined')return window.CART_MODE==='delivery' }catch(e){}
+    var b=Q('#cmDelivery'); return !!(b&&b.className.indexOf('g')!==0);
+  }
+  function paintTotal(){
+    var est=Q('#cartEstimate'); if(!est)return;
+    var box=Q('#shTotal58');
+    var hasItems=T(est)!==''&&est.style.display!=='none';
+    var f=feeOf();
+    var need=(isDelivery()&&hasItems&&!(f.fee>0));
+    if(!need){ if(box)box.remove(); return }
+    if(!box){ box=document.createElement('div'); box.id='shTotal58'; est.insertAdjacentElement('afterend',box) }
+    box.innerHTML='<div class="sh-t58-row sh-t58-warn">🛵 اختار منطقة التوصيل عشان يتحسب التوصيل في الإجمالي</div>';
+  }
+
+  function sync(){
+    var lines=Q('#cartLines'); if(!lines)return;
+    try{ fillAddr() }catch(e){}
+    try{ if(isDelivery()){ if(!zoneSelect()){ try{ window.__cartZones&&window.__cartZones() }catch(e){} } else { applyZone() } } }catch(e){}
+    try{ paintTotal() }catch(e){}
+  }
+
+  var t=null;
+  function soon(){ if(t)return; t=setTimeout(function(){t=null;try{sync()}catch(e){}},200) }
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  document.addEventListener('change',function(e){ if(e.target&&(e.target.id==='cartZone'||e.target.id==='cartAddr'))setTimeout(soon,60) },true);
+  [0,400,1200,2500,5000].forEach(function(ms){setTimeout(function(){try{sync()}catch(e){}},ms)});
+})();
+
+/* 1.4.58: (أ) شريط «المختار» في الكورسات ما يظهرش وهو فاضي، ويقف فوق شريط التنقل من غير ما يغطي محتوى
+   (ب) رسالة «مفيش عروض» ما تظهرش والكروت لسه من غير أسعار، والكروت اللي لسه بتتحمل ما تتخفيش
+*/
+(function(){
+  if(window.__sh1458b)return; window.__sh1458b=1;
+  function Q(s,r){try{return (r||document).querySelector(s)}catch(e){return null}}
+  function QQ(s,r){try{return Array.prototype.slice.call((r||document).querySelectorAll(s))}catch(e){return []}}
+  function T(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function AR(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+  function num(s){var m=AR(s).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(String(m[0]).replace(',','.')):NaN}
+
+  /* ---------- (أ) شريط المختار ---------- */
+  function cuBar(){
+    var bar=Q('.sh-cu-bottom');
+    var app=document.getElementById('app');
+    if(!bar){
+      if(app)app.style.removeProperty('padding-bottom');
+      document.body.classList.remove('sh-cu-on');
+      return;
+    }
+    var m=T(bar).match(/المختار\s*(\d+)/);
+    var n=m?parseInt(m[1],10):0;
+    if(!n){
+      bar.remove();
+      if(app)app.style.removeProperty('padding-bottom');
+      document.body.classList.remove('sh-cu-on');
+      return;
+    }
+    document.body.classList.add('sh-cu-on');
+    var nav=Q('#nav')||Q('nav');
+    var h=nav?Math.round(nav.getBoundingClientRect().height):72;
+    bar.style.setProperty('bottom',(h+10)+'px','important');
+    bar.style.setProperty('z-index','53','important');
+    var bh=Math.round(bar.getBoundingClientRect().height)||64;
+    if(app)app.style.setProperty('padding-bottom',(bh+20)+'px','important');
+  }
+
+  /* ---------- (ب) العروض ---------- */
+  function offersFix(){
+    QQ('#ol, #guestOffers').forEach(function(box){
+      var cards=QQ('.offer-card',box);
+      if(!cards.length)return;
+      var pending=cards.some(function(c){return !Q('.icard-price .now',c)});
+      var visible=cards.filter(function(c){return c.offsetParent!==null});
+      var note=box.querySelector('#shNoOffers');
+      if(note&&(pending||visible.length))note.remove();
+    });
+  }
+
+  /* ---------- (ج) عنوان خانة الكورس ما يبقاش فاضي ---------- */
+  function cuNames(){
+    QQ('.sh-cu-slot .sh-cu-active, .sh-cu-active').forEach(function(b){
+      var t=b.querySelector('b'); if(!t)return;
+      if(T(t))return;
+      t.textContent='المادة الفعالة';
+      b.setAttribute('data-sh58noname','1');
+    });
+  }
+
+  /* ---------- (د) نقاط الولاء: ما تفضلش على «جاري تحميل النقاط…» ---------- */
+  var ptStart=0;
+  function points(){
+    var c=document.getElementById('ptCard');
+    if(!c){ ptStart=0; return }
+    var txt=T(c);
+    if(!/جاري تحميل النقاط/.test(txt)){ ptStart=0; return }
+    if(!ptStart){ ptStart=Date.now(); return }
+    if(Date.now()-ptStart<8000)return;
+    c.innerHTML='<b style="font-size:16px">⭐ نقاط الولاء</b><div class="rating-note">مقدرناش نحمّل نقاطك دلوقتي — يمكن النت فصل. جرّب تاني.</div>';
+    var b=document.createElement('button');
+    b.type='button'; b.className='g'; b.textContent='🔄 حاول تاني';
+    b.style.cssText='width:auto;margin-top:8px;padding:8px 14px;border-radius:10px';
+    b.onclick=function(){
+      c.remove(); ptStart=0;
+      try{ if(typeof window.pointsCard==='function'){window.pointsCard();return} }catch(e){}
+      try{ if(typeof window.profileV==='function'){window.profileV();return} }catch(e){}
+      try{ var n=document.querySelector('#nav [data-t="profile"], #nav .nav-item:nth-child(4)'); if(n)n.click() }catch(e){}
+    };
+    c.appendChild(b);
+  }
+
+  var t=null;
+  function run(){ t=null; try{cuBar()}catch(e){} try{offersFix()}catch(e){} try{cuNames()}catch(e){} try{points()}catch(e){} }
+  function soon(){ if(t)return; t=setTimeout(run,200) }
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  window.addEventListener('resize',soon);
+  [0,400,1200,2500,5000].forEach(function(ms){setTimeout(run,ms)});
 })();
 
 </script>
