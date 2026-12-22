@@ -20368,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.53'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.54'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20641,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.53'}}catch(e){}
+try{window.appVersion=function(){return '1.4.54'}}catch(e){}
 })();
 </script>
 
@@ -21925,3 +21925,23 @@ try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:tru
 setTimeout(sweep,700);setTimeout(sweep,1800);setTimeout(sweep,4000);setTimeout(sweep,8000);
 })();
 </script>
+
+<style id="sh-1454">
+/* 1.4.54: «حتى ٨ صباحًا» في نفس سطر «الصيدلية مغلقة» جوه الشارة — الشارة سطر واحد.
+   الشارة بقت أعرض، فالاسم بيعمل «…» بدل ما يزحم الشارة أو الأيقونات. */
+#app .greet-row{grid-template-columns:minmax(0,auto) auto 1fr!important;column-gap:8px!important}
+#app .greet-row .sh-open-pill{
+  display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:center!important;gap:6px!important;
+  white-space:nowrap!important;max-width:100%!important;
+}
+#app .greet-row .sh-open-pill .sh-op-row{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;margin:0!important}
+#app .greet-row .sh-open-pill .sh-op-hrs{display:inline!important;margin:0!important;padding:0!important;white-space:nowrap!important;border:0!important}
+#app .greet-row .sh-open-pill .sh-op-hrs::before{content:"·";margin:0 4px;opacity:.5}
+@media (max-width:374px){
+  #app .greet-row .sh-open-pill{padding:3px 7px!important;gap:4px!important}
+  #app .greet-row .sh-open-pill .sh-op-row{font-size:10.5px!important}
+  #app .greet-row .sh-open-pill .sh-op-hrs{font-size:9px!important}
+  #app .greet-row .sh-open-pill .sh-op-hrs::before{margin:0 3px}
+}
+</style>
