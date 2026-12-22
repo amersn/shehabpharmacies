@@ -9746,7 +9746,8 @@ html.dark .sh-open-pill.is-closed{background:#3a1a18;color:#ff9d97;border-color:
     return arNum(h12)+(m?':'+arNum(String(m).padStart(2,'0')):'')+' '+per}
   function paint(){
     var open=isOpen(),els=document.querySelectorAll('[data-sh-open]');
-    var html='<span class="sh-op-row"><span class="sh-op-dot"></span>'+(open?'الصيدلية مفتوحة':'الصيدلية مغلقة')+'</span><span class="sh-op-hrs">من '+fmtT(H.open)+' حتى '+fmtT(H.close)+'</span>';
+    /* 1.4.52: السطر التاني «حتى …» بس — وقت الفتح لو مقفولة، ووقت القفل لو مفتوحة */
+    var html='<span class="sh-op-row"><span class="sh-op-dot"></span><b class="sh-op-st">'+(open?'الصيدلية مفتوحة':'الصيدلية مغلقة')+'</b></span><span class="sh-op-hrs">حتى '+fmtT(open?H.close:H.open)+'</span>';
     for(var i=0;i<els.length;i++){els[i].className='sh-open-pill '+(open?'is-open':'is-closed');if(els[i].innerHTML!==html)els[i].innerHTML=html}
   }
   window.__shOpenPaint=paint;
@@ -20285,8 +20286,8 @@ function decorateGreet(){
   if(closed){
     if(!msg){
       msg=document.createElement('div');msg.className='sh-closed-msg';
-      msg.innerHTML='تقدر تبعت طلبك دلوقتي<br>وهيتنفذ الصبح أول ما نفتح';
-      sub.appendChild(msg);
+      msg.innerHTML='تقدر تبعت طلبك دلوقتي وهيتنفذ الصبح';
+      row.appendChild(msg);
     }
   }else if(msg)msg.remove();
   /* زرار دخول الزائر ينزل تحت الشارة مش جنب الترحيب */
@@ -20312,7 +20313,7 @@ function decorateGuestHero(){
     if(closed&&!msg){
       msg=document.createElement('div');msg.className='sh-closed-msg';
       msg.style.color='inherit';
-      msg.innerHTML='تقدر تبعت طلبك دلوقتي<br>وهيتنفذ الصبح أول ما نفتح';
+      msg.innerHTML='تقدر تبعت طلبك دلوقتي وهيتنفذ الصبح';
       sub.appendChild(msg);
     }else if(!closed&&msg)msg.remove();
   });
@@ -20367,7 +20368,7 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.51'}}catch(e){}</script>
+<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.52'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20640,7 +20641,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.51'}}catch(e){}
+try{window.appVersion=function(){return '1.4.52'}}catch(e){}
 })();
 </script>
 
@@ -21582,5 +21583,215 @@ try{
   }
 }catch(e){}
 setInterval(function(){try{stale()}catch(e){}},1500);
+})();
+</script>
+
+<style id="sh-1452-greet">
+/* 1.4.52: شارة حالة الصيدلية في نفس سطر الترحيب جنب الاسم، والرسالة اللي تحتها سطر واحد.
+   قبل كده الشارة كانت بتنزل سطر لوحدها (flex-wrap + flex:1 1 100%)، والرسالة كانت سطرين. */
+#app .greet-row{display:grid!important;grid-template-columns:auto auto 1fr!important;align-items:center!important;column-gap:8px!important;row-gap:6px!important;min-width:0!important}
+#app .greet-row>h2{grid-column:1!important;grid-row:1!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:1rem!important;line-height:1.35!important}
+#app .greet-row>h2 small{font-size:.78em!important;opacity:.85}
+#app .greet-row .sh-greet-sub{grid-column:2!important;grid-row:1!important;justify-self:end!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;min-width:0!important;max-width:100%!important;margin:0!important}
+#app .greet-row .sh-open-pill{flex:0 0 auto!important;padding:3px 9px!important;gap:0!important;font-size:11.5px!important;line-height:1.3!important;white-space:nowrap!important;border-radius:999px!important}
+#app .greet-row .sh-open-pill .sh-op-row{font-weight:900!important;gap:5px!important;white-space:nowrap!important;font-size:11.5px!important}
+#app .greet-row .sh-open-pill .sh-op-st{font-weight:900!important}
+#app .greet-row .sh-open-pill .sh-op-hrs{font-size:10px!important;font-weight:700!important;opacity:.8;white-space:nowrap!important;line-height:1.25!important}
+#app .greet-row .sh-open-pill .sh-op-dot{width:8px!important;height:8px!important;flex:0 0 8px!important}
+/* الرسالة تحت الشارة: سطر واحد ما يتكسرش */
+#app .greet-row .sh-closed-msg{grid-column:1 / -1!important;grid-row:2!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;line-height:1.4!important;text-align:right!important;margin:2px 0 0!important;padding:5px 10px!important}
+/* على الشاشات الضيقة (360px) نصغّر شوية كمان عشان السطر يفضل سطر */
+@media (max-width:374px){
+  #app .greet-row>h2{font-size:.95rem!important}
+  #app .greet-row .sh-open-pill{padding:3px 8px!important}
+  #app .greet-row .sh-open-pill .sh-op-row{font-size:10.5px!important}
+  #app .greet-row .sh-open-pill .sh-op-hrs{font-size:9px!important}
+  #app .greet-row .sh-closed-msg{font-size:10.5px!important;padding:4px 8px!important}
+}
+html.dark #app .greet-row .sh-closed-msg{color:#b9c6de}
+</style>
+
+<style id="sh-1452-chips">
+/* 1.4.52: اسم القسم الطويل كان بيطلع بره الكارت ويتطبع فوق القسم اللي جنبه
+   («ترطيب البشرة» فوق «مستحضرات أخرى»). دلوقتي الاسم بيلف على سطرين جوه الكارت
+   وبينقص لو أطول، والكارت نفسه بيقص أي زيادة. */
+#shSecChipsEl{overflow-x:auto!important}
+#shSecChipsEl .sh-chip{overflow:hidden!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;align-items:stretch!important}
+#shSecChipsEl .sh-chip img{flex:0 0 auto!important}
+#shSecChipsEl .sh-chip span{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  overflow:hidden!important;white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important;
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  line-height:1.28!important;max-height:2.56em!important;
+  padding:3px 2px 5px!important;text-align:center!important;text-overflow:ellipsis!important;
+}
+</style>
+<script>
+/* 1.4.52: الأسماء القصيرة تفضل بنفس حجمها، والطويل بس هو اللي بيصغر لحد ما يدخل
+   في سطرين جوه الكارت. */
+(function(){
+'use strict';
+var SIZES=[12.5,11.5,10.5,9.5];
+function fit(){
+  try{
+    document.querySelectorAll('#shSecChipsEl .sh-chip span').forEach(function(sp){
+      if(sp.__shFit)return;
+      sp.__shFit=1;
+      if(!sp.clientHeight)return;
+      for(var i=0;i<SIZES.length;i++){
+        sp.style.setProperty('font-size',SIZES[i]+'px','important');
+        if(sp.scrollHeight<=sp.clientHeight+2)break;
+      }
+    });
+  }catch(e){}
+}
+window.__shFitChips=fit;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;fit()},200)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(fit,900);setTimeout(fit,2200);setTimeout(fit,4500);
+})();
+</script>
+
+<style id="sh-1452-att">
+/* 1.4.52: المرفقات اللي مش صور (PDF/مستند/داتا مش صورة) كانت بتتعرض كنص base64
+   وتكسر عرض الصفحة. دلوقتي: شريحة ملف واضحة، ومفيش أي سلسلة طويلة تطلع كنص. */
+#app .sh-att-zone,#app #cartLines .card,#app .sh-slot-row,.sh-att-row{max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+.sh-att-file{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;box-sizing:border-box;text-align:right;padding:9px 12px;border-radius:12px;border:1.5px dashed var(--line,#d7e0f2);background:var(--soft,#eef3fb);color:var(--b,#0b2a6f);font-size:12.5px;font-weight:800;line-height:1.3;cursor:pointer;overflow:hidden}
+.sh-att-file b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sh-att-file small{display:block;font-weight:700;font-size:10.5px;opacity:.75;white-space:nowrap}
+.sh-att-file .sh-af-ic{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgba(11,42,111,.08);line-height:1}
+html.dark .sh-att-file .sh-af-ic{background:rgba(188,208,255,.14)}
+.sh-att-file>span:last-child{min-width:0;flex:1 1 auto}
+html.dark .sh-att-file{background:#1c2744;border-color:#2c4468;color:#bcd0ff}
+/* أي سلسلة طويلة مش متقطعة ما تكسرش عرض الصفحة */
+#app{overflow-x:hidden}
+#app *{max-width:100%}
+</style>
+<script>
+/* 1.4.52: حارس عام للمرفقات — أي حاجة مش صورة حقيقية تتحول لشريحة ملف،
+   وأي base64 اتطبع كنص يتشال ويتبدل بشريحة. بيمسح كل الصفحة كل شوية. */
+(function(){
+'use strict';
+var MAXTXT=60;
+function isRealImg(s){return typeof s==='string'&&(/^data:image\//i.test(s)||/^https?:/i.test(s)||/^blob:/i.test(s))}
+function looksB64(s){
+  if(typeof s!=='string')return false;
+  var t=s.replace(/\s+/g,'');
+  if(t.length<MAXTXT)return false;
+  return /^[A-Za-z0-9+/=]+$/.test(t.slice(0,200));
+}
+function mimeOf(s){
+  var m=/^data:([^;,]+)/i.exec(s||'');
+  return m?m[1].toLowerCase():'';
+}
+function kindOf(s){
+  var m=mimeOf(s);
+  if(!m)return 'file';
+  if(/^image\//.test(m))return 'image';
+  if(/^audio\//.test(m))return 'audio';
+  if(/^video\//.test(m))return 'video';
+  if(/pdf/.test(m))return 'pdf';
+  return 'file';
+}
+function labelFor(kind,alt){
+  if(alt&&/\.(pdf|docx?|xlsx?|pptx?|zip|rar|txt|csv|heic|heif|png|jpe?g)$/i.test(alt))return alt.slice(0,40);
+  return kind==='pdf'?'ملف PDF':kind==='audio'?'تسجيل صوتي':kind==='video'?'فيديو':'مرفق';
+}
+function chip(kind,label){
+  var d=document.createElement('div');d.className='sh-att-file';d.setAttribute('role','button');
+  var ic=(kind==='pdf'||kind==='file')
+    ?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
+    :'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
+  d.innerHTML='<span class="sh-af-ic">'+ic+'</span><span><b>'+(label||'مرفق')+'</b><small>'+(kind==='pdf'?'ملف PDF — مش صورة':kind==='audio'?'تسجيل صوتي — مش صورة':'الملف مش صورة')+'</small></span>';
+  d.title='الملف مش صورة — مينفعش يتعرض هنا';
+  d.addEventListener('click',function(ev){ev.stopPropagation();try{if(typeof TO==='function')TO('الملف ده مش صورة — هنراجعه من الصيدلية','bad')}catch(e){}});
+  return d;
+}
+function fixImg(im){
+  if(im.__sh1452)return;
+  var src=im.getAttribute('src')||'';
+  var alt=im.getAttribute('alt')||'';
+  if(looksB64(alt)){im.setAttribute('alt','مرفق');alt='مرفق'}
+  if(src&&/^data:/i.test(src)&&kindOf(src)!=='image'){
+    im.__sh1452=1;
+    var c=chip(kindOf(src),labelFor(kindOf(src),alt));
+    try{im.replaceWith(c)}catch(e){try{im.style.display='none'}catch(_e){}}
+    return;
+  }
+  if(src&&!isRealImg(src)&&!/^\//.test(src)&&!/^\./.test(src)){
+    /* src مش رابط ومش صورة (زي base64 خام) */
+    im.__sh1452=1;
+    try{im.replaceWith(chip('file','مرفق'))}catch(e){try{im.style.display='none'}catch(_e){}}
+    return;
+  }
+  /* صورة تالفة أو داتا كبيرة: لو مافتحتش، شريحة ملف بدل أيقونة مكسورة */
+  if(src&&/^data:/i.test(src)&&!im.__sh1452err){
+    im.__sh1452err=1;
+    im.addEventListener('error',function(){
+      if(im.__sh1452)return;
+      im.__sh1452=1;
+      var k2=kindOf(im.getAttribute('src')||'');
+      if(k2==='image')k2='file';
+      try{im.replaceWith(chip(k2,labelFor(k2,alt)))}catch(e){try{im.style.display='none'}catch(_e){}}
+    });
+    if(im.complete&&im.naturalWidth===0&&/^data:image\/(png|jpe?g|gif|webp|bmp|avif)/i.test(src)){
+      im.__sh1452=1;
+      var lab2=labelFor('file',alt);
+      try{im.replaceWith(chip('file',lab2))}catch(e){try{im.style.display='none'}catch(_e){}}
+    }
+  }
+}
+function fixTextNodes(){
+  try{
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
+    var hits=[];
+    var n;
+    while((n=walker.nextNode())){
+      var t=n.nodeValue;
+      if(!t||t.length<MAXTXT)continue;
+      if(!looksB64(t))continue;
+      var p=n.parentNode;
+      if(!p||p.__sh1452)continue;
+      if(/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName))continue;
+      hits.push(n);
+      if(hits.length>8)break;
+    }
+    hits.forEach(function(node){
+      try{
+        var p=node.parentNode;
+        p.__sh1452=1;
+        node.nodeValue='';
+        if(p&&!p.querySelector('.sh-att-file')){
+          var c=chip('file','مرفق');
+          if(p.appendChild)p.appendChild(c);
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+}
+function sweep(){
+  try{document.querySelectorAll('img').forEach(fixImg)}catch(e){}
+  try{fixTextNodes()}catch(e){}
+}
+window.__shAttSweep=sweep;
+var t=null;
+function soon(){if(t)return;t=setTimeout(function(){t=null;sweep()},250)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcset','style']})}catch(e){}
+/* zoomImg: ما يفتحش عارض صورة على حاجة مش صورة */
+try{
+  var zi=window.zoomImg;
+  if(typeof zi==='function'&&!zi.__sh1452){
+    var w=function(src){
+      if(src&&((/^data:/i.test(src)&&kindOf(src)!=='image')||(looksB64(src)&&!/^data:image\//i.test(src)))){
+        try{if(typeof TO==='function')TO('الملف ده مش صورة — مينفعش يتعرض','bad')}catch(e){}
+        return;
+      }
+      return zi.apply(this,arguments);
+    };
+    w.__sh1452=1;window.zoomImg=w;
+  }
+}catch(e){}
+setTimeout(sweep,600);setTimeout(sweep,2000);setTimeout(sweep,5000);
 })();
 </script>
