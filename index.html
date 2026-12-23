@@ -23399,7 +23399,7 @@ function suggestions(){
   if(String(inp.value||'').trim()){if(box)box.style.display='none';return}
   if(!box){
     box=document.createElement('div');box.id='sh1473Sugg';box.className='sh1473-sugg';
-    box.innerHTML='<small style="width:100%;color:var(--muted)">بحث سريع:</small>'+SUGG.map(function(s){
+    box.innerHTML='<small style="width:100%;color:var(--muted)">بحث سريع:</small>'+SUGG.slice(0,3).map(function(s){
       return '<button type="button" class="g" data-sh1473-sugg="'+s+'">'+s+'</button>'}).join('');
     var res=G('searchRes');
     if(res&&res.parentNode)res.parentNode.insertBefore(box,res.nextSibling);
@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.133';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.134';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.133'}}catch(e){}
+try{window.appVersion=function(){return '1.4.134'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
