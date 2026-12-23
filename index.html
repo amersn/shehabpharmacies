@@ -1088,7 +1088,7 @@ let SHEHAB_REC_STREAM=null,SHEHAB_REC_TIMER=null,SHEHAB_REC_SECONDS=0;
 window.toggleOrderRecording=async function(b){if(window.SHEHAB_REC_STARTING)return;try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'){ORDER_RECORDER.stop();b.textContent='🎙️ سجل بصوتك';return}if(!window.isSecureContext){const e=new Error('insecure');e.name='InsecureContextError';throw e}if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(navigator.getUserMedia||navigator.webkitGetUserMedia)){const e=new Error('unsupported');e.name='UnsupportedError';throw e}if(!window.MediaRecorder){const e=new Error('unsupported');e.name='MediaRecorderUnsupportedError';throw e}sdStopMicStream(SHEHAB_REC_STREAM);SHEHAB_REC_STREAM=null;window.SHEHAB_REC_STARTING=true;b.disabled=true;b.textContent='⏳ جاري فتح الميكروفون…';try{SHEHAB_REC_STREAM=await window.sdGetMicStream();if(b&&b.isConnected===false){sdStopMicStream(SHEHAB_REC_STREAM);SHEHAB_REC_STREAM=null;const e=new Error('aborted');e.name='AbortError';throw e}}finally{window.SHEHAB_REC_STARTING=false;b.disabled=false}ORDER_AUDIO_CHUNKS=[];SHEHAB_REC_SECONDS=0;var _mt2=(window.sdPickRecMime?window.sdPickRecMime():'');try{ORDER_RECORDER=_mt2?new MediaRecorder(SHEHAB_REC_STREAM,{mimeType:_mt2}):new MediaRecorder(SHEHAB_REC_STREAM)}catch(_ce){ORDER_RECORDER=new MediaRecorder(SHEHAB_REC_STREAM)}ORDER_RECORDER.ondataavailable=e=>{if(e.data.size)ORDER_AUDIO_CHUNKS.push(e.data)};ORDER_RECORDER.onerror=()=>{try{SHEHAB_REC_STREAM?.getTracks().forEach(t=>t.stop())}catch(_e){}SHEHAB_REC_STREAM=null;clearInterval(SHEHAB_REC_TIMER);SHEHAB_REC_TIMER=null;b.textContent='🎙️ سجل بصوتك';const vs=$('voiceState');if(vs)vs.textContent='حصلت مشكلة أثناء التسجيل — جرب تاني، أو ارفع تسجيل صوتي جاهز.'};ORDER_RECORDER.onstop=()=>{clearInterval(SHEHAB_REC_TIMER);SHEHAB_REC_TIMER=null;try{SHEHAB_REC_STREAM?.getTracks().forEach(t=>t.stop())}catch(_e){}SHEHAB_REC_STREAM=null;const blob=new Blob(ORDER_AUDIO_CHUNKS,{type:ORDER_RECORDER.mimeType||'audio/webm'});if(!blob.size){ORDER_AUDIO='';const vs=$('voiceState');if(vs)vs.textContent='التسجيل طلع فاضي — جرب تاني، أو ارفع تسجيل صوتي جاهز';return}if(blob.size>3*1024*1024){ORDER_AUDIO='';const vs=$('voiceState');if(vs)vs.textContent='التسجيل أكبر من 3 ميجابايت — سجّل أقصر من كده';return}const r=new FileReader();r.onload=()=>{ORDER_AUDIO=r.result;const vs=$('voiceState');if(vs)vs.innerHTML='<audio controls preload="metadata" style="width:100%;margin:8px 0" src="'+URL.createObjectURL(blob)+'"></audio><div>✅ التسجيل جاهز للإرسال</div><button type="button" class="g" onclick="removeOrderAudio()">❌ شيل التسجيل</button>'};r.readAsDataURL(blob)};ORDER_RECORDER.start();const vs0=$('voiceState');if(vs0)vs0.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);padding:8px;border-radius:10px"><span id="voiceRecStatus">🔴 جاري التسجيل</span><strong id="voiceRecTime" dir="ltr">00:00</strong><button type="button" class="g" style="width:auto;margin:0" onclick="togglePauseOrderRecording(this)">⏸ إيقاف مؤقت</button></div>';SHEHAB_REC_TIMER=setInterval(()=>{if(ORDER_RECORDER?.state==='recording'){SHEHAB_REC_SECONDS++;const t=$('voiceRecTime');if(t)t.textContent=String(Math.floor(SHEHAB_REC_SECONDS/60)).padStart(2,'0')+':'+String(SHEHAB_REC_SECONDS%60).padStart(2,'0')}},1000);b.textContent='⏹️ إنهاء التسجيل'}catch(e){window.SHEHAB_REC_STARTING=false;try{b.disabled=false;b.textContent='🎙️ سجل بصوتك'}catch(_e){}try{SHEHAB_REC_STREAM?.getTracks().forEach(t=>t.stop())}catch(_e){}SHEHAB_REC_STREAM=null;const vs=$('voiceState');if(vs)vs.textContent=(window.sdRecErr?window.sdRecErr(e):'تعذر بدء التسجيل')}};
 function sdReleaseMicOnLeave(){try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'){ORDER_RECORDER.stop();return}}catch(e){}sdStopMicStream(SHEHAB_REC_STREAM);SHEHAB_REC_STREAM=null;clearInterval(SHEHAB_REC_TIMER);SHEHAB_REC_TIMER=null}
 window.addEventListener('pagehide',sdReleaseMicOnLeave);
-try{new MutationObserver(function(){try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'&&!document.getElementById('voiceState'))sdReleaseMicOnLeave()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){try{if(ORDER_RECORDER&&ORDER_RECORDER.state!=='inactive'&&!document.getElementById('voiceState'))sdReleaseMicOnLeave()}catch(e){}})}catch(e){}
 window.togglePauseOrderRecording=function(b){if(!ORDER_RECORDER)return;if(ORDER_RECORDER.state==='recording'){ORDER_RECORDER.pause();b.textContent='▶️ استكمال التسجيل';const s=$('voiceRecStatus');if(s)s.textContent='⏸ التسجيل متوقف مؤقتًا'}else if(ORDER_RECORDER.state==='paused'){ORDER_RECORDER.resume();b.textContent='⏸ إيقاف مؤقت';const s=$('voiceRecStatus');if(s)s.textContent='🔴 جاري التسجيل'}};
 // Manager-only recipient settings for order and status notifications.
 const shehabProfileBeforeRecipients=profileV;profileV=async function(){await shehabProfileBeforeRecipients();if(S.r!=='manager')return;try{const box=document.createElement('div');box.className='profile-field';box.innerHTML='<hr><h3>🔔 مستلمو إشعارات الطلبات</h3><small>اكتب بريدًا أو رقمًا في كل سطر. تصلك تنبيهات الطلبات الجديدة وتغيير الحالة. عشان الإيميل يروح لبريد الصيدلية بس، سيب بريد الصيدلية وامحي أي بريد شخصي.</small><label>البريد الإلكتروني</label><textarea id="managerNotifyEmails" rows="4" placeholder="name@example.com"></textarea><label>أرقام التليفون المصرية لرسائل واتساب</label><textarea id="managerNotifyPhones" rows="4" placeholder="01012345678"></textarea><div id="managerNotifyMsg" class="err"></div><button onclick="saveManagerNotificationRecipients(this)">حفظ مستلمي الإشعارات</button>';$('profile').appendChild(box);call('notificationRecipients').then(function(r){try{var e=box.querySelector('#managerNotifyEmails'),p=box.querySelector('#managerNotifyPhones');if(e&&!e.value)e.value=(r.emails||[]).join('\n');if(p&&!p.value)p.value=(r.phones||[]).join('\n')}catch(x){}}).catch(function(x){var m=box.querySelector('#managerNotifyMsg');if(m)m.textContent=em(x)})}catch(x){const n=document.createElement('div');n.className='err';n.textContent=em(x);$('profile').appendChild(n)}};
@@ -8651,14 +8651,13 @@ function decorate(){
   }catch(e){}
   /* hide the «اطلب الآن» prompt wording: the guest card now really adds to the cart */
   try{
-    var mo=new MutationObserver(function(){
+    window.__shHub(function(){
       try{
         var ap=G('app'); if(!ap)return;
         var b=ap.querySelector('.guest-actions button'); 
         if(b&&String(b.textContent||'').indexOf('اطلب الآن')>-1){b.textContent='🛒 أضف للسلة'}
       }catch(e){}
     });
-    mo.observe(document.body,{childList:true,subtree:true});
   }catch(e){}
 })();
 </script>
@@ -9718,7 +9717,7 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
     requestAnimationFrame(scan);
   }
   try{
-    var mo=new MutationObserver(function(muts){
+    window.__shHub(function(muts){
       if(current&&!current.box.isConnected)queueScan();
       for(var i=0;i<muts.length;i++){
         var t=muts[i].target;
@@ -9730,7 +9729,6 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
         }
       }
     });
-    mo.observe(document.body,{childList:true,subtree:true});
   }catch(e){}
   queueScan();
 })();
@@ -10831,7 +10829,7 @@ window.botAdminV=async function(){
   draw();
 };
 /* زرار في لوحة الإدارة */
-var _admObs=new MutationObserver(function(){
+window.__shHub(function(){
   try{
     if(typeof V==='undefined'||V!=='adminDash')return;
     var box=document.getElementById('app');if(!box||document.getElementById('botAdmBtn'))return;
@@ -10840,7 +10838,6 @@ var _admObs=new MutationObserver(function(){
     var back=document.getElementById('admBack');if(back)box.insertBefore(b,back);else box.appendChild(b);
   }catch(e){}
 });
-try{_admObs.observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
 
@@ -10887,7 +10884,7 @@ html.dark .rate-stars button.on,html.dark .stars button.on,html.dark #drStars bu
 </style>
 <script>
 /* Delivery stars: toggle .on class instead of inline color so outline/gold CSS applies */
-(function(){var mo=new MutationObserver(function(){document.querySelectorAll('#drStars button').forEach(function(b){if(b.__shStar)return;b.__shStar=1;b.addEventListener('click',function(){var sel=Number(b.getAttribute('data-s'));document.querySelectorAll('#drStars button').forEach(function(x){x.classList.toggle('on',Number(x.getAttribute('data-s'))<=sel);x.style.color=''})})})});try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+(function(){window.__shHub(function(){document.querySelectorAll('#drStars button').forEach(function(b){if(b.__shStar)return;b.__shStar=1;b.addEventListener('click',function(){var sel=Number(b.getAttribute('data-s'));document.querySelectorAll('#drStars button').forEach(function(x){x.classList.toggle('on',Number(x.getAttribute('data-s'))<=sel);x.style.color=''})})})});})();
 </script>
 
 <style>
@@ -14936,7 +14933,7 @@ if(prevDraw){
 /* خطوات الحالة العامة ما تظهرش على كروت التسعير لو اترسمت بعدنا */
 try{
   var shqObsT=null;
-  new MutationObserver(function(){
+  window.__shHub(function(){
     clearTimeout(shqObsT);
     shqObsT=setTimeout(function(){
       try{
@@ -14951,7 +14948,7 @@ try{
         });
       }catch(e){}
     },150);
-  }).observe(document.body,{childList:true,subtree:true});
+  });
 }catch(e){}
 
 
@@ -15809,7 +15806,7 @@ try{
 /* أي إعادة رسم للكروت بعدنا (كاش/تحديث) ترجع الأزرار */
 var obsT=null;
 try{
-  new MutationObserver(function(){
+  window.__shHub(function(){
     clearTimeout(obsT);
     obsT=setTimeout(function(){
       try{
@@ -15825,7 +15822,7 @@ try{
         if(need)decorateMine();
       }catch(e){}
     },200);
-  }).observe(document.body,{childList:true,subtree:true});
+  });
 }catch(e){}
 
 
@@ -19395,7 +19392,7 @@ try{
 /* أي إعادة رسم: نص الحالة الموحد + العرض الجديد يرجعوا */
 var obsT=null;
 try{
-  new MutationObserver(function(){
+  window.__shHub(function(){
     clearTimeout(obsT);
     obsT=setTimeout(function(){
       try{
@@ -19408,7 +19405,7 @@ try{
         if(typeof V!=='undefined'&&V==='list')decorateStaffCards();
       }catch(e){}
     },180);
-  }).observe(document.body,{childList:true,subtree:true});
+  });
 }catch(e){}
 paintSend();
 
@@ -23609,7 +23606,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.114';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.115';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25517,14 +25514,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.114'}}catch(e){}
+try{window.appVersion=function(){return '1.4.115'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.114')el.textContent='الإصدار 1.4.114'});
+      if(el.textContent!=='الإصدار 1.4.115')el.textContent='الإصدار 1.4.115'});
   }catch(e){}
   busy=false;
 }
