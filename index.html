@@ -25177,3 +25177,38 @@ setInterval(fix,500);
 fix();
 })();
 </script>
+
+<style id="sh-1489">
+/* 1.4.89: بطلب صاحب الصيدلية — شيل زرار البحث اللي فوق خالص في
+   الهيدر، واللوجو يتنقل من النص لليمين خالص مكانه. وشيل حتة
+   «الأكثر بحثًا» (الشيبس) من كارت البحث، ومربع البحث نفسه زي ما هو. */
+.sh1486-chips{display:none!important}
+.sh1486-header .sh1486-head-side:first-child{min-width:0!important}
+.sh1486-header .sh1486-logo{margin-inline-start:0!important}
+</style>
+<script>
+/* 1.4.89: اللوجو يمين خالص مكان زرار بحث الهيدر + شيل الأكثر بحثًا */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.89'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1486-header').forEach(function(h){
+      var sides=h.querySelectorAll('.sh1486-head-side');
+      var first=sides[0];
+      var btn=h.querySelector('button[data-sh1486-act="search"]');
+      if(btn)btn.remove();
+      var logo=h.querySelector('.sh1486-logo');
+      if(logo&&first&&logo.parentNode!==first)first.appendChild(logo);
+    });
+    document.querySelectorAll('.sh1486-chips').forEach(function(el){el.remove()});
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.89')el.textContent='الإصدار 1.4.89'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,500);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
