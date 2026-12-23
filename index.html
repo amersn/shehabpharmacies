@@ -1054,7 +1054,7 @@ if(window.svcReserveSend){var _resPrev=window.svcReserveSend;window.svcReserveSe
     try{return await prevUpd.apply(this,arguments)}
     catch(x){try{toast(em(x),'bad')}catch(e){alert(em(x))}if(b)b.disabled=false}
   };
-  window.appVersion=function(){return '1.2.5'};
+  
 })();
 </script>
 </body></html>
@@ -6596,7 +6596,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  window.appVersion=function(){return 'v60'};
+  
   function sdVersionTag(){
     try{
       if((V||'')!=='home')return;
@@ -12874,7 +12874,7 @@ setInterval(function(){
   if(tick%4===0){fixWelcomeWording();fixAuthForm()}
 },700);
 try{new MutationObserver(function(){liftCartFab();fixAuthForm()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-try{window.appVersion=function(){return 'v60'}}catch(e){}
+
 })();
 </script>
 
@@ -12945,7 +12945,7 @@ window.gPairStart=function(b){
 /* v87: رابط الربط ما يروحش لجوجل redirect تلقائيًا — الـredirect بيضيع في
    Brave بسبب عزل تخزين نطاق firebaseapp.com عن نطاق التطبيق (صفحة بيضاء
    ورجوع من غير دخول). العميل يضغط زر Google بنفسه فيفتح popup (v87 تحت). */
-try{window.appVersion=function(){return 'v62'}}catch(e){}
+
 }catch(e){}
 })();
 </script>
@@ -13131,7 +13131,7 @@ document.addEventListener('input',function(ev){
 setInterval(function(){syncCheckout();fixEmailRequired()},500);
 try{new MutationObserver(function(){syncCheckout();fixEmailRequired()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 syncCheckout();fixEmailRequired();
-try{window.appVersion=function(){return 'v63'}}catch(e){}
+
 })();
 </script>
 
@@ -13198,7 +13198,7 @@ try{
     bnWrap.__v64=1;window.__shDrawBanners=bnWrap;
   }
 }catch(e){}
-try{window.appVersion=function(){return 'v64'}}catch(e){}
+
 })();
 </script>
 
@@ -13228,7 +13228,7 @@ try{window.appVersion=function(){return 'v64'}}catch(e){}
  }
  try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
  setInterval(fix,600); fix();
- try{window.appVersion=function(){return 'v65'}}catch(e){}
+ 
 })();
 </script>
 
@@ -13268,7 +13268,7 @@ function reserve(){
 var _t=null;
 try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 reserve();
-try{window.appVersion=function(){return 'v75'}}catch(e){}
+
 })();
 </script>
 
@@ -13315,7 +13315,7 @@ var _t=null;
 function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
 try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
 sync();
-try{window.appVersion=function(){return 'v75'}}catch(e){}
+
 })();
 </script>
 
@@ -13329,7 +13329,6 @@ try{window.appVersion=function(){return 'v75'}}catch(e){}
 .hero-slide .hero-cap{padding-inline:18px}
 .hero-slide .hero-price{min-width:0}
 </style>
-<script>try{window.appVersion=function(){return 'v75'}}catch(e){}</script>
 
 <style>
 .sh-pending-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);margin-top:6px}
@@ -13372,7 +13371,7 @@ window.sdPendingRender=function(){
      +'</div>'}).join('')
   +'</div>';
 };
-try{window.appVersion=function(){return 'v79'}}catch(e){}
+
 })();
 </script>
 
@@ -13434,7 +13433,6 @@ html.dark .sh-sec-tile small{color:#bfdbfe!important}
  html.sh-admin-dash #app>.adm-h{margin:8px 0 0}
 }
 </style>
-<script>try{window.appVersion=function(){return 'v82'}}catch(e){}</script>
 
 <style id="sh-courses-unified-v83">
 /* v83: كورسات موحدة — مادة فعالة وبدائل بالسعر */
@@ -13678,7 +13676,7 @@ window.courseV=function(id){
   }).catch(function(){if(prevCourseV)prevCourseV(id);else window.coursesV()});
  }catch(e){if(prevCourseV)prevCourseV(id)}
 };
-try{window.appVersion=function(){return 'v83'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -13747,7 +13745,7 @@ try{
   wrapped.__v84=1;window.corder=wrapped;
  }
 }catch(e){}
-try{window.appVersion=function(){return 'v84'}}catch(e){}
+
 })();
 </script>
 
@@ -13841,7 +13839,7 @@ try{
   try{profileV=wrappedProfileV}catch(e){}
  }
 }catch(e){}
-try{window.appVersion=function(){return 'v85'}}catch(e){}
+
 })();
 </script>
 
@@ -13944,7 +13942,7 @@ try{
  else setTimeout(tick,600);
  setInterval(tick,1200);
 }catch(e){}
-try{window.appVersion=function(){return 'v86'}}catch(e){}
+
 })();
 </script>
 
@@ -13963,7 +13961,7 @@ try{window.appVersion=function(){return 'v86'}}catch(e){}
 (function(){
 'use strict';
 function isWV(){try{return typeof gIsWebView==='function'&&gIsWebView()}catch(e){return false}}
-function setVer(){try{window.appVersion=function(){return 'v87'}}catch(e){}}
+function setVer(){}
 if(isWV()){setVer();return}
 function showMsg(m){try{var e=document.getElementById('e');if(e)e.textContent=m}catch(_e){}try{if(typeof toast==='function')toast(m,'bad')}catch(_e){}}
 /* Preload the Firebase Auth SDK while the login screen is up, so the tap
@@ -14121,7 +14119,7 @@ function addSettingsButton(){
 }
 try{new MutationObserver(addSettingsButton).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 addSettingsButton();
-try{window.appVersion=function(){return 'v88'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -14178,11 +14176,10 @@ window.sdRecErr=function(e){
   }
   return prevErr?prevErr(e):'تعذر بدء التسجيل';
 };
-try{window.appVersion=function(){return 'v89'}}catch(e){}
+
 })();
 </script>
 
-<script>try{window.appVersion=function(){return 'v90'}}catch(e){}</script>
 
 <script>
 /* v91: صور أدوية دفعة 1 (30 صنف معتمد) — ملفات منفصلة drug-img/NN.jpg
@@ -14294,10 +14291,9 @@ function decorate(){
 }
 try{var _dcT=null;new MutationObserver(function(){if(_dcT)return;_dcT=setTimeout(function(){_dcT=null;decorate()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v91'}}catch(e){}
+
 })();
 </script>
-<script>try{window.appVersion=function(){return 'v92'}}catch(e){}</script>
 <script>
 /* v93: صور أدوية دفعة 2 (29 صنف، Ketofan مستبعد لاختلاف العبوة 20/30)
    Famotak وArcoxia بصور محمد علي. ملف منفصل drug-img-data2.js يتحمل عند المطابقة بس. */
@@ -14370,7 +14366,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v93'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -14443,7 +14439,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v96'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -14516,7 +14512,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v97'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -14586,7 +14582,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v98'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -14656,7 +14652,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v100'}}catch(e){}
+
 })();
 </script>
 
@@ -14685,13 +14681,11 @@ html.dark .sh-cu-price,
 html.dark .sh-course-price,
 html.dark .sh-cu-bottom b{color:#a5e3ff!important}
 </style>
-<script>try{window.appVersion=function(){return 'v101'}}catch(e){}</script>
 
 <style>
 /* v102: كلمة شريط التنقل النشطة فاتحة في الليلي */
 html.dark #nav .nav-item.active .lbl{color:#cfeaff!important}
 </style>
-<script>try{window.appVersion=function(){return 'v102'}}catch(e){}</script>
 
 <script>
 /* v103: صور أدوية دفعات 11-13 (88 صنف) بصور محمد علي للناقص.
@@ -14763,7 +14757,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v103'}}catch(e){}
+
 })();
 </script>
 
@@ -15038,7 +15032,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 
-try{window.appVersion=function(){return 'v104'}}catch(e){}
+
 })();
 </script>
 
@@ -15050,7 +15044,6 @@ try{window.appVersion=function(){return 'v104'}}catch(e){}
 .sh-chips .sh-chip img{flex:1 1 auto!important;width:100%!important;min-height:0!important;object-fit:cover!important;display:block!important;padding:0!important}
 @media(min-width:521px){.sh-chips{min-height:184px!important}}
 </style>
-<script>try{window.appVersion=function(){return 'v105'}}catch(e){}</script>
 
 <style id="sh-cart-textbox-v106">
 /* v106: مربع كتابة الأصناف/الملاحظات — المثال باين إنه مثال بس مش كتابة
@@ -15094,7 +15087,7 @@ try{window.appVersion=function(){return 'v104'}}catch(e){}
   scan();
   var t=null;
   new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,80)}).observe(document.body,{childList:true,subtree:true});
-  try{window.appVersion=function(){return 'v106'}}catch(e){}
+  
  }catch(e){}
 })();
 </script>
@@ -15389,7 +15382,7 @@ window.shSubAdmin=async function(secRef){
   render();
 };
 
-try{window.appVersion=function(){return 'v107'}}catch(e){}
+
 })();
 </script>
 
@@ -15466,7 +15459,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v108'}}catch(e){}
+
 })();
 </script>
 
@@ -15708,7 +15701,7 @@ try{
 var scanT=null;
 try{new MutationObserver(function(){clearTimeout(scanT);scanT=setTimeout(bindQuoteBtn,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 bindQuoteBtn();
-try{window.appVersion=function(){return 'v109'}}catch(e){}
+
 })();
 </script>
 
@@ -15913,7 +15906,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 
-try{window.appVersion=function(){return 'v110'}}catch(e){}
+
 })();
 </script>
 
@@ -15989,7 +15982,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v111'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -16063,7 +16056,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v112'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -16134,7 +16127,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return 'v113'}}catch(e){}
+
 })();
 </script>
 
@@ -16318,11 +16311,10 @@ try{
     }catch(e){}
   },2500);
 }catch(e){}
-try{window.appVersion=function(){return 'v114'}}catch(e){}
+
 })();
 </script>
 
-<script>try{window.appVersion=function(){return 'v116'}}catch(e){}</script>
 <script>
 /* v117: v115 layer moved out of print string (was breaking layout) */
 /* v115: تنضيف كود شارد + تسخين أقسام + رد كوبون فوري */
@@ -16352,7 +16344,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 /* ترقيم الإصدار من 2026-12-18 بطلب محمد علي: 1.1.7 بدل v117، وبعده 1.1.8 ثم 1.1.9 ثم 1.2.0 وهكذا */
-try{window.appVersion=function(){return '1.2.4'}}catch(e){}
+
 })();
 
 </script>
@@ -16454,7 +16446,7 @@ function guardDoneOptions(){
 var t=null;
 try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(guardDoneOptions,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 guardDoneOptions();
-try{window.appVersion=function(){return '1.2.4'}}catch(e){}
+
 })();
 </script>
 
@@ -16531,7 +16523,7 @@ onpopstate=function(e){
   }
   if(prevPop)return prevPop.apply(this,arguments);
 };
-try{window.appVersion=function(){return '1.2.6'}}catch(e){}
+
 })();
 </script>
 
@@ -16686,7 +16678,7 @@ window.sdPendingRender=function(){
 document.addEventListener('focusin',function(e){
   if(e.target&&e.target.id==='searchQ'&&e.target.value&&typeof window.__sdRerun==='function')window.__sdRerun();
 });
-try{window.appVersion=function(){return '1.2.7'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -16751,7 +16743,7 @@ if(typeof prevRender==='function'){
     }catch(e){}
   };
 }
-try{window.appVersion=function(){return '1.2.8'}}catch(e){}
+
 })();
 </script>
 <style id="sh-thumb-128">
@@ -16792,7 +16784,7 @@ if(typeof prevRender==='function'){
     }catch(e){}
   };
 }
-try{window.appVersion=function(){return '1.2.9'}}catch(e){}
+
 })();
 </script>
 <style id="sh-130">
@@ -16891,7 +16883,7 @@ if(typeof prevRender==='function'){
     }catch(e){}
   };
 }
-try{window.appVersion=function(){return '1.3.0'}}catch(e){}
+
 })();
 </script>
 <style id="sh-131">
@@ -17012,7 +17004,7 @@ window.upd=async function(id,b){
     alert('الحفظ فشل — الحالة رجعت زي ما كانت.\n'+msg);
   }
 };
-try{window.appVersion=function(){return '1.3.1'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -17141,7 +17133,7 @@ window.__shSelSetP=function(id,v){setQtyP(id,parseInt(v,10)||0)};
 window.__shSelSetD=function(i,v){setQtyD(i,parseInt(v,10)||0)};
 window.__shSelDelP=function(id){setQtyP(id,0)};
 window.__shSelDelD=function(i){setQtyD(i,0)};
-try{window.appVersion=function(){return '1.3.2'}}catch(e){}
+
 })();
 </script>
 <style id="sh-nav-colored-133">
@@ -17162,30 +17154,6 @@ html.dark #nav .nav-item[data-t="search"] .icn,html.dark #nav .nav-item[data-t="
 html.dark #nav .nav-item[data-t="items"] .icn,html.dark #nav .nav-item[data-t="mine"] .icn{background:#35205f;color:#c4a6ff}
 html.dark #nav .nav-item[data-t="profile"] .icn{background:#123f2c;color:#5ee0a5}
 </style>
-<script>
-/* 1.3.3: أيقونات SVG ملونة بدل الرمادية/الإيموجي */
-(function(){
-var ICONS={
- home:"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V21h14V9.5'/><path d='M9.5 21v-6h5v6'/></svg>",
- search:"<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='m15.5 15.5 5 5'/></svg>",
- dd:"<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5'/><path d='m15.5 15.5 5 5'/></svg>",
- items:"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/><path d='M3 10h18'/></svg>",
- mine:"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/><path d='M3 10h18'/></svg>",
- profile:"<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='8' r='3.6'/><path d='M4.8 20a7.2 7.2 0 0 1 14.4 0'/></svg>"
-};
-function paint(){
- var nav=document.getElementById('nav');if(!nav)return;
- nav.querySelectorAll('.nav-item').forEach(function(b){
-  var t=b.getAttribute('data-t'),ic=b.querySelector('.icn');
-  if(ic&&ICONS[t]&&ic.getAttribute('data-colored')!==t){ic.innerHTML=ICONS[t];ic.setAttribute('data-colored',t)}
- });
-}
-paint();
-document.addEventListener('click',function(){setTimeout(paint,60);setTimeout(paint,350)},true);
-setInterval(paint,1000);
-try{window.appVersion=function(){return '1.3.3'}}catch(e){}
-})();
-</script>
 <script>
 /* 1.3.4: إصلاح حفظ حالة الأوردر.
    السبب: طبقة 1.3.1 كانت بعد حفظ الحالة بتنادي orderMeta دايمًا
@@ -17244,29 +17212,7 @@ window.upd=async function(id,b){
   }
 };
 try{upd=window.upd}catch(e){}
-try{window.appVersion=function(){return '1.3.4'}}catch(e){}
-})();
-</script>
-<style id="sh-nav-emoji-135">
-/* 1.3.5: أيقونات التنقل إيموجي ملونة */
-#nav .nav-item .icn{font-size:23px;line-height:1}
-#nav .nav-item.active .icn{transform:translateY(-1px) scale(1.08)}
-</style>
-<script>
-/* 1.3.5: 🏠 الرئيسية / 🔍 البحث / 💊 الأصناف والطلبات / 🙋 حسابي */
-(function(){
-var EMOJI={home:'🏠',search:'🔍',dd:'🔍',items:'💊',mine:'💊',profile:'🙋'};
-function paint(){
- var nav=document.getElementById('nav');if(!nav)return;
- nav.querySelectorAll('.nav-item').forEach(function(b){
-  var t=b.getAttribute('data-t'),ic=b.querySelector('.icn');
-  if(ic&&EMOJI[t]&&ic.textContent!==EMOJI[t]){ic.textContent=EMOJI[t];ic.setAttribute('data-colored',t)}
- });
-}
-paint();
-document.addEventListener('click',function(){setTimeout(paint,80);setTimeout(paint,400)},true);
-setInterval(paint,1000);
-try{window.appVersion=function(){return '1.3.5'}}catch(e){}
+
 })();
 </script>
 <style id="sh-cart-thumb-136">
@@ -17321,7 +17267,7 @@ if(typeof prevRender==='function'){
   window.cartRender=function(){var r=prevRender.apply(this,arguments);setTimeout(tag,60);return r};
 }
 setTimeout(tag,400);
-try{window.appVersion=function(){return '1.3.6'}}catch(e){}
+
 })();
 </script>
 <style id="sh-status-137">
@@ -17679,7 +17625,7 @@ try{
   new MutationObserver(function(){clearTimeout(ddT);ddT=setTimeout(dedupeSteps,120)}).observe(document.body,{childList:true,subtree:true});
   setTimeout(dedupeSteps,600);
 }catch(e){}
-try{window.appVersion=function(){return '1.3.7'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -17748,7 +17694,7 @@ setTimeout(function(){
     }).catch(function(){});
   }catch(e){}
 },2500);
-try{window.appVersion=function(){return '1.3.7'}}catch(e){}
+
 })();
 </script>
 
@@ -17769,17 +17715,6 @@ html.dark #nav .nav-item.active .lbl{color:#cfeaff!important}
 html.dark #nav .nav-fab{border-color:#101a30!important}
 #nav .nav-fab svg{width:26px!important;height:26px!important}
 </style>
-<script>
-/* 1.3.8: تثبيت إيموجي التنقل (الطبقة القديمة كانت بتحولها SVG) */
-(function(){
-var EMOJI={home:'🏠',search:'🔍',dd:'🔍',items:'💊',mine:'💊',profile:'🙋'};
-function paint(){var nav=document.getElementById('nav');if(!nav)return;
- nav.querySelectorAll('.nav-item').forEach(function(b){var t=b.getAttribute('data-t'),ic=b.querySelector('.icn');
-  if(ic&&EMOJI[t]&&ic.textContent!==EMOJI[t])ic.textContent=EMOJI[t];});}
-paint();setInterval(paint,700);
-try{window.appVersion=function(){return '1.3.8'}}catch(e){}
-})();
-</script>
 
 <style id="sh-status-139">
 /* 1.3.9: أزرار الحالة خلفية عادية، والمضغوط بس أزرق */
@@ -17807,7 +17742,7 @@ function fix(){
 }
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
 fix();
-try{window.appVersion=function(){return '1.3.9'}}catch(e){}
+
 })();
 </script>
 
@@ -17933,7 +17868,7 @@ if(typeof prevRender==='function'){
   window.cartRender=function(){var r=prevRender.apply(this,arguments);decorate();setTimeout(decorate,90);return r};
 }
 decorate();setTimeout(decorate,400);
-try{window.appVersion=function(){return '1.4.0'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -17961,13 +17896,8 @@ function clearSearchText(){
   wrapped.__shClearSearch=true;
   window[name]=wrapped;
 });
-try{window.appVersion=function(){return '1.4.1'}}catch(e){}
+
 })();
-</script>
-<script>
-/* 1.4.2: أكاونت المدير يقدر يستعمل أكواد الخصم في السلة ويبعت الأوردر بيها
-   (التعديل نفسه في الباك إند: couponApply + cartOrder بقوا يقبلوا manager) */
-(function(){'use strict';try{window.appVersion=function(){return '1.4.2'}}catch(e){}})();
 </script>
 <style>
 /* 1.4.3: شاشة تعديل الصنف زي المعاينة المعتمدة */
@@ -18212,7 +18142,7 @@ var pending=null;
 function soon(){clearTimeout(pending);pending=setTimeout(decorate,60)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 soon();
-try{window.appVersion=function(){return '1.4.3'}}catch(e){}
+
 })();
 </script>
 <style>
@@ -18228,9 +18158,6 @@ html.dark #searchRes [data-i] b,html.dark #guestSearchRes [data-i] b,
 html.dark #ddDrop [data-i] b,html.dark .sh-sel-names b,
 html.dark #cartLines .sh-ci-main b{color:#bcd0ff!important}
 </style>
-<script>
-(function(){'use strict';try{window.appVersion=function(){return '1.4.4'}}catch(e){}})();
-</script>
 
 <style id="sh-trash-under-price-145">
 /* 1.4.5: زرار سلة/حذف منفصل تحت السعر في السلة وفي قائمة «طلبك» بشاشة البحث،
@@ -18292,7 +18219,7 @@ if(typeof prevCart==='function'){
   window.cartRender=function(){var r=prevCart.apply(this,arguments);decorate();setTimeout(decorate,90);return r};
 }
 decorate();setTimeout(decorate,400);
-try{window.appVersion=function(){return '1.4.5'}}catch(e){}
+
 })();
 </script>
 
@@ -18382,11 +18309,10 @@ document.addEventListener('click',function(ev){
   if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button,.sh-sel-qty button'))setTimeout(decorate,80);
 },true);
 decorate();setTimeout(decorate,400);
-try{window.appVersion=function(){return '1.4.8'}}catch(e){}
+
 })();
 </script>
 
-<script>/* 1.4.10 splash stays 2s longer, heart pulsing */try{window.appVersion=function(){return '1.4.10'}}catch(e){}</script>
 
 <style id="sh-1-4-11-banner-title-strip">
 /* 1.4.11: الحتة البيضا تحت صورة بانر «جديد عندنا» تظهر بس لو البانر
@@ -18427,12 +18353,10 @@ var _t=null;
 function queue(){clearTimeout(_t);_t=setTimeout(decorate,40)}
 try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();setTimeout(decorate,400);
-try{window.appVersion=function(){return '1.4.11'}}catch(e){}
+
 })();
 </script>
 
-<script>/* 1.4.12 splash extra 1.5s not 2 */try{window.appVersion=function(){return '1.4.12'}}catch(e){}</script>
-<script>/* 1.4.13 splash logo+lines shrink up to header */try{window.appVersion=function(){return '1.4.13'}}catch(e){}</script>
 
 <style id="sh-cart-premium-1414">
 /* 1.4.14: السلة زي المعاينة المعتمدة — أزرار صغيرة premium يمين جنب الصورة،
@@ -18500,7 +18424,7 @@ document.addEventListener('input',function(ev){
  if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty'))setTimeout(decorate,120);
 },true);
 decorate();setTimeout(decorate,500);
-try{window.appVersion=function(){return '1.4.14'}}catch(e){}
+
 })();
 </script>
 
@@ -18652,7 +18576,7 @@ document.addEventListener('click',function(ev){
  if(ev.target&&ev.target.closest&&ev.target.closest('#cartLines .sh-ci-qty button')){setTimeout(decorate,90);setTimeout(decorate,320)}
 },true);
 decorate();setTimeout(decorate,500);setTimeout(decorate,1200);
-try{window.appVersion=function(){return '1.4.15'}}catch(e){}
+
 })();
 </script>
 <script>
@@ -18941,7 +18865,7 @@ try{
   new MutationObserver(function(){clearTimeout(dT);dT=setTimeout(decorate1416,150)}).observe(document.body,{childList:true,subtree:true});
   setTimeout(decorate1416,600);
 }catch(e){}
-try{window.appVersion=function(){return '1.4.16'}}catch(e){}
+
 })();
 </script>
 
@@ -19023,7 +18947,7 @@ try{
     try{sendCartOrder=sendWrap}catch(e){}
   }
 }catch(e){}
-try{window.appVersion=function(){return '1.4.17'}}catch(e){}
+
 })();
 </script>
 <style id="sh-cu-thumb-1418">
@@ -19123,7 +19047,7 @@ try{
  new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 [0,600,1500,3000,6000].forEach(function(ms){setTimeout(decorate,ms)});
-try{window.appVersion=function(){return '1.4.19'}}catch(e){}
+
 })();
 </script>
 
@@ -19201,7 +19125,7 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.21'}}catch(e){}
+
 })();
 </script>
 
@@ -19625,7 +19549,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 paintSend();
-try{window.appVersion=function(){return '1.4.22'}}catch(e){}
+
 })();
 </script>
 
@@ -19704,12 +19628,10 @@ function decorate(){
 }
 try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.24'}}catch(e){}
+
 })();
 </script>
 
-<script>/* 1.4.25: إصلاح اهتزاز كلام زرار التسعير الأول (حلقة mutation) */try{window.appVersion=function(){return '1.4.25'}}catch(e){}</script>
-<script>/* 1.4.27: قلب أيقونة زرار التسعير البنفسجي — مقارنة النص بقت بعد شيل الإيموجي عشان تبديل 🧾 بـSVG ما يعيدش الكتابة كل دورة */try{window.appVersion=function(){return '1.4.27'}}catch(e){}</script>
 <style id="sh-1428">
 #app{padding-bottom:118px!important}
 html.dark h1,html.dark h2,html.dark h3,html.dark .list-head h2{color:#eaf1ff!important}
@@ -19728,7 +19650,7 @@ html.dark .sh-cart-count{background:#1b2f57;color:#cfeaff}
 </style>
 <script>/* 1.4.28 overlay + 1.4.29 root fixes */
 (function(){
-try{window.appVersion=function(){return '1.4.30'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function clean(s){return String(s||'').replace(/—{2,}\s*طلب دواء\s*—{2,}/g,'طلب أصناف').replace(/طلب دواء/g,'طلب أصناف').replace(/\s*·\s*رسم\s*[\d.]+\s*ج/g,'').replace(/[—–-]{3,}/g,' ').replace(/،،+/g,'،').trim()}
 /* 27 offline */
@@ -20385,7 +20307,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 scan();
-try{window.appVersion=function(){return '1.4.31'}}catch(e){}
+
 })();
 </script>
 <style id="sh-1432">
@@ -20399,7 +20321,6 @@ try{window.appVersion=function(){return '1.4.31'}}catch(e){}
 #homeSections .sec-head h2,#guestHomeCats .sec-head h2{flex:1 1 auto;min-width:0}
 #homeSections .sec-more,#guestHomeCats .sec-more{flex:0 0 auto;width:auto!important;padding:6px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 </style>
-<script>/* 1.4.32: الأقسام — شريط ثابت، أول قسم افتراضي، تحميل المختار بس، اسم القسم و«مشاهدة الكل» */try{window.appVersion=function(){return '1.4.71'}}catch(e){}</script>
 
 <style id="sh-1433">
 /* 1.4.33: نقاط الصور — سبلاش نضيف، رسالة إغلاق بإطار شرط، أقسام ثابتة،
@@ -20672,7 +20593,7 @@ try{
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }catch(e){}
 scan();setTimeout(scan,600);
-try{window.appVersion=function(){return '1.4.71'}}catch(e){}
+
 })();
 </script>
 
@@ -22090,7 +22011,7 @@ function decorate(){
 var obsT=null;
 try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 decorate();
-try{window.appVersion=function(){return '1.4.71'}}catch(e){}
+
 })();
 </script>
 
@@ -23360,15 +23281,13 @@ button{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 /* 1.4.72: إصلاحات تيست 1.4.71 — سلة مهملات حمرا واحدة ثابتة، بحث من غير تكرار، خصم حقيقي بس */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.72'}}catch(e){}
+
 var RED='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#d32f2f" d="M9 3h6l1 1h4a.9.9 0 0 1 0 1.8h-.9l-.85 11.9A2.2 2.2 0 0 1 16.05 20H7.95a2.2 2.2 0 0 1-2.2-2.3L4.9 6.8H4A.9.9 0 0 1 4 5h4z"/><path fill="#fff" opacity=".55" d="M10 9.5h1.6v8.6H10zm2.4 0H14v8.6h-1.6z"/></svg>';
 function norm(s){return String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
 function num(s){var m=String(s||'').replace(/,/g,'.').match(/[0-9]+(?:\.[0-9]+)?/);return m?parseFloat(m[0]):NaN}
 function fix(){
  try{
   /* رقم الإصدار موحد */
-  document.querySelectorAll('#appVerTag').forEach(function(el){var t='الإصدار 1.4.72';if(el.textContent!==t)el.textContent=t});
-  document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/1\.4\.55/.test(el.textContent||''))el.textContent=el.textContent.replace(/1\.4\.55/g,'1.4.72')});
   /* سلة المهملات: أيقونة حمرا واحدة ثابتة متناسبة جوا المربع */
   document.querySelectorAll('.sh-sel-del,.sh-ci-del').forEach(function(del){
     if(del.getAttribute('data-sh1472')!=='1'||del.innerHTML!==RED){del.innerHTML=RED;del.setAttribute('data-sh1472','1')}
@@ -23489,7 +23408,7 @@ html.dark .sh1473-banner{background:#3a1d24;color:#ffb3ba;border-color:#6b2b36}
    عروض من غير قص، بحث بملء الشاشة، كروت أقصر، سعر وحدة، شارة ثابتة */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.73'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function norm(s){return String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
 function num(s){var m=String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/,/g,'.').match(/[0-9]+(?:\.[0-9]+)?/);return m?parseFloat(m[0]):NaN}
@@ -23790,8 +23709,6 @@ function pricingLightUI(){
 
 function fix(){
   try{
-    document.querySelectorAll('#appVerTag').forEach(function(el){
-      var t='الإصدار 1.4.73';if(el.textContent!==t)el.textContent=t});
     fillAddr();quoteBanner();suggestions();searchSteppers();summaryUnits();
     cartGate();paintBadge();pricingLightUI();
   }catch(e){}
@@ -23827,7 +23744,7 @@ body.sh1474-wait #cartEstimate,body.sh1474-wait #cartAddrWrap{visibility:hidden!
    السلة ما تفلش قبل تحميل البيانات، «الوحدة» ما تتقصش */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.74'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function norm(s){return String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
 function num(s){var m=String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/,/g,'.').match(/[0-9]+(?:\.[0-9]+)?/);return m?parseFloat(m[0]):NaN}
@@ -23838,7 +23755,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.84';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.100';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -23989,7 +23906,7 @@ body.sh1474-wait #cartEstimate{visibility:visible!important}
    - الاستلام من الصيدلية: الإجمالي زي ما هو من غير توصيل ولا «جاري الحساب». */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.75'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function savedZone(){
@@ -24043,8 +23960,6 @@ var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.75')el.textContent='الإصدار 1.4.75'});
     var est=G('cartEstimate');
     var send=null;
     document.querySelectorAll('#app button').forEach(function(b){
@@ -24122,7 +24037,7 @@ body.sh1476-one #cartEstimate{display:none!important}
    الاستلام من الصيدلية زي ما هو من غير توصيل ولا «جاري الحساب». */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.76'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function savedZone(){
@@ -24184,8 +24099,6 @@ var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.76')el.textContent='الإصدار 1.4.76'});
     /* «الوحدة» وعددها يتشالوا من جنب الصنف */
     document.querySelectorAll('#cartLines .sh1473-unit').forEach(function(u){u.remove()});
     var lines=G('cartLines'),pay=G('cartPay');
@@ -24265,11 +24178,9 @@ fix();
 /* 1.4.77: الشارة جنب الترحيب في نفس السطر، من غير «حتى ١ فجرًا». */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.77'}}catch(e){}
+
 function fix(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.77')el.textContent='الإصدار 1.4.77'});
     document.querySelectorAll('.sh-open-pill .sh-op-hrs').forEach(function(el){el.remove()});
   }catch(e){}
 }
@@ -24288,11 +24199,9 @@ fix();
 /* 1.4.78: «الإدارة» فوق «الطلبات» في شاشة حسابي (للمدير). */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.78'}}catch(e){}
+
 function fix(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.78')el.textContent='الإصدار 1.4.78'});
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
     if(v!=='profile')return;
     var isMgr=false;try{isMgr=(typeof S!=='undefined'&&S&&S.r==='manager')}catch(e){}
@@ -24325,23 +24234,6 @@ fix();
 #of .hero-track{gap:10px!important;max-width:none!important}
 #of .hero-track>.hero-card{flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;border-inline:0!important;border-radius:0!important;box-sizing:border-box!important}
 </style>
-<script>
-/* 1.4.79: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.79'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.79')el.textContent='الإصدار 1.4.79'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1480">
 /* 1.4.80: بطلب صاحب الصيدلية — زرار «أضف للسلة» على جنب زي ما هو،
@@ -24360,23 +24252,6 @@ fix();
 }
 #app .item-addbar .sh-1441-cart{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important}
 </style>
-<script>
-/* 1.4.80: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.80'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.80')el.textContent='الإصدار 1.4.80'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1481">
 /* 1.4.81: بطلب صاحب الصيدلية — أسماء الأقسام موحدة: نفس حجم الخط،
@@ -24390,23 +24265,6 @@ fix();
   min-height:2.7em!important;display:grid!important;place-items:center!important;text-align:center!important;
 }
 </style>
-<script>
-/* 1.4.81: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.81'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.81')el.textContent='الإصدار 1.4.81'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1482">
 /* 1.4.82: بطلب صاحب الصيدلية —
@@ -24428,7 +24286,7 @@ fix();
    ومنع اهتزاز أول فتح للسلة بحجز أماكن الأجزاء اللي بتحمّل على مراحل. */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.82'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 var hintSpaceAt=0,hintGaveUp=false;
@@ -24446,8 +24304,6 @@ function savedAddrZone(){
 }
 function fix(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.82')el.textContent='الإصدار 1.4.82'});
     /* (أ) «جاري الحساب» جنب رسم التوصيل تتشال؛ سطر التوصيل المؤقت يفضل
        بمكانه المحجوز وقيمته فاضية لحد ما الرسم الحقيقي يظهر، فمفيش زق. */
     document.querySelectorAll('.sh1475-calc,.sh1476-calc').forEach(function(s){s.remove()});
@@ -24514,7 +24370,7 @@ fix();
    (ج) أسماء الأقسام سطرين: اتعدلت في fitChips نفسها فوق. */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.83'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function TO(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
 
@@ -24543,8 +24399,6 @@ function bnAdvance(track,n,step,x){
 }
 function bnWatch(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.83')el.textContent='الإصدار 1.4.83'});
     /* زرار التحميل يبان طول ما العارض مفتوح */
     var z=G('imgZoom'),dl=G('imgZoomDL');
     if(z&&dl&&!z.hidden&&dl.hidden)dl.hidden=false;
@@ -24670,7 +24524,7 @@ body.sh1484-pickup #cartZoneWrap{min-height:0!important}
    التعديلات بتتعمل بس لما الحالة تتغير فعلًا، فمفيش إعادة رسم دورية. */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.84'}}catch(e){}
+
 function G(id){return document.getElementById(id)}
 function isPickup(){
   try{if(typeof CART_MODE!=='undefined'&&CART_MODE)return CART_MODE==='pickup'}catch(e){}
@@ -24679,8 +24533,6 @@ function isPickup(){
 }
 function fix(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.84')el.textContent='الإصدار 1.4.84'});
     var pickup=isPickup()&&!!G('cartLines');
     if(document.body.classList.contains('sh1484-pickup')!==pickup)
       document.body.classList.toggle('sh1484-pickup',pickup);
@@ -24703,23 +24555,6 @@ fix();
    الرئيسية (اتشال من homeV نفسها فوق)، وفضل في حسابي فوق
    «الطلبات» زي ما هو من 1.4.78. */
 </style>
-<script>
-/* 1.4.85: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.85'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.85')el.textContent='الإصدار 1.4.85'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1486">
 /* 1.4.86: الرئيسية فوق العروض + شريط التنقل زي صورة صاحب الصيدلية بالظبط.
@@ -24806,7 +24641,7 @@ html.dark #nav.sh1486-nav{background:#fff!important;border-color:#e2e8f2!importa
 /* 1.4.86: صورة الرئيسية فوق العروض + التنقل + لوجو المساعد */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.86'}}catch(e){}
+
 var LOGO_URL='https://amersn.github.io/shehabpharmacies/logo-transparent.png';
 var ICONS={
   search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
@@ -25048,9 +24883,6 @@ function paintBot(){
 }
 function fixVersion(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.86')el.textContent='الإصدار 1.4.86';
-    });
   }catch(e){}
 }
 function fix(){transformHome();paintNav();paintBot();fixVersion()}
@@ -25122,23 +24954,6 @@ fix();
   .sh1486-status{font-size:10px!important;padding:0 8px!important}
 }
 </style>
-<script>
-/* 1.4.87: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.87'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.87')el.textContent='الإصدار 1.4.87'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1488">
 /* 1.4.88: بطلب صاحب الصيدلية — خلفية اللوجو في زرار المساعد بيضا
@@ -25160,23 +24975,6 @@ button#shBotFab img{background:#fff!important;background-color:#fff!important;ob
   #app .sh1486-top .sh1486-chip{padding:0 7px!important;font-size:10px!important}
 }
 </style>
-<script>
-/* 1.4.88: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.88'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.88')el.textContent='الإصدار 1.4.88'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1489">
 /* 1.4.89: بطلب صاحب الصيدلية — شيل زرار البحث اللي فوق خالص في
@@ -25190,7 +24988,7 @@ fix();
 /* 1.4.89: اللوجو يمين خالص مكان زرار بحث الهيدر + شيل الأكثر بحثًا */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.89'}}catch(e){}
+
 function fix(){
   try{
     document.querySelectorAll('.sh1486-header').forEach(function(h){
@@ -25202,8 +25000,6 @@ function fix(){
       if(logo&&first&&logo.parentNode!==first)first.appendChild(logo);
     });
     document.querySelectorAll('.sh1486-chips').forEach(function(el){el.remove()});
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.89')el.textContent='الإصدار 1.4.89'});
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
@@ -25243,7 +25039,7 @@ body.sh1490-empty #app button[onclick^="corder"]{display:none!important}
 /* 1.4.90: سلة فاضية ثابتة من غير اهتزاز + شريط تنقل بالترتيب الجديد */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.90'}}catch(e){}
+
 var ICON_SEARCH='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>';
 var ICON_PILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.5 3.5 10 10a4.95 4.95 0 0 1-7 7l-10-10a4.95 4.95 0 0 1 7-7Z"/><path d="m8.5 8.5 7 7"/></svg>';
 function cartIsEmpty(){
@@ -25293,8 +25089,6 @@ function paintNav(){
 }
 function fix(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.90')el.textContent='الإصدار 1.4.90'});
     var empty=cartIsEmpty();
     if(document.body.classList.contains('sh1490-empty')!==empty)
       document.body.classList.toggle('sh1490-empty',empty);
@@ -25338,12 +25132,10 @@ html.dark .sh1486-header img.sh1486-logo{padding:0!important;background:transpar
 /* 1.4.91: لوجو الصيدلية في هيدر شاشة المساعد + تثبيت نسب لوجو الهيدر */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.91'}}catch(e){}
+
 var LOGO_URL='https://amersn.github.io/shehabpharmacies/logo-transparent.png';
 function fix(){
   try{
-    document.querySelectorAll('.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.91')el.textContent='الإصدار 1.4.91'});
     /* لوجو الهيدر: شيل كلاس .lg القديم وثبّت الأبعاد */
     document.querySelectorAll('img.sh1486-logo').forEach(function(img){
       if(img.classList.contains('lg'))img.classList.remove('lg');
@@ -25370,11 +25162,9 @@ fix();
    كتافلام) بدل كلمات عامة زي مسكن وحفاضات مفيش صنف بنفس اسمها. */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.92'}}catch(e){}
+
 function fix(){
   try{
-    document.querySelectorAll('.sh1473-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.92')el.textContent='الإصدار 1.4.92'});
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
@@ -25395,23 +25185,6 @@ fix();
 #nav.sh1486-nav .nav-item.active,#nav.sh1486-nav .nav-item.on{color:#0a2f73!important}
 #nav.sh1486-nav .nav-item .lbl{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
-<script>
-/* 1.4.93: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.93'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1473-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.93')el.textContent='الإصدار 1.4.93'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1494">
 /* 1.4.94: بطلب صاحب الصيدلية —
@@ -25431,23 +25204,6 @@ html:not(.dark) #app{background:#ffffff!important}
 .sh1486-service-icon{background:linear-gradient(135deg,#0a3d91 0%,#087f78 100%)!important;color:#ffffff!important;box-shadow:0 3px 8px rgba(10,61,145,.30)!important}
 .sh1486-service-label{color:#082b68!important;font-weight:900!important}
 </style>
-<script>
-/* 1.4.94: رقم الإصدار */
-(function(){
-'use strict';
-try{window.appVersion=function(){return '1.4.94'}}catch(e){}
-function fix(){
-  try{
-    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.94')el.textContent='الإصدار 1.4.94'});
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1495">
 /* 1.4.95: أيقونات شريط التنقل باينة فعليًا.
@@ -25467,7 +25223,7 @@ fix();
    الإيموجي القديمة بدّلتها، قبل ما الشاشة ترسم الفراغ. */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.95'}}catch(e){}
+
 function svg(inner){return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">'+inner+'</svg>'}
 var DEFS={
   home:{label:'الرئيسية',icon:svg('<path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>')},
@@ -25493,8 +25249,6 @@ function fix(){
     });
     var fab=nav.querySelector('.nav-fab');
     if(fab&&!fab.querySelector('svg'))fab.innerHTML=svg('<path d="M12 5v14M5 12h14"/>');
-    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.95')el.textContent='الإصدار 1.4.95'});
   }catch(e){}
   busy=false;
 }
@@ -25535,7 +25289,7 @@ html.dark .sh1496-ar{color:#e8eefc}
 /* 1.4.96: بحث الرئيسية في مكانه مع قائمة منسدلة */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.96'}}catch(e){}
+
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
 function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:NaN}
@@ -25619,8 +25373,6 @@ function enhance(){
     inp.addEventListener('input',function(){loadData();clearTimeout(timer);timer=setTimeout(function(){render(inp)},160)});
     inp.addEventListener('keydown',function(ev){if(ev.key==='Escape'){closeDrop();inp.blur()}});
   });
-  document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-    if(el.textContent!=='الإصدار 1.4.96')el.textContent='الإصدار 1.4.96'});
 }
 document.addEventListener('click',function(ev){
   var req=ev.target&&ev.target.closest?ev.target.closest('[data-sh1496-req]'):null;
@@ -25654,7 +25406,7 @@ enhance();
 /* 1.4.97: دوسة «دوّر على دوا» تفضل في الرئيسية وما توديش لشاشة البحث */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.97'}}catch(e){}
+
 function focusInput(){
   var inp=document.querySelector('.sh1496-input');
   if(inp){try{inp.focus()}catch(e){} return true}
@@ -25677,8 +25429,6 @@ window.addEventListener('click',function(ev){
   else setTimeout(focusInput,0);
 },true);
 function ver(){
-  document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-    if(el.textContent!=='الإصدار 1.4.97')el.textContent='الإصدار 1.4.97'});
 }
 try{new MutationObserver(ver).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(ver,800);ver();
@@ -25718,7 +25468,7 @@ html.dark .sh1498-qty{background:#131b30!important;color:#e8eefc!important}
 /* 1.4.98: تثبيت الأيقونات وتنسيق القائمة المنسدلة بزراير كمية */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.98'}}catch(e){}
+
 var GRID='<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
 var RECEIPT='<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/>';
 var CARTIC='<path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="9.5" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/>';
@@ -25875,8 +25625,6 @@ function fixAll(){
   try{
     transformRows();
     fixIcons();
-    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.98')el.textContent='الإصدار 1.4.98'});
   }catch(e){}
   busy=false;
 }
@@ -25944,37 +25692,12 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.99'}}catch(e){}
-var busy=false;
-function fix(){
-  if(busy)return;busy=true;
-  try{
-    document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
-    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.99')el.textContent='الإصدار 1.4.99'});
-  }catch(e){}
-  busy=false;
-}
-try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,700);
-fix();
-})();
-</script>
-
-<style id="sh-14100">
-/* 1.4.100: كلمة «دوّر على دوا» باهتة شوية */
-.sh1496-input::placeholder{color:#071a38!important;opacity:.5!important;font-weight:700!important}
-.sh1486-search-title{opacity:.55!important}
-</style>
-<script>
-/* 1.4.100: تحديث رقم الإصدار */
-(function(){
-'use strict';
 try{window.appVersion=function(){return '1.4.100'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
+    document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
       if(el.textContent!=='الإصدار 1.4.100')el.textContent='الإصدار 1.4.100'});
   }catch(e){}
