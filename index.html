@@ -25960,3 +25960,28 @@ setInterval(fix,700);
 fix();
 })();
 </script>
+
+<style id="sh-14100">
+/* 1.4.100: كلمة «دوّر على دوا» باهتة شوية */
+.sh1496-input::placeholder{color:#071a38!important;opacity:.5!important;font-weight:700!important}
+.sh1486-search-title{opacity:.55!important}
+</style>
+<script>
+/* 1.4.100: تحديث رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.100'}}catch(e){}
+var busy=false;
+function fix(){
+  if(busy)return;busy=true;
+  try{
+    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.100')el.textContent='الإصدار 1.4.100'});
+  }catch(e){}
+  busy=false;
+}
+try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,700);
+fix();
+})();
+</script>
