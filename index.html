@@ -18689,6 +18689,12 @@ function decorate1416(){
 
     /* 9) تنبيه العنوان المحفوظ */
     var addr=G('cartAddr'),zone=G('cartZone');
+    var _hint0=G('shSavedAddrHint');
+    if(addr&&_hint0){
+      var _av=String(addr.value||'').trim(),_zv=zone?String(zone.value||'').trim():'';
+      var _ht='📍 هتوصل على العنوان المحفوظ'+(_zv?' ('+_zv+')':'')+(_av?' — '+_av:'')+'؟ راجعه قبل الإرسال لو اتغير.';
+      if(_hint0.textContent!==_ht)_hint0.textContent=_ht;
+    }
     if(addr&&!G('shSavedAddrHint')){
       var av=String(addr.value||'').trim(),zv=zone?String(zone.value||'').trim():'';
       if(av||zv){
@@ -22268,8 +22274,10 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
   function savedZone(){
     var z='';
-    try{ var C=(typeof window.ccGet==='function')?window.ccGet():null; z=(C&&C.zone)||'' }catch(e){}
-    if(!z){ try{ z=localStorage.getItem('shehab_cart_zone')||'' }catch(e){} }
+    /* 1.4.125: localStorage الأول — بيتكتب لحظة ما المستخدم يختار منطقة،
+       بينما ccGet().zone ممكن يفضل قديم فيرجّع الاختيار لورا ويهز الشاشة */
+    try{ z=localStorage.getItem('shehab_cart_zone')||'' }catch(e){}
+    if(!z){ try{ var C=(typeof window.ccGet==='function')?window.ccGet():null; z=(C&&C.zone)||'' }catch(e){} }
     return String(z||'').trim();
   }
   function zoneSelect(){ return Q('#cartZone') || Q('#cartZoneWrap select') }
@@ -22292,7 +22300,8 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var want=savedZone()||zoneFromAddr(sel); if(!want)return false;
     var opt=QQ('option',sel).filter(function(o){return String(o.value||o.textContent||'').trim()===want})[0];
     if(!opt)return false;
-    if(String(sel.value||'')!==want){
+    /* 1.4.125: نملأ الخانة الفاضية بس — اختيار المستخدم ما يتفرضش عليه منطقة تانية */
+    if(!String(sel.value||'').trim()&&String(sel.value||'')!==want){
       sel.value=opt.value;
       try{ sel.dispatchEvent(new Event('change',{bubbles:true})) }catch(e){ try{ sel.onchange&&sel.onchange() }catch(_e){} }
       try{ window.__cartPay&&window.__cartPay() }catch(e){}
@@ -23605,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.124';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.125';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -23853,12 +23862,7 @@ function fix(){
   busy=false;
 }
 /* لحظة اختيار المنطقة: «جاري الحساب» لحد ما الحساب يستقر */
-document.addEventListener('change',function(e){
-  if(e.target&&e.target.id==='cartZone'&&e.target.value){
-    calcUntil=Date.now()+900;fix();
-    setTimeout(fix,950);
-  }
-},true);
+/* 1.4.125: تغيير المنطقة يدويًا بيتحسب فورًا من غير حالة «جاري الحساب» وسيطة كانت بتهز كارت السعر وطريقة الدفع */
 try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
@@ -23992,12 +23996,7 @@ function fix(){
   }catch(e){}
   busy=false;
 }
-document.addEventListener('change',function(e){
-  if(e.target&&e.target.id==='cartZone'&&e.target.value){
-    calcUntil=Date.now()+900;fix();
-    setTimeout(fix,950);
-  }
-},true);
+/* 1.4.125: تغيير المنطقة يدويًا بيتحسب فورًا من غير حالة «جاري الحساب» وسيطة كانت بتهز كارت السعر وطريقة الدفع */
 try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
@@ -25525,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.124'}}catch(e){}
+try{window.appVersion=function(){return '1.4.125'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
