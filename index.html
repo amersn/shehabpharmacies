@@ -24301,3 +24301,29 @@ setInterval(fix,250);
 fix();
 })();
 </script>
+
+<style id="sh-1479">
+/* 1.4.79: بطلب صاحب الصيدلية — العرض الواحد واخد الشاشة كلها لحد آخرها على أي موبايل،
+   والكاروسيل ما يهتزش في الآخر: رجّعنا فجوة الـ10px اللي حسابات الحركة مبنية عليها
+   (كانت ملغية في 1.4.73 فالكارت كان بيقف مزاح 10px ويرجع يهتز عند آخر الحركة). */
+#of .hero-slide{margin-inline:-16px!important;width:calc(100% + 32px)!important;max-width:none!important;border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important}
+#of .hero-track{gap:10px!important;max-width:none!important}
+#of .hero-track>.hero-card{flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;border-inline:0!important;border-radius:0!important;box-sizing:border-box!important}
+</style>
+<script>
+/* 1.4.79: رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.79'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.79')el.textContent='الإصدار 1.4.79'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
