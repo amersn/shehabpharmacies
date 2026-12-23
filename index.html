@@ -25924,3 +25924,39 @@ setInterval(fixAll,700);
 fixAll();
 })();
 </script>
+
+<style id="sh-1499">
+/* 1.4.99: شيل زرار السلة من صنف القائمة المنسدلة، وتصغير الخط
+   وزراير الزيادة والنقص والرقم شوية. */
+.sh1498-row{padding:6px 10px!important}
+.sh1498-thumb{width:46px;height:46px;flex-basis:46px;border-radius:10px}
+.sh1498-ar{font-size:13px}
+.sh1498-line2{min-height:15px}
+.sh1498-en{font-size:10.5px}
+.sh1498-price b{font-size:12.5px}
+.sh1498-price s{font-size:10px}
+.sh1498-ctl{gap:5px;margin-top:5px;margin-inline-start:56px}
+.sh1498-btn{width:30px;height:28px;min-width:30px;border-radius:8px;font-size:15px}
+.sh1498-qty{width:44px!important;height:28px!important;min-width:44px!important;font-size:13px!important;border-radius:8px!important}
+.sh1498-cart{display:none!important}
+</style>
+<script>
+/* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.99'}}catch(e){}
+var busy=false;
+function fix(){
+  if(busy)return;busy=true;
+  try{
+    document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
+    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.99')el.textContent='الإصدار 1.4.99'});
+  }catch(e){}
+  busy=false;
+}
+try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,700);
+fix();
+})();
+</script>
