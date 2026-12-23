@@ -25319,3 +25319,47 @@ setInterval(fix,400);
 fix();
 })();
 </script>
+
+<style id="sh-1491">
+/* 1.4.91: بطلب صاحب الصيدلية —
+   (أ) صورة المساعد في هيدر شاشة «تحب أساعدك بإيه؟» تبقى لوجو
+   الصيدلية زي الزرار العائم، بخلفية بيضا ونسب محفوظة.
+   (ب) اللوجو فوق في الرئيسية لسه باين سترتش على موبايله: كان
+   واخد كلاس .lg القديم (ارتفاعات وحشو من طبقات قديمة) وعرضه
+   auto جوه flex فبيتضغط أفقيًا. الحل النهائي: مربع ثابت
+   40x40 (اللوجو نفسه مربع 384x384) وobject-fit:contain
+   وflex ثابت، فمفيش أي ضغط في أي اتجاه. */
+.sh1486-header img.sh1486-logo,
+img.sh1486-logo{width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;min-height:40px!important;max-height:40px!important;object-fit:contain!important;flex:0 0 40px!important;aspect-ratio:1/1!important;padding:0!important;margin:0!important;box-sizing:border-box!important;background:transparent!important;border-radius:0!important;filter:none!important}
+html.dark .sh1486-header img.sh1486-logo{padding:0!important;background:transparent!important}
+.sh-bot-head img{width:52px!important;height:52px!important;object-fit:contain!important;background:#fff!important;background-color:#fff!important;padding:4px!important;box-sizing:border-box!important;border-radius:50%!important;flex:0 0 auto!important}
+</style>
+<script>
+/* 1.4.91: لوجو الصيدلية في هيدر شاشة المساعد + تثبيت نسب لوجو الهيدر */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.91'}}catch(e){}
+var LOGO_URL='https://amersn.github.io/shehabpharmacies/logo-transparent.png';
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.91')el.textContent='الإصدار 1.4.91'});
+    /* لوجو الهيدر: شيل كلاس .lg القديم وثبّت الأبعاد */
+    document.querySelectorAll('img.sh1486-logo').forEach(function(img){
+      if(img.classList.contains('lg'))img.classList.remove('lg');
+      if(img.getAttribute('width')!=='40'){img.setAttribute('width','40');img.setAttribute('height','40')}
+    });
+    /* صورة المساعد في هيدر الشاشة: لوجو الصيدلية */
+    document.querySelectorAll('.sh-bot-head img,.sh-bot-card img[alt="Muse"]').forEach(function(img){
+      if(img.getAttribute('data-sh1491-logo')!=='1'){
+        img.src=LOGO_URL;img.alt='صيدليات شهاب';img.setAttribute('data-sh1491-logo','1');
+      }
+    });
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,400);
+[50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
