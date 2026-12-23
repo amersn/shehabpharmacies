@@ -25649,3 +25649,38 @@ setInterval(enhance,600);
 enhance();
 })();
 </script>
+
+<script>
+/* 1.4.97: دوسة «دوّر على دوا» تفضل في الرئيسية وما توديش لشاشة البحث */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.97'}}catch(e){}
+function focusInput(){
+  var inp=document.querySelector('.sh1496-input');
+  if(inp){try{inp.focus()}catch(e){} return true}
+  return false;
+}
+function nudge(){
+  var btn=document.querySelector('.sh1486-search-open');
+  if(btn){try{btn.setAttribute('data-sh1497',String(Date.now()))}catch(e){}}
+  [0,60,180,400].forEach(function(ms){setTimeout(focusInput,ms)});
+}
+window.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(!t||!t.closest)return;
+  if(t.closest('.sh1486-camera'))return;
+  var open=t.closest('.sh1486-search-open');
+  var box=t.closest('.sh1496-searchbox');
+  if(!open&&!box)return;
+  ev.stopPropagation();
+  if(open){ev.preventDefault();nudge()}
+  else setTimeout(focusInput,0);
+},true);
+function ver(){
+  document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+    if(el.textContent!=='الإصدار 1.4.97')el.textContent='الإصدار 1.4.97'});
+}
+try{new MutationObserver(ver).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(ver,800);ver();
+})();
+</script>
