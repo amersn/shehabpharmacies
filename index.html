@@ -23755,7 +23755,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.100';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.101';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25692,14 +25692,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.100'}}catch(e){}
+try{window.appVersion=function(){return '1.4.101'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.100')el.textContent='الإصدار 1.4.100'});
+      if(el.textContent!=='الإصدار 1.4.101')el.textContent='الإصدار 1.4.101'});
   }catch(e){}
   busy=false;
 }
@@ -25708,3 +25708,9 @@ setInterval(fix,700);
 fix();
 })();
 </script>
+
+<style id="sh-14100">
+/* 1.4.100: كلمة «دوّر على دوا» باهتة شوية (من الشات الرئيسي، اترجعت بعد دمج التنضيف) */
+.sh1496-input::placeholder{color:#071a38!important;opacity:.5!important;font-weight:700!important}
+.sh1486-search-title{opacity:.55!important}
+</style>
