@@ -25535,3 +25535,284 @@ fix();
 .sh1496-input::placeholder{color:#071a38!important;opacity:.5!important;font-weight:700!important}
 .sh1486-search-title{opacity:.55!important}
 </style>
+
+<style id="sh-14116">
+/* 1.4.116: شاشة «حسابي» بالشكل اللي صاحب الصيدلية بعته بالظبط:
+   هيدر أزرق، كارت بيانات، كارت نقاط ولاء دهبي، الطلبات والمفضلة،
+   أدواتك، الصيدلية، تواصل، تسجيل خروج. الشاشة القديمة بتفضل في
+   الخلفية مخفية عشان كل الزراير والوظائف تفضل شغالة زي ما هي،
+   ومفيش أي شاشة تانية اتلمست. */
+.sh14116{margin:-16px -16px 0;padding:0 14px 24px;background:#f3f6fb;min-height:70vh;font-family:inherit}
+.sh14116-head{margin:0 -14px;padding:14px 18px 34px;background:linear-gradient(180deg,#0d3f8f,#0a2f6e);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.sh14116-head h2{margin:0;font-size:21px;font-weight:800;color:#fff}
+.sh14116-head-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.sh14116-head-ic svg{width:20px;height:20px;stroke:#fff}
+.sh14116-card{background:#fff;border:1px solid #e3eaf4;border-radius:18px;box-shadow:0 4px 14px rgba(13,47,110,.06)}
+.sh14116-user{margin-top:-22px;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative}
+.sh14116-ava{width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:#e8eff9;color:#0d3f8f;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.sh14116-user-main{flex:1;min-width:0}
+.sh14116-name-row{display:flex;align-items:center;gap:8px}
+.sh14116-name{font-size:18px;font-weight:800;color:#12233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh14116-role{background:#e8eff9;color:#31527f;border-radius:99px;padding:1px 10px;font-size:11.5px;font-weight:700;flex:0 0 auto}
+.sh14116-phone{color:#7c8aa0;font-size:13.5px;margin-top:2px;direction:ltr;text-align:right}
+#app .sh14116-data{flex:0 0 auto;width:auto;min-height:34px;padding:6px 14px;border-radius:99px;background:#eef3fa;color:#0d3f8f;border:0;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:none}
+.sh14116-data svg{width:15px;height:15px;stroke:#0d3f8f}
+.sh14116-gold{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#f8ead0,#f4dcab);border:1px solid #ecd9ae;box-shadow:0 4px 14px rgba(150,110,30,.10)}
+.sh14116-gold-top{display:flex;align-items:center;gap:9px}
+.sh14116-gold-star{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center}
+.sh14116-gold-star svg{width:18px;height:18px;stroke:#8a6414;fill:none}
+.sh14116-gold-title{font-size:15.5px;font-weight:800;color:#6d4f10}
+.sh14116-pts{margin-top:6px;color:#4d3807}
+.sh14116-pts b{font-size:34px;font-weight:900;line-height:1.1}
+.sh14116-pts span{font-size:15px;font-weight:700}
+.sh14116-gold-sub{color:#7a5c1c;font-size:13.5px;margin-top:2px}
+.sh14116-bar{margin-top:12px;height:7px;border-radius:99px;background:rgba(255,255,255,.65);overflow:hidden}
+.sh14116-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c99a35,#a97c1e);transition:width .6s ease}
+.sh14116-bar-lab{display:flex;justify-content:space-between;color:#7a5c1c;font-size:12px;margin-top:6px;font-weight:700}
+#app .sh14116-redeem{margin-top:12px;width:auto;min-height:38px;padding:8px 18px;border-radius:12px;background:#fff;color:#6d4f10;border:0;font-size:14.5px;font-weight:800;box-shadow:0 2px 8px rgba(150,110,30,.15)}
+.sh14116-skel{margin-top:10px;height:26px;width:55%;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(255,255,255,.85),rgba(255,255,255,.45));background-size:200% 100%;animation:sh14116sk 1.2s infinite}
+@keyframes sh14116sk{to{background-position:-200% 0}}
+.sh14116-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#app .sh14116-stat{width:100%;text-align:right;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #e3eaf4;box-shadow:0 4px 14px rgba(13,47,110,.06);display:block}
+.sh14116-stat-top{display:flex;align-items:center;gap:8px;color:#31527f;font-size:14px;font-weight:800}
+.sh14116-stat-ic{width:32px;height:32px;border-radius:9px;background:#eef3fa;display:flex;align-items:center;justify-content:center}
+.sh14116-stat-ic svg{width:17px;height:17px;stroke:#0d3f8f}
+.sh14116-stat-num{font-size:27px;font-weight:900;color:#0d3f8f;line-height:1.25;margin-top:4px}
+.sh14116-stat-sub{color:#1e8a4c;font-size:12.5px;font-weight:700}
+.sh14116-sec{margin:20px 2px 10px;font-size:16.5px;font-weight:900;color:#12233f}
+.sh14116-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#app .sh14116-tool{width:100%;padding:16px 8px 13px;border-radius:18px;background:#fff;border:1px solid #e3eaf4;box-shadow:0 4px 14px rgba(13,47,110,.06);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.sh14116-tool-ic{width:42px;height:42px;border-radius:12px;background:#eef3fa;display:flex;align-items:center;justify-content:center;margin-bottom:5px}
+.sh14116-tool-ic svg{width:21px;height:21px;stroke:#0d3f8f}
+.sh14116-tool b{color:#0d3f8f;font-size:15px;font-weight:800}
+.sh14116-tool small{color:#7c8aa0;font-size:11.5px}
+.sh14116-list{padding:4px 16px}
+#app .sh14116-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 0;background:none;border:0;box-shadow:none;text-align:right;border-radius:0}
+.sh14116-row+.sh14116-row{border-top:1px solid #edf1f7}
+.sh14116-row-ic{width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:#eef3fa;display:flex;align-items:center;justify-content:center}
+.sh14116-row-ic svg{width:20px;height:20px;stroke:#0d3f8f}
+.sh14116-row-main{flex:1;min-width:0}
+.sh14116-row-main b{display:block;color:#12233f;font-size:15.5px;font-weight:800}
+.sh14116-row-main small{color:#7c8aa0;font-size:12px}
+.sh14116-chev{color:#b6c2d4;font-size:20px;font-weight:700}
+.sh14116-contact{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#app .sh14116-contact .sh14116-tool{padding:15px 4px 12px}
+.sh14116-contact b{font-size:13.5px;line-height:1.35}
+#app .sh14116-logout{margin-top:18px;width:100%;min-height:52px;border-radius:16px;background:#fff;border:1px solid #f0d9d9;color:#c62828;font-size:15.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(13,47,110,.05)}
+.sh14116-logout svg{width:19px;height:19px;stroke:#c62828}
+.sh14116-upd{margin-top:14px}
+.sh14116-old{display:none!important}
+html.dark .sh14116{background:#0e1624}
+html.dark .sh14116-card,html.dark #app .sh14116-stat,html.dark #app .sh14116-tool,html.dark #app .sh14116-logout{background:#16233a;border-color:#243650}
+html.dark .sh14116-name,html.dark .sh14116-sec,html.dark .sh14116-row-main b{color:#e8eff9}
+html.dark .sh14116-tool b,html.dark .sh14116-stat-num{color:#9fc0f2}
+</style>
+<script>
+/* 1.4.116: شاشة «حسابي» الجديدة — نفس وظائف الشاشة القديمة بالظبط،
+   الشكل بس هو اللي اتغير زي الصورة. */
+(function(){
+'use strict';
+function G(id){return document.getElementById(id)}
+function escx(v){try{if(typeof esc==='function')return esc(v)}catch(e){}return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function role(){try{return (typeof S!=='undefined'&&S&&S.r)||''}catch(e){return ''}}
+function roleLabel(){var r=role();try{if(typeof RL!=='undefined'&&RL[r])return RL[r]}catch(e){}return r==='manager'?'مدير':r==='pharmacist'?'صيدلي':r==='assistant'?'مساعد':'عميل'}
+function ic(p){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+var IC={
+ person:ic('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>'),
+ star:ic('<path d="M12 3.6l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.4l-5.1 2.7L8 13.5 3.8 9.5l5.7-.7z"/>'),
+ clip:ic('<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/><path d="M9.5 11h5M9.5 14.5h5"/>'),
+ heart:ic('<path d="M12 20.3S4 15.6 4 9.9C4 7 6.1 5 8.6 5c1.4 0 2.7.7 3.4 1.8C12.7 5.7 14 5 15.4 5 17.9 5 20 7 20 9.9c0 5.7-8 10.4-8 10.4z"/>'),
+ cal:ic('<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
+ chart:ic('<path d="M4 4v16h16"/><path d="M7.5 15.5l4-4.5 3 2.5 4.5-5.5"/>'),
+ steth:ic('<path d="M6 4v5a4 4 0 0 0 8 0V4"/><path d="M10 13v3a5 5 0 0 0 10 0v-1.5"/><circle cx="20" cy="11.5" r="2"/>'),
+ pin:ic('<path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>'),
+ pencil:ic('<path d="M4.5 19.5l1-4L16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5z"/><path d="M14.8 6.2l3 3"/>'),
+ gear:ic('<circle cx="12" cy="12" r="3.4"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>'),
+ globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'),
+ phone:ic('<path d="M5 4h4l1.5 4.5L8 10a12.5 12.5 0 0 0 6 6l1.5-2.5L20 15v4a1.8 1.8 0 0 1-2 2A16.5 16.5 0 0 1 3 6a1.8 1.8 0 0 1 2-2z"/>'),
+ mail:ic('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5L12 13l7.5-5.5"/>'),
+ exit:ic('<path d="M14 4h-7a1.8 1.8 0 0 0-1.8 1.8v12.4A1.8 1.8 0 0 0 7 20h7"/><path d="M10.5 12H21M17.5 8.5L21 12l-3.5 3.5"/>')
+};
+function clickOld(id){var b=G(id);if(b){b.click();return true}return false}
+window.sh14116Act=function(act){
+  try{
+    if(act==='data'){if(typeof window.myDataV==='function')window.myDataV();return}
+    if(act==='orders'){var r=role();if(r==='customer'||!r){if(typeof mineV==='function')mineV()}else if(typeof listV==='function')listV();return}
+    if(act==='fav'){if(typeof favoritesV==='function')favoritesV();return}
+    if(act==='monthly'){if(clickOld('pfMonthly'))return;if(typeof monthlyV==='function')monthlyV();return}
+    if(act==='measure'){if(typeof window.svcMeasureV==='function')window.svcMeasureV();return}
+    if(act==='health'){if(typeof window.svcHealthV==='function')window.svcHealthV();return}
+    if(act==='address'){if(clickOld('pfAddress'))return;if(typeof window.shehabAddress==='function')window.shehabAddress();return}
+    if(act==='admin'){if(typeof window.adminDashV==='function')window.adminDashV();return}
+    if(act==='settings'){if(typeof settingsV==='function')settingsV();return}
+    if(act==='follow'){if(clickOld('pfFollow'))return;if(typeof followV==='function')followV();return}
+    if(act==='call'){if(clickOld('pfCall'))return;location.href='tel:+201101030743';return}
+    if(act==='suggest'){if(typeof window.shehabFeedback==='function')window.shehabFeedback();return}
+    if(act==='logout'){if(clickOld('pfLogout'))return;if(typeof out==='function')out();return}
+    if(act==='redeem'){redeem();return}
+  }catch(e){}
+};
+function redeem(){
+  var b=G('ptRedeem');
+  if(b){b.click();watchCode();return}
+  var pt=G('ptCard'),t=pt?String(pt.textContent||''):'';
+  var m=t.match(/اجمع\s*(\d+)/);
+  try{if(typeof toast==='function')toast(m?('اجمع '+arNum(m[1])+' نقطة كمان وتحوّلهم لكود خصم'):'نقاطك لسه بتتحمّل، استنى لحظة','')}catch(e){}
+}
+function watchCode(){
+  var n=0;
+  var iv=setInterval(function(){
+    n++;
+    var pt=G('ptCard');
+    var code=pt?pt.querySelector('.cp-code'):null;
+    if(code){
+      clearInterval(iv);
+      var sub=G('sh14116GoldSub'),btn=G('sh14116Redeem');
+      if(sub)sub.innerHTML='🎉 كود الخصم بتاعك: <b dir="ltr">'+escx(code.textContent)+'</b> — استعمله في السلة عند الطلب.';
+      if(btn)btn.textContent='انسخ الكود ←';
+      if(btn)btn.onclick=function(){try{var ok=typeof copyText==='function'&&copyText(code.textContent);if(typeof toast==='function')toast(ok?'تم نسخ الكود ✔':'الكود: '+code.textContent,ok?'ok':'')}catch(e){}};
+      fillPoints();
+    }
+    if(n>40)clearInterval(iv);
+  },400);
+}
+function fillPoints(){
+  var pt=G('ptCard');if(!pt)return false;
+  var t=String(pt.textContent||'');
+  if(/جاري تحميل/.test(t))return false;
+  var m=t.match(/رصيدك:\s*(\d+)|الرصيد المتبقي:\s*(\d+)/);
+  if(!m)return false;
+  var pts=parseInt(m[1]||m[2],10)||0;
+  var goal=Math.max(1000,(Math.floor(pts/1000)+1)*1000);
+  var pct=Math.min(100,Math.round(pts/goal*100));
+  var val=Math.floor(pts/100);
+  var num=G('sh14116Pts'),sub=G('sh14116GoldSub'),bar=G('sh14116Bar'),lab=G('sh14116BarLab');
+  if(num)num.innerHTML='<b>'+arNum(pts)+'</b> <span>نقطة</span>';
+  if(sub&&!/كود الخصم بتاعك/.test(sub.textContent||''))sub.textContent='تساوي '+arNum(val)+' ج في طلبك الجاي، وتزيد مع كل طلب توصلك.';
+  if(bar)bar.style.width=pct+'%';
+  if(lab)lab.innerHTML='<span>'+arNum(pct)+'٪ من '+arNum(goal)+' نقطة</span><span>الباقي '+arNum(goal-pts)+'</span>';
+  var sk=G('sh14116Skel');if(sk)sk.remove();
+  return true;
+}
+function fillUser(){
+  var nm=G('profileName'),ph=G('profilePhone');
+  var name=(nm&&nm.textContent&&nm.textContent!=='…')?nm.textContent:((typeof S!=='undefined'&&S&&S.n)||'');
+  var phone=(ph&&ph.textContent&&ph.textContent!=='…')?ph.textContent:'';
+  var nEl=G('sh14116Name'),pEl=G('sh14116Phone'),aEl=G('sh14116Ava');
+  if(name&&nEl)nEl.textContent=name;
+  if(name&&aEl)aEl.textContent=String(name).trim().charAt(0)||'م';
+  if(phone&&pEl)pEl.textContent=phone;
+  var addr=G('profileAddress');
+  var aSub=G('sh14116AddrSub');
+  if(aSub&&addr)aSub.textContent=String(addr.value||'').trim()?'١ عنوان محفوظ':'مفيش عنوان محفوظ لسه';
+  return !!(name&&phone);
+}
+async function fillCounts(){
+  try{
+    var L=await callC('mine');
+    if(Array.isArray(L)){
+      var prog=L.filter(function(o){return ['new','confirmed','ordered','arrived','delivering'].indexOf(o.s)>-1}).length;
+      var n=G('sh14116OrdNum'),s=G('sh14116OrdSub');
+      if(n)n.textContent=arNum(L.length);
+      if(s)s.textContent=prog?arNum(prog)+' قيد التنفيذ':'مفيش طلبات شغالة';
+    }
+  }catch(e){}
+  try{
+    var F=await call('favoriteList');
+    if(Array.isArray(F)){var f=G('sh14116FavNum');if(f)f.textContent=arNum(F.length)}
+  }catch(e){}
+}
+function monthName(){
+  try{return new Date().toLocaleDateString('ar-EG',{month:'long'})}catch(e){return ''}
+}
+function build(oldProfile){
+  var isMgr=role()==='manager';
+  var name=(typeof S!=='undefined'&&S&&S.n)||'';
+  var html=''
+  +'<div class="sh14116">'
+  +'<div class="sh14116-head"><h2>حسابي</h2><span class="sh14116-head-ic">'+IC.person+'</span></div>'
+  +'<div class="sh14116-card sh14116-user">'
+  +'<span class="sh14116-ava" id="sh14116Ava">'+escx(String(name).trim().charAt(0)||'م')+'</span>'
+  +'<div class="sh14116-user-main"><div class="sh14116-name-row"><span class="sh14116-name" id="sh14116Name">'+escx(name||'…')+'</span><span class="sh14116-role">'+escx(roleLabel())+'</span></div>'
+  +'<div class="sh14116-phone" id="sh14116Phone"></div></div>'
+  +'<button type="button" class="sh14116-data" onclick="sh14116Act(\'data\')">بياناتي '+IC.person+'</button>'
+  +'</div>'
+  +'<div class="sh14116-gold">'
+  +'<div class="sh14116-gold-top"><span class="sh14116-gold-star">'+IC.star+'</span><span class="sh14116-gold-title">نقاط الولاء</span></div>'
+  +'<div class="sh14116-skel" id="sh14116Skel"></div>'
+  +'<div class="sh14116-pts" id="sh14116Pts"></div>'
+  +'<div class="sh14116-gold-sub" id="sh14116GoldSub">جاري تحميل النقاط…</div>'
+  +'<div class="sh14116-bar"><i id="sh14116Bar"></i></div>'
+  +'<div class="sh14116-bar-lab" id="sh14116BarLab"><span>هنعرض رصيدك أول ما يوصل</span><span></span></div>'
+  +'<button type="button" class="sh14116-redeem" id="sh14116Redeem" onclick="sh14116Act(\'redeem\')">استبدل نقاطك ←</button>'
+  +'</div>'
+  +'<div class="sh14116-duo">'
+  +'<button type="button" class="sh14116-stat" onclick="sh14116Act(\'orders\')"><span class="sh14116-stat-top"><span class="sh14116-stat-ic">'+IC.clip+'</span>الطلبات</span><div class="sh14116-stat-num" id="sh14116OrdNum">…</div><div class="sh14116-stat-sub" id="sh14116OrdSub"></div></button>'
+  +'<button type="button" class="sh14116-stat" onclick="sh14116Act(\'fav\')"><span class="sh14116-stat-top"><span class="sh14116-stat-ic">'+IC.heart+'</span>المفضلة</span><div class="sh14116-stat-num" id="sh14116FavNum">…</div><div class="sh14116-stat-sub">أصناف محفوظة</div></button>'
+  +'</div>'
+  +'<h3 class="sh14116-sec">أدواتك</h3>'
+  +'<div class="sh14116-tools">'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'monthly\')"><span class="sh14116-tool-ic">'+IC.cal+'</span><b>القوائم الشهرية</b><small>قائمة '+escx(monthName())+' جاهزة</small></button>'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'measure\')"><span class="sh14116-tool-ic">'+IC.chart+'</span><b>قياساتي</b><small>ضغط · سكر · وزن</small></button>'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'health\')"><span class="sh14116-tool-ic">'+IC.steth+'</span><b>ملفي الصحي</b><small>حساسية وأدوية</small></button>'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'address\')"><span class="sh14116-tool-ic">'+IC.pin+'</span><b>عنوانا</b><small id="sh14116AddrSub">عنوان محفوظ</small></button>'
+  +'</div>'
+  +'<h3 class="sh14116-sec">الصيدلية</h3>'
+  +'<div class="sh14116-card sh14116-list">'
+  +(isMgr?'<button type="button" class="sh14116-row" onclick="sh14116Act(\'admin\')"><span class="sh14116-row-ic">'+IC.pencil+'</span><span class="sh14116-row-main"><b>الإدارة</b><small>الأصناف والأسعار والعروض</small></span><span class="sh14116-chev">‹</span></button>':'')
+  +'<button type="button" class="sh14116-row" onclick="sh14116Act(\'settings\')"><span class="sh14116-row-ic">'+IC.gear+'</span><span class="sh14116-row-main"><b>إعدادات البرنامج</b><small>اللغة، الإشعارات، المظهر</small></span><span class="sh14116-chev">‹</span></button>'
+  +'</div>'
+  +'<h3 class="sh14116-sec">تواصل</h3>'
+  +'<div class="sh14116-contact">'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'follow\')"><span class="sh14116-tool-ic">'+IC.globe+'</span><b>تابعونا</b></button>'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'call\')"><span class="sh14116-tool-ic">'+IC.phone+'</span><b>اتصل بنا</b></button>'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'suggest\')"><span class="sh14116-tool-ic">'+IC.mail+'</span><b>الشكاوى والمقترحات</b></button>'
+  +'</div>'
+  +'<div class="sh14116-upd" id="sh14116Upd"></div>'
+  +'<button type="button" class="sh14116-logout" onclick="sh14116Act(\'logout\')">تسجيل خروج '+IC.exit+'</button>'
+  +'</div>';
+  var appEl=G('app');if(!appEl)return;
+  appEl.innerHTML=html;
+  /* الشاشة القديمة تفضل في الخلفية مخفية: كل حقن الطبقات القديمة
+     (نقاط الولاء، بياناتي، تحديث البرنامج، زراير الإدارة) يفضل شغال */
+  if(oldProfile){
+    oldProfile.classList.add('sh14116-old');
+    appEl.appendChild(oldProfile);
+    var upd=G('appUpdateBox'),slot=G('sh14116Upd');
+    if(upd&&slot)slot.appendChild(upd);
+  }
+  try{history.replaceState({appScreen:appEl.innerHTML,appView:'profile'},'','#profile')}catch(e){}
+  fillUser();fillPoints();fillCounts();
+  var n=0;
+  var iv=setInterval(function(){
+    n++;
+    var doneU=fillUser(),doneP=fillPoints();
+    if((doneU&&doneP)||n>30)clearInterval(iv);
+  },500);
+}
+try{
+  if(typeof profileV==='function'&&!profileV.__sh14116){
+    var prevProfile=profileV;
+    var wrapped=async function(){
+      var r=await prevProfile.apply(this,arguments);
+      try{
+        var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+        var old=G('profile');
+        if(v==='profile'&&old&&typeof S!=='undefined'&&S&&S.t)build(old);
+      }catch(e){}
+      return r;
+    };
+    wrapped.__sh14116=1;
+    profileV=wrapped;window.profileV=wrapped;
+  }
+}catch(e){}
+try{window.appVersion=function(){return '1.4.116'}}catch(e){}
+function fixVer(){
+  document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+    if(el.textContent!=='الإصدار 1.4.116')el.textContent='الإصدار 1.4.116'});
+}
+try{window.__shHub(fixVer)}catch(e){}
+fixVer();
+})();
+</script>
