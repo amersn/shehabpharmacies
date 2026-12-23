@@ -1004,7 +1004,7 @@ if(window.svcReserveSend){var _resPrev=window.svcReserveSend;window.svcReserveSe
     document.querySelectorAll('#app button').forEach(function(b){if(isBackBtn(b))b.remove()});
   }
   try{new MutationObserver(strip).observe(document.body,{childList:true,subtree:true})}catch(e){}
-  setInterval(strip,700);strip();
+  strip();
   var prevPop=onpopstate;
   onpopstate=function(e){
     var v='';try{v=(e&&e.state&&e.state.appView)||(location.hash||'').slice(1)||''}catch(_e){}
@@ -10918,7 +10918,7 @@ var _busy=false;function scan(){if(_busy)return;_busy=true;try{
  }catch(e){}finally{_busy=false}
 }
 try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(scan,900);scan();
+scan();
 })();
 </script>
 <style id="sh-nav-active-final">
@@ -10960,7 +10960,7 @@ function add(){
 }
 var t=null;
 try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(add,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-add(); setInterval(add,1500);
+add();
 })();
 </script>
 
@@ -12050,7 +12050,6 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
   }
   try{new MutationObserver(function(){scan()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('click',function(){setTimeout(scan,90);setTimeout(scan,380)},true);
-  setInterval(scan,900);
   scan();
  }catch(e){}
 })();
@@ -13072,7 +13071,6 @@ document.addEventListener('input',function(ev){
   }catch(e){}
 },true);
 
-setInterval(function(){syncCheckout();fixEmailRequired()},500);
 try{new MutationObserver(function(){syncCheckout();fixEmailRequired()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 syncCheckout();fixEmailRequired();
 
@@ -13171,7 +13169,7 @@ try{
   });
  }
  try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
- setInterval(fix,600); fix();
+ fix();
  
 })();
 </script>
@@ -13327,7 +13325,7 @@ html.dark .sh-sec-tile small{color:#bfdbfe!important}
   document.documentElement.classList.toggle('sh-admin-dash',v==='adminDash');
  }
  try{new MutationObserver(sync).observe(document.getElementById('app'),{childList:true})}catch(e){}
- setInterval(sync,600);sync();
+ sync();
 })();
 </script>
 
@@ -20995,8 +20993,6 @@ function fix(){
 var t=null;
 function soon(){clearTimeout(t);t=setTimeout(fix,80)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
-/* بعض الطبقات بتعيد رسم الشيت باستمرار، فالفيكس بيتأكد كمان كل نص ثانية */
-try{setInterval(fix,500)}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
 </script>
@@ -21024,7 +21020,6 @@ function oneTotal(){
     if(est.style.display!==want)est.style.display=want;
   }catch(e){}
 }
-try{setInterval(oneTotal,500)}catch(e){}
 try{new MutationObserver(function(){setTimeout(oneTotal,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',oneTotal);else oneTotal();
 })();
@@ -21087,7 +21082,6 @@ function fix(){
     bar.insertBefore(b,bar.firstChild);
   }catch(e){}
 }
-try{setInterval(fix,600)}catch(e){}
 try{new MutationObserver(function(){setTimeout(fix,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
@@ -23630,7 +23624,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.107';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.108';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25539,14 +25533,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.107'}}catch(e){}
+try{window.appVersion=function(){return '1.4.108'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.107')el.textContent='الإصدار 1.4.107'});
+      if(el.textContent!=='الإصدار 1.4.108')el.textContent='الإصدار 1.4.108'});
   }catch(e){}
   busy=false;
 }
