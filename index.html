@@ -23608,7 +23608,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.120';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.121';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25143,6 +25143,7 @@ function rankScore(ar,en,q,cacheObj){
 }
 function imgFor(x,ar,en){
   try{
+    if(typeof window.__shAnyDrugImg==='function'){var di=window.__shAnyDrugImg(ar||'',en||'');if(di)return di}
     var m=(typeof window.__shImgMap==='function')?window.__shImgMap():{};
     if(x&&x.id&&m[String(x.id)])return m[String(x.id)];
     var ka=norm(ar),ke=norm(en);
@@ -25529,7 +25530,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.120'}}catch(e){}
+try{window.appVersion=function(){return '1.4.121'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
