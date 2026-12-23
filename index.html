@@ -23434,3 +23434,360 @@ try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;f
 fix();
 })();
 </script>
+
+<style id="sh-1473">
+/* 1.4.73: باقي إصلاحات تيست 1.4.71 */
+/* العروض: الكارت كله جوه الشاشة */
+.hero-slide,.hero-stage{margin-inline:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+.hero-track{gap:0!important;max-width:100%!important}
+.hero-track>.hero-card{flex:0 0 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+.hero-off{inset-inline-start:12px!important;inset-inline-end:auto!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important}
+.hero-cap{padding-inline:14px!important;box-sizing:border-box!important}
+/* البحث ياخد الشاشة بدل صندوق قصير */
+#searchRes,#guestSearchRes{position:static!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;margin-top:8px!important;background:transparent!important}
+#app{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+.sh1473-sugg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sh1473-sugg button{width:auto!important;min-width:0!important;padding:8px 14px!important;border-radius:99px!important}
+.sh1473-stepper{display:inline-flex!important;align-items:center;gap:2px;flex:0 0 auto;background:#e7f6ec;border:1.5px solid #2e9e4f;border-radius:99px;padding:2px}
+.sh1473-stepper button{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important;border:0!important;background:#2e9e4f!important;color:#fff!important;font-size:18px!important;font-weight:900;line-height:1}
+.sh1473-stepper b{min-width:22px;text-align:center;font-size:15px}
+/* الأقسام: كروت أقصر واسم ما يتقصش */
+#shSecChipsEl .sh-chip img{aspect-ratio:16/10!important}
+#shSecChipsEl .sh-chip span{height:auto!important;min-height:38px!important;max-height:none!important}
+.sec-screen-items.sec-grid .sec-item.sec-sq .tile{aspect-ratio:4/3!important}
+.sec-item .t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;min-height:0!important;line-height:1.4!important;word-break:break-word}
+.sec-screen-items.sec-grid .sec-item img.ic{height:auto!important;max-height:118px!important;object-fit:contain!important}
+/* التوست فوق شريط التنقل */
+#toastBox{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#cartToast{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+/* زرار الإرسال ظاهر كامل فوق التنقل */
+.sh1473-send{position:sticky!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;z-index:45!important;scroll-margin-bottom:120px}
+.sh1473-banner{border:1.5px solid #f0b4b4;background:#fff5f5;color:#8f1d1d;border-radius:14px;padding:12px;margin:10px 0;font-weight:700;line-height:1.6}
+.sh1473-banner button{width:auto!important;min-width:0!important;padding:6px 14px!important;margin-top:8px}
+.sh1473-note{border:1.5px solid var(--line,#d7e0f2);background:var(--soft,#eef2f9);border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:700}
+html.dark .sh1473-banner{background:#3a1d24;color:#ffb3ba;border-color:#6b2b36}
+.sh1473-unit{display:block;font-size:11.5px;color:var(--muted,#667);font-weight:600;margin-top:2px;white-space:nowrap}
+#notificationBadge[hidden]{display:none!important}
+</style>
+<script>
+/* 1.4.73: حد التسعير بدري، تسعير أخف، سلة تحمل قبل الإجمالي، عداد بحث،
+   عروض من غير قص، بحث بملء الشاشة، كروت أقصر، سعر وحدة، شارة ثابتة */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.73'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function norm(s){return String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
+function num(s){var m=String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/,/g,'.').match(/[0-9]+(?:\.[0-9]+)?/);return m?parseFloat(m[0]):NaN}
+function fmt(n){return (Math.round(n*100)/100).toString().replace(/\.0+$/,'')}
+function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+function EM(x){try{return (typeof em==='function')?em(x):String(x&&x.message||x)}catch(e){return String(x)}}
+function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+
+/* ---------- العنوان المحفوظ: يتحط فورًا ويتخزن ---------- */
+var profileTried=0;
+function addrFields(){return [G('cartAddr'),G('orderAddr')].filter(Boolean)}
+function fillAddr(){
+  var cached='';try{cached=localStorage.getItem('shehab_cart_addr')||''}catch(e){}
+  addrFields().forEach(function(a){
+    if(String(a.value||'').trim().length>=5){try{localStorage.setItem('shehab_cart_addr',a.value.trim())}catch(e){}}
+    else if(cached){a.value=cached;try{a.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
+  });
+  if(!cached&&logged()&&Date.now()-profileTried>30000&&typeof call==='function'){
+    profileTried=Date.now();
+    call('profile').then(function(u){
+      if(u&&u.address){try{localStorage.setItem('shehab_cart_addr',String(u.address))}catch(e){}
+        addrFields().forEach(function(a){if(!String(a.value||'').trim())a.value=u.address});}
+    }).catch(function(){});
+  }
+}
+
+/* ---------- حد الـ3 طلبات تسعير يظهر بدري ---------- */
+var quoteState={t:0,count:null,loading:false};
+function quoteCount(force){
+  if(!logged()||typeof call!=='function')return;
+  if(quoteState.loading)return;
+  if(!force&&quoteState.count!==null&&Date.now()-quoteState.t<60000)return;
+  quoteState.loading=true;
+  call('mine').then(function(L){
+    quoteState.loading=false;quoteState.t=Date.now();
+    if(Array.isArray(L))quoteState.count=L.filter(function(o){return o&&['quote','quoted'].indexOf(String(o.s))>-1}).length;
+    fix();
+  }).catch(function(){quoteState.loading=false});
+}
+function pricingScreen(){
+  if(G('it'))return true;
+  try{
+    var C=(typeof ccGet==='function')?ccGet():null;
+    if(G('cartLines')&&C&&typeof window.__shWrittenText==='function'&&window.__shWrittenText(C))return true;
+  }catch(e){}
+  return false;
+}
+function quoteBanner(){
+  var old=G('sh1473QuoteBanner');
+  if(!pricingScreen()){if(old)old.remove();return}
+  quoteCount(false);
+  if(quoteState.count===null)return;
+  var app=G('app');if(!app)return;
+  var full=quoteState.count>=3;
+  if(!old){
+    old=document.createElement('div');old.id='sh1473QuoteBanner';
+    var h=app.querySelector('h2');
+    if(h&&h.nextSibling)app.insertBefore(old,h.nextSibling);else app.insertBefore(old,app.firstChild);
+  }
+  var html=full
+    ?'عندك 3 طلبات تسعير مفتوحة — أكّد أو الغي واحد الأول من «طلباتي» عشان تبعت طلب تسعير جديد.<br><button type="button" class="g" onclick="mineV()">روح لطلباتي</button>'
+    :(quoteState.count>0?'عندك '+quoteState.count+' طلب تسعير مفتوح من 3.':'');
+  var cls=full?'sh1473-banner':'sh1473-note';
+  if(old.className!==cls)old.className=cls;
+  if(old.innerHTML!==html)old.innerHTML=html;
+  old.style.display=html?'':'none';
+  /* تعطيل إرسال التسعير بس لما الحد مليان */
+  document.querySelectorAll('#app button').forEach(function(b){
+    var oc=b.getAttribute('onclick')||'',tx=(b.textContent||'').trim();
+    var isQuote=/corder|sendCartOrder/.test(oc)&&/تسعير/.test(tx);
+    if(isQuote){
+      if(full){b.disabled=true;b.setAttribute('data-sh1473-off','1')}
+      else if(b.getAttribute('data-sh1473-off')){b.disabled=false;b.removeAttribute('data-sh1473-off')}
+    }
+  });
+}
+
+/* ---------- تسعير أخف: من غير عنوان كامل ولا دفع ---------- */
+try{
+  window.svcQuoteSend=async function(btn){
+    try{
+      if(!logged()){try{authPrompt('سجّل دخولك الأول عشان تستخدم الخدمة دي.')}catch(e){}return}
+      if(quoteState.count!==null&&quoteState.count>=3)throw 'عندك 3 طلبات تسعير مفتوحة — أكّد أو الغي واحد الأول من «طلباتي»';
+      var item=(G('it')||{}).value||'',notes=(G('orderNotes')||{}).value||'';
+      var img='',aud='';try{img=ORDER_IMAGE||''}catch(e){}try{aud=ORDER_AUDIO||''}catch(e){}
+      if(!item.trim()&&!img&&!aud)throw 'اكتب الأصناف أو أرفق صورة الروشتة الأول';
+      var mode='';try{mode=(typeof MD!=='undefined')?MD:''}catch(e){}
+      if(mode!=='delivery'&&mode!=='pickup')throw 'اختار توصيل أو استلام من الصيدلية الأول';
+      var zone='';
+      if(mode==='delivery'){
+        if(window.__cartZones&&!G('cartZone')){try{await window.__cartZones()}catch(e){}}
+        var sel=G('cartZone');zone=sel?String(sel.value||'').trim():'';
+        if(sel&&!zone)throw 'اختار منطقة التوصيل الأول';
+        /* العنوان الكامل مش شرط للتسعير: الباك إند بياخد عنوان الحساب لو فاضي */
+      }
+      if(btn){btn.disabled=true;btn.textContent='جاري إرسال طلب التسعير…'}
+      await call('quoteCreate',{pay:'cod',item:item.trim(),notes:notes.trim(),image:img,audio:aud,mode:mode,zone:zone,addr:(G('orderAddr')||{}).value||''});
+      quoteState.count=(quoteState.count||0)+1;quoteState.t=Date.now();
+      T('وصل طلب التسعير ✔ هنسعّره ونبعتلك الإجمالي عشان تأكد قبل ما نحضّر أي حاجة','ok');
+      try{bustCaches('quoteCreate')}catch(e){}
+      setTimeout(function(){try{mineV()}catch(e){}},700);
+    }catch(x){
+      var e=G('e');if(e)e.textContent=EM(x);T(EM(x),'bad');
+      if(btn){btn.disabled=false;btn.textContent='إرسال طلب التسعير'}
+    }
+  };
+}catch(e){}
+/* سلة التسعير: املا العنوان المحفوظ قبل الإرسال عشان ما يقفش على خانة فاضية */
+try{
+  var prevSend=window.sendCartOrder;
+  if(typeof prevSend==='function'&&!prevSend.__sh1473){
+    var wrap=async function(b){
+      fillAddr();
+      if(pricingScreen()&&quoteState.count!==null&&quoteState.count>=3){
+        T('عندك 3 طلبات تسعير مفتوحة — أكّد أو الغي واحد الأول من «طلباتي»','bad');return;
+      }
+      var r=await prevSend.apply(this,arguments);
+      quoteState.t=0;return r;
+    };
+    wrap.__sh1473=1;window.sendCartOrder=wrap;try{sendCartOrder=wrap}catch(e){}
+  }
+}catch(e){}
+
+/* ---------- البحث: اقتراحات وعداد كمية ---------- */
+var SUGG=['بنادول','فيتامين','مسكن','كريم مرطب','شامبو','حفاضات','مطهر','شراب كحة'];
+function suggestions(){
+  var inp=G('searchQ');if(!inp)return;
+  var box=G('sh1473Sugg');
+  if(String(inp.value||'').trim()){if(box)box.style.display='none';return}
+  if(!box){
+    box=document.createElement('div');box.id='sh1473Sugg';box.className='sh1473-sugg';
+    box.innerHTML='<small style="width:100%;color:var(--muted)">بحث سريع:</small>'+SUGG.map(function(s){
+      return '<button type="button" class="g" data-sh1473-sugg="'+s+'">'+s+'</button>'}).join('');
+    var res=G('searchRes');
+    if(res&&res.parentNode)res.parentNode.insertBefore(box,res.nextSibling);
+    else if(inp.parentNode)inp.parentNode.appendChild(box);
+  }
+  box.style.display='';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-sh1473-sugg]'):null;
+  if(!b)return;
+  var inp=G('searchQ');if(!inp)return;
+  inp.value=b.getAttribute('data-sh1473-sugg');
+  inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();
+});
+function ddListSafe(){try{var C=(typeof ccGet==='function')?ccGet():null;return (C&&Array.isArray(C.ddItems))?C.ddItems:[]}catch(e){return[]}}
+function searchSteppers(){
+  var box=G('searchRes');if(!box||box.style.display==='none')return;
+  box.querySelectorAll('[onclick*="sdSearchPick"]').forEach(function(row){
+    if(row.querySelector('.sh1473-stepper'))return;
+    var oc=row.getAttribute('onclick')||'';
+    var m=oc.match(/(sdSearchPickD|sdSearchPick)\((\d+)\)/);if(!m)return;
+    var isDrug=m[1]==='sdSearchPickD',i=+m[2],qty=0,kind='',key='';
+    if(isDrug){
+      var d=(window.__sdDrugRes||[])[i];if(!d)return;
+      var found=ddListSafe().filter(function(y){return norm(y.ar||y.en)===norm(d.ar||d.en)})[0];
+      qty=found?Math.max(1,+found.qty||1):0;kind='d';key=(d.ar||'')+'|'+(d.en||'');
+    }else{
+      var x=(window.__sdPRes||[])[i];if(!x||x.id==null)return;
+      var c=[];try{c=(typeof CART!=='undefined'&&Array.isArray(CART))?CART:[]}catch(e){}
+      var hit=c.filter(function(y){return String(y.id)===String(x.id)})[0];
+      qty=hit?Math.max(1,+hit.qty||1):0;kind='p';key=String(x.id);
+    }
+    if(!qty)return;
+    var plus=null;
+    row.querySelectorAll('button').forEach(function(b){if((b.textContent||'').trim()==='+')plus=b});
+    if(!plus)return;
+    var st=document.createElement('span');st.className='sh1473-stepper';
+    st.innerHTML='<button type="button" aria-label="تقليل" data-sh1473-q="-1">−</button><b>'+qty+'</b><button type="button" aria-label="زيادة" data-sh1473-q="1">+</button>';
+    st.setAttribute('data-kind',kind);st.setAttribute('data-key',key);
+    plus.replaceWith(st);
+  });
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('.sh1473-stepper [data-sh1473-q]'):null;
+  if(!b)return;
+  ev.preventDefault();ev.stopPropagation();
+  var st=b.closest('.sh1473-stepper'),delta=+b.getAttribute('data-sh1473-q');
+  var kind=st.getAttribute('data-kind'),key=st.getAttribute('data-key');
+  try{
+    if(kind==='p'){
+      var c=[];try{c=CART}catch(e){}
+      var hit=c.filter(function(y){return String(y.id)===key})[0];
+      var q=hit?Math.max(1,+hit.qty||1):0;
+      if(delta<0&&q<=1){if(typeof window.__shSelDelP==='function')window.__shSelDelP(key)}
+      else if(typeof window.__shSelQtyP==='function')window.__shSelQtyP(key,delta);
+    }else{
+      var parts=key.split('|'),list=ddListSafe(),idx=-1;
+      for(var j=0;j<list.length;j++){if(norm(list[j].ar||list[j].en)===norm(parts[0]||parts[1])){idx=j;break}}
+      if(idx>-1){
+        var q2=Math.max(1,+list[idx].qty||1);
+        if(delta<0&&q2<=1){if(typeof window.__shSelDelD==='function')window.__shSelDelD(idx)}
+        else if(typeof window.__shSelQtyD==='function')window.__shSelQtyD(idx,delta);
+      }
+    }
+  }catch(e){}
+  try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
+  try{window.__sdRerun&&window.__sdRerun()}catch(e){}
+  setTimeout(fix,90);
+},true);
+/* عدد طلبك: أصناف ووحدات */
+function summaryUnits(){
+  document.querySelectorAll('#sdPending .card,#ddPending .card').forEach(function(card){
+    var head=card.querySelector('b');if(!head||!/طلبك/.test(head.textContent||''))return;
+    var rows=card.querySelectorAll('.sh-sel-row');if(!rows.length)return;
+    var units=0;rows.forEach(function(r){var q=r.querySelector('.sh-sel-qty b');units+=q?Math.max(1,num(q.textContent)||1):1});
+    var txt='🧾 طلبك — '+rows.length+' صنف ('+units+' وحدة)';
+    if(head.textContent!==txt)head.textContent=txt;
+  });
+  var fab=G('cartFab')||G('cartHome');
+  if(fab){fab.title='السلة — الرقم عدد الوحدات';fab.setAttribute('aria-label','السلة، الرقم عدد الوحدات')}
+}
+
+/* ---------- السلة: تحميل قبل إجمالي + سعر الوحدة ---------- */
+function cartGate(){
+  var lines=G('cartLines');if(!lines)return;
+  if(!lines.dataset.sh1473Seen)lines.dataset.sh1473Seen=String(Date.now());
+  var seen=+lines.dataset.sh1473Seen;
+  var hasItem=!!lines.querySelector('.sh-ci,.sh-sel-row');
+  var send=null;
+  document.querySelectorAll('#app button').forEach(function(b){
+    if(/sendCartOrder/.test(b.getAttribute('onclick')||''))send=b});
+  var est=G('cartEstimate');
+  var delivery=false;try{delivery=(typeof CART_MODE!=='undefined'&&CART_MODE==='delivery')}catch(e){}
+  var sel=G('cartZone'),addr=G('cartAddr');
+  var savedZone='';try{savedZone=localStorage.getItem('shehab_cart_zone')||''}catch(e){}
+  var waiting=hasItem&&delivery&&Date.now()-seen<4500&&(
+    (sel&&savedZone&&!sel.value)||(addr&&!String(addr.value||'').trim()));
+  var note=G('sh1473CartWait');
+  if(waiting){
+    if(est)est.style.visibility='hidden';
+    if(send){send.disabled=true;send.setAttribute('data-sh1473-wait','1')}
+    if(!note&&est){note=document.createElement('div');note.id='sh1473CartWait';note.className='sh1473-note';
+      note.textContent='⏳ بنحمّل عنوانك ومنطقتك المحفوظين عشان الإجمالي يطلع شامل التوصيل من أول مرة…';
+      est.parentNode.insertBefore(note,est)}
+  }else{
+    if(est)est.style.visibility='';
+    if(send&&send.getAttribute('data-sh1473-wait')){send.disabled=false;send.removeAttribute('data-sh1473-wait')}
+    if(note)note.remove();
+  }
+  /* سعر الوحدة جنب إجمالي السطر */
+  lines.querySelectorAll('.sh-ci').forEach(function(row){
+    var price=row.querySelector('.sh-ci-price');if(!price||price.querySelector('.sh1473-unit'))return;
+    var qEl=row.querySelector('.sh-ci-qty b,.sh-ci-qty input');
+    var qty=qEl?Math.max(1,num(qEl.value||qEl.textContent)||1):1;
+    var total=num(price.textContent);if(!(total>0))return;
+    var u=document.createElement('small');u.className='sh1473-unit';
+    u.textContent='الوحدة '+fmt(total/qty)+' ج × '+qty;
+    price.appendChild(u);
+  });
+}
+
+/* ---------- شارة الإشعارات ثابتة ---------- */
+function paintBadge(){
+  var b=G('notificationBadge');if(!b)return;
+  var cached='';try{cached=localStorage.getItem('shehab_notif_count')||''}catch(e){}
+  if(b.hidden&&cached&&cached!=='0'&&!String(b.textContent||'').trim()){
+    b.textContent=cached;b.hidden=false;
+  }
+}
+try{
+  var prevRefresh=window.refreshNotificationBadge;
+  window.refreshNotificationBadge=async function(){
+    var b=G('notificationBadge');paintBadge();
+    var local=0,srv=null,ok=false;
+    try{var rows=await listPushNotifications();local=rows.filter(function(x){return !x.read}).length}catch(e){}
+    try{srv=await fetchServerInbox();ok=Array.isArray(srv)}catch(e){}
+    if(!ok){paintBadge();return} /* فشل التحميل ما يخفيش الشارة */
+    var n=local+srv.filter(function(x){return !x.read}).length;
+    try{localStorage.setItem('shehab_notif_count',String(n))}catch(e){}
+    b=G('notificationBadge');
+    if(b){b.textContent=n>99?'99+':String(n);b.hidden=!n}
+  };
+  try{refreshNotificationBadge=window.refreshNotificationBadge}catch(e){}
+}catch(e){}
+
+/* ---------- دفع التسعير مخفي + زرار إرسال ثابت فوق التنقل ---------- */
+function pricingLightUI(){
+  var isPricing=pricingScreen();
+  ['svcPayOrd'].forEach(function(id){var el=G(id);if(el)el.style.display=isPricing?'none':''});
+  var pay=G('cartPay');
+  if(pay&&G('cartLines')){
+    var hasItem=!!G('cartLines').querySelector('.sh-ci,.sh-sel-row');
+    pay.style.display=(isPricing||!hasItem)?'none':'';
+  }
+  var addrWrap=G('orderAddrWrap');
+  if(addrWrap){
+    var lab=addrWrap.querySelector('label');
+    if(lab&&/عنوان التوصيل/.test(lab.textContent)&&!/اختياري/.test(lab.textContent))
+      lab.textContent='📍 عنوان التوصيل (اختياري لو مسجل في حسابك)';
+  }
+  document.querySelectorAll('#app button').forEach(function(b){
+    var oc=b.getAttribute('onclick')||'';
+    if(/^(corder|sendCartOrder)\(/.test(oc))b.classList.add('sh1473-send');
+  });
+}
+
+function fix(){
+  try{
+    document.querySelectorAll('#appVerTag').forEach(function(el){
+      var t='الإصدار 1.4.73';if(el.textContent!==t)el.textContent=t});
+    fillAddr();quoteBanner();suggestions();searchSteppers();summaryUnits();
+    cartGate();paintBadge();pricingLightUI();
+  }catch(e){}
+}
+var t=null;
+try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},150)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener('input',function(e){
+  if(e.target&&(e.target.id==='searchQ'))setTimeout(fix,60);
+  if(e.target&&(e.target.id==='cartAddr'||e.target.id==='orderAddr'))fillAddr();
+});
+[200,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
