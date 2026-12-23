@@ -6618,22 +6618,6 @@ html.dark .sh-push-hint{background:#1D4FA8}
 <script>
 /* ===== شريط «طلب الدواء المعلّق» في شاشتي البحث ودليل الأدوية + أضافة سريعة ===== */
 (function(){
-  window.sdPendingRender=function(){
-    var el=document.getElementById('sdPending')||document.getElementById('ddPending');
-    if(!el)return;
-    var C=null;try{C=(typeof ccGet==='function')?ccGet():null}catch(e){}
-    var list=(C&&Array.isArray(C.ddItems))?C.ddItems:[];
-    if(!list.length){el.innerHTML='';return}
-    var hid=0;try{hid=+(localStorage.getItem('sd_dd_clear_ts')||0)}catch(e){}
-    var vis=list.filter(function(x){return !hid||(+x.t||0)>hid});
-    if(!vis.length){el.innerHTML='';return}
-    var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-    el.innerHTML='<div class="card" style="padding:10px 12px">'
-      +'<div style="display:flex;align-items:center;gap:8px"><b style="flex:1 1 auto">طلب دواء — '+vis.length+' صنف</b>'
-      +'<button type="button" class="g" style="width:auto;min-width:0;padding:4px 10px;color:#d32f2f" onclick="sdPendingClear()">🗑️ مسح الكل</button></div>'
-      +vis.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);margin-top:6px"><span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>'+esc(x.ar||x.en)+'</b>'+(x.en?' <small dir="ltr" style="color:var(--muted)">'+esc(x.en)+'</small>':'')+'</span><span style="flex:0 0 auto;font-weight:800;color:var(--shpr,#0b2a6f)">× '+Math.max(1,+x.qty||1)+(x.unit&&x.unit!=='علبة'?' '+esc(x.unit):'')+'</span></div>'}).join('')
-      +'</div>';
-  };
   window.sdPendingClear=function(){
     try{localStorage.setItem('sd_dd_clear_ts',String(Date.now()))}catch(e){}
     try{window.sdPendingRender()}catch(e){}
@@ -8460,11 +8444,7 @@ function decorate(){
     var v=(typeof V==='undefined'?'':V)||'';
     if(v==='auth'||v==='fp'||v==='rs'||v==='guest')show=false;
     n.hidden=!show;
-    if(!show)return;
-    var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',favorites:'profile',profile:'profile',mine:'profile',list:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
-    var active=map[v]||'home';
-    n.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-t')===active)});
-    try{var _mb=n.querySelector('[data-t="mine"] .lbl');if(_mb)_mb.textContent=(logged()&&typeof S!=='undefined'&&S.r==='customer')?'طلباتي':'الطلبات'}catch(e){}
+    /* الحالة النشطة مالكها طبقة v59 لوحدها (تنضيف مرحلة 4) */
   }
   try{
     buildNav2();
@@ -10948,41 +10928,6 @@ setInterval(scan,900);scan();
 #nav .nav-item.active .icn{display:inline-flex!important}
 #nav .nav-item{flex-direction:column!important;gap:2px!important}
 </style>
-<script>
-/* Bottom nav active sync: search screen highlights البحث, not الرئيسية */
-(function(){
-function cur(){
- var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
- var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
- /* DOM first: V can stay 'home' after later layers open search */
- try{
-   if((v==='search'||v==='dd'||!map[v])&&(document.getElementById('searchQ')||document.getElementById('guestSearchQ')))return 'search';
- }catch(e){}
- if(map[v])return map[v];
- try{
-   var h=document.querySelector('#app h2');var t=h?String(h.textContent||'').trim():'';
-   if(t==='بحث'||t.indexOf('قسم الأدوية')>-1)return 'search';
-   if(t.indexOf('حسابي')>-1)return 'profile';
-   if(t.indexOf('الأصناف')>-1||t.indexOf('كورسات')>-1||t.indexOf('كورس')>-1)return 'items';
-   if(t.indexOf('طلباتي')>-1||t.indexOf('الطلبات')>-1)return 'profile';
- }catch(e){}
- return 'home';
-}
-function sync(){
- var n=document.getElementById('nav');if(!n||n.hidden)return;
- var a=cur();
- n.querySelectorAll('.nav-item').forEach(function(b){
-   var on=b.getAttribute('data-t')===a;
-   if(b.classList.contains('active')!==on)b.classList.toggle('active',on);
- });
-}
-var _t=null;
-try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(sync,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-document.addEventListener('click',function(){setTimeout(sync,80);setTimeout(sync,350)},true);
-setInterval(sync,700);sync();
-window.__shNavSyncFinal=sync;
-})();
-</script>
 
 <style>
 #shHardRefresh{width:46px;height:46px;border-radius:50%;padding:4px;flex:0 0 auto;font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -12049,17 +11994,8 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
   function transformNav(){
     var nav=G('nav');if(!nav)return;
     var b=nav.querySelector('[data-t="mine"]');
-    if(b){
-      b.setAttribute('data-t','items');
-      b.setAttribute('aria-label','الأصناف');
-      var ic=b.querySelector('.icn');if(ic)ic.textContent='🗂️';
-      var lb=b.querySelector('.lbl');if(lb)lb.textContent='الأصناف';
-    }
-    var items=nav.querySelector('[data-t="items"]');
-    if(items){
-      var lb2=items.querySelector('.lbl');
-      if(lb2&&lb2.textContent!=='الأصناف')lb2.textContent='الأصناف';
-    }
+    if(b)b.setAttribute('data-t','items');
+    /* الأيقونة والاسم مالكهم طبقة 1.4.95 (تنضيف مرحلة 2/4) */
   }
   function syncNav(){
     transformNav();
@@ -12067,10 +12003,7 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
     var map={home:'home',guestHome:'home',off:'home',offer:'home',cart:'home',tips:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',mine:'profile',list:'profile',profile:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile',notifSettings:'profile',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',};
     try{document.body.classList.toggle('sh-items-open',!!map[v]&&map[v]==='items')}catch(e){}
-    if(!map[v])return;
-    nav.querySelectorAll('.nav-item').forEach(function(b){
-      b.classList.toggle('active',b.getAttribute('data-t')===map[v]);
-    });
+    /* الحالة النشطة مالكها طبقة v59 لوحدها (تنضيف مرحلة 4) */
   }
   document.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest?ev.target.closest('#nav [data-t="items"]'):null;
@@ -12664,9 +12597,20 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
     var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
     if(v==='auth'||v==='fp'||v==='rs'||v==='guest')return;
     var a=MAP[v];
+    /* DOM first: V can stay 'home' after later layers open search
+       (اتدمجت هنا من طبقة «Bottom nav active sync» في تنضيف مرحلة 4) */
+    try{
+      if((v==='search'||v==='dd'||!a)&&(document.getElementById('searchQ')||document.getElementById('guestSearchQ')))a='search';
+    }catch(e){}
     if(!a){
-      /* شاشة مش في الخريطة: خانة البحث الظاهرة تعني البحث، وغير كده الرئيسية */
-      a=(document.getElementById('searchQ')||document.getElementById('guestSearchQ'))?'search':'home';
+      try{
+        var h=document.querySelector('#app h2');var t=h?String(h.textContent||'').trim():'';
+        if(t==='بحث'||t.indexOf('قسم الأدوية')>-1)a='search';
+        else if(t.indexOf('حسابي')>-1)a='profile';
+        else if(t.indexOf('الأصناف')>-1||t.indexOf('كورسات')>-1||t.indexOf('كورس')>-1)a='items';
+        else if(t.indexOf('طلباتي')>-1||t.indexOf('الطلبات')>-1)a='profile';
+      }catch(e){}
+      if(!a)a='home';
     }
     nav.querySelectorAll('.nav-item').forEach(function(b){
       var on=b.getAttribute('data-t')===a;
@@ -13341,39 +13285,6 @@ sync();
 .sh-pending-price{display:block;font-size:14px;line-height:1.25;font-weight:900;color:var(--shpr,#0b2a6f);white-space:nowrap}
 .sh-pending-qty{display:block;font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;margin-top:2px}
 </style>
-<script>
-/* v76: طلب الدواء في البحث — صورة يمين، أسماء أصغر، سعر شمال */
-(function(){
-'use strict';
-function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-window.__shPendingOpen=function(i){
- var x=(window.__shPendingVis||[])[i];if(!x)return;
- if(typeof window.shOpenSearchDrug==='function')window.shOpenSearchDrug({ar:x.ar||x.en||'',en:x.en||'',pr:x.pr||'',man:x.man||''});
-};
-window.sdPendingRender=function(){
- var el=document.getElementById('sdPending')||document.getElementById('ddPending');if(!el)return;
- var C=null;try{C=(typeof ccGet==='function')?ccGet():null}catch(e){}
- var list=(C&&Array.isArray(C.ddItems))?C.ddItems:[];
- if(!list.length){el.innerHTML='';return}
- var hid=0;try{hid=+(localStorage.getItem('sd_dd_clear_ts')||0)}catch(e){}
- var vis=list.filter(function(x){return !hid||(+x.t||0)>hid});
- window.__shPendingVis=vis;
- if(!vis.length){el.innerHTML='';return}
- el.innerHTML='<div class="card" style="padding:10px 12px">'
-  +'<div style="display:flex;align-items:center;gap:8px"><b style="flex:1 1 auto;font-size:15px">طلب دواء — '+vis.length+' صنف</b>'
-  +'<button type="button" class="g" style="width:auto;min-width:0;padding:4px 10px;color:#d32f2f" onclick="sdPendingClear()">🗑️ مسح الكل</button></div>'
-  +vis.map(function(x,i){
-    var img=x.img||x.image||'';
-    return '<div class="sh-pending-row">'
-     +'<button type="button" class="sh-pending-thumb" aria-label="فتح كارت الصنف" onclick="__shPendingOpen('+i+')">'+(img?'<img src="'+esc(img)+'" alt="">':'💊')+'</button>'
-     +'<div class="sh-pending-names"><span class="sh-pending-ar">'+esc(x.ar||x.en)+'</span>'+(x.en?'<span class="sh-pending-en" dir="ltr">'+esc(x.en)+'</span>':'')+'</div>'
-     +'<div class="sh-pending-side"><span class="sh-pending-price">'+(x.pr?esc(x.pr)+' ج':'—')+'</span><span class="sh-pending-qty">× '+Math.max(1,+x.qty||1)+(x.unit&&x.unit!=='علبة'?' '+esc(x.unit):'')+'</span></div>'
-     +'</div>'}).join('')
-  +'</div>';
-};
-
-})();
-</script>
 
 <style id="sh-sections-light-v78">
 /* v78: كروت الأقسام — صورة كبيرة، والزرقة شريط الاسم وعدد الأصناف بس */
@@ -23720,7 +23631,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.103';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.104';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24784,21 +24695,6 @@ function paintNav(){
       if(tabs[t]){btn.setAttribute('data-sh1486-tab',tabs[t])}
       else if(!btn.getAttribute('data-sh1486-tab')){btn.setAttribute('data-sh1486-tab',t)}
     });
-    syncActive(nav);
-  }catch(e){}
-}
-function syncActive(nav){
-  try{
-    nav=nav||document.getElementById('nav');if(!nav)return;
-    var view='';try{view=(typeof V!=='undefined'?V:'')||''}catch(e){}
-    var map={home:'home',guestHome:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',profile:'profile',mine:'profile',list:'profile'};
-    var want=map[view]||'';
-    nav.querySelectorAll('.nav-item').forEach(function(btn){
-      var tab=btn.getAttribute('data-sh1486-tab')||btn.getAttribute('data-t');
-      var on=!!want&&tab===want;
-      if(btn.classList.contains('active')!==on)btn.classList.toggle('active',on);
-      if(btn.classList.contains('on')!==on)btn.classList.toggle('on',on);
-    });
   }catch(e){}
 }
 document.addEventListener('click',function(ev){
@@ -25011,20 +24907,7 @@ function paintNav(){
       var tab=tabs[btn.getAttribute('data-t')];if(!tab)return;
       if(btn.getAttribute('data-sh1486-tab')!==tab)btn.setAttribute('data-sh1486-tab',tab);
     });
-    /* الحالة النشطة حسب الشاشة الحالية */
-    var view='';try{view=(typeof V!=='undefined'?V:'')||''}catch(e){}
-    var map={home:'home',guestHome:'home',search:'search',searchItem:'search',dd:'search',
-      items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',
-      profile:'profile',mine:'profile',list:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile'};
-    var want=map[view]||'';
-    if(want){
-      nav.querySelectorAll('.nav-item').forEach(function(btn){
-        var tab=btn.getAttribute('data-sh1486-tab')||btn.getAttribute('data-t');
-        var on=tab===want;
-        if(btn.classList.contains('active')!==on)btn.classList.toggle('active',on);
-        if(btn.classList.contains('on')!==on)btn.classList.toggle('on',on);
-      });
-    }
+    /* الحالة النشطة مالكها طبقة v59 لوحدها (تنضيف مرحلة 4) */
   }catch(e){}
   painting=false;
 }
@@ -25624,14 +25507,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.103'}}catch(e){}
+try{window.appVersion=function(){return '1.4.104'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.103')el.textContent='الإصدار 1.4.103'});
+      if(el.textContent!=='الإصدار 1.4.104')el.textContent='الإصدار 1.4.104'});
   }catch(e){}
   busy=false;
 }
