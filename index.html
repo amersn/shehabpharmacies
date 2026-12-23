@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.129';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.130';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.129'}}catch(e){}
+try{window.appVersion=function(){return '1.4.130'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25824,5 +25824,211 @@ try{
     profileV=wrapped;window.profileV=wrapped;
   }
 }catch(e){}
+})();
+</script>
+
+<style id="sh-14130">
+/* 1.4.130: شاشة المفضلة زي الصور اللي صاحب الصيدلية بعتها: هيدر بقلب أحمر
+   وزرار مقطعين على الشمال بيبدّل مربعات (جنب بعض) وشرطين (تحت بعض)،
+   وزرار «ضيف كل المفضلة للسلة». مالك واحد للشاشة بدل الطبقات القديمة. */
+.sh14130{padding:2px 0 26px}
+.sh14130-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.sh14130-title{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;color:#0b2a6f;margin:0}
+.sh14130-title .hrt{color:#e53935;font-size:23px;line-height:1}
+.sh14130-toggle{display:flex;background:#e3edfb;border-radius:14px;padding:4px;gap:4px;flex:0 0 auto}
+#app .sh14130-toggle button{width:46px!important;height:38px!important;min-height:38px!important;padding:0!important;margin:0!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#5b7299!important;display:flex;align-items:center;justify-content:center;box-shadow:none!important}
+#app .sh14130-toggle button.on{background:#0b2a6f!important;color:#fff!important;box-shadow:0 3px 8px rgba(11,42,111,.35)!important}
+.sh14130-toggle svg{width:21px;height:21px;fill:currentColor}
+#app .sh14130-all{width:100%!important;min-height:50px!important;margin:0 0 14px!important;border:0!important;border-radius:15px!important;background:#dcebfb!important;color:#0b2a6f!important;font-size:16.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:none!important}
+.sh14130-all svg{width:20px;height:20px;stroke:#0b2a6f;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sh14130-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sh14130-card{background:#fff;border:1px solid #e3eaf4;border-radius:18px;padding:10px;box-shadow:0 3px 12px rgba(13,47,110,.05);cursor:pointer}
+.sh14130-media{position:relative;background:#f2f6fc;border-radius:14px;height:118px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sh14130-media img{max-width:100%;max-height:100%;object-fit:contain}
+.sh14130-media .ph{font-size:44px;opacity:.55}
+.sh14130-badge{position:absolute;top:8px;right:8px;background:#12805c;color:#fff;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px}
+#app .sh14130-heart{position:absolute;top:8px;left:8px;width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#e53935!important;font-size:17px!important;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px rgba(13,47,110,.18)!important}
+.sh14130-name{font-weight:800;color:#12233f;font-size:14.5px;line-height:1.45;margin:9px 2px 4px;min-height:42px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh14130-price{display:flex;align-items:baseline;gap:6px;margin:0 2px 9px;flex-wrap:wrap}
+.sh14130-price .now{color:#12805c;font-weight:800;font-size:17px}
+.sh14130-price .cur{color:#12805c;font-size:12px;font-weight:700}
+.sh14130-price .was{color:#93a3ba;font-size:12.5px;text-decoration:line-through}
+#app .sh14130-add{width:100%!important;min-height:42px!important;margin:0!important;border:0!important;border-radius:12px!important;background:#dcebfb!important;color:#0b2a6f!important;font-size:14.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:none!important}
+.sh14130-add svg{width:17px;height:17px;stroke:#0b2a6f;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sh14130-list{display:flex;flex-direction:column;gap:12px}
+.sh14130-row{background:#fff;border:1px solid #e3eaf4;border-radius:18px;padding:12px;box-shadow:0 3px 12px rgba(13,47,110,.05);cursor:pointer}
+.sh14130-row-top{display:flex;gap:12px}
+.sh14130-row-info{flex:1;min-width:0}
+.sh14130-row .sh14130-name{font-size:16px;min-height:0;margin:2px 0 8px}
+.sh14130-row .sh14130-price{margin:0 0 8px}
+.sh14130-row .sh14130-price .now{font-size:21px}
+.sh14130-row-media{position:relative;background:#f2f6fc;border-radius:14px;width:104px;height:104px;flex:0 0 104px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sh14130-row-media img{max-width:100%;max-height:100%;object-fit:contain}
+.sh14130-row-media .ph{font-size:42px;opacity:.55}
+.sh14130-save{display:inline-block;background:#e2f4ea;color:#12805c;font-size:12.5px;font-weight:800;border-radius:9px;padding:3px 10px}
+.sh14130-row-foot{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+#app .sh14130-row-add{flex:1.5;min-height:46px!important;margin:0!important;border:0!important;border-radius:13px!important;background:#0b2a6f!important;color:#fff!important;font-size:15.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:none!important}
+.sh14130-row-add svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sh14130-qty{flex:1;display:flex;align-items:center;justify-content:space-between;border:1.5px solid #d7e2f0;border-radius:13px;padding:0 6px;background:#fff}
+#app .sh14130-qty button{width:30px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:#0b2a6f!important;font-size:19px!important;font-weight:800;box-shadow:none!important}
+.sh14130-qty b{font-size:16px;color:#12233f;min-width:22px;text-align:center}
+#app .sh14130-remove{flex:1;min-height:46px!important;margin:0!important;border:0!important;border-radius:13px!important;background:#fdecec!important;color:#d32f2f!important;font-size:14.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:none!important}
+.sh14130-empty{background:#fff;border:1px solid #e3eaf4;border-radius:18px;padding:26px 16px;text-align:center;color:#5b7299;font-weight:700}
+html.dark .sh14130-card,html.dark .sh14130-row,html.dark .sh14130-empty{background:#16223c;border-color:#26355a}
+html.dark .sh14130-name,html.dark .sh14130-qty b{color:#e8eef9}
+html.dark .sh14130-title{color:#cfe0fa}
+html.dark .sh14130-media,html.dark .sh14130-row-media{background:#1c2a49}
+html.dark .sh14130-qty{background:#16223c;border-color:#2c3d63}
+</style>
+<script>
+/* 1.4.130: شاشة المفضلة — مالك واحد جديد بدل طبقات المفضلة القديمة */
+(function(){
+'use strict';
+var LAYOUT_KEY='shehab_fav_layout';
+var items=[], qtys={};
+function G(id){return document.getElementById(id)}
+function E(s){try{return esc(s)}catch(e){return String(s==null?'':s)}}
+function layout(){try{return localStorage.getItem(LAYOUT_KEY)==='list'?'list':'grid'}catch(e){return 'grid'}}
+function num(v){var n=Number(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0}
+function disc(it){var p=num(it.p),w=num(it.w);if(p>0&&w>p)return{pct:Math.round((w-p)/w*100),save:Math.round((w-p)*100)/100};return null}
+var CART_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>';
+var GRID_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="1.8"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="1.8"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="1.8"/><rect x="13" y="13" width="7.4" height="7.4" rx="1.8"/></svg>';
+var LIST_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4.4" rx="2"/><rect x="3.5" y="14.6" width="17" height="4.4" rx="2"/></svg>';
+function addToCart(it,q){
+  q=Math.max(1,Math.floor(Number(q)||1));
+  try{
+    var x=CART.find(function(v){return String(v.id)===String(it.id)});
+    if(x){x.qty=(Number(x.qty)||0)+q;if(!x.t)x.t=it.t||'';if(x.p===undefined||x.p==='')x.p=it.p||'';if(!x.ic)x.ic=it.ic||''}
+    else CART.push({id:String(it.id),qty:q,t:it.t||'',p:it.p||'',ic:it.ic||''});
+    cartPersist();cartBadge();
+  }catch(e){}
+  try{toast('تمت إضافة «'+(it.t||'الصنف')+'» للسلة ✓','ok')}catch(e){}
+}
+function removeFav(it,btn){
+  if(btn)btn.disabled=true;
+  var done=function(){
+    var still=false;try{still=(FAVS||[]).map(String).indexOf(String(it.id))>-1}catch(e){}
+    if(!still){items=items.filter(function(x){return String(x.id)!==String(it.id)});render()}
+    else if(btn)btn.disabled=false;
+  };
+  try{var r=favToggle(it.id,null);if(r&&r.then)r.then(done,done);else done()}catch(e){done()}
+}
+function openItem(it){
+  try{
+    if(it.src==='offer'&&typeof offerV==='function')offerV(it.id);
+    else if(typeof window.secItemV==='function')window.secItemV(it.id);
+  }catch(e){}
+}
+function priceHtml(it){
+  if(!it.p)return '<div class="sh14130-price"><span class="was" style="text-decoration:none">السعر عند المراجعة</span></div>';
+  var h='<div class="sh14130-price"><span class="now">'+E(it.p)+'</span><span class="cur">جنيه</span>';
+  if(disc(it))h+='<span class="was">'+E(it.w)+' جنيه</span>';
+  return h+'</div>';
+}
+function mediaHtml(it,cls){
+  var d=disc(it);
+  return '<div class="'+cls+'">'+(it.ic?'<img loading="lazy" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">':'<span class="ph">💊</span>')
+    +(d&&cls==='sh14130-media'?'<span class="sh14130-badge">خصم '+d.pct+'٪</span>':'')+'</div>';
+}
+function gridCard(it){
+  var el=document.createElement('div');el.className='sh14130-card';
+  el.innerHTML=mediaHtml(it,'sh14130-media')
+    +'<div class="sh14130-name">'+E(it.t||'')+'</div>'+priceHtml(it)
+    +'<button type="button" class="sh14130-add">'+CART_IC+'أضف للسلة</button>';
+  var heart=document.createElement('button');heart.type='button';heart.className='sh14130-heart';
+  heart.textContent='♥';heart.title='إلغاء المفضلة';heart.setAttribute('aria-label','إلغاء المفضلة');
+  heart.addEventListener('click',function(e){e.stopPropagation();removeFav(it,heart)});
+  el.querySelector('.sh14130-media').appendChild(heart);
+  el.querySelector('.sh14130-add').addEventListener('click',function(e){e.stopPropagation();addToCart(it,1)});
+  el.addEventListener('click',function(){openItem(it)});
+  return el;
+}
+function listCard(it){
+  var d=disc(it),id=String(it.id);
+  if(!qtys[id])qtys[id]=1;
+  var el=document.createElement('div');el.className='sh14130-row';
+  el.innerHTML='<div class="sh14130-row-top"><div class="sh14130-row-info">'
+    +'<div class="sh14130-name">'+E(it.t||'')+'</div>'+priceHtml(it)
+    +(d?'<span class="sh14130-save">بيوفر '+E(d.save)+' جنيه</span>':'')
+    +'</div>'+mediaHtml(it,'sh14130-row-media')+'</div>'
+    +'<div class="sh14130-row-foot">'
+    +'<button type="button" class="sh14130-row-add">'+CART_IC+'أضف للسلة</button>'
+    +'<div class="sh14130-qty"><button type="button" data-d="-1" aria-label="نقص">−</button><b>'+qtys[id]+'</b><button type="button" data-d="1" aria-label="زود">+</button></div>'
+    +'<button type="button" class="sh14130-remove">إزالة <span>♥</span></button>'
+    +'</div>';
+  var qEl=el.querySelector('.sh14130-qty b');
+  el.querySelectorAll('.sh14130-qty button').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      qtys[id]=Math.max(1,Math.min(9999,qtys[id]+Number(b.getAttribute('data-d'))));
+      qEl.textContent=String(qtys[id]);
+    });
+  });
+  el.querySelector('.sh14130-row-add').addEventListener('click',function(e){e.stopPropagation();addToCart(it,qtys[id])});
+  el.querySelector('.sh14130-remove').addEventListener('click',function(e){e.stopPropagation();removeFav(it,this)});
+  el.addEventListener('click',function(){openItem(it)});
+  return el;
+}
+function render(){
+  var box=G('sh14130List');if(!box)return;
+  var lay=layout();
+  document.querySelectorAll('.sh14130-toggle button').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-l')===lay);
+  });
+  box.innerHTML='';
+  if(!items.length){
+    box.innerHTML='<div class="sh14130-empty">❤️ لسه ما ضفتش أصناف للمفضلة<br><small>دوس على القلب جنب أي صنف عشان يظهر هنا</small></div>';
+    return;
+  }
+  var wrap=document.createElement('div');
+  wrap.className=lay==='grid'?'sh14130-grid':'sh14130-list';
+  items.forEach(function(it){wrap.appendChild(lay==='grid'?gridCard(it):listCard(it))});
+  box.appendChild(wrap);
+}
+async function load(){
+  var box=G('sh14130List');
+  try{
+    var favs=await call('favoriteList');
+    FAVS=Array.isArray(favs)?favs.map(String):[];
+    var res=await Promise.allSettled([callC('offers'),callC('sections')]);
+    var offers=(res[0].status==='fulfilled'&&Array.isArray(res[0].value))?res[0].value:[];
+    if(offers.length)OF=offers;
+    var secs=(res[1].status==='fulfilled'&&Array.isArray(res[1].value))?res[1].value:[];
+    var byId={};
+    offers.forEach(function(o){byId[String(o.id)]={id:o.id,t:o.t,p:o.p,w:o.w,ic:o.ic,src:'offer'}});
+    secs.forEach(function(s){(s.items||[]).forEach(function(it){
+      if(!byId[String(it.id)])byId[String(it.id)]={id:it.id,t:it.t,p:it.p,w:it.w,ic:it.ic,src:'sec'};
+    })});
+    items=FAVS.map(function(id){return byId[id]}).filter(Boolean);
+    if((typeof V!=='undefined'?V:'')==='favorites')render();
+  }catch(x){
+    if(box)box.innerHTML='<div class="sh14130-empty">'+E(typeof em==='function'?em(x):'حصل خطأ، حاول تاني')+'</div>';
+  }
+}
+window.favoritesV=favoritesV=function(){
+  V='favorites';
+  app('<div class="sh14130">'
+    +'<div class="sh14130-head"><h2 class="sh14130-title"><span class="hrt">♥</span>الأصناف المفضلة</h2>'
+    +'<div class="sh14130-toggle"><button type="button" data-l="grid" title="مربعات جنب بعض" aria-label="مربعات جنب بعض">'+GRID_IC+'</button>'
+    +'<button type="button" data-l="list" title="شرطين تحت بعض" aria-label="شرطين تحت بعض">'+LIST_IC+'</button></div></div>'
+    +'<button type="button" class="sh14130-all" id="sh14130All">'+CART_IC+'ضيف كل المفضلة للسلة</button>'
+    +'<div id="sh14130List"><div class="sh14130-empty">جاري التحميل…</div></div></div>');
+  document.querySelectorAll('.sh14130-toggle button').forEach(function(b){
+    b.addEventListener('click',function(){
+      try{localStorage.setItem(LAYOUT_KEY,b.getAttribute('data-l'))}catch(e){}
+      render();
+    });
+  });
+  var all=G('sh14130All');
+  if(all)all.addEventListener('click',function(){
+    if(!items.length){try{toast('المفضلة فاضية')}catch(e){}return}
+    items.forEach(function(it){addToCart(it,1)});
+    try{toast('تمت إضافة '+items.length+' صنف للسلة ✓','ok')}catch(e){}
+    try{cartV()}catch(e){}
+  });
+  render();
+  load();
+  try{navSync()}catch(e){}
+};
 })();
 </script>
