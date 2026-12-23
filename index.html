@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.132';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.133';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.132'}}catch(e){}
+try{window.appVersion=function(){return '1.4.133'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25777,7 +25777,7 @@ function build(oldProfile){
   +'</div>'
   +'<h3 class="sh14116-sec">الصيدلية</h3>'
   +'<div class="sh14116-card sh14116-list">'
-  +'<button type="button" class="sh14116-row" onclick="sh14116Act(\'settings\')"><span class="sh14116-row-ic">'+IC.gear+'</span><span class="sh14116-row-main"><b>إعدادات البرنامج</b><small>اللغة، الإشعارات، المظهر</small></span><span class="sh14116-chev">‹</span></button>'
+  +'<button type="button" class="sh14116-row" onclick="sh14116Act(\'settings\')"><span class="sh14116-row-ic">'+IC.gear+'</span><span class="sh14116-row-main"><b>إعدادات البرنامج</b><small>الإشعارات، المظهر</small></span><span class="sh14116-chev">‹</span></button>'
   +'</div>'
   +'<h3 class="sh14116-sec">تواصل</h3>'
   +'<div class="sh14116-contact">'
