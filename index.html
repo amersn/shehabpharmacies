@@ -21858,7 +21858,9 @@ function fitChips(){
     if(!probe){probe=document.createElement('span');probe.id='shFitProbe';
       probe.style.cssText='position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap';
       document.body.appendChild(probe)}
-    document.querySelectorAll('#shSecChipsEl .sh-chip span').forEach(function(sp){
+    var spans=Array.prototype.slice.call(document.querySelectorAll('#shSecChipsEl .sh-chip span'));
+    var uniform=SIZES[0];
+    spans.forEach(function(sp){
       var card=sp.closest('.sh-chip');if(!card)return;
       var txt=sp.textContent||'';
       function metrics(){
@@ -21895,8 +21897,10 @@ function fitChips(){
         }
       }
       if(!best)best=7.5;
-      sp.style.setProperty('font-size',best+'px','important');
+      if(best<uniform)uniform=best;
     });
+    /* 1.4.81: مقاس خط واحد لكل أسماء الأقسام — الأصغر اللي يناسب أطول اسم */
+    spans.forEach(function(sp){sp.style.setProperty('font-size',uniform+'px','important')});
   }catch(e){}
 }var PH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="14" fill="#eef3fb"/><path d="M42 48h36l5 40H37z" fill="none" stroke="#9fb2d4" stroke-width="6"/><path d="M50 48a10 10 0 0 1 20 0" fill="none" stroke="#9fb2d4" stroke-width="6"/></svg>');
 var PRICE_SEL='.tile .pr .p,.tile .pr .offer-was,.icard-price .now,.icard-price .was,.pp,.ia-price,.sh-sug-price,.sh-sug-was,.sh-course-price';
@@ -24354,6 +24358,36 @@ function fix(){
   try{
     document.querySelectorAll('.sh1474-ver').forEach(function(el){
       if(el.textContent!=='الإصدار 1.4.80')el.textContent='الإصدار 1.4.80'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
+
+<style id="sh-1481">
+/* 1.4.81: بطلب صاحب الصيدلية — أسماء الأقسام موحدة: نفس حجم الخط،
+   وخانة الاسم سطرين في كل الكروت. */
+#shSecChipsEl .sh-chip span{
+  height:calc(2.64em + 13px)!important;min-height:calc(2.64em + 13px)!important;max-height:calc(2.64em + 13px)!important;
+  display:grid!important;place-items:center!important;text-align:center!important;
+  line-height:1.32!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+.sh-sec-tile .sh-sec-name{
+  min-height:2.7em!important;display:grid!important;place-items:center!important;text-align:center!important;
+}
+</style>
+<script>
+/* 1.4.81: رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.81'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.81')el.textContent='الإصدار 1.4.81'});
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
