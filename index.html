@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.130';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.131';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.130'}}catch(e){}
+try{window.appVersion=function(){return '1.4.131'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26030,5 +26030,92 @@ window.favoritesV=favoritesV=function(){
   load();
   try{navSync()}catch(e){}
 };
+})();
+</script>
+
+<script>
+/* 1.4.131: رجوع الجهاز يقفل الشاشة المنبثقة المفتوحة وينزّلها (المساعد
+   وأي شيت/مودال/عارض صورة) بدل ما يرجع من الشاشة اللي وراها أو يخرج
+   من التطبيق. مالك واحد أخير للرجوع: بيراقب فتح أي منبثقة ويحط حالة
+   تاريخ وهمية، والرجوع بيستهلكها ويقفل أعلى منبثقة بس. */
+(function(){
+'use strict';
+if(window.__shPopBack131)return;window.__shPopBack131=1;
+function G(id){return document.getElementById(id)}
+function shown(el){
+  try{
+    if(!el||!el.isConnected||el.hidden)return false;
+    var cs=getComputedStyle(el);
+    return cs.display!=='none'&&cs.visibility!=='hidden';
+  }catch(e){return false}
+}
+function topPopup(){
+  var z=G('imgZoom');
+  if(shown(z))return function(){z.hidden=true;var p=G('imgZoomPic');if(p)p.removeAttribute('src')};
+  var ms=document.querySelectorAll('.m');
+  for(var i=ms.length-1;i>=0;i--){
+    if(shown(ms[i])){var m=ms[i];return function(){try{m.remove()}catch(e){}}}
+  }
+  var cu=G('shCuOverlay');
+  if(shown(cu))return function(){cu.style.display='none'};
+  var bot=G('shBotPop');
+  if(bot&&bot.classList.contains('open')&&shown(bot))
+    return function(){bot.classList.remove('open')};
+  var mods=document.querySelectorAll('[id$="Modal"]');
+  for(var j=mods.length-1;j>=0;j--){
+    if(shown(mods[j])){var md=mods[j];return function(){try{md.remove()}catch(e){}}}
+  }
+  return null;
+}
+var armed=false,suppress=false,wasOpen=false,syncT=null;
+function sync(){
+  var open=!!topPopup();
+  if(open&&!wasOpen){
+    wasOpen=true;
+    if(!armed){
+      armed=true;
+      try{history.pushState({shPop131:1,appView:(typeof V!=='undefined'?V:'')},'',location.href)}
+      catch(e){armed=false}
+    }
+  }else if(!open&&wasOpen){
+    wasOpen=false;
+    if(armed){
+      armed=false;
+      /* اتقفلت بغير الرجوع: شيل الحالة الوهمية لو لسه هي الحالية،
+         ولو اختيار منها نقّل لشاشة تانية ما نرجعش ورا */
+      if(history.state&&history.state.shPop131){
+        suppress=true;
+        try{history.back()}catch(e){suppress=false}
+      }
+    }
+  }
+}
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,30)}
+try{if(window.__shHub2)window.__shHub2(queueSync)}catch(e){}
+try{if(window.__shHub)window.__shHub(queueSync)}catch(e){}
+document.addEventListener('click',function(){setTimeout(sync,60)},true);
+var prevPop=(typeof onpopstate==='function')?onpopstate:null;
+onpopstate=function(e){
+  if(suppress){suppress=false;return}
+  var close=topPopup();
+  if(close){
+    var hadDummy=armed;
+    armed=false;wasOpen=false;
+    try{close()}catch(_e){}
+    if(!hadDummy){
+      /* الرجوع استهلك حالة حقيقية: رجّع نفس الشاشة عشان نفضل مكاننا */
+      try{history.pushState({appScreen:(G('app')||{}).innerHTML,appView:(typeof V!=='undefined'?V:'')},'',location.href)}catch(_e2){}
+    }else if(history.state&&history.state.shPop131){
+      /* طبقة قديمة كانت حاطة حالة وهمية فوق بتاعتنا واستهلكها الرجوع:
+         شيل بتاعتنا كمان عشان الرجوع اللي بعده يبقى طبيعي */
+      suppress=true;
+      try{history.back()}catch(_e3){suppress=false}
+    }
+    setTimeout(sync,80);
+    return;
+  }
+  if(typeof prevPop==='function')return prevPop.apply(this,arguments);
+};
+sync();
 })();
 </script>
