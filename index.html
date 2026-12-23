@@ -617,7 +617,7 @@ function commitHero(d){const st=$('heroStage'),top=$('heroCard'),under=$('heroUn
   }else{HI=ni;drawHero()}
 }
 
-function stepHero(d){const a=featuredOffers();if(a.length<2)return;commitHero(d>0?1:-1)}setInterval(function(){try{if((V||'')!=='home'||document.hidden)return;const a=featuredOffers();if(a.length<2)return;const e=$('of');if(!e||!e.querySelector('.hero-card'))return;stepHero(1)}catch(e){}},2500);async function offV(){V='off';app(`<h2>🎁 كل العروض</h2>${S.r=='manager'?'<button class="g" onclick="tgChannelV()">📢 قناة تيليجرام</button>':''}<div id="ol">جاري التحميل…</div>`);try{const ce=cGet('offers');if(ce){OF=ce.v;drawO()}OF=await callC('offers');drawO()}catch(x){if(!OF.length)$('ol').textContent=em(x)}}function drawO(){var dPc=function(o){try{var p=Number(String(o.p||'').replace(',','.')),w=Number(String(o.w||'').replace(',','.'));if(o.p&&o.w&&isFinite(p)&&isFinite(w)&&w>p&&p>=0)return Math.round((w-p)/w*100)}catch(e){}return 0};var dM=function(o){var d=dPc(o);return '<div class="icard-media"><div class="icard-img">'+(o.ic?('<img src="'+esc(o.ic)+'" alt="'+esc(o.t)+'" loading="lazy">'):'')+'</div>'+(d>0?('<span class="icard-badge">خصم '+d+'٪</span>'):'')+'</div><div class="icard-body"><div class="icard-name">'+esc(o.t)+'</div><div class="icard-price">'+(o.p?('<span class="now">'+esc(o.p)+' ج</span>'):'')+(o.w?('<span class="was">'+esc(o.w)+' ج</span>'):'')+'</div>'+(o.count?'<div class="rating-note rating-inline">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+o.count+' تقييم</div>':'')+'<div class="ocard-chips"></div></div>'};var dR=function(o){return (o.count?'<span class="rating-note rating-foot">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+o.count+' تقييم</span>':'')};$('ol').innerHTML=OF.map(function(o){return '<div class="card offer-card" data-id="'+esc(o.id)+'" onclick="offerV(\''+esc(o.id)+'\')">'+dM(o)+'<div class="ocard-foot">'+dR(o)+'</div>'+(o.x?('<div class="pw">'+esc(o.x)+'</div>'):'')+(ed()?('<label class="featured-toggle" onclick="event.stopPropagation()"><input type="checkbox" '+(o.f?'checked':'')+' onchange="featureOffer(\''+esc(o.id)+'\',this)"> إظهار في الرئيسية</label><button class="g" onclick="event.stopPropagation();offE(\''+esc(o.id)+'\')">تعديل</button>'):'')+'</div>'}).join('')||'مفيش عروض حاليًا'}
+function stepHero(d){const a=featuredOffers();if(a.length<2)return;commitHero(d>0?1:-1)}async function offV(){V='off';app(`<h2>🎁 كل العروض</h2>${S.r=='manager'?'<button class="g" onclick="tgChannelV()">📢 قناة تيليجرام</button>':''}<div id="ol">جاري التحميل…</div>`);try{const ce=cGet('offers');if(ce){OF=ce.v;drawO()}OF=await callC('offers');drawO()}catch(x){if(!OF.length)$('ol').textContent=em(x)}}function drawO(){var dPc=function(o){try{var p=Number(String(o.p||'').replace(',','.')),w=Number(String(o.w||'').replace(',','.'));if(o.p&&o.w&&isFinite(p)&&isFinite(w)&&w>p&&p>=0)return Math.round((w-p)/w*100)}catch(e){}return 0};var dM=function(o){var d=dPc(o);return '<div class="icard-media"><div class="icard-img">'+(o.ic?('<img src="'+esc(o.ic)+'" alt="'+esc(o.t)+'" loading="lazy">'):'')+'</div>'+(d>0?('<span class="icard-badge">خصم '+d+'٪</span>'):'')+'</div><div class="icard-body"><div class="icard-name">'+esc(o.t)+'</div><div class="icard-price">'+(o.p?('<span class="now">'+esc(o.p)+' ج</span>'):'')+(o.w?('<span class="was">'+esc(o.w)+' ج</span>'):'')+'</div>'+(o.count?'<div class="rating-note rating-inline">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+o.count+' تقييم</div>':'')+'<div class="ocard-chips"></div></div>'};var dR=function(o){return (o.count?'<span class="rating-note rating-foot">⭐ '+(o.avg?o.avg.toFixed(1):'—')+' · '+o.count+' تقييم</span>':'')};$('ol').innerHTML=OF.map(function(o){return '<div class="card offer-card" data-id="'+esc(o.id)+'" onclick="offerV(\''+esc(o.id)+'\')">'+dM(o)+'<div class="ocard-foot">'+dR(o)+'</div>'+(o.x?('<div class="pw">'+esc(o.x)+'</div>'):'')+(ed()?('<label class="featured-toggle" onclick="event.stopPropagation()"><input type="checkbox" '+(o.f?'checked':'')+' onchange="featureOffer(\''+esc(o.id)+'\',this)"> إظهار في الرئيسية</label><button class="g" onclick="event.stopPropagation();offE(\''+esc(o.id)+'\')">تعديل</button>'):'')+'</div>'}).join('')||'مفيش عروض حاليًا'}
 async function featureOffer(id,el){try{await call('feature',{id,featured:el.checked});const o=OF.find(x=>x.id==id);if(o)o.f=el.checked;HI=0;drawHero()}catch(x){el.checked=!el.checked;alert(em(x))}}
 function offerV(id,fromCache=false){if(!fromCache&&V!='offer')ORIGIN=V;const o=OF.find(x=>x.id==id);if(!o)return;V='offer';app(`<div class="card offer-detail">${o.ic?`<img class="offer-photo" src="${esc(o.ic)}" alt="${esc(o.t)}">`:''}<h2>${esc(o.t)}</h2>${prices(o)}<h3>المواصفات والتفاصيل</h3><div class="pw">${esc(o.x)||'لا توجد تفاصيل إضافية'}</div><h3>تقييم العملاء</h3><div class="rating-note">${o.count?((o.avg?o.avg.toFixed(1):'—')+' من 5 · '+o.count+' تقييم'):'أول تقييم'}</div><div class="stars">${[1,2,3,4,5].map(n=>`<button class="${n<=(o.mine||0)?'on':''}" aria-label="${n} نجوم" onclick="rateOffer('${esc(o.id)}',${n})">★</button>`).join('')}</div><div class="rating-note">اختار من نجمة إلى خمس نجوم</div>${ed()?`<button class="g" onclick="offE('${esc(o.id)}')">تعديل العرض</button>`:''}<button class="g" onclick="offerQR('${esc(o.id)}')">🔳 كود QR</button></div>`)}
 function offerBack(){if(ORIGIN=='home')homeV();else offV()}
@@ -13942,7 +13942,6 @@ function tick(){
   }catch(e){}
 }
 try{window.__shHub(tick)}catch(e){}
-setInterval(tick,900);
 tick();
 /* Pair landing: no auto-redirect anymore; point at the button. */
 setTimeout(function(){
@@ -23606,7 +23605,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.111';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.112';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25514,14 +25513,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.111'}}catch(e){}
+try{window.appVersion=function(){return '1.4.112'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.111')el.textContent='الإصدار 1.4.111'});
+      if(el.textContent!=='الإصدار 1.4.112')el.textContent='الإصدار 1.4.112'});
   }catch(e){}
   busy=false;
 }
