@@ -1521,7 +1521,7 @@ function ddOrder(i,qty){
 }
 try{window.ddV=ddV;window.ddSearch=ddSearch;window.ddOrder=ddOrder;window.ddLoad=ddLoad}catch(e){}
 try{var cbBase=cartBadge;cartBadge=function(){cbBase();navCount()}}catch(e){}
-function watchApp(){var ap=q('app');if(!ap||!window.MutationObserver)return;new MutationObserver(function(){navSync()}).observe(ap,{childList:true,subtree:false});var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;injectRepeat()},90)}).observe(ap,{childList:true,subtree:true})}
+function watchApp(){var ap=q('app');if(!ap||!window.MutationObserver)return;window.__shHub(function(){navSync()});var t=0;window.__shHub(function(){if(t)return;t=setTimeout(function(){t=0;injectRepeat()},90)})}
 function heroDisc(o){try{var p=Number(String(o.p||'').replace(',','.')),w=Number(String(o.w||'').replace(',','.'));return (o.p&&o.w&&isFinite(p)&&isFinite(w)&&w>p&&p>=0)?Math.round((w-p)/w*100):0}catch(e){return 0}}
 var HERO=null,heroMoved=0,HERO_PH='<svg viewBox="0 0 48 48" width="86" height="86" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" style="color:#c2ccdd"><path d="M20 7h8v5l3 4v21a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V16l3-4z"/><line x1="18" y1="24" x2="30" y2="24"/><line x1="18" y1="30" x2="30" y2="30"/></svg>';
 var HSL={i:0,paused:false,timer:0,pt:0};
@@ -3791,7 +3791,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     /* أي تغيير شاشة بيغيّر محتوى #app — نراقبه ونحدّث الزرار (خفيف جدًا) */
     try{
       var ap=document.getElementById('app');
-      if(ap&&window.MutationObserver){new MutationObserver(function(){try{sync()}catch(e){}}).observe(ap,{childList:true,subtree:false})}
+      window.__shHub(function(){try{sync()}catch(e){}})
     }catch(e){}
     /* ونغطّي كذلك أي نداء لـ navSync */
     try{if(typeof navSync==='function'){var ns=navSync;navSync=function(){var r=ns.apply(this,arguments);try{sync()}catch(e){}return r}}}catch(e){}
@@ -4617,7 +4617,7 @@ html.dark .pt-log{border-color:#232d49}
   function bootSh3(){
     try{
       var ap=$('app');
-      if(ap&&window.MutationObserver){var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;sh3Decorate()},0)}).observe(ap,{childList:true,subtree:true})}
+      var t=0;window.__shHub(function(){if(t)return;t=setTimeout(function(){t=0;sh3Decorate()},0)})
       sh3Decorate();
     }catch(e){}
   }
@@ -8088,7 +8088,7 @@ function decorate(){
     var apRoot=G('app');
     if(apRoot){
       var dt=null;
-      new MutationObserver(function(){clearTimeout(dt);dt=setTimeout(function(){decorate();loadItemIndex();},120)}).observe(apRoot,{childList:true,subtree:true});
+      window.__shHub(function(){clearTimeout(dt);dt=setTimeout(function(){decorate();loadItemIndex();},120)});
     }
   }catch(e){}
   function decorateSoon(){setTimeout(function(){try{decorate()}catch(e){}},250)}
@@ -9779,7 +9779,7 @@ html.dark .sh-open-pill.is-closed{background:#3a1a18;color:#ff9d97;border-color:
   paint();setTimeout(fetchHours,9000);
   setInterval(paint,20000);
   setInterval(fetchHours,300000);
-  try{var mo=new MutationObserver(function(){paint()});mo.observe(document.getElementById('app')||document.body,{childList:true,subtree:false})}catch(e){}
+  try{window.__shHub(function(){paint()})}catch(e){}
   document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();fetchHours()}});
 })();
 </script>
@@ -9849,7 +9849,7 @@ html.dark .sh-tip-hint{color:#7fd6a4}
     }).catch(function(){})}catch(e){}
   }
   mount();setTimeout(fetchTips,6000);
-  try{var mo=new MutationObserver(function(){mount()});mo.observe(document.getElementById('app')||document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(function(){mount()})}catch(e){}
 })();
 </script>
 
@@ -13336,7 +13336,7 @@ html.dark .sh-sec-tile small{color:#bfdbfe!important}
   document.documentElement.classList.toggle('sh-admin-wide',on);
   document.documentElement.classList.toggle('sh-admin-dash',v==='adminDash');
  }
- try{new MutationObserver(sync).observe(document.getElementById('app'),{childList:true})}catch(e){}
+ try{window.__shHub(sync)}catch(e){}
  sync();
 })();
 </script>
@@ -14602,9 +14602,6 @@ html.dark .sh-course-price,
 html.dark .sh-cu-bottom b{color:#a5e3ff!important}
 </style>
 
-<style>
-/* v102: كلمة شريط التنقل النشطة فاتحة في الليلي */
-</style>
 
 <script>
 /* v103: صور أدوية دفعات 11-13 (88 صنف) بصور محمد علي للناقص.
@@ -23608,7 +23605,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.122';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.123';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24396,11 +24393,6 @@ fix();
 })();
 </script>
 
-<style id="sh-1485">
-/* 1.4.85: بطلب صاحب الصيدلية — زرار «الإدارة» اتشال من الشاشة
-   الرئيسية (اتشال من homeV نفسها فوق)، وفضل في حسابي فوق
-   «الطلبات» زي ما هو من 1.4.78. */
-</style>
 
 <style id="sh-1486">
 /* 1.4.86: الرئيسية فوق العروض + شريط التنقل زي صورة صاحب الصيدلية بالظبط.
@@ -25531,7 +25523,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.122'}}catch(e){}
+try{window.appVersion=function(){return '1.4.123'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
