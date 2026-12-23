@@ -23605,7 +23605,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.123';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.124';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25517,13 +25517,15 @@ fixAll();
 .sh1498-price s{font-size:9.5px}
 .sh1498-ctl{gap:4px;margin-top:4px;margin-inline-start:50px}
 .sh1498-btn{width:27px;height:25px;min-width:27px;border-radius:7px;font-size:14px;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;text-align:center}
+.sh1498-btn,.qty-mini button,.qty-widget button,.sh-sel-qty button,.sh-ci-qty button{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.sh1498-btn:focus,.sh1498-btn:active,.qty-mini button:focus,.qty-mini button:active,.qty-widget button:focus,.qty-widget button:active,.sh-sel-qty button:focus,.sh-sel-qty button:active,.sh-ci-qty button:focus,.sh-ci-qty button:active{outline:none!important;box-shadow:none!important}
 .sh1498-qty{width:40px!important;height:25px!important;min-width:40px!important;font-size:12.5px!important;border-radius:7px!important}
 </style>
 <script>
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.123'}}catch(e){}
+try{window.appVersion=function(){return '1.4.124'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
