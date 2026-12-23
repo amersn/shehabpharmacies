@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.128';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.129';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.128'}}catch(e){}
+try{window.appVersion=function(){return '1.4.129'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25550,15 +25550,15 @@ fix();
    أدواتك، الصيدلية، تواصل، تسجيل خروج. الشاشة القديمة بتفضل في
    الخلفية مخفية عشان كل الزراير والوظائف تفضل شغالة زي ما هي،
    ومفيش أي شاشة تانية اتلمست. */
-.sh14116{margin:0;width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden;padding:0 2px 24px;background:transparent;min-height:70vh;font-family:inherit}
+.sh14116{margin:0;width:100%;max-width:100%;box-sizing:border-box;overflow:visible;padding:0 2px 24px;background:transparent;min-height:70vh;font-family:inherit}
 /* 1.4.126: قاعدة الزراير العامة (!important أزرق) كانت بتغلب كروت حسابي البيضا فالكلام بقى باهت على أزرق؛ الكروت ترجع بيضا بنص غامق واضح، والمحتوى ما يزحلقش يمين */
-/* 1.4.128: الحتة الزرقا فوق حسابي بعرض الشاشة كله من أولها لآخرها (بره حاوية المحتوى، بهوامش سالبة على قد حشو #app بالظبط) مش حدفة على جنب */
-.sh14116-head{margin:-16px -16px 0;padding:14px 18px 34px;box-sizing:border-box;background:linear-gradient(180deg,#0d3f8f,#0a2f6e);color:#fff;display:flex;align-items:center;justify-content:space-between}
+/* 1.4.129: الهيدر الأزرق لحد آخر الصفحة شمال ويمين وتحت كارت البيانات مش فوقه، من غير أيقونة شخص جنب «حسابي»، وزرار الإدارة أصغر */
+.sh14116-head{width:100vw;margin:-16px calc(50% - 50vw) 0;padding:14px 18px 34px;position:relative;z-index:0;box-sizing:border-box;background:linear-gradient(180deg,#0d3f8f,#0a2f6e);color:#fff;display:flex;align-items:center;justify-content:space-between}
 .sh14116-head h2{margin:0;font-size:21px;font-weight:800;color:#fff}
 .sh14116-head-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .sh14116-head-ic svg{width:20px;height:20px;stroke:#fff}
 .sh14116-card{background:#fff;border:1px solid #e3eaf4;border-radius:18px;box-shadow:0 4px 14px rgba(13,47,110,.06)}
-.sh14116-user{margin-top:-22px;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative}
+.sh14116-user{margin-top:-22px;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:2}
 .sh14116-ava{width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:#e8eff9;color:#0d3f8f;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
 .sh14116-user-main{flex:1;min-width:0}
 .sh14116-name-row{display:block}
@@ -25609,8 +25609,8 @@ fix();
 .sh14116-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 /* 1.4.127: أدواتك 3 زراير واللي تحت في النص، وعنوانا نزل مع تواصل أربعة زرارين في كل سطر، والإدارة صغيرة أزرق غامق تحت نقاط الولاء (للمدير بس) والطلبات زي ما هي */
 #app .sh14116-tools .sh14116-tool:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 6px)!important}
-#app .sh14116-admin{margin-top:12px;width:auto!important;min-width:0;min-height:38px!important;padding:8px 18px!important;border-radius:12px!important;background:#0a2f6e!important;color:#fff!important;border:0!important;font-size:14.5px!important;font-weight:800!important;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(10,47,110,.25)!important}
-.sh14116-admin svg{width:16px;height:16px;stroke:#fff}
+#app .sh14116-admin{margin-top:10px;width:auto!important;min-width:0;min-height:32px!important;padding:5px 14px!important;border-radius:10px!important;background:#0a2f6e!important;color:#fff!important;border:0!important;font-size:13px!important;font-weight:800!important;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(10,47,110,.25)!important}
+.sh14116-admin svg{width:14px;height:14px;stroke:#fff}
 #app .sh14116-contact .sh14116-tool{padding:15px 4px 12px!important}
 .sh14116-contact b{font-size:13.5px;line-height:1.35}
 #app .sh14116-logout{margin-top:18px;width:100%!important;min-width:0;box-sizing:border-box;min-height:52px!important;border-radius:16px!important;background:#fff!important;border:1px solid #f0d9d9!important;color:#c62828!important;font-size:15.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(13,47,110,.05)!important}
@@ -25746,7 +25746,7 @@ function build(oldProfile){
   var isMgr=role()==='manager';
   var name=(typeof S!=='undefined'&&S&&S.n)||'';
   var html=''
-  +'<div class="sh14116-head"><h2>حسابي</h2><span class="sh14116-head-ic">'+IC.person+'</span></div>'
+  +'<div class="sh14116-head"><h2>حسابي</h2></div>'
   +'<div class="sh14116">'
   +'<div class="sh14116-card sh14116-user">'
   +'<span class="sh14116-ava" id="sh14116Ava">'+escx(String(name).trim().charAt(0)||'م')+'</span>'
