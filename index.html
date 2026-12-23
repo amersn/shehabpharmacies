@@ -23614,7 +23614,7 @@ try{
 }catch(e){}
 
 /* ---------- البحث: اقتراحات وعداد كمية ---------- */
-var SUGG=['بنادول','فيتامين','مسكن','كريم مرطب','شامبو','حفاضات','مطهر','شراب كحة'];
+var SUGG=['بنادول','كونجستال','انتينال','بروفين','سيتال','فولتارين','بيتادين','كتافلام'];
 function suggestions(){
   var inp=G('searchQ');if(!inp)return;
   var box=G('sh1473Sugg');
@@ -25360,6 +25360,26 @@ function fix(){
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(fix,400);
 [50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
+
+<script>
+/* 1.4.92: اقتراحات البحث السريع أسماء أصناف مشهورة موجودة فعلًا
+   (بنادول، كونجستال، انتينال، بروفين، سيتال، فولتارين، بيتادين،
+   كتافلام) بدل كلمات عامة زي مسكن وحفاضات مفيش صنف بنفس اسمها. */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.92'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1473-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.92')el.textContent='الإصدار 1.4.92'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,500);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
 </script>
