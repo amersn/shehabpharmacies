@@ -24264,3 +24264,40 @@ setInterval(fix,250);
 fix();
 })();
 </script>
+
+<style id="sh-1478">
+/* 1.4.78: بطلب صاحب الصيدلية — زرار «الإدارة» فوق زرار «الطلبات» في حسابي. */
+#profileFilesBtns #pfAdmin{grid-column:1/-1;min-height:58px;border-radius:16px!important;font-weight:900;background:linear-gradient(180deg,#143d7d,#0b2a6f)!important;color:#fff!important;border-color:#0b2a6f!important;margin:0!important}
+</style>
+<script>
+/* 1.4.78: «الإدارة» فوق «الطلبات» في شاشة حسابي (للمدير). */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.78'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.78')el.textContent='الإصدار 1.4.78'});
+    var v='';try{v=String((typeof V!=='undefined'&&V)||'')}catch(e){}
+    if(v!=='profile')return;
+    var isMgr=false;try{isMgr=(typeof S!=='undefined'&&S&&S.r==='manager')}catch(e){}
+    if(!isMgr)return;
+    var orders=document.getElementById('pfOrders');
+    if(!orders||!orders.parentNode)return;
+    var adm=document.getElementById('pfAdmin');
+    if(!adm){
+      adm=document.createElement('button');
+      adm.type='button';adm.className='g';adm.id='pfAdmin';
+      adm.textContent='🛠️ الإدارة';
+      adm.addEventListener('click',function(){try{adminDashV()}catch(e){}});
+    }
+    if(adm.parentNode!==orders.parentNode||adm.nextElementSibling!==orders)
+      orders.parentNode.insertBefore(adm,orders);
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
