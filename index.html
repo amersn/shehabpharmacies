@@ -25412,3 +25412,39 @@ setInterval(fix,500);
 fix();
 })();
 </script>
+
+<style id="sh-1494">
+/* 1.4.94: بطلب صاحب الصيدلية —
+   (أ) شادو كارت «عمل أوردر أو تصوير الروشتة» كان مغطي على الأربع
+   زراير اللي تحته: الشادو بقى أخف بكتير والمسافة تحت الكارت
+   زادت سنة، فالكارت بقى مرفوع عن الزراير.
+   (ب) الأربع زراير بقت منوّرة وباينة: أيقونة بيضا على خلفية
+   زرقا/خضرا متدرجة وكتابة أغمق وأتقل.
+   (ج) خلفية الصفحة كلها بيضا بدل الأزرق الفاتح (الوضع الليلي
+   زي ما هو من غير تغيير). */
+html:not(.dark){--bg:#ffffff!important;--bg2:#ffffff!important;--glow:transparent!important;--glow2:transparent!important;--hair:transparent!important}
+html:not(.dark) body,html:not(.dark) body.sh1486-home{background:#ffffff!important;background-color:#ffffff!important;background-image:none!important}
+html:not(.dark) #app{background:#ffffff!important}
+.sh1486-order-card{box-shadow:0 4px 10px rgba(8,55,120,.13)!important}
+.sh1486-services{margin-top:16px!important}
+#app .sh1486-top .sh1486-service{border:1px solid #c9dcf7!important;color:#082b68!important;box-shadow:0 6px 14px rgba(15,61,145,.14),0 2px 4px rgba(15,61,145,.08)!important}
+.sh1486-service-icon{background:linear-gradient(135deg,#0a3d91 0%,#087f78 100%)!important;color:#ffffff!important;box-shadow:0 3px 8px rgba(10,61,145,.30)!important}
+.sh1486-service-label{color:#082b68!important;font-weight:900!important}
+</style>
+<script>
+/* 1.4.94: رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.94'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.94')el.textContent='الإصدار 1.4.94'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,500);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
