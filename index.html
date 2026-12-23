@@ -24086,3 +24086,145 @@ setInterval(fix,250);
 fix();
 })();
 </script>
+
+<style id="sh-1476">
+/* 1.4.76: (أ) ارتعاش السلة: ملخص واحد بس — كارت «السعر اللي هيندفع»
+   (#cartPay) هو المعتمد، و#cartEstimate بيتخفي بـ!important طول ما الكارت
+   موجود، فمفيش طبقة تقدر ترجّعه على مؤقت وتبدّل بين قالبين.
+   (ب) «الوحدة X ج × العدد» اتشالت من جنب الصنف في السلة بطلب صاحب الصيدلية. */
+body.sh1476-one #cartEstimate{display:none!important}
+.sh1473-unit{display:none!important}
+.sh1476-calc{color:var(--muted,#7b8495);font-weight:700;font-size:.85em;margin-inline-start:6px;white-space:nowrap}
+</style>
+<script>
+/* 1.4.76: سبب الارتعاش كان كودين بيبدّلوا ملخص السلة كل ~0.75 ثانية:
+   1.4.41 بيخفي #cartEstimate لما #cartPay يظهر، و1.4.72 بيرجّع يظهر
+   الاتنين مع كل تغيير في الصفحة. الحل الجذري: مصدر رسم واحد للملخص
+   (#cartPay، وهو الأكمل: كوبون وخصم توصيل والمطلوب)، و#cartEstimate
+   مخفي بقاعدة CSS ما تتكسرش بتعديل inline. و«جاري الحساب» بتاعة 1.4.75
+   اتنقلت لنفس الكارت: إجمالي الأصناف فوق ثابت، رسم التوصيل وجنبه
+   «جاري الحساب»، والمطلوب تحت «جاري الحساب» لحد ما المنطقة تستقر.
+   الاستلام من الصيدلية زي ما هو من غير توصيل ولا «جاري الحساب». */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.76'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function savedZone(){
+  var z=ls('shehab_cart_zone');
+  if(!z){try{var C=(typeof ccGet==='function')?ccGet():null;if(C&&C.zone)z=String(C.zone)}catch(e){}}
+  return String(z||'').trim();
+}
+function isDelivery(){
+  try{if(typeof CART_MODE!=='undefined')return CART_MODE==='delivery'}catch(e){}
+  var b=G('cmDelivery');return !!(b&&b.className.indexOf('g')!==0);
+}
+function pricingScreen(){
+  if(G('it'))return true;
+  try{
+    var C=(typeof ccGet==='function')?ccGet():null;
+    if(G('cartLines')&&C&&typeof window.__shWrittenText==='function'&&window.__shWrittenText(C))return true;
+  }catch(e){}
+  return false;
+}
+var cartSeenAt=0,calcUntil=0;
+function calculating(){
+  var lines=G('cartLines'),pay=G('cartPay');
+  if(!lines||!pay){cartSeenAt=0;return false}
+  if(!cartSeenAt)cartSeenAt=Date.now();
+  if(!isDelivery())return false;
+  if(!lines.querySelector('.sh-ci,.sh-sel-row'))return false;
+  if(Date.now()<calcUntil)return true;
+  var sel=G('cartZone'),saved=savedZone();
+  return !!saved&&(!sel||!sel.value)&&Date.now()-cartSeenAt<8000;
+}
+function rows(pay){
+  var out={items:null,fee:null,total:null};
+  var card=pay.querySelector('.card')||pay;
+  Array.prototype.forEach.call(card.children,function(r){
+    if(!r.querySelector)return;
+    var lbl=r.querySelector('span'),val=r.querySelector('b');
+    if(!lbl||!val)return;
+    var t=String(lbl.textContent||'').trim();
+    if(t.indexOf('إجمالي الأصناف')>-1)out.items=r;
+    else if(t.indexOf('توصيل')>-1&&t.indexOf('خصم')<0&&t.indexOf('كوبون')<0)out.fee=r;
+    else if(t==='المطلوب')out.total=r;
+  });
+  return out;
+}
+function clearCalc(pay){
+  var inserted=pay.querySelector('[data-sh1476-row]');
+  if(inserted)inserted.remove();
+  pay.querySelectorAll('.sh1476-calc').forEach(function(s){s.remove()});
+  var r=rows(pay);
+  if(r.total){
+    var b=r.total.querySelector('b');
+    if(b&&b.getAttribute('data-sh1476-orig')!=null){
+      b.textContent=b.getAttribute('data-sh1476-orig');
+      b.removeAttribute('data-sh1476-orig');
+    }
+  }
+}
+var busy=false;
+function fix(){
+  if(busy)return;busy=true;
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.76')el.textContent='الإصدار 1.4.76'});
+    /* «الوحدة» وعددها يتشالوا من جنب الصنف */
+    document.querySelectorAll('#cartLines .sh1473-unit').forEach(function(u){u.remove()});
+    var lines=G('cartLines'),pay=G('cartPay');
+    var send=null;
+    document.querySelectorAll('#app button').forEach(function(b){
+      if(/sendCartOrder/.test(b.getAttribute('onclick')||''))send=b});
+    /* ملخص واحد: الكارت موجود ومش شاشة تسعير -> التقدير التاني مخفي نهائيًا */
+    var one=!!(lines&&pay&&(pay.textContent||'').trim()&&!pricingScreen());
+    if(document.body.classList.contains('sh1476-one')!==one)
+      document.body.classList.toggle('sh1476-one',one);
+    if(!pay||!one||!calculating()){
+      if(pay)clearCalc(pay);
+      if(send&&send.getAttribute('data-sh1476-wait')){
+        send.removeAttribute('data-sh1476-wait');
+        if(!send.getAttribute('data-sh1475-wait')&&!send.getAttribute('data-sh1474-wait')&&!send.getAttribute('data-sh1473-wait'))send.disabled=false;
+      }
+      busy=false;return;
+    }
+    var r=rows(pay);
+    if(!r.items){busy=false;return}
+    if(!r.fee){
+      var row=document.createElement('div');
+      row.setAttribute('data-sh1476-row','1');
+      row.style.cssText='display:flex;justify-content:space-between;gap:8px;margin-top:4px';
+      row.innerHTML='<span>🛵 توصيل</span><b style="white-space:nowrap">جاري الحساب…</b>';
+      if(r.total)r.total.parentNode.insertBefore(row,r.total);
+      r.fee=row;
+    }else if(!r.fee.querySelector('.sh1476-calc')){
+      var b=r.fee.querySelector('b');
+      if(b&&!/جاري الحساب/.test(b.textContent||'')){
+        var s=document.createElement('small');s.className='sh1476-calc';s.textContent='جاري الحساب…';
+        b.appendChild(s);
+      }
+    }
+    if(r.total){
+      var tb=r.total.querySelector('b');
+      if(tb&&tb.textContent!=='جاري الحساب…'){
+        if(tb.getAttribute('data-sh1476-orig')==null)tb.setAttribute('data-sh1476-orig',tb.textContent);
+        tb.textContent='جاري الحساب…';
+      }
+    }
+    if(send&&!send.disabled){send.disabled=true;send.setAttribute('data-sh1476-wait','1')}
+  }catch(e){}
+  busy=false;
+}
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='cartZone'&&e.target.value){
+    calcUntil=Date.now()+900;fix();
+    setTimeout(fix,950);
+  }
+},true);
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
