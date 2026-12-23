@@ -1214,7 +1214,6 @@ html.dark .profile-field,html.dark .offer-photo,html.dark .theme-row{background:
 html.dark .featured-toggle,html.dark .hero-card{background:#1c2744;border-color:#2c3b5f}
 html.dark small,html.dark .rating-note{color:#9aa6bf}
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
-.topbar .lg{margin:0 auto}
 .m{z-index:60}
 .off-badge{background:#138447;color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:800}
 .icard-media{position:relative;margin:0 0 12px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line,#e8e2d6)}
@@ -1271,12 +1270,10 @@ h1,h2,h3,.sec-head h2,.lux-title{font-family:'El Messiri',Almarai,system-ui,Taho
 .hero-note{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px;color:var(--muted);font-size:13px}
 .hero-mini{width:34px;height:34px;min-width:34px;padding:0;margin:0;font-size:20px;line-height:1;border-radius:50%}
 #nav{max-width:520px;margin:0 auto;position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:center;align-items:center;gap:6px;height:62px;padding:0 6px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -3px 14px #0000001f}
-html.dark #nav{background:#131b30;border-color:#2c3b5f}
 #nav[hidden]{display:none!important}
 .nav-item{position:relative;background:none;border:0;box-shadow:none;color:var(--muted);flex:1 1 0;min-width:48px;max-width:132px;padding:4px 2px;margin:0;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;transition:background .18s,color .18s}
 .nav-item .icn{display:inline-flex;position:relative;align-items:center;justify-content:center}
 .nav-item .lbl{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px}
-.nav-item.active{color:var(--btext);background:var(--soft)}
 html.dark .nav-item.active{background:#1c2744}
 .nav-item.active .icn{display:none}
 .nav-item.active .lbl{display:inline}
@@ -12075,7 +12072,6 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
 #cartLines>.card.sh-ci{transform:none!important;transition:none!important;animation:none!important;contain:layout paint}
 #cartLines .sh-ci-qty{width:104px;min-width:104px;max-width:104px;height:34px;box-sizing:border-box;justify-content:space-between}
 #cartLines .sh-ci-qty button{transform:none!important;transition:none!important;animation:none!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#cartLines .sh-ci-qty button:active{transform:none!important}
 #cartLines .sh-ci-qty input{font-variant-numeric:tabular-nums}
 #cartLines .sh-ci-price{min-width:76px;font-variant-numeric:tabular-nums}
 #cartLines .sh-ci-thumb{height:68px;min-height:68px;max-height:68px}
@@ -14608,7 +14604,6 @@ html.dark .sh-cu-bottom b{color:#a5e3ff!important}
 
 <style>
 /* v102: كلمة شريط التنقل النشطة فاتحة في الليلي */
-html.dark #nav .nav-item.active .lbl{color:#cfeaff!important}
 </style>
 
 <script>
@@ -16724,7 +16719,6 @@ if(typeof prevRender==='function'){
 .sh-sel-side{grid-column:2!important;text-align:right!important}
 .sh-sel-qty button{flex:0 0 32px!important}
 .sh-sel-qty input{flex:0 0 52px!important}
-.sh-sel-del{display:none!important}
 .sh-sel-names{cursor:pointer}
 .sh-sel-qty input{width:52px;min-width:52px;padding:5px 2px;text-align:center;margin:0;border:1.5px solid var(--line);border-radius:9px;font-weight:800;font-size:15px;background:var(--card,#fff);color:inherit}
 .sh-sel-qty button{width:32px;height:32px;min-height:32px;font-size:17px}
@@ -18064,21 +18058,10 @@ html.dark #cartLines .sh-ci-main b{color:#bcd0ff!important}
 html.dark #app #cartLines>.card.sh-ci>button.sh-ci-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
 /* --- البحث/طلبك: السعر فوق على الجنب، وزرار السلة تحته على طول --- */
 .sh-sel-row{position:relative!important;min-height:78px}
-.sh-sel-names{padding-inline-end:78px!important}
 .sh-sel-names .sh-sel-price{
   position:absolute!important;top:6px!important;inset-inline-end:0!important;
   min-width:72px!important;margin:0!important;text-align:end!important;
   font-variant-numeric:tabular-nums}
-.sh-sel-row>.sh-sel-del{
-  display:grid!important;place-items:center!important;position:absolute!important;
-  top:34px!important;inset-inline-end:0!important;width:36px!important;height:36px!important;
-  min-width:36px!important;min-height:36px!important;border-radius:50%!important;
-  border:1.5px solid #f5c6c6!important;background:#fdecec!important;color:#d32f2f!important;
-  padding:0!important;margin:0!important;font-size:17px!important;line-height:1!important;
-  box-shadow:none!important;transform:none!important;transition:none!important;animation:none!important;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:2}
-.sh-sel-row>.sh-sel-del:active{transform:none!important}
-html.dark .sh-sel-row>.sh-sel-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
 </style>
 <script>
 /* 1.4.5: أيقونة زرار حذف «طلبك» سلة مهملات 🗑️ (بدل 🧺)،
@@ -18111,7 +18094,6 @@ decorate();setTimeout(decorate,400);
 #cartLines .sh-ci-main>small{max-width:calc(100% - 78px)!important;margin-left:auto!important}
 #cartLines .sh-ci-bottom{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;margin-top:6px!important;min-height:42px!important;width:100%!important}
 #cartLines .sh-ci-price{position:absolute!important;top:0!important;left:0!important;right:auto!important;min-width:72px!important;margin:0!important;width:auto!important;text-align:left!important;direction:ltr!important;font-size:17px!important;color:#0b2a6f!important}
-html.dark #cartLines .sh-ci-price{color:#bcd0ff!important}
 #cartLines .sh-ci-qty{align-self:auto!important;direction:ltr!important;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;min-width:0!important;max-width:none!important;height:auto!important;background:transparent!important;border:none!important;border-radius:0!important;padding:0!important;gap:8px!important;justify-content:flex-start!important}
 #cartLines .sh-ci-qty .row{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:auto!important;justify-content:flex-start!important;align-items:center!important}
 #cartLines .sh-ci-qty button,#cartLines .sh-ci-qty>button.sh-ci-del{
@@ -18126,7 +18108,6 @@ html.dark #cartLines .sh-ci-price{color:#bcd0ff!important}
 #cartLines .sh-ci-qty input::-webkit-outer-spin-button,#cartLines .sh-ci-qty input::-webkit-inner-spin-button,.sh-sel-qty input::-webkit-outer-spin-button,.sh-sel-qty input::-webkit-inner-spin-button{-webkit-appearance:none!important;margin:0!important}
 #app #cartLines .sh-ci-qty>button.sh-ci-del{position:static!important;border-color:#f0b4b4!important;background:#fff5f5!important;color:#d32f2f!important;font-size:18px!important}
 #app #cartLines .sh-ci-qty>button.sh-ci-del svg{width:19px!important;height:19px!important}
-html.dark #cartLines .sh-ci-qty button{background:#14213d!important;border-color:#2c3b5f!important;color:#aebfe0!important}
 html.dark #cartLines .sh-ci-qty button.sh-plus{border-color:#3f6fb5!important;color:#8fc0ff!important}
 html.dark #cartLines .sh-ci-qty input{background:#101a30!important;border-color:#2c3b5f!important;color:#bcd0ff!important}
 html.dark #app #cartLines .sh-ci-qty>button.sh-ci-del{background:#3a1d24!important;border-color:#6b2b36!important;color:#ff9aa5!important}
@@ -19625,7 +19606,6 @@ html.dark .sh-closed-msg{color:#b9c6de}
 .sh-sel-del{font-size:22px!important}
 .sh-sel-qty button[disabled]{opacity:.35}
 #shSecChipsEl{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#shSecChipsEl::-webkit-scrollbar{display:none}
 #shSecChipsEl .sh-chip{flex:0 0 auto;width:auto!important;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-weight:800;white-space:nowrap}
 #shSecChipsEl .sh-chip img{width:26px;height:26px;object-fit:cover;border-radius:50%}
 #shSecChipsEl .sh-chip.sh-chip-on{background:#0f3d91!important;color:#fff!important;border-color:#0f3d91!important}
@@ -21433,8 +21413,6 @@ setInterval(function(){try{stale()}catch(e){}},1500);
 @media (max-width:374px){
   #app .greet-row>h2{font-size:.95rem!important}
   #app .greet-row .sh-open-pill{padding:3px 8px!important}
-  #app .greet-row .sh-open-pill .sh-op-row{font-size:10.5px!important}
-  #app .greet-row .sh-open-pill .sh-op-hrs{font-size:9px!important}
   #app .greet-row .sh-closed-msg{font-size:10.5px!important;padding:4px 8px!important}
 }
 html.dark #app .greet-row .sh-closed-msg{color:#b9c6de}
@@ -23628,7 +23606,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.110';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.111';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24971,7 +24949,6 @@ fix();
 #nav.sh1486-nav .nav-item{color:#8494a9!important}
 #nav.sh1486-nav .nav-item .icn{display:inline-flex!important;visibility:visible!important;opacity:1!important;width:27px!important;height:27px!important;color:inherit!important}
 #nav.sh1486-nav .nav-item .icn svg{display:block!important;visibility:visible!important;opacity:1!important;width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#nav.sh1486-nav .nav-item.active,#nav.sh1486-nav .nav-item.on{color:#0a2f73!important}
 #nav.sh1486-nav .nav-item .lbl{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
 
@@ -25537,14 +25514,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.110'}}catch(e){}
+try{window.appVersion=function(){return '1.4.111'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.110')el.textContent='الإصدار 1.4.110'});
+      if(el.textContent!=='الإصدار 1.4.111')el.textContent='الإصدار 1.4.111'});
   }catch(e){}
   busy=false;
 }
