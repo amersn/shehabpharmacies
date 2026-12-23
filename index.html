@@ -23608,7 +23608,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.121';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.122';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25201,6 +25201,7 @@ function refresh(){
   var inp=currentInput();if(!inp||document.activeElement!==inp)return;
   render(inp);
 }
+window.__shHomeSearchRefresh=refresh;
 function render(inp){
   var card=inp.closest('.sh1486-search-card');if(!card)return;
   var drop=card.querySelector('.sh1496-drop');
@@ -25230,7 +25231,7 @@ function enhance(){
     btn.replaceWith(box);
     var inp=box.querySelector('input');
     inp.addEventListener('focus',function(){loadData();render(inp)});
-    inp.addEventListener('input',function(){loadData();clearTimeout(timer);timer=setTimeout(function(){render(inp)},160)});
+    inp.addEventListener('input',function(){loadData();clearTimeout(timer);timer=setTimeout(function(){render(inp);setTimeout(function(){render(inp)},900);setTimeout(function(){render(inp)},2200)},160)});
     inp.addEventListener('keydown',function(ev){if(ev.key==='Escape'){closeDrop();inp.blur()}});
   });
 }
@@ -25530,7 +25531,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.121'}}catch(e){}
+try{window.appVersion=function(){return '1.4.122'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
