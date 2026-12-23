@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.126';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.127';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.126'}}catch(e){}
+try{window.appVersion=function(){return '1.4.127'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25604,7 +25604,11 @@ fix();
 .sh14116-row-main b{display:block;color:#12233f;font-size:15.5px;font-weight:800}
 .sh14116-row-main small{color:#7c8aa0;font-size:12px}
 .sh14116-chev{color:#b6c2d4;font-size:20px;font-weight:700}
-.sh14116-contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sh14116-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+/* 1.4.127: أدواتك 3 زراير واللي تحت في النص، وعنوانا نزل مع تواصل أربعة زرارين في كل سطر، والإدارة صغيرة أزرق غامق تحت نقاط الولاء (للمدير بس) والطلبات زي ما هي */
+#app .sh14116-tools .sh14116-tool:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 6px)!important}
+#app .sh14116-admin{margin-top:12px;width:auto!important;min-width:0;min-height:38px!important;padding:8px 18px!important;border-radius:12px!important;background:#0a2f6e!important;color:#fff!important;border:0!important;font-size:14.5px!important;font-weight:800!important;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(10,47,110,.25)!important}
+.sh14116-admin svg{width:16px;height:16px;stroke:#fff}
 #app .sh14116-contact .sh14116-tool{padding:15px 4px 12px!important}
 .sh14116-contact b{font-size:13.5px;line-height:1.35}
 #app .sh14116-logout{margin-top:18px;width:100%!important;min-width:0;box-sizing:border-box;min-height:52px!important;border-radius:16px!important;background:#fff!important;border:1px solid #f0d9d9!important;color:#c62828!important;font-size:15.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(13,47,110,.05)!important}
@@ -25757,6 +25761,7 @@ function build(oldProfile){
   +'<div class="sh14116-bar-lab" id="sh14116BarLab"><span>هنعرض رصيدك أول ما يوصل</span><span></span></div>'
   +'<button type="button" class="sh14116-redeem" id="sh14116Redeem" onclick="sh14116Act(\'redeem\')">استبدل نقاطك ←</button>'
   +'</div>'
+  +(isMgr?'<button type="button" class="sh14116-admin" onclick="sh14116Act(\'admin\')">'+IC.pencil+'الإدارة</button>':'')
   +'<div class="sh14116-duo">'
   +'<button type="button" class="sh14116-stat" onclick="sh14116Act(\'orders\')"><span class="sh14116-stat-top"><span class="sh14116-stat-ic">'+IC.clip+'</span>الطلبات</span><div class="sh14116-stat-num" id="sh14116OrdNum">…</div><div class="sh14116-stat-sub" id="sh14116OrdSub"></div></button>'
   +'<button type="button" class="sh14116-stat" onclick="sh14116Act(\'fav\')"><span class="sh14116-stat-top"><span class="sh14116-stat-ic">'+IC.heart+'</span>المفضلة</span><div class="sh14116-stat-num" id="sh14116FavNum">…</div><div class="sh14116-stat-sub">أصناف محفوظة</div></button>'
@@ -25766,11 +25771,9 @@ function build(oldProfile){
   +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'monthly\')"><span class="sh14116-tool-ic">'+IC.cal+'</span><b>القوائم الشهرية</b><small>قائمة '+escx(monthName())+' جاهزة</small></button>'
   +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'measure\')"><span class="sh14116-tool-ic">'+IC.chart+'</span><b>قياساتي</b><small>ضغط · سكر · وزن</small></button>'
   +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'health\')"><span class="sh14116-tool-ic">'+IC.steth+'</span><b>ملفي الصحي</b><small>حساسية وأدوية</small></button>'
-  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'address\')"><span class="sh14116-tool-ic">'+IC.pin+'</span><b>عنوانا</b><small id="sh14116AddrSub">عنوان محفوظ</small></button>'
   +'</div>'
   +'<h3 class="sh14116-sec">الصيدلية</h3>'
   +'<div class="sh14116-card sh14116-list">'
-  +(isMgr?'<button type="button" class="sh14116-row" onclick="sh14116Act(\'admin\')"><span class="sh14116-row-ic">'+IC.pencil+'</span><span class="sh14116-row-main"><b>الإدارة</b><small>الأصناف والأسعار والعروض</small></span><span class="sh14116-chev">‹</span></button>':'')
   +'<button type="button" class="sh14116-row" onclick="sh14116Act(\'settings\')"><span class="sh14116-row-ic">'+IC.gear+'</span><span class="sh14116-row-main"><b>إعدادات البرنامج</b><small>اللغة، الإشعارات، المظهر</small></span><span class="sh14116-chev">‹</span></button>'
   +'</div>'
   +'<h3 class="sh14116-sec">تواصل</h3>'
@@ -25778,6 +25781,7 @@ function build(oldProfile){
   +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'follow\')"><span class="sh14116-tool-ic">'+IC.globe+'</span><b>تابعونا</b></button>'
   +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'call\')"><span class="sh14116-tool-ic">'+IC.phone+'</span><b>اتصل بنا</b></button>'
   +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'suggest\')"><span class="sh14116-tool-ic">'+IC.mail+'</span><b>الشكاوى والمقترحات</b></button>'
+  +'<button type="button" class="sh14116-tool" onclick="sh14116Act(\'address\')"><span class="sh14116-tool-ic">'+IC.pin+'</span><b>عنوانا</b><small id="sh14116AddrSub">عنوان محفوظ</small></button>'
   +'</div>'
   +'<div class="sh14116-upd" id="sh14116Upd"></div>'
   +'<button type="button" class="sh14116-logout" onclick="sh14116Act(\'logout\')">تسجيل خروج '+IC.exit+'</button>'
