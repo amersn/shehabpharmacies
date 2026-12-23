@@ -25139,3 +25139,41 @@ setInterval(fix,500);
 fix();
 })();
 </script>
+
+<style id="sh-1488">
+/* 1.4.88: بطلب صاحب الصيدلية — خلفية اللوجو في زرار المساعد بيضا
+   عشان اللوجو يبان، و«فيتامين سي» ما تتكسرش سطرين ولا تطلع بره
+   كارت البحث، ونص البحث يبان كله جوه مكانه من غير قص. */
+/* اللوجو: تغليب الأبيض على قاعدة الشفافية القديمة الأقوى */
+button#shBotFab{background:#fff!important;background-color:#fff!important}
+button#shBotFab img{background:#fff!important;background-color:#fff!important;object-fit:contain!important;padding:4px!important;box-sizing:border-box!important;border-radius:50%!important}
+/* شيبس الأكثر بحثًا: سطر واحد، الكلمة ما تتكسرش، وكله جوه الكارت */
+.sh1486-chips{flex-wrap:nowrap!important;overflow:hidden!important}
+.sh1486-chips-label{flex:0 0 auto!important}
+#app .sh1486-top .sh1486-chip{white-space:nowrap!important;flex:0 1 auto!important;min-width:0!important;padding:0 9px!important}
+/* نص البحث: الخانة تتمدد على قد الكلام بدل قصه */
+.sh1486-search-main{height:auto!important;min-height:46px!important}
+.sh1486-search-text{flex:1 1 auto!important;min-width:0!important}
+.sh1486-search-sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal!important}
+@media(max-width:380px){
+  .sh1486-chips{gap:5px!important;font-size:10px!important}
+  #app .sh1486-top .sh1486-chip{padding:0 7px!important;font-size:10px!important}
+}
+</style>
+<script>
+/* 1.4.88: رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.88'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.88')el.textContent='الإصدار 1.4.88'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,500);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
