@@ -75,6 +75,21 @@ function Wrapped(cb){
 Wrapped.prototype=N.prototype;
 window.MutationObserver=Wrapped;
 }catch(e){}})();
+</script><script>/* تنضيف مرحلة 7: مراقب واحد مشترك لطبقات الإصلاح اللي بتراقب
+   document.body بنفس الإعدادات، بدل مراقب لكل طبقة. الاشتراكات بتتنادى
+   بترتيب تسجيلها، وكل واحدة محمية لوحدها. */
+(function(){try{
+if(window.__shHub)return;
+var subs=[];
+window.__shHub=function(cb){if(typeof cb==='function')subs.push(cb)};
+function start(){
+  try{new MutationObserver(function(muts){
+    for(var i=0;i<subs.length;i++){try{subs[i](muts)}catch(e){}}
+  }).observe(document.body,{childList:true,subtree:true})}catch(e){}
+}
+if(document.body)start();
+else document.addEventListener('DOMContentLoaded',start);
+}catch(e){}})();
 </script><script>(function(){try{window.__shDeepBoot=(location.hash||'').slice(1)}catch(_db){};try{var d=document.documentElement;if(localStorage.getItem('shehab_dark')==='1')d.classList.add('dark');try{localStorage.removeItem('shehab_theme');localStorage.removeItem('shehab_accent')}catch(e){}var a=localStorage.getItem('shehab_accent');if(a)d.style.setProperty('--b',a);}catch(e){}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="sh-btn-icons">button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}button svg,button img{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:middle}button .ic,button [class*=icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}</style>
 <script>/* 1.4.10: فيديو/أنيميشن اللوجو أول حاجة مع كل فتح للبرنامج، ويقعد ثانية ونص كمان والقلب بينبض */try{document.documentElement.classList.add('sh-splashing');setTimeout(function(){try{document.documentElement.classList.remove('sh-splashing')}catch(e){}},10500)}catch(e){}</script>
 <style>
@@ -6610,7 +6625,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
     }catch(e){}
   }
   try{
-    new MutationObserver(function(){sdVersionTag()}).observe(document.body,{childList:true,subtree:true});
+    window.__shHub(function(){sdVersionTag()});
     sdVersionTag();
   }catch(e){}
 })();
@@ -8709,7 +8724,7 @@ function decorate(){
         });
       }catch(e){}
     }
-    try{new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    try{window.__shHub(function(){paint()})}catch(e){}
     var mv=window.mineV;
     if(typeof mv==='function'){
       window.mineV=function(){var r=mv.apply(this,arguments);setTimeout(paint,1200);setTimeout(paint,3000);return r};
@@ -10104,7 +10119,7 @@ function injectEditor(){
 }
 var pending=null;
 function scan(){try{injectDetail()}catch(e){}try{fixCartRows()}catch(e){}try{injectEditor()}catch(e){}}
-try{new MutationObserver(function(){clearTimeout(pending);pending=setTimeout(scan,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(pending);pending=setTimeout(scan,80)})}catch(e){}
 scan();
 })();
 </script>
@@ -10629,7 +10644,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     }catch(e){}
   }
   var scanT=null;
-  try{new MutationObserver(function(){clearTimeout(scanT);scanT=setTimeout(scan,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(function(){clearTimeout(scanT);scanT=setTimeout(scan,120)})}catch(e){}
   scan();
 
   /* ---------- 3) متابعة حالة الطلب لحظة بلحظة (تنبيه داخل التطبيق) ---------- */
@@ -10708,7 +10723,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     try{var n=document.getElementById('nav');if(n)n.hidden=authScreen}catch(e){}
     try{var w=document.getElementById('cartFabWrap');if(w)w.hidden=false}catch(e){}
   }
-  var _ct=null;try{new MutationObserver(function(){clearTimeout(_ct);_ct=setTimeout(chrome,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  var _ct=null;try{window.__shHub(function(){clearTimeout(_ct);_ct=setTimeout(chrome,80)})}catch(e){}
   /* الإقلاع: من غير توكن = شاشة دخول، مهما كانت الشاشة المستعادة/الرابط العميق */
   function boot(){
     chrome();
@@ -10847,7 +10862,7 @@ function fix(){
     }
   });
 }
-try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(fix)}catch(e){}
 fix();
 })();
 </script>
@@ -10917,7 +10932,7 @@ var _busy=false;function scan(){if(_busy)return;_busy=true;try{
   var lo=G('pfLogout');if(lo&&lo.parentNode&&lo.parentNode.lastElementChild!==lo)lo.parentNode.appendChild(lo);
  }catch(e){}finally{_busy=false}
 }
-try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(scan)}catch(e){}
 scan();
 })();
 </script>
@@ -10959,7 +10974,7 @@ function add(){
  }catch(e){}
 }
 var t=null;
-try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(add,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(t);t=setTimeout(add,80)})}catch(e){}
 add();
 })();
 </script>
@@ -11027,7 +11042,7 @@ function scan(){if(_busy)return;_busy=true;try{
   fixBot();
 }catch(e){} _busy=false}
 var _t=null;
-try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(scan,40)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(_t);_t=setTimeout(scan,40)})}catch(e){}
 scan();
 })();
 </script>
@@ -11262,7 +11277,7 @@ html.dark .sh-sug-price{color:#dbe7ff}
   try{var _ns=window.navSync;if(typeof _ns==='function'&&!_ns.__shItems){var _wrapped=function(){var r=_ns.apply(this,arguments);transformNav();syncNav();return r};_wrapped.__shItems=1;window.navSync=_wrapped}}catch(e){}
   var _t=null;
   function scan(){clearTimeout(_t);_t=setTimeout(function(){try{enhance()}catch(e){}},60)}
-  try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(scan)}catch(e){}
   document.addEventListener('click',function(){setTimeout(updateBar,80)},true);
   scan();
  }catch(e){}
@@ -11362,7 +11377,7 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
    box.querySelectorAll(':scope>.card').forEach(fix);
   }
   var _t=null;
-  try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(scan,40)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(function(){clearTimeout(_t);_t=setTimeout(scan,40)})}catch(e){}
   scan();
  }catch(e){}
 })();
@@ -12048,7 +12063,7 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
   function scan(){
     transformNav();addOrdersBtn();addAdminBtn();syncNav();
   }
-  try{new MutationObserver(function(){scan()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(function(){scan()})}catch(e){}
   document.addEventListener('click',function(){setTimeout(scan,90);setTimeout(scan,380)},true);
   scan();
  }catch(e){}
@@ -12621,7 +12636,7 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
   }
   var _t=null;
   function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
-  try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(queue)}catch(e){}
   document.addEventListener('click',function(){setTimeout(sync,60);setTimeout(sync,320)},true);
   setInterval(sync,500);
   sync();
@@ -12816,7 +12831,7 @@ setInterval(function(){
   fixSearchStates();
   if(tick%4===0){fixWelcomeWording();fixAuthForm()}
 },700);
-try{new MutationObserver(function(){liftCartFab();fixAuthForm()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){liftCartFab();fixAuthForm()})}catch(e){}
 
 })();
 </script>
@@ -13071,7 +13086,7 @@ document.addEventListener('input',function(ev){
   }catch(e){}
 },true);
 
-try{new MutationObserver(function(){syncCheckout();fixEmailRequired()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){syncCheckout();fixEmailRequired()})}catch(e){}
 syncCheckout();fixEmailRequired();
 
 })();
@@ -13168,7 +13183,7 @@ try{
    b.querySelector('img').src=p[1]; b.querySelector('.sh-duo-name').textContent=label;
   });
  }
- try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ try{window.__shHub(fix)}catch(e){}
  fix();
  
 })();
@@ -13208,7 +13223,7 @@ function reserve(){
   }catch(e){}
 }
 var _t=null;
-try{new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(reserve,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(_t);_t=setTimeout(reserve,60)})}catch(e){}
 reserve();
 
 })();
@@ -13255,7 +13270,7 @@ function sync(){
 }
 var _t=null;
 function queue(){clearTimeout(_t);_t=setTimeout(sync,40)}
-try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(queue)}catch(e){}
 sync();
 
 })();
@@ -13635,7 +13650,7 @@ function injectMic(){
  }catch(e){}
 }
 function run(){injectGoogle();injectMic()}
-try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(run)}catch(e){}
 run();
 try{
  var prevCorder=window.corder;
@@ -13930,7 +13945,7 @@ function tick(){
     if(document.querySelector('.gg-btn'))preload();
   }catch(e){}
 }
-try{new MutationObserver(tick).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(tick)}catch(e){}
 setInterval(tick,900);
 tick();
 /* Pair landing: no auto-redirect anymore; point at the button. */
@@ -14273,7 +14288,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -14346,7 +14361,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -14419,7 +14434,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -14489,7 +14504,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -14559,7 +14574,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -14664,7 +14679,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -14995,7 +15010,7 @@ try{
   }
   scan();
   var t=null;
-  new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,80)}).observe(document.body,{childList:true,subtree:true});
+  window.__shHub(function(){clearTimeout(t);t=setTimeout(scan,80)});
   
  }catch(e){}
 })();
@@ -15366,7 +15381,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -15608,7 +15623,7 @@ try{
 }catch(e){}
 
 var scanT=null;
-try{new MutationObserver(function(){clearTimeout(scanT);scanT=setTimeout(bindQuoteBtn,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(scanT);scanT=setTimeout(bindQuoteBtn,120)})}catch(e){}
 bindQuoteBtn();
 
 })();
@@ -15889,7 +15904,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -15963,7 +15978,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -16034,7 +16049,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -16210,7 +16225,7 @@ function decorate(){
     paintOrd();
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 /* تسخين البحث والأقسام في الخلفية مرة واحدة بعد الفتح */
 try{
@@ -16353,7 +16368,7 @@ function guardDoneOptions(){
   }catch(e){}
 }
 var t=null;
-try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(guardDoneOptions,80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(t);t=setTimeout(guardDoneOptions,80)})}catch(e){}
 guardDoneOptions();
 
 })();
@@ -17513,7 +17528,7 @@ function dedupeSteps(){
 }
 try{
   var ddT=null;
-  new MutationObserver(function(){clearTimeout(ddT);ddT=setTimeout(dedupeSteps,120)}).observe(document.body,{childList:true,subtree:true});
+  window.__shHub(function(){clearTimeout(ddT);ddT=setTimeout(dedupeSteps,120)});
   setTimeout(dedupeSteps,600);
 }catch(e){}
 
@@ -17614,7 +17629,7 @@ function fix(){
  var n=document.querySelector('#md.sh137 .sh137-note:last-of-type');
  document.querySelectorAll('#md.sh137 .sh137-note').forEach(function(x){if(/اسحب/.test(x.textContent))x.textContent='اسحب الشاشة لتحت للإغلاق';});
 }
-new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+window.__shHub(fix);
 fix();
 
 })();
@@ -18014,7 +18029,7 @@ function decorate(){
 }
 var pending=null;
 function soon(){clearTimeout(pending);pending=setTimeout(decorate,60)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(soon)}catch(e){}
 soon();
 
 })();
@@ -18225,7 +18240,7 @@ function decorate(){
 }
 var _t=null;
 function queue(){clearTimeout(_t);_t=setTimeout(decorate,40)}
-try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(queue)}catch(e){}
 decorate();setTimeout(decorate,400);
 
 })();
@@ -18736,7 +18751,7 @@ function decorate1416(){
 }
 try{
   var dT=null;
-  new MutationObserver(function(){clearTimeout(dT);dT=setTimeout(decorate1416,150)}).observe(document.body,{childList:true,subtree:true});
+  window.__shHub(function(){clearTimeout(dT);dT=setTimeout(decorate1416,150)});
   setTimeout(decorate1416,600);
 }catch(e){}
 
@@ -18773,7 +18788,7 @@ function fixEmptyLabel(){
 }
 try{
   var dT=null;
-  new MutationObserver(function(){clearTimeout(dT);dT=setTimeout(fixEmptyLabel,120)}).observe(document.body,{childList:true,subtree:true});
+  window.__shHub(function(){clearTimeout(dT);dT=setTimeout(fixEmptyLabel,120)});
   setTimeout(fixEmptyLabel,500);
 }catch(e){}
 
@@ -18918,7 +18933,7 @@ function decorate(){
 var t=null;
 function soon(){clearTimeout(t);t=setTimeout(decorate,80)}
 try{
- new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});
+ window.__shHub(soon);
 }catch(e){}
 [0,600,1500,3000,6000].forEach(function(ms){setTimeout(decorate,ms)});
 
@@ -18997,7 +19012,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -19500,7 +19515,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){decorate()})}catch(e){}
 decorate();
 
 })();
@@ -19565,7 +19580,7 @@ function decorate(){
   try{var cc2=(typeof ccGet==='function')?ccGet():null;var priced=(typeof CART!=='undefined'&&CART.length&&CART.every(function(x){return x.p!==''&&x.p!=null}));if(cc2&&(cc2.item||cc2.image||cc2.audio)&&!priced){document.querySelectorAll('a[href*="instapay"],[id*=pay i]').forEach(function(el){if(/انستا|اتصالات|تحويل/i.test(el.textContent||''))el.style.display='none'})}}catch(e){}
  }catch(e){}
 }
-var t=null;try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+var t=null;try{window.__shHub(function(){clearTimeout(t);t=setTimeout(decorate,120)})}catch(e){}
 document.addEventListener('DOMContentLoaded',decorate);setTimeout(decorate,800);
 /* 7 mine skeleton + retry: wrap mineV */
 try{var _mine=window.mineV;if(typeof _mine==='function'){window.mineV=function(){var r=_mine.apply(this,arguments);setTimeout(function(){var ls=G('ls');if(ls&&/جاري التحميل/.test(ls.textContent))ls.innerHTML='<div class="sh-skel"></div><div class="sh-skel"></div><div class="sh-skel"></div>'},50);return r}}}catch(e){}
@@ -20176,9 +20191,9 @@ function scan(){
   try{fixManagerUI()}catch(e){}
 }
 try{
-  new MutationObserver(function(){
+  window.__shHub(function(){
     clearTimeout(scanT);scanT=setTimeout(scan,150);
-  }).observe(document.body,{childList:true,subtree:true});
+  });
 }catch(e){}
 scan();
 
@@ -20944,7 +20959,7 @@ function place(){
 }
 var t=null;
 function soon(){clearTimeout(t);t=setTimeout(place,60)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(soon)}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place);else place();
 })();
 </script>
@@ -20992,7 +21007,7 @@ function fix(){
 }
 var t=null;
 function soon(){clearTimeout(t);t=setTimeout(fix,80)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(soon)}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
 </script>
@@ -21020,7 +21035,7 @@ function oneTotal(){
     if(est.style.display!==want)est.style.display=want;
   }catch(e){}
 }
-try{new MutationObserver(function(){setTimeout(oneTotal,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){setTimeout(oneTotal,60)})}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',oneTotal);else oneTotal();
 })();
 </script>
@@ -21082,7 +21097,7 @@ function fix(){
     bar.insertBefore(b,bar.firstChild);
   }catch(e){}
 }
-try{new MutationObserver(function(){setTimeout(fix,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){setTimeout(fix,60)})}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 })();
 </script>
@@ -21256,7 +21271,7 @@ function place(){
 }
 var t=null;
 function soon(){if(t)return;t=setTimeout(function(){t=null;place();},120)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(soon)}catch(e){}
 place();
 /* الزرار نفسه يتحسب مع كل تغيير في السلة/الشاشة — قراءة فقط، مفيش كتابة لو مفيش تغيير */
 setInterval(function(){
@@ -21473,7 +21488,7 @@ function fit(){
 window.__shFitChips=fit;
 var t=null;
 function soon(){if(t)return;t=setTimeout(function(){t=null;fit()},200)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(soon)}catch(e){}
 setTimeout(fit,900);setTimeout(fit,2200);setTimeout(fit,4500);
 })();
 </script>
@@ -21879,7 +21894,7 @@ function decorate(){
   }catch(e){}
 }
 var obsT=null;
-try{new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){clearTimeout(obsT);obsT=setTimeout(decorate,120)})}catch(e){}
 decorate();
 
 })();
@@ -21970,7 +21985,7 @@ function reorder(){
 window.__shOrderLast=reorder;
 var t=null;
 function soon(){if(t)return;t=setTimeout(function(){t=null;reorder()},180)}
-try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(soon)}catch(e){}
 setTimeout(reorder,600);setTimeout(reorder,1600);setTimeout(reorder,3200);setTimeout(reorder,6000);
 })();
 </script>
@@ -22254,7 +22269,7 @@ setTimeout(reorder,600);setTimeout(reorder,1600);setTimeout(reorder,3200);setTim
     try{myOrders()}catch(e){}
   }
   function soon(){ if(t)return; t=setTimeout(run,220) }
-  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(soon) }catch(e){}
   document.addEventListener('click',function(){setTimeout(soon,80)},true);
   [0,300,900,1800,3500,6000].forEach(function(ms){setTimeout(run,ms)});
 })();
@@ -22367,7 +22382,7 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
   var t=null;
   function soon(){ if(t)return; t=setTimeout(function(){t=null;try{sync()}catch(e){}},200) }
-  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(soon) }catch(e){}
   document.addEventListener('change',function(e){ if(e.target&&(e.target.id==='cartZone'||e.target.id==='cartAddr'))setTimeout(soon,60) },true);
   [0,400,1200,2500,5000].forEach(function(ms){setTimeout(function(){try{sync()}catch(e){}},ms)});
 })();
@@ -22456,7 +22471,7 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   var t=null;
   function run(){ t=null; try{cuBar()}catch(e){} try{offersFix()}catch(e){} try{cuNames()}catch(e){} try{points()}catch(e){} }
   function soon(){ if(t)return; t=setTimeout(run,200) }
-  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(soon) }catch(e){}
   window.addEventListener('resize',soon);
   [0,400,1200,2500,5000].forEach(function(ms){setTimeout(run,ms)});
 })();
@@ -22537,7 +22552,7 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   }
   var t=null;
   function soon(){ if(t)return; t=setTimeout(function(){t=null;try{fixListError()}catch(e){}},250) }
-  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(soon) }catch(e){}
   [0,600,1500,3000,6000].forEach(function(ms){setTimeout(function(){try{fixListError()}catch(e){}},ms)});
 })();
 
@@ -22871,7 +22886,7 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       try{offersState()}catch(e){}
     },150);
   }
-  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(soon) }catch(e){}
   [0,300,900,1800,3500].forEach(function(ms){setTimeout(function(){try{tidyHead();offersState()}catch(e){}},ms)});
 })();
 
@@ -22928,7 +22943,7 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   }
   var t=null;
   function soon(){ if(t)return; t=setTimeout(function(){ t=null; try{tidyCards()}catch(e){}; try{fixLabels()}catch(e){} },160) }
-  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(soon) }catch(e){}
   [0,300,900,1800,3200].forEach(function(ms){setTimeout(function(){try{tidyCards();fixLabels()}catch(e){}},ms)});
 })();
 
@@ -23624,7 +23639,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.108';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.109';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -23752,7 +23767,7 @@ function fix(){
   busy=false;
 }
 /* مراقبة فورية من غير تأخير عشان مفيش فلاش يبان */
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -23878,7 +23893,7 @@ document.addEventListener('change',function(e){
     setTimeout(fix,950);
   }
 },true);
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24017,7 +24032,7 @@ document.addEventListener('change',function(e){
     setTimeout(fix,950);
   }
 },true);
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24050,7 +24065,7 @@ function fix(){
     document.querySelectorAll('.sh-open-pill .sh-op-hrs').forEach(function(el){el.remove()});
   }catch(e){}
 }
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24084,7 +24099,7 @@ function fix(){
       orders.parentNode.insertBefore(adm,orders);
   }catch(e){}
 }
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24211,7 +24226,7 @@ function fix(){
     }
   }catch(e){}
 }
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24406,7 +24421,7 @@ function fix(){
       pay.style.minHeight='';
   }catch(e){}
 }
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24828,7 +24843,7 @@ function fix(){
     document.querySelectorAll('.sh1486-chips').forEach(function(el){el.remove()});
   }catch(e){}
 }
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24952,7 +24967,7 @@ function fix(){
     });
   }catch(e){}
 }
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){fix()})}catch(e){}
 [50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -25259,7 +25274,7 @@ document.addEventListener('click',function(ev){
   }
   if(!(ev.target&&ev.target.closest&&ev.target.closest('.sh1486-search-card')))closeDrop();
 },true);
-try{new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){enhance()})}catch(e){}
 enhance();
 })();
 </script>
@@ -25510,7 +25525,7 @@ document.addEventListener('keydown',function(ev){
     ev.preventDefault();ev.target.blur();
   }
 },true);
-try{new MutationObserver(fixAll).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(fixAll)}catch(e){}
 fixAll();
 })();
 </script>
@@ -25533,18 +25548,18 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.108'}}catch(e){}
+try{window.appVersion=function(){return '1.4.109'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.108')el.textContent='الإصدار 1.4.108'});
+      if(el.textContent!=='الإصدار 1.4.109')el.textContent='الإصدار 1.4.109'});
   }catch(e){}
   busy=false;
 }
-try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(fix)}catch(e){}
 fix();
 })();
 </script>
