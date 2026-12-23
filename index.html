@@ -24396,3 +24396,93 @@ setInterval(fix,250);
 fix();
 })();
 </script>
+
+<style id="sh-1482">
+/* 1.4.82: بطلب صاحب الصيدلية —
+   (أ) «جاري الحساب» اللي جنب رسم التوصيل اتشالت، وفضلت اللي في الإجمالي اللي تحت بس.
+   (ب) اهتزاز السلة أول ما الشاشة تفتح: سببه إن أجزاء السلة كانت بتظهر على
+   مراحل (تنبيه العنوان المحفوظ بيتحقن بعد التحميل، خانة المنطقة بتتملى من
+   السيرفر، وكارت «السعر اللي هيندفع» بيظهر بعد الحساب) وكل مرحلة تزق اللي
+   تحتها. الحل: حجز مكان ثابت لكل جزء من أول لحظة، فالمحتوى يتملى في مكانه
+   من غير ما يحرّك اللي تحته. */
+.sh1475-calc,.sh1476-calc{display:none!important}
+#cartZoneWrap{min-height:100px}
+#cartPay,#cartZoneWrap,#shSavedAddrHint,#sh1482HintSpace{transition:none!important;animation:none!important}
+#sh1482HintSpace{visibility:hidden}
+[data-sh1476-row],[data-sh1475-row]{min-height:1.5em}
+#app{overflow-anchor:none}
+</style>
+<script>
+/* 1.4.82: شيل «جاري الحساب» من جنب رسم التوصيل (تفضل في الإجمالي اللي تحت بس)،
+   ومنع اهتزاز أول فتح للسلة بحجز أماكن الأجزاء اللي بتحمّل على مراحل. */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.82'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+var hintSpaceAt=0;
+function savedAddrZone(){
+  var addr='',zone=ls('shehab_cart_zone');
+  try{
+    var C=(typeof ccGet==='function')?ccGet():null;
+    if(C){if(C.addr)addr=String(C.addr);if(!zone&&C.zone)zone=String(C.zone)}
+  }catch(e){}
+  var a=G('cartAddr');
+  if(a&&a.value&&a.value.trim())addr=a.value.trim();
+  var z=G('cartZone');
+  if(z&&z.value)zone=z.value;
+  return {addr:String(addr||'').trim(),zone:String(zone||'').trim()};
+}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.82')el.textContent='الإصدار 1.4.82'});
+    /* (أ) «جاري الحساب» جنب رسم التوصيل تتشال؛ سطر التوصيل المؤقت يفضل
+       بمكانه المحجوز وقيمته فاضية لحد ما الرسم الحقيقي يظهر، فمفيش زق. */
+    document.querySelectorAll('.sh1475-calc,.sh1476-calc').forEach(function(s){s.remove()});
+    document.querySelectorAll('[data-sh1476-row] b,[data-sh1475-row] b').forEach(function(b){
+      if(/جاري الحساب/.test(b.textContent||''))b.textContent='\u00a0';
+    });
+    var addr=G('cartAddr'),lines=G('cartLines'),pay=G('cartPay');
+    if(!addr||!lines){hintSpaceAt=0;return}
+    /* (ب1) حجز مكان تنبيه العنوان المحفوظ قبل ما يتحقن: نسخة مخفية بنفس
+       النص المتوقع ونفس التنسيق، تتشال لحظة ظهور التنبيه الحقيقي. */
+    var hint=G('shSavedAddrHint'),space=G('sh1482HintSpace');
+    if(hint){
+      if(space)space.remove();
+      hintSpaceAt=0;
+    }else if(!space){
+      var sz=savedAddrZone();
+      if(sz.addr||sz.zone){
+        space=document.createElement('div');
+        space.id='sh1482HintSpace';
+        space.setAttribute('aria-hidden','true');
+        space.style.cssText='font-size:12.5px;color:var(--muted,#667);margin:4px 2px 0';
+        space.textContent='📍 هتوصل على العنوان المحفوظ'+(sz.zone?' ('+sz.zone+')':'')+(sz.addr?' — '+sz.addr:'')+'؟ راجعه قبل الإرسال لو اتغير.';
+        if(addr.parentNode)addr.parentNode.insertBefore(space,addr.nextSibling);
+        hintSpaceAt=Date.now();
+      }
+    }else if(hintSpaceAt&&Date.now()-hintSpaceAt>6000){
+      /* التنبيه ما ظهرش (مفيش عنوان محفوظ فعليًا): شيل الحجز */
+      space.remove();hintSpaceAt=0;
+    }
+    /* (ب2) كارت السعر: مكان محجوز من أول لحظة طول ما السلة فيها أصناف،
+       وبعد ما يتملى يتثبت على ارتفاعه الحقيقي فمفيش قفزة. */
+    if(pay&&lines.querySelector('.sh-ci,.sh-sel-row')){
+      if(!pay.getAttribute('data-sh1482-lock')){
+        pay.style.display='block';
+        if(!pay.style.minHeight)pay.style.minHeight='186px';
+        if((pay.textContent||'').trim()&&pay.offsetHeight>=120){
+          pay.style.minHeight=pay.offsetHeight+'px';
+          pay.setAttribute('data-sh1482-lock','1');
+        }
+      }
+    }
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
