@@ -25504,3 +25504,148 @@ setInterval(fix,400);
 fix();
 })();
 </script>
+
+<style id="sh-1496">
+/* 1.4.96: «دوّر على دوا» بيبحث بنفسه في الرئيسية وينزّل قائمة
+   منسدلة: صورة + اسم عربي وإنجليزي + سعر، وآخر زرار في القائمة
+   «اطلب صنف مش موجود». الأبعاد على قد كارت البحث نفسه. */
+.sh1486-search-card{position:relative!important;overflow:visible!important;z-index:60!important}
+.sh1496-searchbox{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.sh1496-searchbox>svg{width:21px;height:21px;flex:0 0 auto;fill:none;stroke:#0a3d91;stroke-width:2.1;stroke-linecap:round}
+.sh1496-input{flex:1;min-width:0;width:100%;border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:0!important;margin:0!important;font-size:16px!important;font-weight:800!important;color:#071a38!important;height:auto!important}
+.sh1496-input::placeholder{color:#071a38;opacity:.92;font-weight:900}
+.sh1496-drop{position:absolute;top:calc(100% + 6px);right:0;left:0;z-index:400;background:#fff;border:1px solid #dbe5f3;border-radius:18px;box-shadow:0 18px 40px rgba(8,35,80,.28);max-height:min(54vh,440px);overflow:auto;overscroll-behavior:contain;padding:6px;box-sizing:border-box}
+.sh1496-row{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:7px 8px;border:0;border-bottom:1px solid #eef2f8;background:#fff;text-align:right;cursor:pointer;box-sizing:border-box;border-radius:12px}
+.sh1496-row:active{background:#eef4ff}
+.sh1496-thumb{width:46px;height:46px;flex:0 0 46px;border-radius:12px;border:1px solid #e2eaf5;background:#f7faff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#0a3d91;font-size:20px}
+.sh1496-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.sh1496-names{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sh1496-ar{font-size:14px;line-height:1.25;font-weight:800;color:#10233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh1496-en{font-size:12px;line-height:1.25;color:#718096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.sh1496-price{flex:0 0 auto;text-align:left;display:flex;flex-direction:column;gap:1px}
+.sh1496-price b{font-size:14px;color:#0a2f73;white-space:nowrap}
+.sh1496-price s{font-size:11.5px;color:#94a3b8;white-space:nowrap}
+.sh1496-hint{padding:14px 10px;text-align:center;color:#718096;font-size:13px;font-weight:700}
+.sh1496-req{position:sticky;bottom:-6px;display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:#0a2f73;color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 -6px 16px rgba(255,255,255,.9)}
+html.dark .sh1496-drop{background:#131b30;border-color:#2c3b5f}
+html.dark .sh1496-row{background:#131b30;border-color:#232d49}
+html.dark .sh1496-ar{color:#e8eefc}
+</style>
+<script>
+/* 1.4.96: بحث الرئيسية في مكانه مع قائمة منسدلة */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.96'}}catch(e){}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+function num(v){var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:NaN}
+var IDX=null,loading=false,timer=null,results=[];
+function loadData(){
+  if(IDX||loading)return;
+  loading=true;
+  try{
+    var cc=(typeof callC==='function')?callC:(window.callC||null);
+    if(cc)cc('searchIndex').then(function(idx){if(Array.isArray(idx))IDX=idx;loading=false;refresh()}).catch(function(){loading=false});
+    else loading=false;
+  }catch(e){loading=false}
+  try{if(typeof window.sdData==='function')window.sdData().then(function(){window.__sdReady=true;refresh()}).catch(function(){})}catch(e){}
+}
+function search(q){
+  q=norm(q);results=[];
+  if(!q)return results;
+  var seen={};
+  (IDX||[]).forEach(function(x){
+    var ar=x.t||'',en=x.en||x.x||'';
+    var hay=norm(ar+' '+en);
+    if(hay.indexOf(q)<0)return;
+    var key=norm(en||ar);if(seen[key])return;seen[key]=1;
+    results.push({kind:'p',x:x,ar:ar,en:en,p:x.p,w:x.w,ic:x.ic||'',score:hay.indexOf(q)===0?2:1});
+  });
+  try{
+    if(typeof window.sdLocal==='function'&&window.__sdReady){
+      (window.sdLocal(q)||[]).forEach(function(d){
+        var ar=d.ar||d.en||'',en=(d.ar&&d.en)?d.en:'';
+        var key=norm(en||ar);if(seen[key])return;seen[key]=1;
+        results.push({kind:'d',d:d,ar:ar,en:en,p:d.pr,w:'',ic:'',score:0});
+      });
+    }
+  }catch(e){}
+  results.sort(function(a,b){return b.score-a.score});
+  return results.slice(0,12);
+}
+function rowHtml(r,i){
+  var p=num(r.p),w=num(r.w);
+  var price=(p>0)?('<b>'+esc(p)+' ج</b>'+((w>p)?'<s>'+esc(w)+' ج</s>':'')):'<b>السعر عند الطلب</b>';
+  var thumb=r.ic?('<span class="sh1496-thumb"><img loading="lazy" src="'+esc(r.ic)+'" alt=""></span>'):'<span class="sh1496-thumb">💊</span>';
+  return '<button type="button" class="sh1496-row" data-sh1496-i="'+i+'">'+thumb
+    +'<span class="sh1496-names"><span class="sh1496-ar">'+esc(r.ar)+'</span>'
+    +(r.en?'<span class="sh1496-en">'+esc(r.en)+'</span>':'')
+    +'</span><span class="sh1496-price">'+price+'</span></button>';
+}
+function currentInput(){return document.querySelector('.sh1496-input')}
+function refresh(){
+  var inp=currentInput();if(!inp||document.activeElement!==inp)return;
+  render(inp);
+}
+function render(inp){
+  var card=inp.closest('.sh1486-search-card');if(!card)return;
+  var drop=card.querySelector('.sh1496-drop');
+  if(!drop){drop=document.createElement('div');drop.className='sh1496-drop';card.appendChild(drop)}
+  var q=inp.value.trim();
+  var list=q?search(q):[];
+  results=list;
+  var html='';
+  if(!q)html='<div class="sh1496-hint">اكتب اسم الدوا وهيظهر هنا بصورته وسعره</div>';
+  else if(loading&&!IDX)html='<div class="sh1496-hint">⏳ جاري تحميل الأصناف…</div>';
+  else if(!list.length)html='<div class="sh1496-hint">مفيش نتايج لـ «'+esc(q)+'»</div>';
+  else html=list.map(rowHtml).join('');
+  html+='<button type="button" class="sh1496-req" data-sh1496-req="1">اطلب صنف مش موجود</button>';
+  drop.innerHTML=html;
+  drop.style.display='block';
+}
+function closeDrop(){
+  document.querySelectorAll('.sh1496-drop').forEach(function(d){d.style.display='none'});
+}
+function enhance(){
+  document.querySelectorAll('.sh1486-search-open:not([data-sh1496])').forEach(function(btn){
+    btn.setAttribute('data-sh1496','1');
+    var box=document.createElement('div');
+    box.className='sh1496-searchbox';
+    box.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
+      +'<input class="sh1496-input" type="search" placeholder="دوّر على دوا" autocomplete="off" aria-label="دوّر على دوا">';
+    btn.replaceWith(box);
+    var inp=box.querySelector('input');
+    inp.addEventListener('focus',function(){loadData();render(inp)});
+    inp.addEventListener('input',function(){loadData();clearTimeout(timer);timer=setTimeout(function(){render(inp)},160)});
+    inp.addEventListener('keydown',function(ev){if(ev.key==='Escape'){closeDrop();inp.blur()}});
+  });
+  document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+    if(el.textContent!=='الإصدار 1.4.96')el.textContent='الإصدار 1.4.96'});
+}
+document.addEventListener('click',function(ev){
+  var req=ev.target&&ev.target.closest?ev.target.closest('[data-sh1496-req]'):null;
+  if(req){
+    ev.preventDefault();ev.stopPropagation();
+    var inp=currentInput(),q=inp?inp.value.trim():'';
+    closeDrop();
+    try{requestItemV({item:q,source:'search'})}catch(e){try{if(window.svcReserveV)svcReserveV()}catch(_e){}}
+    return;
+  }
+  var row=ev.target&&ev.target.closest?ev.target.closest('[data-sh1496-i]'):null;
+  if(row){
+    ev.preventDefault();ev.stopPropagation();
+    var r=results[+row.getAttribute('data-sh1496-i')];if(!r)return;
+    closeDrop();
+    try{
+      if(r.kind==='p'){window.__sdPRes=[r.x];if(typeof window.sdSearchPick==='function')window.sdSearchPick(0)}
+      else{window.__sdDrugRes=[r.d];if(typeof window.sdSearchPickD==='function')window.sdSearchPickD(0)}
+    }catch(e){}
+    return;
+  }
+  if(!(ev.target&&ev.target.closest&&ev.target.closest('.sh1486-search-card')))closeDrop();
+},true);
+try{new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(enhance,600);
+enhance();
+})();
+</script>
