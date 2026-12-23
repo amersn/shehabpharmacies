@@ -23838,7 +23838,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.74';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.84';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24431,7 +24431,7 @@ fix();
 try{window.appVersion=function(){return '1.4.82'}}catch(e){}
 function G(id){return document.getElementById(id)}
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
-var hintSpaceAt=0;
+var hintSpaceAt=0,hintGaveUp=false;
 function savedAddrZone(){
   var addr='',zone=ls('shehab_cart_zone');
   try{
@@ -24455,14 +24455,14 @@ function fix(){
       if(/جاري الحساب/.test(b.textContent||''))b.textContent='\u00a0';
     });
     var addr=G('cartAddr'),lines=G('cartLines'),pay=G('cartPay');
-    if(!addr||!lines){hintSpaceAt=0;return}
+    if(!addr||!lines){hintSpaceAt=0;hintGaveUp=false;return}
     /* (ب1) حجز مكان تنبيه العنوان المحفوظ قبل ما يتحقن: نسخة مخفية بنفس
        النص المتوقع ونفس التنسيق، تتشال لحظة ظهور التنبيه الحقيقي. */
     var hint=G('shSavedAddrHint'),space=G('sh1482HintSpace');
     if(hint){
       if(space)space.remove();
       hintSpaceAt=0;
-    }else if(!space){
+    }else if(!space&&!hintGaveUp&&(typeof CART_MODE==='undefined'||CART_MODE==='delivery')){
       var sz=savedAddrZone();
       if(sz.addr||sz.zone){
         space=document.createElement('div');
@@ -24475,7 +24475,7 @@ function fix(){
       }
     }else if(hintSpaceAt&&Date.now()-hintSpaceAt>6000){
       /* التنبيه ما ظهرش (مفيش عنوان محفوظ فعليًا): شيل الحجز */
-      space.remove();hintSpaceAt=0;
+      space.remove();hintSpaceAt=0;hintGaveUp=true;
     }
     /* (ب2) كارت السعر: مكان محجوز من أول لحظة طول ما السلة فيها أصناف،
        وبعد ما يتملى يتثبت على ارتفاعه الحقيقي فمفيش قفزة. */
@@ -24647,5 +24647,53 @@ document.addEventListener('click',function(e){
     downloadImg(src,btn.getAttribute('data-name')||btn.getAttribute('download')||'shehab-photo.jpg');
   }catch(_e){}
 },true);
+})();
+</script>
+
+<style id="sh-1484">
+/* 1.4.84: بطلب صاحب الصيدلية — كارت «السعر اللي هيندفع» لسه بيرعش،
+   والمسافة الفاضية بين عنوان التوصيل والكارت ما ينفعش تكون موجودة.
+   السبب: في وضع الاستلام طبقة 1.4.72 كانت بترجّع تظهر #cartAddrWrap
+   (عنوان التوصيل) رغم إن الاستلام مالوش عنوان، وجواه حجز ارتفاع
+   #cartZoneWrap (100px) ونسخة تنبيه مخفية من 1.4.82 بتتحقن وتتشال
+   كل 6 ثواني، فالكارت اللي تحتها بيقفز فوق وتحت. الحل: الاستلام
+   يخفي بلوك التوصيل كله نهائيًا، وحجز التنبيه بقى للتوصيل بس ومن
+   غير إعادة حقن، وارتفاع الكارت المحجوز بيتلغي بعد ما يتملى. */
+body.sh1484-pickup #cartAddrWrap{display:none!important}
+body.sh1484-pickup #sh1482HintSpace{display:none!important}
+body.sh1484-pickup #cartZoneWrap{min-height:0!important}
+#cartPay{transition:none!important;animation:none!important}
+</style>
+<script>
+/* 1.4.84: وضع الاستلام يخفي عنوان/منطقة التوصيل والمسافة المحجوزة
+   ليهم، فكارت السعر يطلع مكانهم على طول من غير فراغ ولا رعشة.
+   التعديلات بتتعمل بس لما الحالة تتغير فعلًا، فمفيش إعادة رسم دورية. */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.84'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function isPickup(){
+  try{if(typeof CART_MODE!=='undefined'&&CART_MODE)return CART_MODE==='pickup'}catch(e){}
+  var b=G('cmPickup');
+  return !!(b&&b.className.indexOf('g')!==0);
+}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.84')el.textContent='الإصدار 1.4.84'});
+    var pickup=isPickup()&&!!G('cartLines');
+    if(document.body.classList.contains('sh1484-pickup')!==pickup)
+      document.body.classList.toggle('sh1484-pickup',pickup);
+    /* ارتفاع الكارت المحجوز من 1.4.82 يتلغي بعد ما الكارت يتملى
+       ويتثبت، فمفيش فراغ داخلي ولا قفزة لما المحتوى يقصر في الاستلام */
+    var pay=G('cartPay');
+    if(pay&&pay.style.minHeight&&pay.getAttribute('data-sh1482-lock')&&(pay.textContent||'').trim())
+      pay.style.minHeight='';
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,300);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
 })();
 </script>
