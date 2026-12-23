@@ -23791,3 +23791,169 @@ document.addEventListener('input',function(e){
 fix();
 })();
 </script>
+
+<style id="sh-1474">
+/* 1.4.74: إصلاحات اختبار 1.4.73 الحي */
+/* 2) زرار الإرسال ما يغطيش سطور الشرح: مش ثابت، في مكانه الطبيعي بعدها */
+#app button.sh1473-send{position:static!important;margin-top:14px!important;scroll-margin-bottom:120px}
+#shSendHint{display:block!important;margin:8px 0 2px!important;line-height:1.7!important}
+#orderAddrWrap small,#cartAddrWrap small{display:block;margin:6px 0;line-height:1.7}
+/* 3) السلة وهي بتحمّل البيانات المحفوظة: مفيش عنوان فاضي ولا إجمالي ناقص يبان */
+body.sh1474-wait #cartEstimate,body.sh1474-wait #cartAddrWrap{visibility:hidden!important}
+.sh1474-wait-note{border:1.5px solid var(--line,#d7e0f2);background:var(--soft,#eef2f9);border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:700}
+/* 4) سعر الوحدة كامل من غير قص */
+#cartLines .sh-ci-price{min-width:118px!important;width:auto!important;max-width:48%!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important}
+#cartLines .sh-ci-price .sh1473-unit{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;direction:rtl;text-align:left;line-height:1.5}
+#appVerTag{display:none!important}
+.sh1474-ver{display:block;text-align:center;color:var(--muted);margin:10px 0 4px;font-size:11px}
+</style>
+<script>
+/* 1.4.74: بحث «ليفز» نتيجة واحدة، زرار التسعير ما يغطيش الشرح،
+   السلة ما تفلش قبل تحميل البيانات، «الوحدة» ما تتقصش */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.74'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function norm(s){return String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
+function num(s){var m=String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/,/g,'.').match(/[0-9]+(?:\.[0-9]+)?/);return m?parseFloat(m[0]):NaN}
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+
+/* ---------- رقم الإصدار 1.4.74 (من غير خناقة مع طبقات قبلها) ---------- */
+function versionTag(){
+  document.querySelectorAll('#appVerTag').forEach(function(el){
+    if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.74';
+    el.parentNode.insertBefore(s,el.nextSibling);
+  });
+}
+
+/* ---------- 1) البحث: نفس الصنف من مصدرين = نتيجة واحدة بسعر الصيدلية ---------- */
+var FORMS=['كريم','شامبو','لوشن','زيت','جل','سيروم','شراب','اقراص','كبسولات','امبول','نقط','بخاخ','مرهم','صابون','غسول','ماسك','بلسم'];
+function sizesOf(name){
+  var out=[],re=/([0-9]+(?:\.[0-9]+)?)\s*(مل|جم|مجم|جرام|قرص|اقراص|كبسوله|كبسولات|امبول|ml|g|mg|tab|cap)/g,m;
+  var n=norm(name),unit={'ml':'مل','g':'جم','mg':'مجم','tab':'قرص','cap':'كبسوله','جرام':'جم','اقراص':'قرص','كبسولات':'كبسوله'};
+  while((m=re.exec(n))){var k=m[1]+(unit[m[2]]||m[2]);if(out.indexOf(k)<0)out.push(k)}
+  return out.sort().join('+');
+}
+function brandOf(name){var t=norm(name).split(' ').filter(Boolean);return t.length?t[0]:''}
+function formOf(name){var n=' '+norm(name)+' ';for(var i=0;i<FORMS.length;i++){if(n.indexOf(' '+FORMS[i]+' ')>-1||n.indexOf(' '+FORMS[i])>-1)return FORMS[i]}return ''}
+function rowInfo(row){
+  var oc=row.getAttribute('onclick')||'';
+  var m=oc.match(/(sdSearchPickD|sdSearchPick)\((\d+)\)/);if(!m)return null;
+  var isDrug=m[1]==='sdSearchPickD',i=+m[2],name='',en='',price=NaN,was=NaN;
+  if(isDrug){var d=(window.__sdDrugRes||[])[i];if(d){name=d.ar||d.en||'';en=d.en||'';price=num(d.pr)}}
+  else{var x=(window.__sdPRes||[])[i];if(x){name=x.t||'';en=x.x||x.en||'';price=num(x.p);was=num(x.w)}}
+  if(!name){var b=row.querySelector('b');name=b?b.textContent:''}
+  if(!(price>0))price=num(row.textContent);
+  return {row:row,isDrug:isDrug,name:name,en:en,price:price,was:was,
+    brand:brandOf(name),brandEn:brandOf(en),size:sizesOf(name+' '+en),form:formOf(name)};
+}
+function sameItem(a,b){
+  if(!a.brand||!b.brand)return false;
+  var brandEq=(a.brand===b.brand)||(a.brandEn&&b.brandEn&&a.brandEn===b.brandEn);
+  if(!brandEq)return false;
+  if(a.size&&b.size&&a.size!==b.size)return false;
+  if(a.form&&b.form&&a.form!==b.form)return false;
+  /* إشارة قوية إنه نفس الصنف: سعر الدواء = سعر الصيدلية أو = سعره قبل الخصم */
+  var priceEq=(a.price>0&&b.price>0&&a.price===b.price)||
+              (a.was>0&&b.price>0&&a.was===b.price)||
+              (b.was>0&&a.price>0&&b.was===a.price);
+  if(priceEq&&(a.size||b.size))return true;
+  /* أو الاسمين شبه بعض جدًا بعد شيل كلمات الوصف */
+  var stop={'لتغذيه':1,'الشعر':1,'ليف':1,'ان':1,'للبشره':1,'للجسم':1,'leave':1,'in':1,'hair':1,'cream':1,'كريم':1};
+  function core(n){return norm(n).split(' ').filter(function(w){return w&&!stop[w]}).join(' ')}
+  return core(a.name)!==''&&core(a.name)===core(b.name);
+}
+function dedupeSearch(){
+  ['searchRes','guestSearchRes'].forEach(function(id){
+    var box=G(id);if(!box||box.style.display==='none')return;
+    var infos=[];
+    box.querySelectorAll('[onclick*="sdSearchPick"]').forEach(function(r){var inf=rowInfo(r);if(inf)infos.push(inf)});
+    if(infos.length<2)return;
+    var keep=[];
+    infos.forEach(function(inf){
+      var dup=keep.some(function(k){return sameItem(k,inf)});
+      if(dup){if(inf.row.style.display!=='none')inf.row.style.display='none'}
+      else{keep.push(inf);if(inf.row.style.display==='none'&&inf.row.getAttribute('data-sh1474')==='1')inf.row.style.display=''}
+      inf.row.setAttribute('data-sh1474',dup?'1':'0');
+    });
+    /* عنوان قسم بقى فاضي يختفي */
+    var header=null,headerAny=false;
+    function flushHeader(){if(header){var want=headerAny?'':'none';if(header.style.display!==want)header.style.display=want}}
+    Array.prototype.forEach.call(box.children,function(ch){
+      var isRow=!!(ch.getAttribute&&ch.getAttribute('onclick'));
+      if(!isRow&&/أصناف الصيدلية|أصناف الدواء/.test(ch.textContent||'')){
+        flushHeader();header=ch;headerAny=false;
+      }else if(isRow&&header&&ch.style.display!=='none'){headerAny=true}
+    });
+    flushHeader();
+  });
+}
+
+/* ---------- 3) السلة: البيانات المحفوظة تتحط فورًا، والإجمالي يستنى ---------- */
+function savedAddr(){
+  var a=ls('shehab_cart_addr');
+  if(!a){try{var C=(typeof ccGet==='function')?ccGet():null;if(C&&C.addr)a=String(C.addr)}catch(e){}}
+  return a;
+}
+function savedZone(){
+  var z=ls('shehab_cart_zone');
+  if(!z){try{var C=(typeof ccGet==='function')?ccGet():null;if(C&&C.zone)z=String(C.zone)}catch(e){}}
+  return z;
+}
+function cartGate(){
+  var lines=G('cartLines');
+  if(!lines){document.body.classList.remove('sh1474-wait');return}
+  if(!lines.dataset.sh1474Seen)lines.dataset.sh1474Seen=String(Date.now());
+  var age=Date.now()-(+lines.dataset.sh1474Seen);
+  var hasItem=!!lines.querySelector('.sh-ci,.sh-sel-row');
+  /* املا العنوان والمنطقة المحفوظين فورًا من الكاش */
+  var addr=G('cartAddr'),cached=savedAddr();
+  if(addr&&!String(addr.value||'').trim()&&cached)addr.value=cached;
+  var sel=G('cartZone'),zone=savedZone();
+  if(sel&&zone&&!sel.value){
+    for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===zone){sel.value=zone;break}}
+    if(sel.value){try{sel.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}
+  }
+  var delivery=false;try{delivery=(typeof CART_MODE!=='undefined'&&CART_MODE==='delivery')}catch(e){}
+  var addrReady=!addr||String(addr.value||'').trim().length>=5;
+  var zoneReady=!sel||!!sel.value||!zone;
+  var waiting=hasItem&&delivery&&age<4000&&(!addrReady||!zoneReady)&&(cached||zone||logged());
+  var send=null;
+  document.querySelectorAll('#app button').forEach(function(b){
+    if(/sendCartOrder/.test(b.getAttribute('onclick')||''))send=b});
+  var note=G('sh1474CartWait'),est=G('cartEstimate');
+  if(waiting){
+    document.body.classList.add('sh1474-wait');
+    if(send&&!send.disabled){send.disabled=true;send.setAttribute('data-sh1474-wait','1')}
+    if(!note&&est){note=document.createElement('div');note.id='sh1474CartWait';note.className='sh1474-wait-note';
+      note.textContent='⏳ بنحمّل عنوانك ومنطقتك المحفوظين عشان الإجمالي يطلع شامل التوصيل من أول مرة…';
+      est.parentNode.insertBefore(note,est)}
+  }else{
+    document.body.classList.remove('sh1474-wait');
+    if(send&&send.getAttribute('data-sh1474-wait')){send.disabled=false;send.removeAttribute('data-sh1474-wait')}
+    if(note)note.remove();
+  }
+}
+
+/* ---------- 4) «الوحدة» كاملة: النص يفضل ويلف بدل ما يتقص ---------- */
+function unitPrice(){
+  document.querySelectorAll('#cartLines .sh-ci-price .sh1473-unit').forEach(function(u){
+    u.style.whiteSpace='normal';u.style.overflow='visible';u.style.textOverflow='clip';
+  });
+}
+
+var busy=false;
+function fix(){
+  if(busy)return;busy=true;
+  try{versionTag();dedupeSearch();cartGate();unitPrice()}catch(e){}
+  busy=false;
+}
+/* مراقبة فورية من غير تأخير عشان مفيش فلاش يبان */
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,600);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
