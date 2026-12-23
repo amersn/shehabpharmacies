@@ -23957,3 +23957,132 @@ setInterval(fix,600);
 fix();
 })();
 </script>
+
+<style id="sh-1475">
+/* 1.4.75: تصميم صاحب الصيدلية لفلاش إجمالي السلة — إجمالي الأصناف اللي فوق
+   ثابت، ورسم التوصيل والإجمالي اللي تحت «جاري الحساب» لحد ما المنطقة تستقر.
+   عشان كده كارت الإجمالي ما يتخفيش أثناء التحميل زي 1.4.74. */
+body.sh1474-wait #cartEstimate{visibility:visible!important}
+#sh1474CartWait,#sh1473CartWait{display:none!important}
+.sh1475-calc{color:var(--muted,#7b8495);font-weight:700;font-size:.85em;margin-inline-start:6px;white-space:nowrap}
+</style>
+<script>
+/* 1.4.75: فلاش إجمالي السلة بتصميم صاحب الصيدلية:
+   - «إجمالي الأصناف» اللي فوق ثابت زي ما هو طول الوقت.
+   - طول ما منطقة التوصيل المحفوظة لسه بتحمّل، أو لحظة اختيار منطقة جديدة:
+     رسم التوصيل يظهر وجنبه «جاري الحساب»، والإجمالي اللي تحت «جاري الحساب».
+   - الاستلام من الصيدلية: الإجمالي زي ما هو من غير توصيل ولا «جاري الحساب». */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.75'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function savedZone(){
+  var z=ls('shehab_cart_zone');
+  if(!z){try{var C=(typeof ccGet==='function')?ccGet():null;if(C&&C.zone)z=String(C.zone)}catch(e){}}
+  return String(z||'').trim();
+}
+function isDelivery(){
+  try{if(typeof CART_MODE!=='undefined')return CART_MODE==='delivery'}catch(e){}
+  var b=G('cmDelivery');return !!(b&&b.className.indexOf('g')!==0);
+}
+var cartSeenAt=0,calcUntil=0;
+function calculating(){
+  var lines=G('cartLines'),est=G('cartEstimate');
+  if(!lines||!est){cartSeenAt=0;return false}
+  if(!cartSeenAt)cartSeenAt=Date.now();
+  if(!isDelivery())return false;
+  if(!lines.querySelector('.sh-ci,.sh-sel-row'))return false;
+  if(Date.now()<calcUntil)return true;
+  var sel=G('cartZone'),saved=savedZone();
+  var zonePending=!!saved&&(!sel||!sel.value)&&Date.now()-cartSeenAt<8000;
+  return zonePending;
+}
+function rows(est){
+  var out={items:null,fee:null,total:null};
+  Array.prototype.forEach.call(est.children,function(r){
+    if(!r.querySelector)return;
+    var lbl=r.querySelector('span'),val=r.querySelector('b');
+    if(!lbl||!val)return;
+    var t=String(lbl.textContent||'').trim();
+    if(t.indexOf('إجمالي الأصناف')>-1)out.items=r;
+    else if(t.indexOf('التوصيل')>-1)out.fee=r;
+    else if(t==='الإجمالي')out.total=r;
+  });
+  return out;
+}
+function clearCalc(est){
+  var inserted=est.querySelector('[data-sh1475-row]');
+  if(inserted)inserted.remove();
+  est.querySelectorAll('.sh1475-calc').forEach(function(s){s.remove()});
+  var r=rows(est);
+  if(r.total){
+    var b=r.total.querySelector('b');
+    if(b&&b.getAttribute('data-sh1475-orig')!=null){
+      b.textContent=b.getAttribute('data-sh1475-orig');
+      b.removeAttribute('data-sh1475-orig');
+    }
+  }
+}
+var busy=false;
+function fix(){
+  if(busy)return;busy=true;
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.75')el.textContent='الإصدار 1.4.75'});
+    var est=G('cartEstimate');
+    var send=null;
+    document.querySelectorAll('#app button').forEach(function(b){
+      if(/sendCartOrder/.test(b.getAttribute('onclick')||''))send=b});
+    if(!est||!calculating()){
+      if(est)clearCalc(est);
+      if(send&&send.getAttribute('data-sh1475-wait')){
+        send.removeAttribute('data-sh1475-wait');
+        if(!send.getAttribute('data-sh1474-wait')&&!send.getAttribute('data-sh1473-wait'))send.disabled=false;
+      }
+      busy=false;return;
+    }
+    /* الإجمالي اللي فوق ثابت وباين، مش مستخبي */
+    if(est.style.visibility==='hidden')est.style.visibility='visible';
+    var r=rows(est);
+    if(!r.items){busy=false;return}
+    /* رسم التوصيل وجنبه «جاري الحساب» */
+    if(!r.fee){
+      var row=document.createElement('div');
+      row.setAttribute('data-sh1475-row','1');
+      row.style.cssText='display:flex;justify-content:space-between;gap:8px;margin-top:4px';
+      row.innerHTML='<span>🛵 التوصيل</span><b style="white-space:nowrap">جاري الحساب…</b>';
+      if(r.total)est.insertBefore(row,r.total);else est.appendChild(row);
+      r.fee=row;
+    }else if(!r.fee.querySelector('.sh1475-calc')){
+      var b=r.fee.querySelector('b');
+      if(b&&!/جاري الحساب/.test(b.textContent||'')){
+        var s=document.createElement('small');s.className='sh1475-calc';s.textContent='جاري الحساب…';
+        b.appendChild(s);
+      }
+    }
+    /* الإجمالي اللي تحت «جاري الحساب» لحد ما يستقر */
+    if(r.total){
+      var tb=r.total.querySelector('b');
+      if(tb&&tb.textContent!=='جاري الحساب…'){
+        if(tb.getAttribute('data-sh1475-orig')==null)tb.setAttribute('data-sh1475-orig',tb.textContent);
+        tb.textContent='جاري الحساب…';
+      }
+    }
+    if(send&&!send.disabled){send.disabled=true;send.setAttribute('data-sh1475-wait','1')}
+  }catch(e){}
+  busy=false;
+}
+/* لحظة اختيار المنطقة: «جاري الحساب» لحد ما الحساب يستقر */
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='cartZone'&&e.target.value){
+    calcUntil=Date.now()+900;fix();
+    setTimeout(fix,950);
+  }
+},true);
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
