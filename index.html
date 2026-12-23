@@ -21851,7 +21851,19 @@ html.dark .sh-no-price{background:rgba(188,208,255,.12);color:#b9c6de}
    «السعر عند الطلب»، والسعر القديم الغلط يتخفي، والصورة الغلط تتحول لصورة مؤقتة. */
 (function(){
 'use strict';
-var SIZES=[12.5,11.5,10.5,9.5,8.5,7.5,6.5];
+var SIZES=[15,14,13,12.5,11.5,10.5,9.5,8.5];
+/* 1.4.83: اسم القسم على سطرين متوازنين في كل كارت (كلمة/كلمات فوق وكلمة/كلمات تحت) */
+function splitName(txt){
+  var w=String(txt||'').trim().split(/\s+/).filter(Boolean);
+  if(w.length<2)return [w.join(' ')];
+  var best=1,bestScore=1e9;
+  for(var i=1;i<w.length;i++){
+    var a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');
+    var score=Math.max(a.length,b.length);
+    if(score<bestScore){bestScore=score;best=i}
+  }
+  return [w.slice(0,best).join(' '),w.slice(best).join(' ')];
+}
 function fitChips(){
   try{
     var probe=document.getElementById('shFitProbe');
@@ -21862,41 +21874,40 @@ function fitChips(){
     var uniform=SIZES[0];
     spans.forEach(function(sp){
       var card=sp.closest('.sh-chip');if(!card)return;
-      var txt=sp.textContent||'';
+      var txt=(sp.dataset&&sp.dataset.shName)||(sp.textContent||'').trim();
+      if(!txt)return;
+      var nameLines=splitName(txt);
+      if(sp.dataset)sp.dataset.shName=txt;
+      if(sp.getAttribute('data-sh-lines')!==nameLines.join('|')){
+        sp.setAttribute('data-sh-lines',nameLines.join('|'));
+        sp.textContent='';
+        nameLines.forEach(function(ln,li){
+          if(li)sp.appendChild(document.createElement('br'));
+          sp.appendChild(document.createTextNode(ln));
+        });
+      }
       function metrics(){
         var cs=getComputedStyle(sp);
         var lh=parseFloat(cs.lineHeight)||12;
         var padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0;
         var padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
         var avail=sp.clientWidth-padL-padR;
-        probe.style.cssText='position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:normal;box-sizing:content-box';
+        probe.style.cssText='position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap;box-sizing:content-box';
         probe.style.font=cs.font;
         probe.style.lineHeight=lh+'px';
-        probe.style.width=avail+'px';
-        probe.textContent=txt;
-        var lines=Math.max(1,Math.round((probe.scrollHeight+1)/lh));
-        probe.style.whiteSpace='nowrap';
         probe.style.width='auto';
         var widest=0;
-        txt.split(/\s+/).forEach(function(w){if(!w)return;probe.textContent=w;var wd=probe.getBoundingClientRect().width;if(wd>widest)widest=wd});
+        nameLines.forEach(function(ln){probe.textContent=ln;var wd=probe.getBoundingClientRect().width;if(wd>widest)widest=wd});
         probe.textContent='';
-        return {lines:lines,widest:widest,avail:avail};
+        return {lines:nameLines.length,widest:widest,avail:avail};
       }
       var best=null;
       for(var i=0;i<SIZES.length;i++){
         sp.style.setProperty('font-size',SIZES[i]+'px','important');
         var m=metrics();
-        if(m.lines<=2&&m.widest<=m.avail+1){best=SIZES[i];break}
+        if(m.widest<=m.avail+1){best=SIZES[i];break}
       }
-      if(!best){
-        for(var k=0;k<SIZES.length;k++){
-          if(SIZES[k]<9)break;
-          sp.style.setProperty('font-size',SIZES[k]+'px','important');
-          var m2=metrics();
-          if(m2.lines<=3&&m2.widest<=m2.avail+1){best=SIZES[k];break}
-        }
-      }
-      if(!best)best=7.5;
+      if(!best)best=8.5;
       if(best<uniform)uniform=best;
     });
     /* 1.4.81: مقاس خط واحد لكل أسماء الأقسام — الأصغر اللي يناسب أطول اسم */
@@ -24372,7 +24383,7 @@ fix();
    وخانة الاسم سطرين في كل الكروت. */
 #shSecChipsEl .sh-chip span{
   height:calc(2.64em + 13px)!important;min-height:calc(2.64em + 13px)!important;max-height:calc(2.64em + 13px)!important;
-  display:grid!important;place-items:center!important;text-align:center!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;
   line-height:1.32!important;overflow:hidden!important;box-sizing:border-box!important;
 }
 .sh-sec-tile .sh-sec-name{
@@ -24484,5 +24495,157 @@ try{new MutationObserver(function(){fix()}).observe(document.body,{childList:tru
 setInterval(fix,250);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
+})();
+</script>
+
+<style id="sh-1483">
+/* 1.4.83: زرار تحميل الصورة لازم يستقبل اللمسة دايمًا فوق العارض */
+#imgZoomDL{pointer-events:auto!important;z-index:5!important}
+#homeBanners .sh-bn-track{transition:none}
+</style>
+<script>
+/* 1.4.83: بطلب صاحب الصيدلية —
+   (أ) «جديد عندنا» يلف لوحده فعليًا: مراقب بيتأكد كل ثانية إن الشريط
+       اتحرك؛ لو فضل ثابت ~5.5 ثانية وهو باين ومفيش لمس، بيحرّكه خطوة
+       بنفس هندسة السلايدر الأصلي. لو اللف الأصلي شغال، المراقب ما بيتدخلش.
+   (ب) زرار «تحميل الصورة» في عارض صورة الطلب: سلسلة بدائل — مشاركة
+       الملف (حفظ في المعرض/الملفات) لو متاحة، وإلا تحميل Blob مباشر،
+       وإلا فتح في المتصفح. التحميل الصامت اللي ما بيحفظش حاجة انتهى.
+   (ج) أسماء الأقسام سطرين: اتعدلت في fitChips نفسها فوق. */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.83'}}catch(e){}
+function G(id){return document.getElementById(id)}
+function TO(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
+
+/* ---------- (أ) مراقب لف «جديد عندنا» ---------- */
+var lastX=null,lastMove=Date.now(),lastTouch=0,advancing=false;
+document.addEventListener('pointerdown',function(e){
+  try{if(e.target&&e.target.closest&&e.target.closest('#homeBanners')){lastTouch=Date.now();lastMove=Date.now()}}catch(_e){}
+},true);
+function bnAdvance(track,n,step,x){
+  if(advancing||!(step>0)||n<2)return;
+  advancing=true;
+  var v=Math.round(x/step);
+  if(v<0)v=0;if(v>n+1)v=n+1;
+  var target=v+1;
+  track.style.transition='transform .46s cubic-bezier(.22,.61,.36,1)';
+  track.style.transform='translate3d('+(target*step).toFixed(2)+'px,0,0)';
+  lastMove=Date.now();
+  setTimeout(function(){
+    try{
+      track.style.transition='none';
+      if(target>=n+1){track.style.transform='translate3d('+step.toFixed(2)+'px,0,0)'}
+      else if(target<=0){track.style.transform='translate3d('+(n*step).toFixed(2)+'px,0,0)'}
+    }catch(e){}
+    advancing=false;lastMove=Date.now();lastX=null;
+  },520);
+}
+function bnWatch(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.83')el.textContent='الإصدار 1.4.83'});
+    /* زرار التحميل يبان طول ما العارض مفتوح */
+    var z=G('imgZoom'),dl=G('imgZoomDL');
+    if(z&&dl&&!z.hidden&&dl.hidden)dl.hidden=false;
+    if(document.hidden)return;
+    var box=G('homeBanners');if(!box)return;
+    var vp=box.querySelector('.sh-bn-viewport');
+    var track=vp?vp.querySelector('.sh-bn-track'):null;
+    if(!vp||!track){
+      /* صف عادي قابل للسحب (السلايدر ما اتهيأش): حرّكه بالسكرول */
+      var strip=null;
+      for(var i=0;i<box.children.length;i++){
+        var c=box.children[i];
+        if(c.querySelector&&c.querySelector('.card[data-bn]')){strip=c;break}
+      }
+      if(!strip)return;
+      var cards0=strip.querySelectorAll('.card[data-bn]');
+      if(cards0.length<2)return;
+      var r0=strip.getBoundingClientRect();
+      if(!(r0.width>0&&r0.bottom>0&&r0.top<(window.innerHeight||0)))return;
+      if(Date.now()-lastTouch<5500)return;
+      if(lastX===null||Math.abs(strip.scrollLeft-lastX)>1){lastX=strip.scrollLeft;lastMove=Date.now();return}
+      if(Date.now()-lastMove<5500)return;
+      var w0=cards0[0].offsetWidth+10;
+      var max0=strip.scrollWidth-strip.clientWidth;
+      var next0=Math.abs(strip.scrollLeft)+w0;
+      strip.scrollTo({left:(next0>=max0-2?0:-next0),behavior:'smooth'});
+      lastMove=Date.now();lastX=null;
+      return;
+    }
+    var cards=track.querySelectorAll('.card[data-bn]:not([data-bn-clone])');
+    var n=cards.length;
+    if(n<2)return;
+    var r=vp.getBoundingClientRect();
+    if(!(r.width>0&&r.bottom>0&&r.top<(window.innerHeight||0))){lastMove=Date.now();return}
+    var m=/translate3d\((-?[\d.]+)px/.exec(track.style.transform||'');
+    var x=m?parseFloat(m[1]):0;
+    if(lastX===null||Math.abs(x-lastX)>0.5){lastX=x;lastMove=Date.now();return}
+    if(Date.now()-lastMove<5500||Date.now()-lastTouch<5500)return;
+    var step=(cards[0].offsetWidth||0)+10;
+    bnAdvance(track,n,step,x);
+  }catch(e){}
+}
+setInterval(bnWatch,1000);
+[800,2500,5000].forEach(function(ms){setTimeout(bnWatch,ms)});
+try{window.__shBnWatchdog={state:function(){return{lastX:lastX,lastMoveAgo:Date.now()-lastMove,advancing:advancing}}}}catch(e){}
+
+/* ---------- (ب) تحميل صورة الطلب ---------- */
+function dataToBlob(src){
+  var parts=String(src).split(','),meta=parts[0]||'',b64=parts.slice(1).join(',');
+  var mime=(meta.match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  var bin=atob(b64),arr=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+function anchorDownload(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}},6000);
+}
+async function downloadImg(src,name){
+  name=name||'shehab-photo.jpg';
+  if(!src){TO('الصورة لسه بتحمّل — استنى لحظة وجرّب تاني','bad');return}
+  var blob=null;
+  try{
+    if(String(src).indexOf('data:')===0)blob=dataToBlob(src);
+    else{var r=await fetch(src);if(!r||!r.ok)throw new Error('fetch');blob=await r.blob()}
+  }catch(e){blob=null}
+  if(blob){
+    /* الموبايل: مشاركة الملف بتفتح «حفظ في المعرض/الملفات» — دي اللي بتشتغل
+       فعليًا جوه WebView الـAPK والمتصفح، عكس تحميل Blob الصامت. */
+    try{
+      var file=new File([blob],name,{type:blob.type||'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+        await navigator.share({files:[file],title:name});
+        TO('اختار مكان الحفظ ✔','ok');
+        return;
+      }
+    }catch(e){
+      if(e&&e.name==='AbortError')return; /* المستخدم لغى بنفسه */
+    }
+    try{anchorDownload(blob,name);TO('بدأ تحميل الصورة ✔','ok');return}catch(e){}
+  }
+  /* آخر حل: افتحها بره العارض عشان تتحفظ من المتصفح */
+  try{
+    if(window.ShehabAndroid&&typeof ShehabAndroid.openInBrowser==='function'&&/^https?:/i.test(src)){ShehabAndroid.openInBrowser(src);return}
+  }catch(e){}
+  try{window.open(src,'_blank','noopener')}catch(e){TO('تعذر تحميل الصورة — جرّب تاني','bad')}
+}
+document.addEventListener('click',function(e){
+  try{
+    var btn=e.target&&e.target.closest?e.target.closest('#imgZoomDL'):null;
+    if(!btn)return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    var pic=G('imgZoomPic');
+    var src=pic?(pic.currentSrc||pic.src||pic.getAttribute('src')||''):'';
+    /* لو اللي باين لسه صورة مؤقتة، خد الأصلية من الزرار لو متسجلة عليه */
+    if((!src||/^data:image\/svg/i.test(src))&&btn.href&&!/^data:image\/svg/i.test(btn.href))src=btn.href;
+    downloadImg(src,btn.getAttribute('data-name')||btn.getAttribute('download')||'shehab-photo.jpg');
+  }catch(_e){}
+},true);
 })();
 </script>
