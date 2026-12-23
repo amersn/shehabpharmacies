@@ -9583,7 +9583,7 @@ html.dark .sh-bn-dot.on{background:#7ea2e8}
       function visible(){
         if(inst.dead||document.hidden||!box.isConnected)return false;
         var r=viewport.getBoundingClientRect();
-        return r.width>0&&r.top>=0&&r.bottom<=(window.innerHeight||0);
+        return r.width>0&&r.bottom>0&&r.top<(window.innerHeight||0);
       }
       function autoTick(){
         if(inst.dead){destroy(inst);return}
@@ -22291,7 +22291,7 @@ setTimeout(reorder,600);setTimeout(reorder,1600);setTimeout(reorder,3200);setTim
     });
     QQ('button').forEach(function(b){
       var t=T(b);
-      if(t==='🛒 أضف للسلة'||t==='🛒 أضف الصنف للسلة')b.textContent='أضف';
+      if(t==='🛒 أضف للسلة'||t==='🛒 أضف الصنف للسلة')b.textContent='أضف للسلة';
     });
   }
 
@@ -23389,7 +23389,7 @@ function fix(){
   });
   /* زرار إضافة فاضي في العروض */
   document.querySelectorAll('.offer-card button,.hero-card button,#ol button').forEach(function(b){
-    if(!(b.textContent||'').trim()&&!b.querySelector('svg,img'))b.textContent='أضف +';
+    if(!(b.textContent||'').trim()&&!b.querySelector('svg,img'))b.textContent='أضف للسلة';
   });
   /* السلة الفاضية: إخفاء الفورم */
   var lines=document.getElementById('cartLines');
@@ -24319,6 +24319,41 @@ function fix(){
   try{
     document.querySelectorAll('.sh1474-ver').forEach(function(el){
       if(el.textContent!=='الإصدار 1.4.79')el.textContent='الإصدار 1.4.79'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
+
+<style id="sh-1480">
+/* 1.4.80: بطلب صاحب الصيدلية — زرار «أضف للسلة» على جنب زي ما هو،
+   بس الحتة البيضا على قد الزرار بس، مش ممتدة لحد آخر الشاشة شمال. */
+#app .item-addbar,#shDrugBar{
+  left:auto!important;
+  right:max(14px,calc((100vw - 520px)/2 + 14px))!important;
+  width:fit-content!important;max-width:calc(100vw - 28px)!important;
+  margin:0!important;padding:8px!important;
+  border:1px solid var(--line)!important;border-radius:16px!important;
+  justify-content:flex-start!important;box-sizing:border-box!important;
+}
+#app .item-addbar .qty-mini,#shDrugBar .qty-mini{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+#app .item-addbar .qty-mini button.qty-add,#app .item-addbar button.qty-add{
+  width:auto!important;flex:0 0 auto!important;white-space:nowrap!important;padding:0 18px!important;
+}
+#app .item-addbar .sh-1441-cart{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important}
+</style>
+<script>
+/* 1.4.80: رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.80'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.80')el.textContent='الإصدار 1.4.80'});
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
