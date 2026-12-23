@@ -22333,11 +22333,12 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     var est=Q('#cartEstimate'); if(!est)return;
     var box=Q('#shTotal58');
     var hasItems=T(est)!==''&&est.style.display!=='none';
-    var f=feeOf();
-    var need=(isDelivery()&&hasItems&&!(f.fee>0));
+    var sel=zoneSelect();
+    var need=(isDelivery()&&hasItems&&!(sel&&String(sel.value||'').trim()));
     if(!need){ if(box)box.remove(); return }
     if(!box){ box=document.createElement('div'); box.id='shTotal58'; est.insertAdjacentElement('afterend',box) }
-    box.innerHTML='<div class="sh-t58-row sh-t58-warn">🛵 اختار منطقة التوصيل عشان يتحسب التوصيل في الإجمالي</div>';
+    var warnHtml='<div class="sh-t58-row sh-t58-warn">🛵 اختار منطقة التوصيل عشان يتحسب التوصيل في الإجمالي</div>';
+    if(box.innerHTML!==warnHtml)box.innerHTML=warnHtml;
   }
 
   function sync(){
@@ -23606,7 +23607,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.117';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.118';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25514,14 +25515,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.117'}}catch(e){}
+try{window.appVersion=function(){return '1.4.118'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.117')el.textContent='الإصدار 1.4.117'});
+      if(el.textContent!=='الإصدار 1.4.118')el.textContent='الإصدار 1.4.118'});
   }catch(e){}
   busy=false;
 }
@@ -25807,10 +25808,10 @@ try{
     profileV=wrapped;window.profileV=wrapped;
   }
 }catch(e){}
-try{window.appVersion=function(){return '1.4.117'}}catch(e){}
+try{window.appVersion=function(){return '1.4.118'}}catch(e){}
 function fixVer(){
   document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-    if(el.textContent!=='الإصدار 1.4.117')el.textContent='الإصدار 1.4.117'});
+    if(el.textContent!=='الإصدار 1.4.118')el.textContent='الإصدار 1.4.118'});
 }
 try{window.__shHub(fixVer)}catch(e){}
 fixVer();
