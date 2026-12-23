@@ -16968,6 +16968,7 @@ function loadMap(){
   return loading;
 }
 window.__shImgMapLoad=loadMap;
+window.__shImgMap=function(){return imgMap};
 /* تحميل بدري في الخلفية بعد فتح التطبيق، مش عند أول بحث */
 setTimeout(function(){try{if(typeof S!=='undefined'&&S&&S.t)loadMap()}catch(e){}},1200);
 document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='searchQ'){loadMap();patchThumbs()}});
@@ -23607,7 +23608,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.119';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.120';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25076,6 +25077,7 @@ function loadData(){
     else loading=false;
   }catch(e){loading=false}
   try{if(typeof window.sdData==='function')window.sdData().then(function(){window.__sdReady=true;refresh()}).catch(function(){})}catch(e){}
+  try{if(typeof window.__shImgMapLoad==='function')window.__shImgMapLoad().then(function(){refresh()}).catch(function(){})}catch(e){}
 }
 /* 1.4.105: ترتيب بحث الرئيسية زي شاشة البحث — المطابق الأول:
    اسم كامل، ثم بيبدأ بالبحث، ثم كلمة بتبدأ بيه، ثم جواه، ثم
@@ -25139,6 +25141,18 @@ function rankScore(ar,en,q,cacheObj){
   });
   return best;
 }
+function imgFor(x,ar,en){
+  try{
+    var m=(typeof window.__shImgMap==='function')?window.__shImgMap():{};
+    if(x&&x.id&&m[String(x.id)])return m[String(x.id)];
+    var ka=norm(ar),ke=norm(en);
+    var hit=(IDX||[]).filter(function(y){
+      return (ke&&norm(y.en||y.x||'')===ke)||(ka&&norm(y.t||'')===ka);
+    })[0];
+    if(hit){if(hit.ic)return hit.ic;if(hit.id&&m[String(hit.id)])return m[String(hit.id)]}
+  }catch(e){}
+  return '';
+}
 function search(q){
   var raw=String(q||'');
   q=norm(raw);results=[];
@@ -25149,7 +25163,7 @@ function search(q){
     var s=rankScore(ar,en,q,x);
     if(!s)return;
     var key=norm(en||ar);if(seen[key])return;seen[key]=1;
-    results.push({kind:'p',x:x,ar:ar,en:en,p:x.p,w:x.w,ic:x.ic||'',score:s,ord:order++});
+    results.push({kind:'p',x:x,ar:ar,en:en,p:x.p,w:x.w,ic:x.ic||imgFor(x,ar,en),score:s,ord:order++});
   });
   try{
     if(typeof window.sdLocal==='function'&&window.__sdReady){
@@ -25159,7 +25173,7 @@ function search(q){
         var s=rankScore(ar,en,q,d);
         if(!s)return;
         seen[key]=1;
-        results.push({kind:'d',d:d,ar:ar,en:en,p:d.pr,w:'',ic:'',score:s,ord:order++});
+        results.push({kind:'d',d:d,ar:ar,en:en,p:d.pr,w:'',ic:imgFor(d,ar,en),score:s,ord:order++});
       });
     }
   }catch(e){}
@@ -25508,14 +25522,14 @@ fixAll();
 .sh1498-price b{font-size:12px}
 .sh1498-price s{font-size:9.5px}
 .sh1498-ctl{gap:4px;margin-top:4px;margin-inline-start:50px}
-.sh1498-btn{width:27px;height:25px;min-width:27px;border-radius:7px;font-size:14px}
+.sh1498-btn{width:27px;height:25px;min-width:27px;border-radius:7px;font-size:14px;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;text-align:center}
 .sh1498-qty{width:40px!important;height:25px!important;min-width:40px!important;font-size:12.5px!important;border-radius:7px!important}
 </style>
 <script>
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.119'}}catch(e){}
+try{window.appVersion=function(){return '1.4.120'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
