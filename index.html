@@ -16703,7 +16703,6 @@ if(typeof prevRender==='function'){
         var price=row.querySelector('.sh-sel-side .sh-sel-price');
         if(names&&price)names.appendChild(price);
         var del=row.querySelector('.sh-sel-del');
-        if(del)del.textContent='🧺';
       });
     }catch(e){}
   };
@@ -18088,20 +18087,11 @@ html.dark .sh-sel-row>.sh-sel-del{background:#3a1d24!important;border-color:#6b2
 'use strict';
 function decorate(){
   try{
-    document.querySelectorAll('.sh-sel-row>.sh-sel-del').forEach(function(del){
-      if(del.textContent!=='🗑️')del.textContent='🗑️';
-      if(del.getAttribute('aria-label')!=='حذف الصنف')del.setAttribute('aria-label','حذف الصنف');
-      if(del.title!=='حذف')del.title='حذف';
-    });
     document.querySelectorAll('#cartLines>.card.sh-ci>button.sh-ci-del').forEach(function(del){
       if(del.getAttribute('aria-label')!=='إلغاء الصنف')del.setAttribute('aria-label','إلغاء الصنف');
       if(del.title!=='حذف')del.title='حذف';
     });
   }catch(e){}
-}
-var prevSel=window.sdPendingRender;
-if(typeof prevSel==='function'){
-  window.sdPendingRender=function(){var r=prevSel.apply(this,arguments);decorate();return r};
 }
 var prevCart=window.cartRender;
 if(typeof prevCart==='function'){
@@ -18170,8 +18160,7 @@ function decorate(){
     document.querySelectorAll('#cartLines>.card.sh-ci').forEach(function(card){
       var qty=card.querySelector('.sh-ci-qty');if(!qty)return;
       var del=card.querySelector('button.sh-ci-del');
-      if(del){if(del.parentNode!==qty||qty.firstChild!==del)qty.insertBefore(del,qty.firstChild);
-        if(del.querySelector('svg'))del.textContent='🗑️';}
+      if(del&&(del.parentNode!==qty||qty.firstChild!==del))qty.insertBefore(del,qty.firstChild);
       if(window.__sh146FixNames)window.__sh146FixNames(card,'.sh-ci-main');
       var inp=qty.querySelector('input'),q=inp?parseInt(inp.value,10)||1:1;
       var btns=qty.querySelectorAll('button:not(.sh-ci-del)');
@@ -23639,7 +23628,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.109';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.110';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25548,14 +25537,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.109'}}catch(e){}
+try{window.appVersion=function(){return '1.4.110'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.109')el.textContent='الإصدار 1.4.109'});
+      if(el.textContent!=='الإصدار 1.4.110')el.textContent='الإصدار 1.4.110'});
   }catch(e){}
   busy=false;
 }
