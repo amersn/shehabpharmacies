@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.127';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.128';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.127'}}catch(e){}
+try{window.appVersion=function(){return '1.4.128'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25550,9 +25550,10 @@ fix();
    أدواتك، الصيدلية، تواصل، تسجيل خروج. الشاشة القديمة بتفضل في
    الخلفية مخفية عشان كل الزراير والوظائف تفضل شغالة زي ما هي،
    ومفيش أي شاشة تانية اتلمست. */
-.sh14116{margin:-16px 0 0;width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden;padding:0 2px 24px;background:transparent;min-height:70vh;font-family:inherit}
+.sh14116{margin:0;width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden;padding:0 2px 24px;background:transparent;min-height:70vh;font-family:inherit}
 /* 1.4.126: قاعدة الزراير العامة (!important أزرق) كانت بتغلب كروت حسابي البيضا فالكلام بقى باهت على أزرق؛ الكروت ترجع بيضا بنص غامق واضح، والمحتوى ما يزحلقش يمين */
-.sh14116-head{margin:0 -18px;padding:14px 18px 34px;background:linear-gradient(180deg,#0d3f8f,#0a2f6e);color:#fff;display:flex;align-items:center;justify-content:space-between}
+/* 1.4.128: الحتة الزرقا فوق حسابي بعرض الشاشة كله من أولها لآخرها (بره حاوية المحتوى، بهوامش سالبة على قد حشو #app بالظبط) مش حدفة على جنب */
+.sh14116-head{margin:-16px -16px 0;padding:14px 18px 34px;box-sizing:border-box;background:linear-gradient(180deg,#0d3f8f,#0a2f6e);color:#fff;display:flex;align-items:center;justify-content:space-between}
 .sh14116-head h2{margin:0;font-size:21px;font-weight:800;color:#fff}
 .sh14116-head-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .sh14116-head-ic svg{width:20px;height:20px;stroke:#fff}
@@ -25560,8 +25561,9 @@ fix();
 .sh14116-user{margin-top:-22px;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative}
 .sh14116-ava{width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:#e8eff9;color:#0d3f8f;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
 .sh14116-user-main{flex:1;min-width:0}
-.sh14116-name-row{display:flex;align-items:center;gap:8px}
-.sh14116-name{font-size:18px;font-weight:800;color:#12233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh14116-name-row{display:block}
+.sh14116-name{display:block;font-size:18px;font-weight:800;color:#12233f;line-height:1.35;white-space:normal;overflow-wrap:break-word}
+.sh14116-side{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto}
 .sh14116-role{background:#e8eff9;color:#31527f;border-radius:99px;padding:1px 10px;font-size:11.5px;font-weight:700;flex:0 0 auto}
 .sh14116-phone{color:#7c8aa0;font-size:13.5px;margin-top:2px;direction:ltr;text-align:right}
 #app .sh14116-data{flex:0 0 auto;width:auto!important;min-height:34px!important;padding:6px 14px!important;border-radius:99px!important;background:#eef3fa!important;color:#0d3f8f!important;border:0!important;font-size:13.5px!important;font-weight:800!important;display:flex;align-items:center;gap:6px;box-shadow:none!important}
@@ -25744,13 +25746,14 @@ function build(oldProfile){
   var isMgr=role()==='manager';
   var name=(typeof S!=='undefined'&&S&&S.n)||'';
   var html=''
-  +'<div class="sh14116">'
   +'<div class="sh14116-head"><h2>حسابي</h2><span class="sh14116-head-ic">'+IC.person+'</span></div>'
+  +'<div class="sh14116">'
   +'<div class="sh14116-card sh14116-user">'
   +'<span class="sh14116-ava" id="sh14116Ava">'+escx(String(name).trim().charAt(0)||'م')+'</span>'
-  +'<div class="sh14116-user-main"><div class="sh14116-name-row"><span class="sh14116-name" id="sh14116Name">'+escx(name||'…')+'</span><span class="sh14116-role">'+escx(roleLabel())+'</span></div>'
+  +'<div class="sh14116-user-main"><div class="sh14116-name-row"><span class="sh14116-name" id="sh14116Name">'+escx(name||'…')+'</span></div>'
   +'<div class="sh14116-phone" id="sh14116Phone"></div></div>'
-  +'<button type="button" class="sh14116-data" onclick="sh14116Act(\'data\')">بياناتي '+IC.person+'</button>'
+  +'<div class="sh14116-side"><span class="sh14116-role">'+escx(roleLabel())+'</span>'
+  +'<button type="button" class="sh14116-data" onclick="sh14116Act(\'data\')">بياناتي '+IC.person+'</button></div>'
   +'</div>'
   +'<div class="sh14116-gold">'
   +'<div class="sh14116-gold-top"><span class="sh14116-gold-star">'+IC.star+'</span><span class="sh14116-gold-title">نقاط الولاء</span></div>'
