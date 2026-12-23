@@ -23630,7 +23630,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.106';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.107';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24553,8 +24553,8 @@ function statusInfo(){
   }catch(e){var now=new Date();mins=now.getHours()*60+now.getMinutes()}
   var o=toMins(openT),c=toMins(closeT),isOpen;
   if(o===c)isOpen=true;else if(c>o)isOpen=mins>=o&&mins<c;else isOpen=mins>=o||mins<c;
-  if(isOpen)return{open:true,main:'الصيدلية مفتوحة · حتى '+label(closeT),side:'اطلب دلوقتي ويوصلك لحد باب البيت'};
-  return{open:false,main:'الصيدلية مغلقة · حتى '+label(openT),side:'طلبك دلوقتي يتنفذ الصبح'};
+  if(isOpen)return{open:true,main:'الصيدلية مفتوحة',side:'اطلب دلوقتي ويوصلك لحد باب البيت'};
+  return{open:false,main:'الصيدلية مغلقة',side:'طلبك دلوقتي يتنفذ الصبح'};
 }
 function topHtml(msg){
   var st=statusInfo(),isMgr=role()==='manager',name=userName();
@@ -25539,14 +25539,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.106'}}catch(e){}
+try{window.appVersion=function(){return '1.4.107'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.106')el.textContent='الإصدار 1.4.106'});
+      if(el.textContent!=='الإصدار 1.4.107')el.textContent='الإصدار 1.4.107'});
   }catch(e){}
   busy=false;
 }
