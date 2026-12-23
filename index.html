@@ -24228,3 +24228,39 @@ setInterval(fix,250);
 fix();
 })();
 </script>
+
+<style id="sh-1477">
+/* 1.4.77: بطلب صاحب الصيدلية — شارة «الصيدلية مفتوحة» جنب رسالة الترحيب
+   «أهلًا بيك» في نفس السطر مش تحتها، وكلمة «حتى ١ فجرًا» اتشالت من الشارة. */
+.sh-open-pill .sh-op-hrs{display:none!important}
+#app .greet-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px 8px!important}
+#app .greet-row>h2{flex:1 1 auto!important;width:auto!important;min-width:0!important;order:1!important}
+#app .greet-row .sh-greet-sub{display:contents!important}
+#app .greet-row .sh-open-pill{order:2!important;flex:0 0 auto!important;margin:0!important}
+#app .greet-row .sh-closed-msg{order:3!important;flex:1 1 100%!important}
+#app .greet-row>button{order:4!important;flex:1 1 100%!important}
+.guest-hero{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:6px 8px!important}
+.guest-hero>b{flex:0 1 auto!important}
+.guest-hero .sh-greet-sub{display:contents!important}
+.guest-hero .sh-open-pill{flex:0 0 auto!important;margin:0!important}
+.guest-hero .sh-closed-msg{flex:1 1 100%!important}
+.guest-hero>small,.guest-hero>button{flex:1 1 100%!important}
+</style>
+<script>
+/* 1.4.77: الشارة جنب الترحيب في نفس السطر، من غير «حتى ١ فجرًا». */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.77'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.77')el.textContent='الإصدار 1.4.77'});
+    document.querySelectorAll('.sh-open-pill .sh-op-hrs').forEach(function(el){el.remove()});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,250);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
