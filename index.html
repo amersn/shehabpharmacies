@@ -23607,7 +23607,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.118';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.119';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25515,14 +25515,12 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.118'}}catch(e){}
+try{window.appVersion=function(){return '1.4.119'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
-    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.118')el.textContent='الإصدار 1.4.118'});
   }catch(e){}
   busy=false;
 }
@@ -25808,12 +25806,5 @@ try{
     profileV=wrapped;window.profileV=wrapped;
   }
 }catch(e){}
-try{window.appVersion=function(){return '1.4.118'}}catch(e){}
-function fixVer(){
-  document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-    if(el.textContent!=='الإصدار 1.4.118')el.textContent='الإصدار 1.4.118'});
-}
-try{window.__shHub(fixVer)}catch(e){}
-fixVer();
 })();
 </script>
