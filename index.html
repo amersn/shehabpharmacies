@@ -24979,10 +24979,10 @@ function paintNav(){
     nav.classList.add('sh1486-nav');
     var defs={
       home:{label:'الرئيسية',icon:ICONS.home},
-      search:{tab:'offers',label:'العروض',icon:ICONS.tag},
+      search:{tab:'search',label:'البحث',icon:ICONS.search},
       offers:{label:'العروض',icon:ICONS.tag},
-      items:{tab:'cart',label:'السلة',icon:ICONS.cart},
-      mine:{tab:'cart',label:'السلة',icon:ICONS.cart},
+      items:{tab:'items',label:'الأصناف',icon:ICONS.box},
+      mine:{tab:'items',label:'الأصناف',icon:ICONS.box},
       cart:{label:'السلة',icon:ICONS.cart},
       profile:{label:'حسابي',icon:ICONS.user}
     };
@@ -25007,7 +25007,7 @@ function syncActive(nav){
   try{
     nav=nav||document.getElementById('nav');if(!nav)return;
     var view='';try{view=(typeof V!=='undefined'?V:'')||''}catch(e){}
-    var map={home:'home',guestHome:'home',off:'offers',offers:'offers',offer:'offers',cart:'cart',profile:'profile',mine:'profile',list:'profile'};
+    var map={home:'home',guestHome:'home',search:'search',searchItem:'search',dd:'search',items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',profile:'profile',mine:'profile',list:'profile'};
     var want=map[view]||'';
     nav.querySelectorAll('.nav-item').forEach(function(btn){
       var tab=btn.getAttribute('data-sh1486-tab')||btn.getAttribute('data-t');
@@ -25375,6 +25375,35 @@ function fix(){
   try{
     document.querySelectorAll('.sh1473-ver').forEach(function(el){
       if(el.textContent!=='الإصدار 1.4.92')el.textContent='الإصدار 1.4.92'});
+  }catch(e){}
+}
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fix,500);
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
+
+<style id="sh-1493">
+/* 1.4.93: شريط التنقل فعليًا — الرئيسية، البحث، +، الأصناف، حسابي
+   وبأيقونات باينة. سبب المشكلة: طبقة 1.4.86 كانت بترجع تسمي
+   البحث «العروض» والأصناف «السلة» كل لحظة بعد طبقة 1.4.90،
+   فالزرار فضل «السلة». اتصلحت الطبقة نفسها من مصدرها. */
+#nav.sh1486-nav .nav-item{color:#8494a9!important}
+#nav.sh1486-nav .nav-item .icn{display:inline-flex!important;visibility:visible!important;opacity:1!important;width:27px!important;height:27px!important;color:inherit!important}
+#nav.sh1486-nav .nav-item .icn svg{display:block!important;visibility:visible!important;opacity:1!important;width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#nav.sh1486-nav .nav-item.active,#nav.sh1486-nav .nav-item.on{color:#0a2f73!important}
+#nav.sh1486-nav .nav-item .lbl{display:block!important;visibility:visible!important;opacity:1!important}
+</style>
+<script>
+/* 1.4.93: رقم الإصدار */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.93'}}catch(e){}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1473-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.93')el.textContent='الإصدار 1.4.93'});
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
