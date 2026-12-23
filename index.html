@@ -23137,7 +23137,6 @@ html body #shCuOpts .sh-cu-opt.sel .p{background:#d9f7e3!important;color:#0b4a2c
   try{new MutationObserver(fixHead).observe(document.body,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('click',function(){setTimeout(fixHead,80)},true);
   [200,600,1200,2400,4000].forEach(function(ms){setTimeout(fixHead,ms)});
-  setInterval(fixHead,1500);
   fixHead();
 })();
 </script>
@@ -23631,7 +23630,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.105';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.106';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -23760,7 +23759,6 @@ function fix(){
 }
 /* مراقبة فورية من غير تأخير عشان مفيش فلاش يبان */
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,600);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -23887,7 +23885,6 @@ document.addEventListener('change',function(e){
   }
 },true);
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24027,7 +24024,6 @@ document.addEventListener('change',function(e){
   }
 },true);
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24061,7 +24057,6 @@ function fix(){
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24096,7 +24091,6 @@ function fix(){
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24224,7 +24218,6 @@ function fix(){
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,250);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24420,7 +24413,6 @@ function fix(){
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,300);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24726,11 +24718,7 @@ function paintBot(){
     }
   }catch(e){}
 }
-function fixVersion(){
-  try{
-  }catch(e){}
-}
-function fix(){transformHome();paintNav();paintBot();fixVersion()}
+function fix(){transformHome();paintNav();paintBot()}
 /* تحويل فوري بعد رسم الرئيسية، قبل ما أي طبقة قديمة تحقن فوق العروض */
 try{
   if(typeof homeV==='function'&&!homeV.__sh1486){
@@ -24747,7 +24735,6 @@ try{
   }
 }catch(e){}
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
-setInterval(fix,350);
 [50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24848,7 +24835,6 @@ function fix(){
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
 [100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24932,7 +24918,6 @@ document.addEventListener('pointerdown',function(ev){
   if(btn&&btn.getAttribute('data-sh1486-tab')==='items'){ev.stopPropagation();ev.stopImmediatePropagation()}
 },true);
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
-setInterval(fix,400);
 [50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -24974,29 +24959,11 @@ function fix(){
   }catch(e){}
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,400);
 [50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
 </script>
 
-<script>
-/* 1.4.92: اقتراحات البحث السريع أسماء أصناف مشهورة موجودة فعلًا
-   (بنادول، كونجستال، انتينال، بروفين، سيتال، فولتارين، بيتادين،
-   كتافلام) بدل كلمات عامة زي مسكن وحفاضات مفيش صنف بنفس اسمها. */
-(function(){
-'use strict';
-
-function fix(){
-  try{
-  }catch(e){}
-}
-try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,500);
-[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
-fix();
-})();
-</script>
 
 <style id="sh-1493">
 /* 1.4.93: شريط التنقل فعليًا — الرئيسية، البحث، +، الأصناف، حسابي
@@ -25084,7 +25051,6 @@ function fix(){
   busy=false;
 }
 try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
-setInterval(fix,400);
 [0,100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -25300,7 +25266,6 @@ document.addEventListener('click',function(ev){
   if(!(ev.target&&ev.target.closest&&ev.target.closest('.sh1486-search-card')))closeDrop();
 },true);
 try{new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(enhance,600);
 enhance();
 })();
 </script>
@@ -25331,10 +25296,6 @@ window.addEventListener('click',function(ev){
   if(open){ev.preventDefault();nudge()}
   else setTimeout(focusInput,0);
 },true);
-function ver(){
-}
-try{new MutationObserver(ver).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(ver,800);ver();
 })();
 </script>
 
@@ -25556,7 +25517,6 @@ document.addEventListener('keydown',function(ev){
   }
 },true);
 try{new MutationObserver(fixAll).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fixAll,700);
 fixAll();
 })();
 </script>
@@ -25579,19 +25539,18 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.105'}}catch(e){}
+try{window.appVersion=function(){return '1.4.106'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.105')el.textContent='الإصدار 1.4.105'});
+      if(el.textContent!=='الإصدار 1.4.106')el.textContent='الإصدار 1.4.106'});
   }catch(e){}
   busy=false;
 }
 try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
-setInterval(fix,700);
 fix();
 })();
 </script>
