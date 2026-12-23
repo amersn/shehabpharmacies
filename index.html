@@ -23329,3 +23329,108 @@ html body #shCuOpts .sh-cu-opt.sel .p{background:#d9f7e3!important;color:#0b4a2c
   fixHead();
 })();
 </script>
+
+<style id="sh-1472">
+/* 1.4.72: إصلاحات تيست 1.4.71 */
+.sh-sel-qty>button.sh-sel-del,#cartLines .sh-ci-qty>button.sh-ci-del{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;border-radius:12px!important;border:1.5px solid #f0b4b4!important;background:#fff5f5!important;color:#d32f2f!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transform:none!important;transition:none!important;animation:none!important}
+.sh-sel-del svg,.sh-ci-del svg{width:20px!important;height:20px!important;display:block!important;pointer-events:none!important}
+.sh-sel-del:hover,.sh-sel-del:active,.sh-sel-del:focus,.sh-ci-del:hover,.sh-ci-del:active,.sh-ci-del:focus{background:#fff5f5!important;color:#d32f2f!important;transform:none!important}
+#searchRes{max-height:75vh!important}
+#cartToast{bottom:92px!important}
+.offer-card,.hero-card{max-width:100%!important;box-sizing:border-box!important}
+#app{overflow-x:hidden!important}
+button{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+</style>
+<script>
+/* 1.4.72: إصلاحات تيست 1.4.71 — سلة مهملات حمرا واحدة ثابتة، بحث من غير تكرار، خصم حقيقي بس */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.72'}}catch(e){}
+var RED='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#d32f2f" d="M9 3h6l1 1h4a.9.9 0 0 1 0 1.8h-.9l-.85 11.9A2.2 2.2 0 0 1 16.05 20H7.95a2.2 2.2 0 0 1-2.2-2.3L4.9 6.8H4A.9.9 0 0 1 4 5h4z"/><path fill="#fff" opacity=".55" d="M10 9.5h1.6v8.6H10zm2.4 0H14v8.6h-1.6z"/></svg>';
+function norm(s){return String(s||'').replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
+function num(s){var m=String(s||'').replace(/,/g,'.').match(/[0-9]+(?:\.[0-9]+)?/);return m?parseFloat(m[0]):NaN}
+function fix(){
+ try{
+  /* رقم الإصدار موحد */
+  document.querySelectorAll('#appVerTag').forEach(function(el){var t='الإصدار 1.4.72';if(el.textContent!==t)el.textContent=t});
+  document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/1\.4\.55/.test(el.textContent||''))el.textContent=el.textContent.replace(/1\.4\.55/g,'1.4.72')});
+  /* سلة المهملات: أيقونة حمرا واحدة ثابتة متناسبة جوا المربع */
+  document.querySelectorAll('.sh-sel-del,.sh-ci-del').forEach(function(del){
+    if(del.getAttribute('data-sh1472')!=='1'||del.innerHTML!==RED){del.innerHTML=RED;del.setAttribute('data-sh1472','1')}
+    del.setAttribute('aria-label','حذف الصنف');del.title='حذف';
+  });
+  /* البحث: نتيجة واحدة لكل صنف */
+  var box=document.getElementById('searchRes');
+  if(box&&box.style.display!=='none'){
+    var seen={},rows=box.querySelectorAll('[onclick*="sdSearchPick"]');
+    rows.forEach(function(r){
+      var name=norm((r.querySelector('b')||r).textContent).split(' ج')[0];
+      if(!name)return;
+      if(seen[name]){if(r.style.display!=='none')r.style.display='none'}
+      else seen[name]=1;
+    });
+    /* إخفاء عنوان قسم بقى فاضي */
+    Array.prototype.forEach.call(box.children,function(ch){
+      if(/أصناف الصيدلية|أصناف الدواء/.test(ch.textContent||'')&&ch.children.length===0){
+        var n=ch.nextElementSibling,any=false;
+        while(n&&!/أصناف الصيدلية|أصناف الدواء/.test(n.textContent||'')){if(n.style.display!=='none')any=true;n=n.nextElementSibling}
+        ch.style.display=any?'':'none';
+      }
+    });
+  }
+  /* خصم وهمي: سعر مشطوب مساوي للسعر يختفي */
+  document.querySelectorAll('#app s,#app del,#app [style*="line-through"]').forEach(function(el){
+    var card=el.closest('.card,.offer-card,.hero-card,div');if(!card)return;
+    var w=num(el.textContent);if(!(w>0))return;
+    var prices=(card.textContent||'').match(/[0-9]+(?:[.,][0-9]+)?\s*ج/g)||[];
+    var vals=prices.map(num).filter(function(v){return v>0&&v!==w});
+    if(!vals.length||Math.min.apply(null,vals)>=w){el.style.display='none';
+      card.querySelectorAll('*').forEach(function(b){if(b.children.length===0&&/خصم\s*0|خصم\s*%?\s*$/.test((b.textContent||'').trim()))b.style.display='none'})}
+  });
+  /* زرار إضافة فاضي في العروض */
+  document.querySelectorAll('.offer-card button,.hero-card button,#ol button').forEach(function(b){
+    if(!(b.textContent||'').trim()&&!b.querySelector('svg,img'))b.textContent='أضف +';
+  });
+  /* السلة الفاضية: إخفاء الفورم */
+  var lines=document.getElementById('cartLines');
+  if(lines){
+    var hasItem=!!lines.querySelector('.sh-ci,.sh-sel-row,#shSlotsCart .sh-slot-row')||!/السلة فاضية|السلة فارغة/.test(lines.textContent||'');
+    ['cartNotes','cartWaBtn','cmDelivery','cmPickup','cartAddrWrap','cartPay','cartEstimate'].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.style.display=hasItem?'':'none';
+      var lab=document.querySelector('label[for="'+id+'"]');if(lab)lab.style.display=hasItem?'':'none';
+    });
+    document.querySelectorAll('#app button').forEach(function(b){
+      if((b.textContent||'').trim()==='إرسال الطلب')b.style.display=hasItem?'':'none';
+    });
+    var notes=document.getElementById('cartNotes');
+    if(notes&&/اختبار فقط/.test(notes.value||'')){notes.value='';try{localStorage.removeItem('shehab_cart_notes')}catch(e){}}
+  }
+  /* أيقونة السلة العائمة ثابتة */
+  var fh=document.getElementById('cartHome');
+  if(fh&&fh.querySelector('svg')){var cnt=fh.querySelector('.cart-count');fh.innerHTML='🛒'+(cnt?cnt.outerHTML:'')}
+  /* منطقة التسعير المختارة تتحسب، ورسالة الخطأ تختفي عند الإصلاح */
+  document.querySelectorAll('select').forEach(function(sel){
+    if(!sel.value){var o=sel.querySelector('option[selected]');if(o&&o.value)sel.value=o.value}
+    if(!sel.__sh1472){sel.__sh1472=1;sel.addEventListener('change',function(){
+      document.querySelectorAll('.err').forEach(function(e){if(/اختار منطقة/.test(e.textContent||''))e.textContent=''});
+    })}
+  });
+ }catch(e){}
+}
+/* حذف الصنف من ملخص البحث يمسح فعلًا */
+document.addEventListener('click',function(ev){
+  var del=ev.target&&ev.target.closest?ev.target.closest('.sh-sel-del'):null;
+  if(!del)return;
+  var oc=del.getAttribute('onclick')||'';
+  var m=oc.match(/__shSelDelP\('([^']+)'\)/),m2=oc.match(/__shSelDelD\((\d+)\)/);
+  try{
+    if(m&&typeof window.__shSelDelP==='function'){ev.preventDefault();ev.stopPropagation();window.__shSelDelP(m[1]);setTimeout(fix,60)}
+    else if(m2&&typeof window.__shSelDelD==='function'){ev.preventDefault();ev.stopPropagation();window.__shSelDelD(+m2[1]);setTimeout(fix,60)}
+  }catch(e){}
+},true);
+var t=null;
+try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},150)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+[200,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
