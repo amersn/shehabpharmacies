@@ -1018,7 +1018,7 @@ if(window.svcReserveSend){var _resPrev=window.svcReserveSend;window.svcReserveSe
   function strip(){
     document.querySelectorAll('#app button').forEach(function(b){if(isBackBtn(b))b.remove()});
   }
-  try{new MutationObserver(strip).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(strip)}catch(e){}
   strip();
   var prevPop=onpopstate;
   onpopstate=function(e){
@@ -7810,8 +7810,7 @@ html.dark [style*="color:#0b2a6f;"]{color:#cdd9ff!important}
     }catch(e){}
   }
   try{
-    var mo0=new MutationObserver(function(){ensureModals()});
-    mo0.observe(document.body,{childList:true,subtree:true});
+    window.__shHub(function(){ensureModals()});
   }catch(e){}
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=document.querySelector('.m');if(m){try{m.remove()}catch(_e){}}}});
 
@@ -8766,7 +8765,7 @@ function decorate(){
     try{var el=G('shInfoCard');if(el&&el.parentNode)el.parentNode.removeChild(el)}catch(e){}
     try{var t=document.querySelector('.tips-card');if(t&&t.parentNode)t.parentNode.removeChild(t)}catch(e){}
   }
-  try{new MutationObserver(killInfo).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(killInfo)}catch(e){}
   killInfo();
 
   /* 2) «اطلب صنف مش موجود» at the bottom of the search screen */
@@ -12190,8 +12189,7 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
    return rows;
   }
   var _mt=null;
-  try{new MutationObserver(function(){clearTimeout(_mt);_mt=setTimeout(markDrugRows,60)})
-    .observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(function(){clearTimeout(_mt);_mt=setTimeout(markDrugRows,60)})}catch(e){}
   function setDrugQty(card,q,fromInput){
    var xi=Number(card.dataset.shDrugIdx);
    var C=null;try{C=ccGet()}catch(e){}
@@ -14208,7 +14206,7 @@ function decorate(){
     });
   }catch(e){}
 }
-try{var _dcT=null;new MutationObserver(function(){if(_dcT)return;_dcT=setTimeout(function(){_dcT=null;decorate()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{var _dcT=null;window.__shHub(function(){if(_dcT)return;_dcT=setTimeout(function(){_dcT=null;decorate()},400)})}catch(e){}
 decorate();
 
 })();
@@ -15142,13 +15140,13 @@ if(typeof _prevSecScreenV==='function'){
 /* رجوع بالجهاز بيرجع HTML محفوظ من غير listeners — نعيد الربط */
 var _obsT=null;
 try{
-  new MutationObserver(function(){
+  window.__shHub(function(){
     clearTimeout(_obsT);
     _obsT=setTimeout(function(){
       var box=G('secScreenBox');
       if(box&&box.getAttribute('data-shsub')!=='1')decorateSecScreen();
     },150);
-  }).observe(document.body,{childList:true,subtree:true});
+  });
 }catch(e){}
 
 /* ================= إدارة الأقسام الفرعية ================= */
@@ -16249,7 +16247,7 @@ function clean(){
     bad.forEach(function(n){n.remove()});
   }catch(e){}
 }
-try{var _clT=null;new MutationObserver(function(){if(_clT)return;_clT=setTimeout(function(){_clT=null;clean()},600)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{var _clT=null;window.__shHub(function(){if(_clT)return;_clT=setTimeout(function(){_clT=null;clean()},600)})}catch(e){}
 clean();
 /* 1.1.8: اتشال تسخين sections/pubBrowse (5.6MB) — كان بيبطّأ الفتح */
 document.addEventListener('click',function(ev){
@@ -23032,7 +23030,7 @@ html body #shCuOpts .sh-cu-opt.sel .p{background:#d9f7e3!important;color:#0b4a2c
     try{ var st=document.getElementById('sh-1470-courses'); if(st)document.head.appendChild(st) }catch(e){}
   }
   function all(){ top(); fix() }
-  try{ new MutationObserver(all).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+  try{ window.__shHub(all) }catch(e){}
   document.addEventListener('click',function(){setTimeout(all,90)},true);
   window.addEventListener('hashchange',function(){setTimeout(all,120)});
   [200,600,1200,2400,4000].forEach(function(ms){setTimeout(all,ms)});
@@ -23109,7 +23107,7 @@ html body #shCuOpts .sh-cu-opt.sel .p{background:#d9f7e3!important;color:#0b4a2c
       if(h2&&gr.firstElementChild!==h2)gr.insertBefore(h2,gr.firstChild);
     }catch(e){}
   }
-  try{new MutationObserver(fixHead).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{window.__shHub(fixHead)}catch(e){}
   document.addEventListener('click',function(){setTimeout(fixHead,80)},true);
   [200,600,1200,2400,4000].forEach(function(ms){setTimeout(fixHead,ms)});
   fixHead();
@@ -23213,7 +23211,7 @@ document.addEventListener('click',function(ev){
   }catch(e){}
 },true);
 var t=null;
-try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},150)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){if(t)return;t=setTimeout(function(){t=null;fix()},150)})}catch(e){}
 [200,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
 fix();
 })();
@@ -23564,7 +23562,7 @@ function fix(){
   }catch(e){}
 }
 var t=null;
-try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},150)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{window.__shHub(function(){if(t)return;t=setTimeout(function(){t=null;fix()},150)})}catch(e){}
 document.addEventListener('input',function(e){
   if(e.target&&(e.target.id==='searchQ'))setTimeout(fix,60);
   if(e.target&&(e.target.id==='cartAddr'||e.target.id==='orderAddr'))fillAddr();
@@ -23605,7 +23603,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.112';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.113';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25513,14 +25511,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.112'}}catch(e){}
+try{window.appVersion=function(){return '1.4.113'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.112')el.textContent='الإصدار 1.4.112'});
+      if(el.textContent!=='الإصدار 1.4.113')el.textContent='الإصدار 1.4.113'});
   }catch(e){}
   busy=false;
 }
