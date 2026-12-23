@@ -25212,3 +25212,110 @@ setInterval(fix,500);
 fix();
 })();
 </script>
+
+<style id="sh-1490">
+/* 1.4.90: بطلب صاحب الصيدلية —
+   (أ) السلة بتهتز: سببها طبقتين بيتخانقوا على فورم السلة الفاضية؛
+   1.4.57 بتخفي الفورم و1.4.72 بترجّع تظهره كل لحظة لأن شرطها
+   «فيه صنف» بيتحسب غلط لما السلة فاضية. الحل الجذري: حالة واحدة
+   نهائية على الـbody، والفورم مخفي بـCSS يغلب أي inline style،
+   فمفيش تبديل ولا اهتزاز.
+   (ب) اللوجو فوق في الرئيسية كان معموله سترتش: مكانه في الهيدر
+   بقى flex وبيتضغط أفقيًا والارتفاع ثابت. الحل: ما ينكمش أبدًا
+   ونسبه الطبيعية محفوظة.
+   (ج) الأربع زراير اللي جنب بعض ليهم شادو بسيط تحت.
+   (د) شريط التنقل: الرئيسية، البحث، +، الأصناف (الكورسات
+   والأقسام)، حسابي — بأيقونات خطية زي الصورة. */
+body.sh1490-empty #cartNotes,
+body.sh1490-empty label[for="cartNotes"],
+body.sh1490-empty #cartWaBtn,
+body.sh1490-empty #cmDelivery,
+body.sh1490-empty #cmPickup,
+body.sh1490-empty #cartAddrWrap,
+body.sh1490-empty #cartPay,
+body.sh1490-empty #cartEstimate,
+body.sh1490-empty #app button[onclick^="corder"]{display:none!important}
+#shEmptyCart{transition:none!important;animation:none!important}
+.sh1486-header .sh1486-logo{width:auto!important;height:40px!important;max-width:96px!important;object-fit:contain!important;flex:0 0 auto!important;aspect-ratio:auto!important}
+#app .sh1486-top .sh1486-service{box-shadow:0 6px 14px rgba(15,61,145,.14),0 2px 4px rgba(15,61,145,.08)!important}
+</style>
+<script>
+/* 1.4.90: سلة فاضية ثابتة من غير اهتزاز + شريط تنقل بالترتيب الجديد */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.90'}}catch(e){}
+var ICON_SEARCH='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>';
+var ICON_PILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.5 3.5 10 10a4.95 4.95 0 0 1-7 7l-10-10a4.95 4.95 0 0 1 7-7Z"/><path d="m8.5 8.5 7 7"/></svg>';
+function cartIsEmpty(){
+  var lines=document.getElementById('cartLines');
+  if(!lines)return false;
+  if(lines.querySelector('.sh-ci,.sh-sel-row,#shSlotsCart .sh-slot-row'))return false;
+  try{
+    var C=(typeof window.ccGet==='function')?window.ccGet():null;
+    if(C&&((C.ddItems&&C.ddItems.length)||String(C.item||'').trim()||C.image||C.audio))return false;
+  }catch(e){}
+  return true;
+}
+var painting=false;
+function paintNav(){
+  if(painting)return;
+  var nav=document.getElementById('nav');if(!nav)return;
+  painting=true;
+  try{
+    var defs={
+      search:{tab:'search',label:'البحث',icon:ICON_SEARCH},
+      mine:{tab:'items',label:'الأصناف',icon:ICON_PILL}
+    };
+    nav.querySelectorAll('.nav-item').forEach(function(btn){
+      var d=defs[btn.getAttribute('data-t')];if(!d)return;
+      if(btn.getAttribute('data-sh1486-tab')!==d.tab)btn.setAttribute('data-sh1486-tab',d.tab);
+      var icn=btn.querySelector('.icn'),lbl=btn.querySelector('.lbl');
+      if(icn&&icn.getAttribute('data-sh1490-icon')!==d.label){icn.innerHTML=d.icon;icn.setAttribute('data-sh1490-icon',d.label);icn.setAttribute('data-sh1486-icon',d.label)}
+      if(lbl&&lbl.textContent!==d.label)lbl.textContent=d.label;
+      if(btn.getAttribute('aria-label')!==d.label)btn.setAttribute('aria-label',d.label);
+    });
+    /* الحالة النشطة حسب الشاشة الحالية */
+    var view='';try{view=(typeof V!=='undefined'?V:'')||''}catch(e){}
+    var map={home:'home',guestHome:'home',search:'search',searchItem:'search',dd:'search',
+      items:'items',courses:'items',course:'items',allsec:'items',sec:'items',secItem:'items',guestSec:'items',
+      profile:'profile',mine:'profile',list:'profile',favorites:'profile',monthly:'profile',monthlyAll:'profile',settings:'profile',mydata:'profile'};
+    var want=map[view]||'';
+    if(want){
+      nav.querySelectorAll('.nav-item').forEach(function(btn){
+        var tab=btn.getAttribute('data-sh1486-tab')||btn.getAttribute('data-t');
+        var on=tab===want;
+        if(btn.classList.contains('active')!==on)btn.classList.toggle('active',on);
+        if(btn.classList.contains('on')!==on)btn.classList.toggle('on',on);
+      });
+    }
+  }catch(e){}
+  painting=false;
+}
+function fix(){
+  try{
+    document.querySelectorAll('.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.90')el.textContent='الإصدار 1.4.90'});
+    var empty=cartIsEmpty();
+    if(document.body.classList.contains('sh1490-empty')!==empty)
+      document.body.classList.toggle('sh1490-empty',empty);
+    paintNav();
+  }catch(e){}
+}
+/* زرار الأصناف يفتح شاشة الأصناف (الكورسات والأقسام) */
+document.addEventListener('click',function(ev){
+  var btn=ev.target&&ev.target.closest?ev.target.closest('#nav .nav-item'):null;
+  if(!btn||btn.getAttribute('data-sh1486-tab')!=='items')return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  try{if(typeof window.itemsV==='function')window.itemsV()}catch(e){}
+  setTimeout(fix,30);
+},true);
+document.addEventListener('pointerdown',function(ev){
+  var btn=ev.target&&ev.target.closest?ev.target.closest('#nav .nav-item'):null;
+  if(btn&&btn.getAttribute('data-sh1486-tab')==='items'){ev.stopPropagation();ev.stopImmediatePropagation()}
+},true);
+try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+setInterval(fix,400);
+[50,250,700,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
