@@ -25684,3 +25684,243 @@ try{new MutationObserver(ver).observe(document.body,{childList:true,subtree:true
 setInterval(ver,800);ver();
 })();
 </script>
+
+<style id="sh-1498">
+/* 1.4.98: أيقونة «طلبك» واحدة ثابتة، أيقونة الأصناف شبكة بدل
+   المشبك، وصفوف القائمة المنسدلة: صورة يمين، عربي سطر، إنجليزي
+   صغير تحته وقصاده السعر، وتحت الاسمين + ورقم يتكتب و− وسلة. */
+.sh1496-drop{max-height:min(60vh,520px)!important}
+.sh1498-row{display:block!important;min-height:0!important;padding:8px 10px!important}
+.sh1498-top{display:flex;align-items:center;gap:10px}
+.sh1498-thumb{width:52px;height:52px;flex:0 0 52px;border-radius:12px;border:1.5px solid #2b6cb0;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#94a3b8}
+.sh1498-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.sh1498-thumb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sh1498-names{flex:1;min-width:0}
+.sh1498-ar{font-size:14.5px;line-height:1.3;font-weight:800;color:#10233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh1498-line2{display:flex;align-items:center;gap:8px;margin-top:1px;min-height:17px}
+.sh1498-en{flex:1;min-width:0;font-size:11.5px;line-height:1.3;color:#718096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.sh1498-price{flex:0 0 auto;display:flex;align-items:center;gap:5px}
+.sh1498-price b{font-size:13.5px;color:#0a2f73;white-space:nowrap}
+.sh1498-price s{font-size:11px;color:#94a3b8;white-space:nowrap}
+.sh1498-ctl{display:flex;align-items:center;gap:6px;margin-top:7px;margin-inline-start:62px}
+.sh1498-btn{width:36px;height:34px;min-width:36px;border-radius:10px;border:1.5px solid #d7e0ee;background:#eef3fb;color:#0a2f73;font-size:18px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.sh1498-plus{background:#0a2f73!important;border-color:#0a2f73!important;color:#fff!important}
+.sh1498-minus:disabled{opacity:.35;cursor:default}
+.sh1498-qty{width:52px!important;height:34px!important;min-width:52px!important;text-align:center;font-size:15px!important;font-weight:800!important;color:#071a38!important;border:1.5px solid #d7e0ee!important;border-radius:10px!important;padding:0!important;margin:0!important;background:#fff!important;box-shadow:none!important}
+.sh1498-cart{width:42px;min-width:42px;background:#fff}
+.sh1498-cart svg{width:20px;height:20px;fill:none;stroke:#0a2f73;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sh1498-order-ic{display:inline-flex;flex:0 0 auto;align-items:center;color:#0a2f73}
+.sh1498-order-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.dark .sh1498-ar{color:#e8eefc}
+html.dark .sh1498-qty{background:#131b30!important;color:#e8eefc!important}
+</style>
+<script>
+/* 1.4.98: تثبيت الأيقونات وتنسيق القائمة المنسدلة بزراير كمية */
+(function(){
+'use strict';
+try{window.appVersion=function(){return '1.4.98'}}catch(e){}
+var GRID='<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>';
+var RECEIPT='<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/>';
+var CARTIC='<path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="9.5" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/>';
+var IMGIC='<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/>';
+function svg(inner,size){return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">'+inner+'</svg>'}
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]})}
+function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+function loggedIn(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
+var IDX=null,idxLoading=false;
+function loadIdx(){
+  try{if(typeof window.sdData==='function'&&!window.__sdReady)window.sdData().then(function(){window.__sdReady=true}).catch(function(){})}catch(e){}
+  if(IDX||idxLoading)return;
+  idxLoading=true;
+  try{
+    var cc=(typeof callC==='function')?callC:(window.callC||null);
+    if(cc)cc('searchIndex').then(function(a){if(Array.isArray(a))IDX=a;idxLoading=false}).catch(function(){idxLoading=false});
+    else idxLoading=false;
+  }catch(e){idxLoading=false}
+}
+function ddList(){try{var C=(typeof ccGet==='function')?(ccGet()||{}):{};return Array.isArray(C.ddItems)?C.ddItems.slice():[]}catch(e){return[]}}
+function ddSave(list){
+  var C={};try{C=(typeof ccGet==='function'&&ccGet())||{}}catch(e){}
+  var line=list.map(function(x){var l=x.ar||x.en;if(x.en)l+='\n'+x.en;if(x.pr)l+=' - '+x.pr+' ج';if(x.qty>1)l+=' × '+x.qty;if(x.unit&&x.unit!=='علبة')l+=' '+x.unit;return l}).join('\n');
+  try{if(typeof ccSet==='function')ccSet({item:line,image:C.image||'',audio:C.audio||'',notes:C.notes||'',mode:C.mode||'',addr:C.addr||'',ddItems:list})}catch(e){}
+  try{cartBadge()}catch(e){}
+}
+function qtyOf(ar,en){
+  var na=norm(ar),ne=norm(en),i;
+  try{for(i=0;i<CART.length;i++){if(norm(CART[i].t)===na)return Math.max(0,+CART[i].qty||0)}}catch(e){}
+  var list=ddList();
+  for(i=0;i<list.length;i++){if(norm(list[i].ar||list[i].en)===na&&(!ne||norm(list[i].en||'')===ne))return Math.max(0,+list[i].qty||0)}
+  return 0;
+}
+function findItem(ar,en){
+  var na=norm(ar),ne=norm(en),i,x;
+  if(IDX){
+    for(i=0;i<IDX.length;i++){x=IDX[i];if(norm(x.t)===na&&(!ne||norm(x.en||x.x||'')===ne))return{kind:'p',x:x}}
+    for(i=0;i<IDX.length;i++){x=IDX[i];if(norm(x.t)===na)return{kind:'p',x:x}}
+  }
+  try{
+    if(typeof window.sdLocal==='function'&&window.__sdReady){
+      var pool=(window.sdLocal(ar)||[]).concat(en?(window.sdLocal(en)||[]):[]);
+      for(i=0;i<pool.length;i++){var d=pool[i];if(norm(d.ar||d.en)===na&&(!ne||norm(d.en||'')===ne))return{kind:'d',d:d}}
+      for(i=0;i<pool.length;i++){var d2=pool[i];if(norm(d2.ar||d2.en)===na)return{kind:'d',d:d2}}
+    }
+  }catch(e){}
+  return null;
+}
+function paintRow(row,q){
+  if(!row)return;
+  var inp=row.querySelector('.sh1498-qty');if(inp&&document.activeElement!==inp)inp.value=String(q);
+  var minus=row.querySelector('.sh1498-minus');if(minus)minus.disabled=q<1;
+}
+function setQty(ar,en,q,row,priceTxt,tries){
+  q=Math.max(0,Math.min(999,Math.floor(Number(q)||0)));
+  var before=qtyOf(ar,en);
+  var item=findItem(ar,en);
+  if(!item&&(!IDX||!window.__sdReady)&&(tries||0)<4){
+    loadIdx();
+    setTimeout(function(){setQty(ar,en,q,row,priceTxt,(tries||0)+1)},650);
+    return;
+  }
+  try{
+    if(item&&item.kind==='p'){
+      var x=item.x,cur=null,i;
+      for(i=0;i<CART.length;i++){if(String(CART[i].id)===String(x.id)){cur=CART[i];break}}
+      if(q<1){if(cur)CART.splice(CART.indexOf(cur),1)}
+      else if(cur)cur.qty=q;
+      else CART.push({id:String(x.id),qty:q,t:x.t||ar,p:(x.p==null?'':x.p),w:(x.w==null?'':x.w),ic:x.ic||''});
+      cartPersist();cartBadge();
+    }else{
+      var d=item?item.d:null;
+      var list=ddList(),fi=-1,i2;
+      for(i2=0;i2<list.length;i2++){if(norm(list[i2].ar||list[i2].en)===norm(ar)&&(!en||norm(list[i2].en||'')===norm(en))){fi=i2;break}}
+      if(q<1){if(fi>-1)list.splice(fi,1)}
+      else if(fi>-1){list[fi].qty=q;list[fi].t=Date.now()}
+      else{
+        var pr=d?(d.pr||''):(String(priceTxt||'').replace(/[^0-9.]/g,'')||'');
+        var img='';try{if(typeof window.__shAnyDrugImg==='function')img=window.__shAnyDrugImg(ar,en)||''}catch(e){}
+        list.unshift({ar:ar,en:en,pr:pr,man:d?(d.man||''):'',qty:q,t:Date.now(),img:img});
+      }
+      ddSave(list);
+    }
+  }catch(e){}
+  if(before<1&&q>=1){try{if(typeof TO==='function')TO('تم الإضافة للسلة ✓','ok')}catch(e){}}
+  try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
+  paintRow(row,qtyOf(ar,en));
+}
+function transformRows(){
+  document.querySelectorAll('.sh1496-row:not(.sh1498-row)').forEach(function(old){
+    var arEl=old.querySelector('.sh1496-ar'),enEl=old.querySelector('.sh1496-en');
+    var ar=arEl?arEl.textContent:'',en=enEl?enEl.textContent:'';
+    var priceEl=old.querySelector('.sh1496-price');
+    var priceHtml=priceEl?priceEl.innerHTML:'';
+    var priceTxt=priceEl?priceEl.textContent:'';
+    var img=old.querySelector('.sh1496-thumb img');
+    var q=qtyOf(ar,en);
+    var row=document.createElement('div');
+    row.className='sh1496-row sh1498-row';
+    row.setAttribute('data-sh1496-i',old.getAttribute('data-sh1496-i')||'');
+    row.setAttribute('data-sh1498-ar',ar);
+    row.setAttribute('data-sh1498-en',en);
+    row.setAttribute('data-sh1498-price',priceTxt);
+    row.innerHTML='<div class="sh1498-top">'
+      +'<span class="sh1498-thumb">'+(img?'<img loading="lazy" src="'+esc(img.getAttribute('src')||'')+'" alt="">':svg(IMGIC,24))+'</span>'
+      +'<span class="sh1498-names"><span class="sh1498-ar" style="display:block">'+esc(ar)+'</span>'
+      +'<span class="sh1498-line2"><span class="sh1498-en">'+esc(en)+'</span>'
+      +'<span class="sh1498-price">'+priceHtml+'</span></span></span></div>'
+      +'<div class="sh1498-ctl">'
+      +'<button type="button" class="sh1498-btn sh1498-plus" data-sh1498-act="plus" aria-label="زيادة">+</button>'
+      +'<input class="sh1498-qty" type="number" min="0" max="999" step="1" inputmode="numeric" value="'+q+'" aria-label="الكمية">'
+      +'<button type="button" class="sh1498-btn sh1498-minus" data-sh1498-act="minus" aria-label="تقليل"'+(q<1?' disabled':'')+'>−</button>'
+      +'<button type="button" class="sh1498-btn sh1498-cart" data-sh1498-act="cart" aria-label="السلة">'+svg(CARTIC,20)+'</button>'
+      +'</div>';
+    old.replaceWith(row);
+  });
+}
+function fixIcons(){
+  /* الأصناف في شريط التنقل: شبكة بدل المشبك، وتتثبت لو طبقة قديمة بدّلتها */
+  document.querySelectorAll('#nav .nav-item[data-t="mine"] .icn,#nav .nav-item[data-t="items"] .icn').forEach(function(icn){
+    if(!icn.querySelector('svg rect'))icn.innerHTML=svg(GRID,26);
+  });
+  /* عنوان «أصناف الدواء»: نفس أيقونة الشبكة بدل المشبك */
+  document.querySelectorAll('#app .sh-ic').forEach(function(ic){
+    var p=ic.parentElement;if(!p)return;
+    var t=(p.textContent||'').trim();
+    if(t.length<40&&/أصناف الدواء/.test(t)&&!ic.querySelector('svg rect'))ic.innerHTML=svg(GRID,18);
+  });
+  /* «طلبك»: أيقونة واحدة ثابتة. طبقة بترجع الإيموجي في العنوان
+     وطبقة الأيقونات بتبدله SVG، فكانوا بيبدلوا على بعض. بنشيل
+     الإيموجي/الـSVG من العنوان نفسه ونسيب أيقونة واحدة بره العنوان،
+     والمراقب بيرجعها قبل ما الشاشة ترسم أي تبديل. */
+  document.querySelectorAll('#app b').forEach(function(head){
+    var t=head.textContent||'';
+    if(!/(طلبك|طلب دواء)\s*—/.test(t))return;
+    var clean=t.replace(/🧾|📋|🗒️?/g,'').replace(/^\s+/,'');
+    if(head.querySelector('.sh-ic,svg')||clean!==t)head.textContent=clean;
+    var parent=head.parentElement;if(!parent)return;
+    var icons=parent.querySelectorAll(':scope>.sh1498-order-ic');
+    if(!icons.length){
+      var sp=document.createElement('span');
+      sp.className='sh1498-order-ic';sp.setAttribute('aria-hidden','true');
+      sp.innerHTML=svg(RECEIPT,20);
+      parent.insertBefore(sp,head);
+    }else{
+      for(var i=1;i<icons.length;i++)icons[i].remove();
+      if(icons[0].nextElementSibling!==head)parent.insertBefore(icons[0],head);
+    }
+  });
+}
+var busy=false;
+function fixAll(){
+  if(busy)return;busy=true;
+  try{
+    transformRows();
+    fixIcons();
+    document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
+      if(el.textContent!=='الإصدار 1.4.98')el.textContent='الإصدار 1.4.98'});
+  }catch(e){}
+  busy=false;
+}
+window.addEventListener('click',function(ev){
+  var t=ev.target;if(!t||!t.closest)return;
+  var btn=t.closest('[data-sh1498-act]');
+  var inp=t.closest('.sh1498-qty');
+  if(!btn&&!inp)return;
+  ev.stopPropagation();
+  if(inp&&!btn)return;
+  ev.preventDefault();
+  var row=btn.closest('.sh1498-row');if(!row)return;
+  var ar=row.getAttribute('data-sh1498-ar')||'',en=row.getAttribute('data-sh1498-en')||'';
+  var priceTxt=row.getAttribute('data-sh1498-price')||'';
+  var act=btn.getAttribute('data-sh1498-act');
+  if(!loggedIn()){try{row.click()}catch(e){}return}
+  loadIdx();
+  if(act==='plus')setQty(ar,en,qtyOf(ar,en)+1,row,priceTxt,0);
+  else if(act==='minus')setQty(ar,en,Math.max(0,qtyOf(ar,en)-1),row,priceTxt,0);
+  else if(act==='cart'){
+    if(qtyOf(ar,en)<1)setQty(ar,en,1,row,priceTxt,0);
+    else{
+      document.querySelectorAll('.sh1496-drop').forEach(function(d){d.style.display='none'});
+      try{if(typeof cartV==='function')cartV()}catch(e){}
+    }
+  }
+},true);
+document.addEventListener('change',function(ev){
+  var inp=ev.target;
+  if(!inp||!inp.classList||!inp.classList.contains('sh1498-qty'))return;
+  var row=inp.closest('.sh1498-row');if(!row)return;
+  var ar=row.getAttribute('data-sh1498-ar')||'',en=row.getAttribute('data-sh1498-en')||'';
+  if(!loggedIn()){inp.value='0';return}
+  loadIdx();
+  setQty(ar,en,parseInt(inp.value,10)||0,row,row.getAttribute('data-sh1498-price')||'',0);
+  inp.value=String(qtyOf(ar,en));
+},true);
+document.addEventListener('keydown',function(ev){
+  if(ev.target&&ev.target.classList&&ev.target.classList.contains('sh1498-qty')&&ev.key==='Enter'){
+    ev.preventDefault();ev.target.blur();
+  }
+},true);
+try{new MutationObserver(fixAll).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(fixAll,700);
+fixAll();
+})();
+</script>
