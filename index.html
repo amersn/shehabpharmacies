@@ -23631,7 +23631,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.104';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.105';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25135,27 +25135,99 @@ function loadData(){
   }catch(e){loading=false}
   try{if(typeof window.sdData==='function')window.sdData().then(function(){window.__sdReady=true;refresh()}).catch(function(){})}catch(e){}
 }
+/* 1.4.105: ترتيب بحث الرئيسية زي شاشة البحث — المطابق الأول:
+   اسم كامل، ثم بيبدأ بالبحث، ثم كلمة بتبدأ بيه، ثم جواه، ثم
+   القريب إملائيًا (تبديل حرفين متجاورين زي اتاركس/اتراكس أقرب
+   من غيره). أصناف الصيدلية قبل أصناف الدواء عند التساوي. */
+function dlDist(a,b){
+  var la=a.length,lb=b.length;
+  if(Math.abs(la-lb)>2)return 3;
+  var prev2=null,prev=[],i,j;
+  for(j=0;j<=lb;j++)prev[j]=j;
+  for(i=1;i<=la;i++){
+    var cur=[i];
+    for(j=1;j<=lb;j++){
+      var cost=a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+      if(i>1&&j>1&&prev2&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],prev2[j-2]+1);
+    }
+    prev2=prev;prev=cur;
+  }
+  return prev[lb];
+}
+function rankScore(ar,en,q,cacheObj){
+  var names;
+  if(cacheObj&&cacheObj.__rn)names=cacheObj.__rn;
+  else{names=[norm(ar),norm(en)].filter(Boolean);if(cacheObj)try{cacheObj.__rn=names}catch(e){}}
+  if(!names.length||!q)return 0;
+  var best=0;
+  names.forEach(function(hay){
+    var s=0;
+    if(hay===q)s=100;
+    else if(hay.indexOf(q)===0)s=90;
+    else if((' '+hay).indexOf(' '+q)>-1)s=80;
+    else if(hay.indexOf(q)>-1)s=70;
+    else{
+      var qw=q.split(' ').filter(function(w){return w&&!/^\d+$/.test(w)});
+      var hw=hay.split(' ').filter(Boolean);
+      if(qw.length&&hw.length){
+        var total=0,ok=true;
+        for(var i=0;i<qw.length;i++){
+          var w=qw[i],ws=0;
+          if(hay.indexOf(w)>-1)ws=65;
+          else if(w.length>2){
+            var dmin=3;
+            for(var j=0;j<hw.length;j++){
+              if(hw[j].length<3)continue;
+              if(hw[j][0]!==w[0]&&hw[j][1]!==w[0]&&hw[j][0]!==w[1])continue;
+              var d=dlDist(w,hw[j]);
+              if(d<dmin)dmin=d;
+              if(dmin===1)break;
+            }
+            if(dmin===1)ws=60;
+            else if(dmin===2&&w.length>4)ws=45;
+          }
+          if(!ws){ok=false;break}
+          total+=ws;
+        }
+        if(ok)s=total/qw.length;
+      }
+    }
+    if(s>best)best=s;
+  });
+  return best;
+}
 function search(q){
-  q=norm(q);results=[];
+  var raw=String(q||'');
+  q=norm(raw);results=[];
   if(!q)return results;
-  var seen={};
+  var seen={},order=0;
   (IDX||[]).forEach(function(x){
     var ar=x.t||'',en=x.en||x.x||'';
-    var hay=norm(ar+' '+en);
-    if(hay.indexOf(q)<0)return;
+    var s=rankScore(ar,en,q,x);
+    if(!s)return;
     var key=norm(en||ar);if(seen[key])return;seen[key]=1;
-    results.push({kind:'p',x:x,ar:ar,en:en,p:x.p,w:x.w,ic:x.ic||'',score:hay.indexOf(q)===0?2:1});
+    results.push({kind:'p',x:x,ar:ar,en:en,p:x.p,w:x.w,ic:x.ic||'',score:s,ord:order++});
   });
   try{
     if(typeof window.sdLocal==='function'&&window.__sdReady){
-      (window.sdLocal(q)||[]).forEach(function(d){
+      (window.sdLocal(raw)||[]).forEach(function(d){
         var ar=d.ar||d.en||'',en=(d.ar&&d.en)?d.en:'';
-        var key=norm(en||ar);if(seen[key])return;seen[key]=1;
-        results.push({kind:'d',d:d,ar:ar,en:en,p:d.pr,w:'',ic:'',score:0});
+        var key=norm(en||ar);if(seen[key])return;
+        var s=rankScore(ar,en,q,d);
+        if(!s)return;
+        seen[key]=1;
+        results.push({kind:'d',d:d,ar:ar,en:en,p:d.pr,w:'',ic:'',score:s,ord:order++});
       });
     }
   }catch(e){}
-  results.sort(function(a,b){return b.score-a.score});
+  results.sort(function(a,b){
+    if(b.score!==a.score)return b.score-a.score;
+    if(a.kind!==b.kind)return a.kind==='p'?-1:1;
+    var la=norm(a.ar||a.en).length,lb=norm(b.ar||b.en).length;
+    if(la!==lb)return la-lb;
+    return a.ord-b.ord;
+  });
   return results.slice(0,12);
 }
 function rowHtml(r,i){
@@ -25507,14 +25579,14 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.104'}}catch(e){}
+try{window.appVersion=function(){return '1.4.105'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
   try{
     document.querySelectorAll('.sh1498-cart').forEach(function(b){b.remove()});
     document.querySelectorAll('.sh1473-ver,.sh1474-ver').forEach(function(el){
-      if(el.textContent!=='الإصدار 1.4.104')el.textContent='الإصدار 1.4.104'});
+      if(el.textContent!=='الإصدار 1.4.105')el.textContent='الإصدار 1.4.105'});
   }catch(e){}
   busy=false;
 }
