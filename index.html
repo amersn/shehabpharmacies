@@ -23641,7 +23641,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.158';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.159';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25556,7 +25556,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.158'}}catch(e){}
+try{window.appVersion=function(){return '1.4.159'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26319,14 +26319,16 @@ window.itemsV=function(openSecArg){
   /* 1.4.157: شاشة الأقسام تفتح فوق خالص والزرارين باينين، من غير نزول لتحت */
   try{if(window.__shTop)window.__shTop()}catch(e){}
   var loaded=false;
-  function showSecs(){
+  function showSecs(scroll){
     var body=G('sh138Body');if(!body)return;
     body.hidden=false;
+    /* 1.4.159: دوسة «أقسام الصيدلية» تنزّل للأقسام اللي تحت الزرارين */
+    if(scroll){try{requestAnimationFrame(function(){var y=body.getBoundingClientRect().top+(window.scrollY||document.documentElement.scrollTop||0)-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})})}catch(e){try{body.scrollIntoView({behavior:'smooth',block:'start'})}catch(_e){}}}
     if(loaded)return;loaded=true;
     secsData().then(renderSecs);
   }
   var sb=G('shDuoSec'),cb=G('shDuoCourse');
-  if(sb)sb.addEventListener('click',showSecs);
+  if(sb)sb.addEventListener('click',function(){showSecs(true)});
   if(cb)cb.addEventListener('click',function(){try{window.coursesV()}catch(e){}});
   if(openSecArg)showSecs();
   function renderSecs(secs){
@@ -27063,9 +27065,10 @@ body .sh1473-stepper button svg,body .sh1498-btn svg{width:24px!important;height
 body .sh1498-thumb{width:54px!important;height:54px!important;flex:0 0 54px!important}
 body img.sh1498-thumb{object-fit:cover!important;object-position:center!important;transform:scale(1.9)!important}
 body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{transform:scale(2.1)!important;object-fit:cover!important;object-position:center!important}
-/* 19 floating cart: smaller, higher, hidden in section list / course bar */
-body #cartFab{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;opacity:.92!important}
-body #cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 112px)!important}
+/* 19 floating cart: 1.4.159 bigger under the assistant, hidden in section list / course bar */
+body #cartFab{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;max-width:54px!important;max-height:54px!important;opacity:1!important}
+body #cartFab .sh-ic svg,body #cartFab>svg{width:27px!important;height:27px!important}
+body #cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 88px)!important}
 body.sh148-nofab #cartFabWrap{display:none!important}
 /* 28 currency span after number, on the line */
 body .offer-was,body .icard-price .was,body .hero-price .was,body .sh142-price,body .sh142-row .pr{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:3px!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important}
