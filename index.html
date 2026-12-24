@@ -13389,6 +13389,9 @@ html.dark .sh-cu-bottom{border-color:#2c3b5f}
 html.dark .sh-cu-bottom b{color:#93c5fd}
 .sh-cu-add{margin-right:auto;background:#0a7a42!important;color:#fff!important;border:0!important;border-radius:14px;padding:14px 18px!important;font-weight:900;font-size:16px;min-height:52px}
 .sh-cu-add:disabled{opacity:.45}
+.sh-cu-cancel{width:100%!important;background:#fff!important;color:#c62828!important;border:1.5px solid #e5a3a3!important;border-radius:14px;padding:13px!important;font-weight:900;font-size:15px;min-height:50px;margin:14px 0 4px;cursor:pointer}
+html.dark .sh-cu-cancel{background:#2a1212!important;color:#f87171!important;border-color:#7f1d1d!important}
+.sh-cu-cancel:disabled{opacity:.4;cursor:default}
 .sh-cu-overlay{display:none;position:fixed;inset:0;background:#0008;z-index:90;overscroll-behavior:contain}
 .sh-cu-sheet{position:absolute;bottom:0;left:50%;transform:translate(-50%,0);width:min(520px,100%);max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;will-change:transform;background:var(--card,#fff);color:inherit;border-radius:24px 24px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
 .sh-cu-drag{position:sticky;top:0;z-index:2;background:var(--card,#fff);touch-action:none;cursor:grab;padding:14px 0 2px}
@@ -13523,7 +13526,8 @@ function renderCourse(ci,keepScroll){
   });
  });
  var t=courseTotals(ci);
- h+='<div class="sh-cu-pad"></div>'
+ h+='<button type="button" class="sh-cu-cancel" id="shCuCancelAll"'+(t.count?'':' disabled')+'>إلغاء الكل</button>'
+  +'<div class="sh-cu-pad"></div>'
   +'<button class="g" type="button" id="shCuBack">⬅️ رجوع للكورسات</button>'
   +'<div class="sh-cu-bottom"><div>المختار '+t.count+'<br><b>'+t.total+' جنيه</b></div>'
   +'<button type="button" class="sh-cu-add" id="shCuAdd"'+(t.count?'':' disabled')+'>أضف المختار للسلة</button></div>';
@@ -13538,6 +13542,13 @@ function renderCourse(ci,keepScroll){
   b.addEventListener('click',function(){openSheet(+b.getAttribute('data-si'),+b.getAttribute('data-xi'))});
  });
  var bk=G('shCuBack');if(bk)bk.addEventListener('click',function(){window.coursesV()});
+ var cancelAll=G('shCuCancelAll');
+ if(cancelAll)cancelAll.addEventListener('click',function(){
+  c.sections.forEach(function(s,si){s.slots.forEach(function(x,xi){delete selected[key(ci,si,xi)]})});
+  saveSel();
+  try{toast('اتلغى الاختيار كله','ok')}catch(e){}
+  renderCourse(ci,true);
+ });
  var add=G('shCuAdd');
  if(add)add.addEventListener('click',function(){
   var added=0;
@@ -23617,7 +23628,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.140';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.141';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25532,7 +25543,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.140'}}catch(e){}
+try{window.appVersion=function(){return '1.4.141'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
