@@ -11118,7 +11118,7 @@ body.sh-cart-open{overflow:visible}
    head.appendChild(count);
    var sub=document.createElement('div');sub.className='sh-cart-sub';sub.textContent='راجع طلبك قبل ما تبعته';
    sheet.insertBefore(sub,sheet.firstChild);sheet.insertBefore(head,sheet.firstChild);sheet.insertBefore(grab,sheet.firstChild);
-   function updCount(){var n=0;try{/* 1.4.46: العدد = سطور الأصناف اللي بتترسم بس — المرفقات مش أصناف ومابتزيدش الرقم */n=(CART||[]).reduce(function(s2,x2){return s2+(Number(x2.qty)||1)},0);var C=(typeof ccGet==='function')?ccGet():null;var _d=(C&&Array.isArray(C.ddItems))?C.ddItems:[];_d.forEach(function(y2){n+=Math.max(1,+y2.qty||1)});/* 1.4.41: العدد = السطور اللي بتترسم بس: طلب الدواء المكتوب بيتحسب واحد لو مفيش أصناف مفصّلة، والمرفقات مش أصناف */}catch(e){}var _t=n?(n+' صنف'):'فاضية';if(count.textContent!==_t)count.textContent=_t}
+   function updCount(){var n=0;try{/* 1.4.46: العدد = سطور الأصناف اللي بتترسم بس — المرفقات مش أصناف ومابتزيدش الرقم */n=(CART||[]).length;var C=(typeof ccGet==='function')?ccGet():null;var _d=(C&&Array.isArray(C.ddItems))?C.ddItems:[];n+=_d.length;/* 1.4.41: العدد = السطور اللي بتترسم بس: طلب الدواء المكتوب بيتحسب واحد لو مفيش أصناف مفصّلة، والمرفقات مش أصناف */}catch(e){}var _t=n?(n+' صنف'):'فاضية';if(count.textContent!==_t)count.textContent=_t}
    updCount();
    try{new MutationObserver(updCount).observe(sheet,{childList:true,subtree:true,characterData:true})}catch(e){}
    /* ترتيب العناصر: أول زرارين، الأصناف، الكوبون، الملخص، التوصيل/الاستلام، الملاحظات، الدفع، الإرسال أخيرًا */
@@ -11324,6 +11324,16 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
     for(var i=0;i<lists.length;i++)for(var j=0;j<lists[i].length;j++){
      var x=lists[i][j];
      if(x&&x.t&&title.indexOf(x.t)===0&&x.ic)return x.ic;
+    }
+    var C=(typeof ccGet==='function')?ccGet():null;
+    var dd=(C&&Array.isArray(C.ddItems))?C.ddItems:[];
+    for(var k=0;k<dd.length;k++){
+     var y=dd[k],nm=y&&(y.ar||y.en);
+     if(nm&&title.indexOf(nm)===0&&(y.img||y.image))return y.img||y.image;
+    }
+    if(typeof window.__shAnyDrugImg==='function'){
+     var im=window.__shAnyDrugImg(title,'');
+     if(im)return im;
     }
    }catch(e){}
    return '';
@@ -23627,7 +23637,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.150';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.151';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25542,7 +25552,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.150'}}catch(e){}
+try{window.appVersion=function(){return '1.4.151'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27173,8 +27183,8 @@ body .sh-hc-track:empty{min-height:118px!important;border-radius:16px!important;
         var rows=card.querySelectorAll('.sh-sel-row');if(!rows.length)return;
         var units=0;
         rows.forEach(function(r){
-          var qEl=r.querySelector('.sh-sel-qty b');
-          var q=qEl?Math.max(1,num(qEl.textContent)||1):1;
+          var qEl=r.querySelector('.sh-sel-qty input,.sh-sel-qty b');
+          var q=qEl?Math.max(1,num(qEl.value||qEl.textContent)||1):1;
           units+=q;
           var pr=r.querySelector('.sh-sel-price');
           if(pr){
@@ -27195,10 +27205,41 @@ body .sh-hc-track:empty{min-height:118px!important;border-radius:16px!important;
       });
       document.querySelectorAll('.sh-ci-qty button svg,.sh-sel-qty button svg,.sh1473-stepper button svg,.sh1498-btn svg').forEach(function(svg){
         var paths=svg.querySelectorAll('path');
-        if(paths.length===1&&!svg.getAttribute('data-sh150')){
+        if(paths.length===1&&!svg.getAttribute('data-sh150')&&(paths[0].getAttribute('d')||'').indexOf('v')<0){
           paths[0].setAttribute('d','M2 12h20');
           svg.setAttribute('data-sh150','1');
         }
+      });
+    }catch(e){}
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,500);fix();
+})();
+</script>
+
+<style id="sh151-visual">
+/* 11 stepper glyphs complete and big, first-add included */
+body .sh1473-stepper button,body .sh1498-btn,body button[aria-label="أضف للسلة"],body button[aria-label="إضافة للسلة"],body .sh-sug-add,body .sh-course-add{overflow:visible!important}
+body .sh1473-stepper button svg,body .sh1498-btn svg,body button[aria-label="أضف للسلة"] svg,body button[aria-label="إضافة للسلة"] svg,body .sh-sug-add svg,body .sh-course-add svg,body .sh-ci-qty button svg,body .sh-sel-qty button svg,body button[onclick*="sdQty("] svg,body .qty-mini button svg{width:30px!important;height:30px!important;display:block!important;margin:auto!important;overflow:visible!important;flex:0 0 auto!important}
+</style>
+<script>
+/* sh151: stepper glyph repair (plus path, rewritten text) */
+(function(){
+  var PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+  var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M2 12h20"/></svg>';
+  var BTN='.sh1473-stepper button,.sh1498-btn,button[aria-label="أضف للسلة"],button[aria-label="إضافة للسلة"],.sh-sug-add,.sh-course-add,.sh-ci-qty button,.sh-sel-qty button,button[onclick*="sdQty("],.qty-mini button:not(.qty-add)';
+  function isPlus(b){
+    var a=b.getAttribute('aria-label')||'',oc=b.getAttribute('onclick')||'',dq=b.getAttribute('data-sh1473-q')||'';
+    return a.indexOf('زيادة')>-1||a.indexOf('أضف')>-1||a.indexOf('إضافة')>-1||oc.indexOf(',1)')>-1||oc.indexOf(', 1)')>-1||dq==='1';
+  }
+  function fix(){
+    try{
+      document.querySelectorAll(BTN).forEach(function(b){
+        var t=(b.textContent||'').trim();
+        if(t==='+'||t==='\uFF0B'){b.innerHTML=PLUS;return}
+        if(t==='-'||t==='\u2212'||t==='–'){b.innerHTML=MINUS;return}
+        var p=b.querySelector('svg path');
+        if(p&&p.getAttribute('d')==='M2 12h20'&&isPlus(b))p.setAttribute('d','M12 4v16M4 12h16');
       });
     }catch(e){}
   }
