@@ -2492,7 +2492,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     }catch(e){}
     cartPersistSafe();cartBadgeSafe();
   }
-  function qtyRow(id,meta,label){
+  function qtyRow(id,meta,label,withTrash){
     var w=document.createElement('div');w.className='qty-mini';
     function render(){
       var x=findCart(id),q=x?(Number(x.qty)||0):0;
@@ -2509,6 +2509,18 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       input.addEventListener('change',function(){var v=Math.floor(Number(input.value)||0);cartUpsert(id,meta,v);render()});
       var plus=document.createElement('button');plus.type='button';plus.className='g';plus.textContent='+';
       plus.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,q+1);render()});
+      if(withTrash){
+        /* 1.4.164: كارت الصنف — موجب وسالب بأيقونة صريحة (كانوا بيطلعوا سالبين)
+           وسلة مهملات جنب السالب بتشيل الصنف من السلة خالص */
+        minus.setAttribute('aria-label','تقليل الكمية');plus.setAttribute('aria-label','زيادة الكمية');
+        minus.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/></svg>';
+        plus.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
+        var trash=document.createElement('button');trash.type='button';trash.className='g';trash.setAttribute('aria-label','إزالة من السلة');trash.title='إزالة من السلة';
+        trash.style.color='#d32f2f';
+        trash.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+        trash.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,0);render()});
+        w.appendChild(trash);
+      }
       w.appendChild(minus);w.appendChild(input);w.appendChild(plus);
     }
     render();
@@ -3258,7 +3270,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         ob.addEventListener('click',function(){try{window.__shGuestOrder()}catch(e){}});
         bar.appendChild(ob);
       }else{
-        bar.appendChild(qtyRow(m.id,{t:m.t,p:m.p,ic:m.ic},'🛒 أضف للسلة'));
+        bar.appendChild(qtyRow(m.id,{t:m.t,p:m.p,ic:m.ic},'🛒 أضف للسلة',true));
       }
     }
   }
@@ -11153,7 +11165,11 @@ body.sh-cart-open{overflow:visible}
 
 <style id="sh-itemcard2">
 /* ===== كارت الصنف: الشكل المعتمد + أصناف مقترحة ===== */
-.item-card .icard-img{height:300px;background:#fff}
+/* 1.4.164: الكارت كان طويل جدًا — صورة أقصر، والنجوم كانت مربعات زرقا كبيرة
+   لأن قاعدة الزراير العامة خصوصيتها أعلى من قاعدة النجوم */
+.item-card .icard-img{height:190px;background:#fff}
+#app #secItemDetail .item-rate .rate-stars button[data-n]{background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:2px 3px!important;margin:0!important;font-size:26px!important;line-height:1!important;color:#d8dde8!important}
+#app #secItemDetail .item-rate .rate-stars button[data-n].on{color:#e8a33d!important;background:transparent!important}
 .item-card .icard-name.sh-name2{position:static;padding:0;background:none;color:var(--b,#0f3d91);text-shadow:none;font-size:20px;font-weight:900;margin:8px 2px 4px;line-height:1.5}
 html.dark .item-card .icard-name.sh-name2{color:#dbe7ff}
 .sh-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 2px 0}
@@ -23636,7 +23652,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.163';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.164';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25551,7 +25567,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.163'}}catch(e){}
+try{window.appVersion=function(){return '1.4.164'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
