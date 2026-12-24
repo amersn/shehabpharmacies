@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.136';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.137';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.136'}}catch(e){}
+try{window.appVersion=function(){return '1.4.137'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26415,4 +26415,114 @@ document.addEventListener('click',function(){setTimeout(queue,80)},true);
 queue();
 })();
 </script>
-
+<style>
+/* 1.4.137: سرعة الأقسام والكورسات — المتصفح ما يرسمش اللي بره الشاشة */
+#secScreenItems .sec-item,.sh-cu-slot,.sh-course-btn{content-visibility:auto;contain-intrinsic-size:auto 180px}
+.sh137-more{width:100%;margin:14px 0;padding:14px;border:0;border-radius:16px;background:#e8f0fd;color:#0b2a6f;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit}
+html.dark .sh137-more{background:#16213a;color:#bcd0ff}
+</style>
+<script>
+/* 1.4.137: بطء الأقسام والكورسات — الجذر: callC كان بيستنى الشبكة كل ما الكاش
+   يعدي 45 ثانية رغم إن الكاش موجود، ورد sections تقيل (كل الأصناف بصورها)
+   من Apps Script. دلوقتي: الكاش يظهر فورًا والتحديث في الخلفية، والأقسام
+   بتتحمل في الخلفية بعد فتح التطبيق، وأصناف القسم بتظهر على دفعات. */
+(function(){
+'use strict';
+if(window.__sh137)return;window.__sh137=1;
+function G(id){return document.getElementById(id)}
+/* 1) كاش فورًا + تحديث خلفي للأقسام والعروض والبانرات */
+try{
+  var origCallC=window.callC||(typeof callC==='function'?callC:null);
+  if(origCallC&&!origCallC.__sh137){
+    var refreshing={};
+    var swr=function(a,o){
+      if(['sections','offers','banners'].indexOf(a)<0)return origCallC(a,o);
+      var e=null;try{e=cGet(a)}catch(x){}
+      if(!e||e.v===undefined||(Array.isArray(e.v)&&!e.v.length))return origCallC(a,o);
+      if(Date.now()-(e.t||0)>=45000&&!refreshing[a]){
+        refreshing[a]=1;
+        var oldSig='';try{oldSig=window.__shDataSig?window.__shDataSig(e.v):''}catch(x){}
+        origCallC(a,o).then(function(v){
+          refreshing[a]=0;
+          var newSig='';try{newSig=window.__shDataSig?window.__shDataSig(v):''}catch(x){}
+          if(newSig===oldSig)return;
+          try{
+            if(a==='sections'&&typeof V!=='undefined'){
+              if(V==='items'&&window.itemsV)window.itemsV();
+              else if(V==='allsec'&&window.allSecV)window.allSecV();
+              else if(V==='home'&&window.loadHomeSections)window.loadHomeSections();
+            }
+            if(a==='offers'&&G('of')&&typeof drawHero==='function'){try{OF=v}catch(x){}drawHero()}
+          }catch(x){}
+        }).catch(function(){refreshing[a]=0});
+      }
+      return Promise.resolve(e.v);
+    };
+    swr.__sh137=1;
+    try{callC=swr}catch(x){}
+    window.callC=swr;
+    window.__sh137OrigCallC=origCallC;
+  }
+}catch(e){}
+/* 2) تحميل الأقسام كاملة في الخلفية بعد ما أول شاشة تظهر، عشان دوسة
+   الأصناف تبقى فورية بدل انتظار رد الخادم التقيل */
+try{
+  var prefetch=function(){
+    try{
+      var e=cGet('sections');
+      if(e&&Array.isArray(e.v)&&e.v.length&&Date.now()-(e.t||0)<45000)return;
+      var fn=window.__sh137OrigCallC||window.callC;
+      if(fn)fn('sections').catch(function(){});
+    }catch(x){}
+  };
+  if(window.requestIdleCallback)requestIdleCallback(function(){setTimeout(prefetch,1500)},{timeout:6000});
+  else setTimeout(prefetch,4000);
+}catch(e){}
+/* 3) أصناف القسم على دفعات: أول 30 كارت، والباقي بزر أو عند الوصول لآخر القائمة */
+var CHUNK=30;
+function chunkSec(){
+  var box=G('secScreenItems');if(!box)return;
+  var cards=box.querySelectorAll('.sec-item[data-id]:not([data-sh137])');
+  if(!cards.length)return;
+  var total=box.querySelectorAll('.sec-item[data-id]').length;
+  if(total<=CHUNK){cards.forEach(function(c){c.setAttribute('data-sh137','1')});return}
+  var shown=box.querySelectorAll('.sec-item[data-id][data-sh137="1"]').length;
+  cards.forEach(function(c){
+    if(shown<CHUNK){c.setAttribute('data-sh137','1');shown++}
+    else{c.setAttribute('data-sh137','0');c.style.display='none'}
+  });
+  var hidden=box.querySelectorAll('.sec-item[data-id][data-sh137="0"]').length;
+  var btn=G('sh137More');
+  if(hidden&&!btn){
+    btn=document.createElement('button');btn.type='button';btn.id='sh137More';btn.className='sh137-more';
+    btn.textContent='عرض باقي الأصناف ('+hidden+')';
+    btn.addEventListener('click',reveal);
+    box.parentNode.insertBefore(btn,box.nextSibling);
+    if(window.IntersectionObserver){
+      var io=new IntersectionObserver(function(en){
+        if(en[0]&&en[0].isIntersecting){io.disconnect();reveal()}
+      },{rootMargin:'600px'});
+      io.observe(btn);
+    }
+  }else if(btn){
+    btn.textContent='عرض باقي الأصناف ('+hidden+')';
+    if(!hidden)btn.remove();
+  }
+  function reveal(){
+    var n=0;
+    box.querySelectorAll('.sec-item[data-id][data-sh137="0"]').forEach(function(c){
+      if(n<CHUNK){c.setAttribute('data-sh137','1');c.style.display='';n++}
+    });
+    var left=box.querySelectorAll('.sec-item[data-id][data-sh137="0"]').length;
+    var b=G('sh137More');
+    if(b){if(left)b.textContent='عرض باقي الأصناف ('+left+')';else b.remove()}
+  }
+}
+var _t=null;
+function queue(){clearTimeout(_t);_t=setTimeout(function(){try{chunkSec()}catch(e){}},60)}
+try{if(window.__shHub)window.__shHub(queue)}catch(e){}
+try{if(window.__shHub2)window.__shHub2(queue)}catch(e){}
+document.addEventListener('click',function(){setTimeout(queue,80)},true);
+queue();
+})();
+</script>
