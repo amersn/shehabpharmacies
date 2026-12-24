@@ -23614,7 +23614,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.137';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.138';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25524,7 +25524,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.137'}}catch(e){}
+try{window.appVersion=function(){return '1.4.138'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26275,11 +26275,28 @@ window.allSecV=function(){
 var prevItems=window.itemsV;
 window.itemsV=function(openSecArg){
   try{V='items'}catch(e){}
-  app('<div id="sh135Items"><h2 class="sh135-title">أقسام الصيدلية</h2><div class="card">جاري التحميل…</div></div>');
+  /* 1.4.138: الزرارين القدام ثابتين فوق، والأقسام بالشكل الجديد تحت
+     ما تظهرش إلا لما يدوس «أقسام الصيدلية» */
+  app('<div id="sh135Items"><div class="sh-items-duo">'
+    +'<button type="button" class="sh-duo-sec" id="shDuoSec"><span class="sh-duo-name">أقسام الصيدلية</span></button>'
+    +'<button type="button" class="sh-duo-course" id="shDuoCourse"><span class="sh-duo-name">كورسات علاج</span></button>'
+    +'</div><div id="sh138Body" hidden><h2 class="sh135-title">أقسام الصيدلية</h2><div class="card">جاري التحميل…</div></div></div>');
   try{if(typeof navSync==='function')navSync()}catch(e){}
   try{syncNav()}catch(e){}
-  secsData().then(function(secs){
-    var box=G('sh135Items');if(!box)return;
+  var loaded=false;
+  function showSecs(){
+    var body=G('sh138Body');if(!body)return;
+    body.hidden=false;
+    try{body.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+    if(loaded)return;loaded=true;
+    secsData().then(renderSecs);
+  }
+  var sb=G('shDuoSec'),cb=G('shDuoCourse');
+  if(sb)sb.addEventListener('click',showSecs);
+  if(cb)cb.addEventListener('click',function(){try{window.coursesV()}catch(e){}});
+  if(openSecArg)showSecs();
+  function renderSecs(secs){
+    var box=G('sh138Body');if(!box)return;
     if(!secs.length){box.innerHTML='<h2 class="sh135-title">أقسام الصيدلية</h2><div class="card">مفيش أقسام متاحة دلوقتي.</div>';return}
     var sorted=secs.slice().sort(function(a,b){return cnt(b)-cnt(a)});
     var feat=sorted[0];
@@ -26291,11 +26308,9 @@ window.itemsV=function(openSecArg){
     h+='<div class="sh135-row"><b>كل الأقسام</b><small>'+ar(secs.length)+' أقسام</small></div><div class="sh135-tiles"></div>';
     h+='<div class="sh135-row"><b>الأكثر طلبًا</b><small>جوه الأقسام</small></div><div class="sh135-hot"></div>';
     h+='<button type="button" class="sh135-all" id="sh135AllBtn">كل الأقسام ('+ar(secs.length)+')</button>';
-    h+='<button type="button" class="sh135-all" id="sh135CourseBtn">💊 كورسات علاج</button>';
     box.innerHTML=h;
     G('sh135FeatBtn').addEventListener('click',function(){openSec(feat.id)});
     G('sh135AllBtn').addEventListener('click',function(){window.allSecV()});
-    G('sh135CourseBtn').addEventListener('click',function(){try{window.coursesV()}catch(e){}});
     var tiles=box.querySelector('.sh135-tiles');
     secs.forEach(function(s){
       var b=document.createElement('button');b.type='button';b.className='sh135-tile';
@@ -26320,7 +26335,7 @@ window.itemsV=function(openSecArg){
       hot.appendChild(b);
     });
     if(!hot.children.length)hot.parentNode.removeChild(hot.previousSibling),hot.remove();
-  });
+  }
 };
 /* جوه القسم: هيدر أزرق + بحث + ترتيب + براند وخصم على الكروت */
 function brandOf(t){
