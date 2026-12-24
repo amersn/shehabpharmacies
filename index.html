@@ -23627,7 +23627,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.149';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.150';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25542,7 +25542,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.149'}}catch(e){}
+try{window.appVersion=function(){return '1.4.150'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27142,5 +27142,67 @@ body .sh-cu-bottom{display:flex!important;z-index:60!important;bottom:calc(84px 
   }
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,700);fix();
+})();
+</script>
+
+<style id="sh150-visual">
+/* 7 list view: currency left of number (RTL), clear of the tile */
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{direction:rtl!important;justify-content:flex-start!important;padding-inline-start:8px!important;overflow:visible!important;position:relative!important;z-index:2!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr .p{direction:rtl!important;flex-direction:row!important;overflow:visible!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .tile{z-index:0!important}
+/* 11 stepper glyphs big everywhere */
+body .sh1473-stepper button,body .sh1498-btn,body button[aria-label="أضف للسلة"]{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+body .sh-ci-qty button,body .sh-sel-qty button{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+body .sh1473-stepper button svg,body .sh1498-btn svg,body button[aria-label="أضف للسلة"] svg,body .sh-ci-qty button svg,body .sh-sel-qty button svg,body button[onclick*="sdQty("] svg,body .qty-mini button svg{width:30px!important;height:30px!important;display:block!important;margin:auto!important}
+body .sh1473-stepper button svg path,body .sh1498-btn svg path,body button[aria-label="أضف للسلة"] svg path,body .sh-ci-qty button svg path,body .sh-sel-qty button svg path{stroke-width:4.6!important}
+/* 12 search thumbs fill more */
+body .sh-row-thumb,body .sh-sel-thumb,body .sh1498-thumb{overflow:hidden!important}
+body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:scale(3.4)!important}
+body img.sh1498-thumb{object-fit:cover!important;transform:scale(3.1)!important}
+/* 34 courses strip skeleton while loading */
+body .sh-hc-track:empty{min-height:118px!important;border-radius:16px!important;background:linear-gradient(100deg,#e8eef7 40%,#f4f8fd 50%,#e8eef7 60%)!important;background-size:200% 100%!important;animation:sh150sk 1.2s linear infinite!important}
+@keyframes sh150sk{to{background-position:-200% 0}}
+</style>
+<script>
+/* sh150: order bar header + line price follow quantity; minus glyph wider */
+(function(){
+  function num(t){var n=parseFloat(String(t||'').replace(/[^0-9.]/g,''));return isNaN(n)?0:n}
+  function fix(){
+    try{
+      document.querySelectorAll('#sdPending .card,#ddPending .card').forEach(function(card){
+        var rows=card.querySelectorAll('.sh-sel-row');if(!rows.length)return;
+        var units=0;
+        rows.forEach(function(r){
+          var qEl=r.querySelector('.sh-sel-qty b');
+          var q=qEl?Math.max(1,num(qEl.textContent)||1):1;
+          units+=q;
+          var pr=r.querySelector('.sh-sel-price');
+          if(pr){
+            var cur=num(pr.textContent);
+            if(!r.getAttribute('data-sh150-unit')&&cur>0)r.setAttribute('data-sh150-unit',String(cur/q));
+            var unit=parseFloat(r.getAttribute('data-sh150-unit')||'0');
+            if(unit>0){
+              var want=Math.round(unit*q*100)/100;
+              if(Math.abs(cur-want)>0.01)pr.innerHTML=want+' <span class="sh149-cur">ج</span>';
+            }
+          }
+        });
+        var head=card.querySelector('b');
+        if(head&&/طلبك/.test(head.textContent||'')){
+          var txt='طلبك — '+rows.length+' صنف ('+units+' وحدة)';
+          if(head.textContent!==txt)head.textContent=txt;
+        }
+      });
+      document.querySelectorAll('.sh-ci-qty button svg,.sh-sel-qty button svg,.sh1473-stepper button svg,.sh1498-btn svg').forEach(function(svg){
+        var paths=svg.querySelectorAll('path');
+        if(paths.length===1&&!svg.getAttribute('data-sh150')){
+          paths[0].setAttribute('d','M2 12h20');
+          svg.setAttribute('data-sh150','1');
+        }
+      });
+    }catch(e){}
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,500);fix();
 })();
 </script>
