@@ -23637,7 +23637,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.151';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.152';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25552,7 +25552,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.151'}}catch(e){}
+try{window.appVersion=function(){return '1.4.152'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27245,5 +27245,102 @@ body .sh1473-stepper button svg,body .sh1498-btn svg,body button[aria-label="أ�
   }
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,500);fix();
+})();
+</script>
+
+<style id="sh152-visual">
+/* 11 search-screen cards + cart: both glyphs big and dead center */
+body #searchRes .sh1473-stepper button,body #guestSearchRes .sh1473-stepper button,
+body #searchRes button[aria-label="أضف للسلة"],body #guestSearchRes button[aria-label="أضف للسلة"],
+body #cartLines .sh-ci-qty button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;line-height:0!important;font-size:0!important}
+body #searchRes .sh1473-stepper button svg,body #guestSearchRes .sh1473-stepper button svg,
+body #searchRes button[aria-label="أضف للسلة"] svg,body #guestSearchRes button[aria-label="أضف للسلة"] svg,
+body #cartLines .sh-ci-qty button svg{width:32px!important;height:32px!important;display:block!important;margin:0!important;overflow:visible!important;flex:0 0 auto!important}
+body #searchRes .sh1473-stepper button svg path,body #guestSearchRes .sh1473-stepper button svg path,
+body #searchRes button[aria-label="أضف للسلة"] svg path,body #guestSearchRes button[aria-label="أضف للسلة"] svg path,
+body #cartLines .sh-ci-qty button svg path{stroke-width:5!important}
+body #cartLines .sh-ci-qty{height:auto!important;min-height:48px!important;align-items:center!important}
+body #searchRes .sh1473-stepper,body #guestSearchRes .sh1473-stepper{align-items:center!important}
+</style>
+<script>
+/* sh152: force +/- glyphs in search cards + cart; unify item image
+   source in search (both screens) and cart with the order bar
+   (imgMap by id, CART/dd item image, published drug-image batches). */
+(function(){
+  var PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+  var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M2 12h20"/></svg>';
+  var BTN='#searchRes .sh1473-stepper button,#guestSearchRes .sh1473-stepper button,#searchRes button[aria-label="أضف للسلة"],#guestSearchRes button[aria-label="أضف للسلة"],#cartLines .sh-ci-qty button';
+  function isPlus(b){
+    var a=b.getAttribute('aria-label')||'',oc=b.getAttribute('onclick')||'',dq=b.getAttribute('data-sh1473-q')||'';
+    if(a.indexOf('تقليل')>-1||dq==='-1'||oc.indexOf(',-1)')>-1)return false;
+    return a.indexOf('زيادة')>-1||a.indexOf('أضف')>-1||dq==='1'||oc.indexOf(',1)')>-1||(b.textContent||'').trim()==='+';
+  }
+  function glyphs(){
+    document.querySelectorAll(BTN).forEach(function(b){
+      var a=b.getAttribute('aria-label')||'';
+      if(a.indexOf('حذف')>-1||/🗑/.test(b.textContent||''))return;
+      var want=isPlus(b)?'M12 4v16M4 12h16':'M2 12h20';
+      var p=b.querySelector('svg path');
+      if(!p){b.innerHTML=(want.indexOf('v')>-1?PLUS:MINUS);return}
+      if(p.getAttribute('d')!==want)p.setAttribute('d',want);
+      var svg=b.querySelector('svg');
+      if(svg){svg.setAttribute('stroke-width','5')}
+    });
+  }
+  function norm(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase()}
+  function drugImg(ar,en){
+    try{if(typeof window.__shAnyDrugImg==='function'){var s=window.__shAnyDrugImg(ar||'',en||'');if(s)return s}}catch(e){}
+    return '';
+  }
+  function resolve(ar,en,id){
+    try{
+      var map=(typeof window.__shImgMap==='function')?window.__shImgMap():{};
+      if(id&&map[String(id)])return map[String(id)];
+      var na=norm(ar),ne=norm(en);
+      var cart=[];try{cart=(typeof CART!=='undefined'&&Array.isArray(CART))?CART:[]}catch(e){}
+      for(var i=0;i<cart.length;i++){var x=cart[i];if(!x)continue;
+        if(id&&String(x.id)===String(id)&&x.ic&&/^(data:|https?:)/.test(x.ic))return x.ic;
+        if(x.ic&&/^(data:|https?:)/.test(x.ic)&&na&&norm(x.t)&&(na.indexOf(norm(x.t))===0||norm(x.t).indexOf(na)===0))return x.ic;}
+      var C=null;try{C=(typeof ccGet==='function')?ccGet():null}catch(e){}
+      var dd=(C&&Array.isArray(C.ddItems))?C.ddItems:[];
+      for(var j=0;j<dd.length;j++){var y=dd[j];if(!y)continue;var im=y.img||y.image||'';
+        if(im&&/^(data:|https?:)/.test(im)&&((na&&norm(y.ar)===na)||(ne&&norm(y.en)===ne)))return im;}
+      return drugImg(ar,en)||drugImg(en,ar)||'';
+    }catch(e){return ''}
+  }
+  function setThumb(th,src){
+    if(!th||!src||th.querySelector('img'))return;
+    th.innerHTML='<img src="'+src.replace(/"/g,'&quot;')+'" alt="" loading="lazy">';
+  }
+  function images(){
+    /* cart lines */
+    document.querySelectorAll('#cartLines .card').forEach(function(card){
+      var th=card.querySelector('.sh-ci-thumb');if(!th||th.querySelector('img'))return;
+      var b=card.querySelector('.sh-ci-main b')||card.querySelector('b');
+      var small=card.querySelector('.sh-ci-main small');
+      if(b)setThumb(th,resolve(b.textContent.trim(),small?small.textContent.trim():'',''));
+    });
+    /* search screen rows */
+    document.querySelectorAll('#searchRes [data-i],#guestSearchRes [data-i]').forEach(function(row){
+      var th=row.querySelector('.sh-row-thumb');if(!th||th.querySelector('img'))return;
+      var oc=row.getAttribute('onclick')||'',i=+row.getAttribute('data-i'),ar='',en='',id='';
+      var b=row.querySelector('b');if(b)ar=b.textContent.trim();
+      var sm=row.querySelector('small');if(sm)en=sm.textContent.trim();
+      if(oc.indexOf('sdSearchPickD')>-1){var d=(window.__sdDrugRes||[])[i];if(d){ar=d.ar||ar;en=d.en||en}}
+      else{var x=(window.__sdPRes||[])[i];if(x){ar=x.t||ar;id=x.id;if(x.ic){setThumb(th,x.ic);return}}}
+      var src=resolve(ar,en,id);
+      if(src){setThumb(th,src);
+        var x2=(window.__sdPRes||[])[i];if(x2&&oc.indexOf('sdSearchPickD')<0)x2.ic=src;}
+    });
+    /* home search rows */
+    document.querySelectorAll('.sh1498-row').forEach(function(row){
+      var th=row.querySelector('.sh1498-thumb');if(!th||th.querySelector('img'))return;
+      setThumb(th,resolve(row.getAttribute('data-sh1498-ar')||'',row.getAttribute('data-sh1498-en')||'',''));
+    });
+  }
+  function fix(){try{glyphs()}catch(e){}try{images()}catch(e){}}
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,600);fix();
+  try{if(typeof window.__shImgMapLoad==='function')window.__shImgMapLoad().then(fix)}catch(e){}
 })();
 </script>
