@@ -15049,6 +15049,7 @@ try{
 
 <style id="sh-subcats-v107">
 /* v107: الأقسام الفرعية جوه كل قسم — شريط بيتسحب زي عناوين الكورسات */
+#secScreenItems .sec-item[data-sh135sub="0"]{display:none!important}
 .sh-sub-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sh-sub-strip::-webkit-scrollbar{display:none}
 .sh-sub-strip button{flex:0 0 auto;width:auto!important;border-radius:999px!important;padding:8px 16px!important;font-weight:800;border:1.5px solid #0f3d91!important;background:var(--card,#fff)!important;color:#0f3d91!important;white-space:nowrap}
@@ -15109,6 +15110,38 @@ function findSec(list,id,title){
   if(!sec&&title)(list||[]).forEach(function(s){if(String(s.name||'').trim()===String(title).trim())sec=s});
   return sec;
 }
+
+/* 1.4.165: تصنيف كل صنف باسمه جوه قسمه، في كل الأقسام — زرار التصنيف
+   الفرعي يجيب أصنافه الصح (أكل أطفال = سيريلاك وهيرو فود، مش اللبن)،
+   حتى لو تعيين الصنف في البيانات قديم أو غلط. */
+var SH165_RULES={
+ 'أطفال ورضع':[['أكل أطفال',/سيريلاك|بيبي فود|هيرو.*فود/],['اللبن',/بيبيلاك|نان |ابتاميل|لبن|حليب|هيرو بيبي(?! فود)/],['كريم حفاض وترطيب',/كريم حفاض|زنك اوليف|لوشن ترطيب|بانثينول أطفال|كريم مرطب اطفال/],['حفاضات',/حفاض|بامبرز|مولفيكس|بيبي جوي/],['ببرونات وأدوات رضاعة',/ببرونة|عضاضة|سكاتة|وسادات صدر|كوب بشاليموه|معلقة|شفاط انف|فرشاة اسنان سيليكون/],['كريم شعر أطفال',/كريم شعر/],['شامبو واستحمام',/شامبو|استحمام|شاور|هيد تو تو|زيت اطفال|بودرة اطفال/],['فيتامينات أطفال',/فيتامين|اوميجا|مناعة|اينرفيتا|دي دروب|د3/],['مناديل وعناية',/مناديل|فيزيومير|دنتينوكس/]],
+ 'تساقط الشعر':[['شامبو',/شامبو/],['فيتامينات الشعر',/كبسولة|قرص|هيرتونيك|بانتوجار|برفكتيل/],['لوشن وسبراي',/.*/]],
+ 'قشرة الشعر':[['صابون طبي',/صابون/],['لوشن وكريم',/لوشن|كريم/],['شامبو ضد القشرة',/.*/]],
+ 'ترطيب البشرة':[['يوريا وجفاف شديد',/يوريا|كارباميد/],['سيكا وترميم',/سيكا/],['يد وقدم',/لليد|للقدمين|قدم/],['ماسك وسيرم',/ماسك|سيرم|تونر|قناع/],['كريمات مرطبة',/.*/]],
+ 'حب الشباب':[['ماسك',/ماسك/],['غسول وصابون',/غسول|صابون|منظف|كلنسر/],['كريم وجل',/.*/]],
+ 'فيتامينات':[['أوميجا',/اوميجا|أوميجا/],['تخسيس ونحافة',/اورل|كويك سليم|تولانجو|توب جنج|كروماكس|كارنيتين|ترايكتين|دايجستوزيم|بروتين|جروث فورميولا|كرياتين/],['حديد وأنيميا',/حديد|فيروجلوبين|هيرفوجين|افيرون/],['زنك ومناعة',/زنك|سي زنك/],['فيتامين د وكالسيوم',/دي\. ديب|د3|د٣|كالسيوم|اوسوفورتين|اوستيودينس|توتاكال|كالدين|فيتاسيد/],['عظام ومفاصل',/جوينت|ام اس ام|ماغنسيوم|مغنسيوم/],['تركيز وطاقة',/جينكو|اشواجندا|بي كومبلكس|باور|ميثيل فولات|ميلاتونين|بي اي ايه|الزايم|دايجست ناو|فورتاليز|روتابيوتين/],['مالتي فيتامين',/.*/]],
+ 'ترطيب الشعر':[['حمام كريم وماسك',/حمام كريم|ماسك/],['بلسم وليف إن',/ليف ان|بلسم/],['تصفيف وواكس',/واكس|هيرواكس/],['شامبو',/شامبو/],['كريم وبديل زيت',/بديل الزيت|بديل زيت|كريم شعر|هيرفود/],['زيت وسيرم',/زيت|سيرم|لوسيون/],['كريم وبديل زيت',/.*/]],
+ 'تفتيح البشرة':[['مناطق حساسة وداكنة',/مناطق|الداكنة/],['ماسك',/ماسك/],['سيرم',/سيرم/],['غسول',/غسول|كلنسر/],['كريم تفتيح',/.*/]],
+ 'تنقية البشرة':[['ماء ورد وميسيلار',/ميسيلار|ماء ورد/],['ماسك وسكراب',/ماسك|صنفرة|قناع|مقشر|بلاستر/],['صابون',/صابون/],['غسول وجه',/.*/]],
+ 'مستحضرات أخري':[['عدسات وعيون',/عدسات/],['أدوات عناية بالبشرة',/.*/]],
+ 'صن بلوك':[['جل',/جل/],['لوشن وسبراي',/لوشن|سبراي|اسبراي/],['كريم',/.*/]],
+ 'فم وأسنان':[['أطفال',/اطفال|أطفال|للاطفال/],['مضمضة',/مضمضة|غسول فم|غرغرة/],['فرش وخيط',/فرشاة|خيط/],['عناية خاصة',/كوريغا|بودرة اسنان|سبراي للفم/],['معجون أسنان',/.*/]],
+ 'أجهزة ودعامات':[['تنفس ونبيولايزر',/نبيولايزر|سباسير/],['قياس وحرارة',/ترمومتر|شرائط سكر|ميزان/],['إسعافات وكمادات',/ماسك 48|بلاستر|قربة|كمادات/],['أحزمة وشراب دوالي',/حزام|شراب دوالي/],['دعامات مفاصل',/.*/]],
+ 'عناية نسائية':[['فوط يومية',/يومية/],['غسول نسائي',/غسول/],['إزالة شعر',/فيت كريم/],['تفتيح مناطق حساسة',/تفتيح/],['فوط صحية',/.*/]],
+ 'عناية شخصية':[['مرطب شفايف',/شفاه|شفايف/],['حفاضات كبار',/حفاضات كبار/],['مناديل وقطن',/مناديل|قطن/],['حلاقة',/حلاقة|ماكينة/],['عطور وبودي سبلاش',/بودي سبلاش|بادي سبلاش|عطر|كولونيا/],['شاور وصابون',/شاور|صابون|هاند ووش/],['مزيل عرق وسبراي',/.*/]]
+};
+function sh165Classify(sec,subs){
+  var rules=SH165_RULES[String(sec.name||'').trim()]||[];
+  var byName={};subs.forEach(function(x){byName[String(x.name||'').trim()]=String(x.id)});
+  var subOf={};
+  (sec.items||[]).forEach(function(it){
+    var t=String(it.t||''),found='';
+    for(var i=0;i<rules.length;i++){if(byName[rules[i][0]]&&rules[i][1].test(t)){found=byName[rules[i][0]];break}}
+    subOf[String(it.id)]=found||String(it.sub||'');
+  });
+  return subOf;
+}
 async function decorateSecScreen(){
   try{
     var box=G('secScreenBox');if(!box)return;
@@ -15123,8 +15156,7 @@ async function decorateSecScreen(){
     var sec=findSec(list,window.__shLastSecId,titleEl?titleEl.textContent:'');
     if(!sec)return;
     var subs=(sec.subs||[]).filter(function(x){return x&&x.active!==false});
-    var subOf={};
-    (sec.items||[]).forEach(function(it){subOf[String(it.id)]=String(it.sub||'')});
+    var subOf=sh165Classify(sec,subs);
     var counts={};
     cards.forEach(function(c){var sb=subOf[c.getAttribute('data-id')]||'';if(sb)counts[sb]=(counts[sb]||0)+1});
     var live=subs.filter(function(x){return counts[x.id]>0});
@@ -15143,6 +15175,7 @@ async function decorateSecScreen(){
       b.setAttribute('data-sub',subId);
       b.addEventListener('click',function(){
         strip.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+        box.setAttribute('data-sh165sub',subId);
         var shown=0;
         itemsBox.querySelectorAll('.sec-item[data-id]').forEach(function(c){
           var ok=!subId||String(subOf[c.getAttribute('data-id')]||'')===subId;
@@ -15168,6 +15201,17 @@ async function decorateSecScreen(){
     anchor.parentNode.insertBefore(hint,anchor);
     anchor.parentNode.insertBefore(strip,anchor);
     box.setAttribute('data-shsub','1');
+    /* أصناف بتتضاف بعد الفلترة (تحميل كامل/دفعات) تتفلتر بنفس التصنيف */
+    if(!box.__sh165Obs&&window.MutationObserver){
+      box.__sh165Obs=new MutationObserver(function(){
+        var act=box.getAttribute('data-sh165sub')||'';
+        itemsBox.querySelectorAll('.sec-item[data-id]').forEach(function(c){
+          var ok=!act||String(subOf[c.getAttribute('data-id')]||'')===act;
+          c.setAttribute('data-sh135sub',ok?'1':'0');
+        });
+      });
+      box.__sh165Obs.observe(itemsBox,{childList:true});
+    }
   }catch(e){}
 }
 var _prevSecScreenV=window.secScreenV;
@@ -23652,7 +23696,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.164';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.165';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25567,7 +25611,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.164'}}catch(e){}
+try{window.appVersion=function(){return '1.4.165'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26196,6 +26240,7 @@ sync();
 <style>
 /* 1.4.135: شاشة الأقسام وجوه القسم زي الصور */
 .sh135-title{text-align:center;color:#0b2a6f;font-size:26px;margin:10px 0 14px}
+.sh165-featstrip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sh165-featstrip::-webkit-scrollbar{display:none}.sh165-featstrip .sh135-feat{flex:0 0 94%;scroll-snap-align:start;margin:0;cursor:pointer}
 .sh135-feat{position:relative;display:flex;border-radius:22px;overflow:hidden;background:linear-gradient(270deg,#0a2a6e 55%,#123f8f);color:#fff;min-height:190px;margin:0 0 18px;box-shadow:0 14px 28px -18px rgba(11,42,111,.55)}
 .sh135-feat img{width:46%;object-fit:cover;display:block}
 .sh135-feat .tx{flex:1;padding:18px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -26355,17 +26400,22 @@ window.itemsV=function(openSecArg){
     var box=G('sh138Body');if(!box)return;
     if(!secs.length){box.innerHTML='<h2 class="sh135-title">أقسام الصيدلية</h2><div class="card">مفيش أقسام متاحة دلوقتي.</div>';return}
     var sorted=secs.slice().sort(function(a,b){return cnt(b)-cnt(a)});
-    var feat=sorted[0];
     var h='<h2 class="sh135-title">أقسام الصيدلية</h2>';
-    h+='<div class="sh135-feat">'+(feat.img?'<img loading="lazy" src="'+E(feat.img)+'" alt="">':'')
-      +'<div class="tx"><span class="sh135-badge">★ الأكثر طلبًا</span><h3>'+E(feat.name||'')+'</h3>'
-      +'<small>'+ar(cnt(feat))+' صنف</small>'
-      +'<button type="button" id="sh135FeatBtn">اتفرج على القسم ‹</button></div></div>';
+    /* 1.4.165: الكارت الكبير بقى شريط أفقي، نفس الكارت بيتكرر لكل قسم
+       بهاشتاج ترتيبه (#١، #٢…) بدل «الأكثر طلبًا»، والدوسة تدخّل القسم */
+    h+='<div class="sh165-featstrip">'+sorted.map(function(feat,i){
+      return '<div class="sh135-feat" data-sh165sec="'+E(feat.id)+'">'+(feat.img?'<img loading="lazy" src="'+E(feat.img)+'" alt="">':'')
+        +'<div class="tx"><span class="sh135-badge">#'+ar(i+1)+'</span><h3>'+E(feat.name||'')+'</h3>'
+        +'<small>'+ar(cnt(feat))+' صنف</small>'
+        +'<button type="button">اتفرج على القسم ‹</button></div></div>';
+    }).join('')+'</div>';
     h+='<div class="sh135-row"><b>كل الأقسام</b><small>'+ar(secs.length)+' أقسام</small></div><div class="sh135-tiles"></div>';
     h+='<div class="sh135-row"><b>الأكثر طلبًا</b><small>جوه الأقسام</small></div><div class="sh135-hot"></div>';
     h+='<button type="button" class="sh135-all" id="sh135AllBtn">كل الأقسام ('+ar(secs.length)+')</button>';
     box.innerHTML=h;
-    G('sh135FeatBtn').addEventListener('click',function(){openSec(feat.id)});
+    box.querySelectorAll('.sh165-featstrip .sh135-feat').forEach(function(card){
+      card.addEventListener('click',function(){openSec(card.getAttribute('data-sh165sec'))});
+    });
     G('sh135AllBtn').addEventListener('click',function(){window.allSecV()});
     var tiles=box.querySelector('.sh135-tiles');
     secs.forEach(function(s){
