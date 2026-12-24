@@ -23627,7 +23627,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.146';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.147';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25542,7 +25542,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.146'}}catch(e){}
+try{window.appVersion=function(){return '1.4.147'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26981,5 +26981,53 @@ body .sh-cu-change{background:#0f3d91!important;color:#fff!important;font-size:1
   }
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,900);fix();
+})();
+</script>
+
+<style id="sh147-visual">
+/* 2 home section cards: wider card + smaller prices so sale+was fit one line */
+body .sec-home-grid .sec-item.sec-sq,body .sec-item.sec-sq{flex:0 0 132px!important;width:132px!important;max-width:132px!important}
+body #secScreenItems .sec-item.sec-sq{flex:none!important;width:auto!important;max-width:none!important}
+body .sec-item .pr{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:baseline!important;gap:6px!important;direction:ltr!important}
+body .sec-item .pr .p{font-size:16px!important;white-space:nowrap!important}
+body .sec-item .pr .offer-was{font-size:13.5px!important;white-space:nowrap!important}
+/* 7 section list: image right column, name+price beside it, currency on line */
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq{display:grid!important;grid-template-columns:96px 1fr!important;grid-template-areas:"tile brand" "tile name" "tile price"!important;direction:rtl!important;align-items:center!important;column-gap:12px!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .tile{grid-area:tile!important;grid-column:1!important;grid-row:1/-1!important;width:96px!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .sh135-brand{grid-area:brand!important;grid-column:2!important;text-align:right!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .t{grid-area:name!important;grid-column:2!important;text-align:right!important;justify-self:stretch!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{grid-area:price!important;grid-column:2!important;justify-content:flex-start!important;direction:ltr!important}
+body #secScreenItems .sec-item .pr .p{display:inline-flex!important;flex-direction:row!important;align-items:baseline!important;gap:3px!important;direction:ltr!important}
+body #secScreenItems .sec-item .pr .p small{display:inline!important;font-size:.8em!important;line-height:1!important;vertical-align:baseline!important;transform:none!important}
+/* 11 stepper glyph much bigger */
+body .sh1473-stepper button,body .sh1498-btn{font-size:34px!important;line-height:1!important;padding:0!important;font-weight:900!important}
+/* 12 thumbs fill square */
+body .sh-row-thumb,body .sh-sel-thumb,body .sh1498-thumb{overflow:hidden!important}
+body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.7)!important}
+/* 13 cart gap: collapse empty blocks and tighten sheet flow */
+body .sh-cart-sheet{display:flex!important;flex-direction:column!important;gap:6px!important}
+body .sh-cart-sheet>*{margin-top:0!important;margin-bottom:0!important}
+body .sh-cart-sheet>div:empty,body .sh-cart-sheet #cartLines>div:empty{display:none!important}
+body .sh-cart-sheet #cartNotes{min-height:44px!important;height:44px!important}
+body .sh-cart-sheet .profile-field{padding:6px 12px!important}
+/* 19 floating cart: smaller/higher on home, hidden in search always */
+body #cartFab{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;opacity:.94!important}
+body #cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 96px)!important}
+body.sh147-nofab #cartFabWrap{display:none!important}
+/* 28 currency after number everywhere (visual LTR price runs) */
+body .offer-was,body .icard-price .was,body .hero-price .was,body .sh142-price,body .sh142-row .pr,body .sh-cu-bottom b,body .sh-course-price{direction:ltr!important;unicode-bidi:isolate!important}
+</style>
+<script>
+/* sh147: hide floating cart whenever search UI is present, items or not */
+(function(){
+  function fix(){
+    var v='';try{v=(typeof V!=='undefined'&&V)||''}catch(e){}
+    var h=(location.hash||'').toLowerCase();
+    var search=['search','dd'].indexOf(v)>-1||h.indexOf('search')>-1||
+      !!document.querySelector('.sh1498-drop,.sh-dd,.sd-results,#sdCard .sd-row');
+    document.body.classList.toggle('sh147-nofab',search);
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,700);fix();
 })();
 </script>
