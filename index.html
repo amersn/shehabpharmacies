@@ -23627,7 +23627,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.147';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.148';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25542,7 +25542,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.147'}}catch(e){}
+try{window.appVersion=function(){return '1.4.148'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27026,6 +27026,66 @@ body .offer-was,body .icard-price .was,body .hero-price .was,body .sh142-price,b
     var search=['search','dd'].indexOf(v)>-1||h.indexOf('search')>-1||
       !!document.querySelector('.sh1498-drop,.sh-dd,.sd-results,#sdCard .sd-row');
     document.body.classList.toggle('sh147-nofab',search);
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,700);fix();
+})();
+</script>
+
+<style id="sh148-visual">
+/* 7 section list: tile cannot overlap name, price right under name, currency on line */
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .tile{overflow:hidden!important;position:relative!important;max-width:96px!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .tile img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .t{position:relative!important;z-index:1!important;min-width:0!important;overflow-wrap:anywhere!important;padding-inline-start:2px!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{justify-content:flex-end!important;align-items:center!important}
+body #secScreenItems .sec-item .pr .p{align-items:center!important}
+body #secScreenItems .sec-item .pr .p small{font-size:.9em!important;transform:translateY(-1px)!important}
+/* 11 stepper glyph: SVG injected by script below, sized here */
+body .sh1473-stepper button,body .sh1498-btn{font-size:40px!important;font-weight:900!important;line-height:1!important}
+body .sh1473-stepper button svg,body .sh1498-btn svg{width:24px!important;height:24px!important;display:block!important;margin:auto!important}
+/* 12 search thumbs: bigger box, stronger crop, img-as-thumb too */
+body .sh1498-thumb{width:54px!important;height:54px!important;flex:0 0 54px!important}
+body img.sh1498-thumb{object-fit:cover!important;object-position:center!important;transform:scale(1.9)!important}
+body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{transform:scale(2.1)!important;object-fit:cover!important;object-position:center!important}
+/* 19 floating cart: smaller, higher, hidden in section list / course bar */
+body #cartFab{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;opacity:.92!important}
+body #cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 112px)!important}
+body.sh148-nofab #cartFabWrap{display:none!important}
+/* 28 currency span after number, on the line */
+body .offer-was,body .icard-price .was,body .hero-price .was,body .sh142-price,body .sh142-row .pr{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:3px!important;direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap!important}
+body .sh148-cur{font-size:.85em!important;line-height:1!important;vertical-align:baseline!important}
+/* 29 hero carousel price not clipped at edge during motion */
+body .hero-cap{padding-inline:14px!important;box-sizing:border-box!important}
+body .hero-name{min-width:0!important}
+body .hero-price{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;padding-inline-end:2px!important}
+body .hero-price .now,body .hero-price .was{white-space:nowrap!important}
+/* 30 course bottom total one line */
+body .sh-cu-bottom>div:first-child{flex:0 0 auto!important}
+body .sh-cu-bottom b{white-space:nowrap!important;font-size:19px!important}
+body .sh-cu-add{min-width:0!important}
+</style>
+<script>
+/* sh148: SVG stepper glyphs, currency wrap, fab hide in section list */
+(function(){
+  var PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+  var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M4 12h16"/></svg>';
+  function fix(){
+    try{
+      document.querySelectorAll('.sh1473-stepper button,.sh1498-btn').forEach(function(b){
+        if(b.getAttribute('data-sh148'))return;
+        var t=(b.textContent||'').trim();
+        if(t==='+'){b.innerHTML=PLUS;b.setAttribute('data-sh148','1')}
+        else if(t==='-'||t==='\u2212'||t==='–'){b.innerHTML=MINUS;b.setAttribute('data-sh148','1')}
+      });
+      document.querySelectorAll('.offer-was,.icard-price .was,.hero-price .was,.sh142-price,.sh142-row .pr').forEach(function(el){
+        if(el.getAttribute('data-sh148'))return;
+        var t=(el.textContent||'').trim();
+        var m=t.match(/^([\d.,]+)\s*(جنيه|ج)$/);
+        if(m){el.innerHTML=m[1]+'<span class="sh148-cur">'+m[2]+'</span>';el.setAttribute('data-sh148','1')}
+      });
+      var hide=!!document.querySelector('#secScreenItems,.sh-cu-bottom');
+      document.body.classList.toggle('sh148-nofab',hide);
+    }catch(e){}
   }
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,700);fix();
