@@ -15118,7 +15118,7 @@ async function decorateSecScreen(){
     hint.textContent='اسحب الشريط واختار اللي بتدور عليه';
     var strip=document.createElement('div');strip.className='sh-sub-strip';
     strip.setAttribute('role','tablist');
-    function mkBtn(label,subId,count){
+    function mkBtn(label,subId,count){subId=String(subId||'');
       var b=document.createElement('button');b.type='button';
       b.innerHTML=E(label)+(count!=null?' <small>('+count+')</small>':'');
       b.setAttribute('data-sub',subId);
@@ -15126,9 +15126,13 @@ async function decorateSecScreen(){
         strip.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
         var shown=0;
         itemsBox.querySelectorAll('.sec-item[data-id]').forEach(function(c){
-          var ok=!subId||subOf[c.getAttribute('data-id')]===subId;
+          var ok=!subId||String(subOf[c.getAttribute('data-id')]||'')===subId;
+          c.setAttribute('data-sh135sub',ok?'1':'0');
+          if(ok)c.setAttribute('data-sh137','1');
           c.style.display=ok?'':'none';if(ok)shown++;
         });
+        var moreBtn=G('sh137More');if(moreBtn)moreBtn.style.display='none';
+        var cntEl=G('sh135Cnt');if(cntEl)cntEl.textContent=shown+' صنف';
         var empty=G('shSubEmpty');
         if(!shown){
           if(!empty){empty=document.createElement('div');empty.id='shSubEmpty';empty.className='card';empty.textContent='مفيش أصناف في القسم الفرعي ده دلوقتي.';itemsBox.appendChild(empty)}
@@ -15141,7 +15145,7 @@ async function decorateSecScreen(){
     strip.appendChild(allBtn);
     live.forEach(function(x){strip.appendChild(mkBtn(x.name,x.id,counts[x.id]))});
     var layout=G('secLayout');
-    var anchor=layout||itemsBox;
+    var anchor=G('sh135Search')||(layout&&layout.closest?layout.closest('.sh135-tools'):null)||layout||itemsBox;
     anchor.parentNode.insertBefore(hint,anchor);
     anchor.parentNode.insertBefore(strip,anchor);
     box.setAttribute('data-shsub','1');
@@ -23637,7 +23641,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.157';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.158';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25552,7 +25556,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.157'}}catch(e){}
+try{window.appVersion=function(){return '1.4.158'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26221,11 +26225,12 @@ sync();
 .sh135-brand{color:#98a2b5;font-weight:800;font-size:13px;text-align:center}
 .sh135-disc{background:#e6f7ec;color:#0a8a4b;border-radius:999px;padding:2px 9px;font-weight:900;font-size:12px}
 #secScreenItems.sec-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-#secScreenItems:not(.sec-grid) .sec-item.sec-sq{display:grid;grid-template-columns:96px 1fr;grid-template-areas:"tile brand" "tile name" "tile price";column-gap:12px;align-items:center;border-radius:20px!important;padding:12px!important}
-#secScreenItems:not(.sec-grid) .sec-item.sec-sq .tile{grid-area:tile;aspect-ratio:1}
-#secScreenItems:not(.sec-grid) .sec-item.sec-sq .sh135-brand{grid-area:brand;text-align:right}
-#secScreenItems:not(.sec-grid) .sec-item.sec-sq .t{grid-area:name;font-size:16px!important;min-height:0!important}
-#secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{grid-area:price}
+#secScreenItems:not(.sec-grid) .sec-item.sec-sq{display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-areas:"tile brand" "tile name" "tile price" "tile stk";column-gap:14px;row-gap:3px;align-items:center;align-content:center;border-radius:20px!important;padding:12px!important}
+#secScreenItems:not(.sec-grid) .sec-item.sec-sq .tile{grid-area:tile;aspect-ratio:1;width:100%!important;min-width:0!important}
+#secScreenItems:not(.sec-grid) .sec-item.sec-sq .sh135-brand{grid-area:brand;text-align:right;align-self:end}
+#secScreenItems:not(.sec-grid) .sec-item.sec-sq .t{grid-area:name;font-size:16px!important;min-height:0!important;text-align:right!important;line-height:1.45;overflow-wrap:anywhere;align-self:center}
+#secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{grid-area:price;justify-content:flex-start!important;align-self:start}
+#secScreenItems:not(.sec-grid) .sec-item.sec-sq>.stk{grid-area:stk;justify-self:start;margin:0}
 #secScreenItems .sec-item.sec-sq .t{text-align:center;font-size:15px!important;color:#0b2a6f;font-weight:900}
 #secScreenItems .sec-item.sec-sq .pr{justify-content:center}
 #secScreenItems .sec-item.sec-sq .p{color:#0b2a6f!important;font-size:19px!important}
