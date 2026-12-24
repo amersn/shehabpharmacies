@@ -2663,8 +2663,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var h='';
     if(it.ic)h+='<img class="ic" loading="lazy" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">';
     h+='<div class="t">'+E(it.t||'')+'</div>';
-    if(it.p)h+='<div class="p">'+E(it.p)+' <small>جنيه</small></div>';
-    if(it.w)h+='<div class="offer-was">'+E(it.w)+' جنيه</div>';
+    if(it.p||it.w)h+='<div class="pr">'+(it.p?'<span class="p">'+E(it.p)+' <small>جنيه</small></span>':'')+(it.w?'<span class="offer-was">'+E(it.w)+' جنيه</span>':'')+'</div>';
     el.innerHTML=h;
     el.style.cursor='pointer';
     el.addEventListener('click',function(){try{secItemV(it.id)}catch(e){}});
@@ -11293,7 +11292,7 @@ html.dark .sh-ci-thumb{background:#fff}
 .sh-ci-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding-inline-end:26px}
 .sh-ci-main b{font-size:13.5px;font-weight:900;color:#0f3d91;line-height:1.35;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html.dark .sh-ci-main b{color:#dbe7ff}
-.sh-ci-main small{color:var(--muted,#7b8495);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-ci-main small{color:#33475f;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-ci-bottom{display:flex;align-items:center;gap:7px;margin-top:5px}
 .sh-ci-qty{direction:rtl;display:inline-flex;align-items:center;background:#e3ecfd;border:none!important;border-radius:999px;padding:1px 4px!important;flex:0 0 auto}
 html.dark .sh-ci-qty{background:#1c2744}
@@ -16525,7 +16524,7 @@ if(typeof prevRow==='function'){
       +'<button type="button" class="sh-row-thumb" aria-label="فتح كارت الصنف" title="فتح كارت الصنف" onclick="event.stopPropagation();'+o.fn+'('+o.i+')">'+(o.ic?'<img src="'+esc(o.ic)+'" alt="" loading="lazy">':'💊')+'</button>'
       +'<div style="flex:1 1 auto;min-width:0">'
       +'<b style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word;line-height:1.45">'+esc(o.t)+'</b>'
-      +(o.en?'<small dir="ltr" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);white-space:normal;word-break:break-word;text-align:left">'+esc(o.en)+'</small>':'')
+      +(o.en?'<small dir="ltr" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#33475f;font-size:13px;font-weight:700;white-space:normal;word-break:break-word;text-align:left">'+esc(o.en)+'</small>':'')
       +'<div style="display:flex;align-items:center;gap:6px;margin-top:2px">'
       +(o.p?'<span style="font-weight:800;color:var(--shpr,#0b2a6f);white-space:nowrap">'+esc(o.p)+' ج</span>':'')
       +(o.w?'<span style="color:var(--muted);text-decoration:line-through;font-size:.85em;white-space:nowrap">'+esc(o.w)+' ج</span>':'')
@@ -23255,7 +23254,7 @@ fix();
 #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 .sh1473-sugg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .sh1473-sugg button{width:auto!important;min-width:0!important;padding:8px 14px!important;border-radius:99px!important}
-.sh1473-stepper{display:inline-flex!important;align-items:center;gap:2px;flex:0 0 auto;background:#e7f6ec;border:1.5px solid #2e9e4f;border-radius:99px;padding:2px}
+.sh1473-stepper{display:inline-flex!important;align-items:center;gap:6px;flex:0 0 auto;background:transparent;border:0;border-radius:0;padding:0}
 .sh1473-stepper button{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important;border:0!important;background:#2e9e4f!important;color:#fff!important;font-size:18px!important;font-weight:900;line-height:1}
 .sh1473-stepper b{min-width:22px;text-align:center;font-size:15px}
 /* الأقسام: كروت أقصر واسم ما يتقصش */
@@ -23628,7 +23627,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.144';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.145';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25543,7 +25542,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.144'}}catch(e){}
+try{window.appVersion=function(){return '1.4.145'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25723,7 +25722,7 @@ function fillPoints(){
   var pct=Math.min(100,Math.round(pts/goal*100));
   var val=Math.floor(pts/100);
   var num=G('sh14116Pts'),sub=G('sh14116GoldSub'),bar=G('sh14116Bar'),lab=G('sh14116BarLab');
-  if(num)num.innerHTML='<b>'+arNum(pts)+'</b> <span>نقطة</span>';
+  if(num)num.innerHTML='<b dir="ltr">'+pts+'</b> <span>نقطة</span>';
   if(sub&&!/كود الخصم بتاعك/.test(sub.textContent||''))sub.textContent='تساوي '+arNum(val)+' ج في طلبك الجاي، وتزيد مع كل طلب توصلك.';
   if(bar)bar.style.width=pct+'%';
   if(lab)lab.innerHTML='<span>'+arNum(pct)+'٪ من '+arNum(goal)+' نقطة</span><span>الباقي '+arNum(goal-pts)+'</span>';
@@ -26657,7 +26656,7 @@ function title(o){
 function card(o,color){
   return '<div class="sh142-card" data-oid="'+E(o.id)+'" style="border-right-color:'+color+'" onclick="openO(\''+E(o.id)+'\')">'
     +'<div class="sh142-top"><div class="sh142-title">'+E(title(o))+'</div>'+badge(o)+'</div>'
-    +'<div class="sh142-meta">'+E(o.c||'')+(o.p?' · <span dir="ltr">'+E(o.p)+'</span>':'')+(o.d?' · '+E(when(o.d)):'')+'</div>'
+    +'<div class="sh142-meta">'+E(o.c||'')+(o.p?' · <span dir="ltr">'+E(/^1\d{9}$/.test(String(o.p).trim())?'0'+String(o.p).trim():o.p)+'</span>':'')+(o.d?' · '+E(when(o.d)):'')+'</div>'
     +'<div class="sh142-bot">'+price(o)
     +'<span class="sh142-id"><button type="button" class="sh142-copy" aria-label="نسخ رقم الطلب" onclick="event.stopPropagation();sh142Copy(\''+E(o.id)+'\',this)">⧉</button><span dir="ltr">'+E(o.id)+'</span></span></div></div>';
 }
@@ -26880,4 +26879,59 @@ html.dark .nav-item{color:#c7d7f5!important}
 #cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 86px)!important}
 #cartFab{width:48px!important;height:48px!important;min-width:48px!important;font-size:21px!important}
 #app{padding-bottom:170px!important}
+</style>
+
+<style id="sh145-visual">
+/* 1 home offer prices one line, was readable beside now */
+body .offer-prices{flex-wrap:nowrap!important;align-items:baseline!important;gap:7px!important}
+body .offer-now{font-size:21px!important;white-space:nowrap!important}
+body .offer-was{font-size:17px!important;color:#8a4b12!important;font-weight:800!important;opacity:1!important;white-space:nowrap!important}
+body .off-badge{font-size:12px!important;padding:2px 8px!important;white-space:nowrap!important}
+/* 2 section cards price row */
+body .sec-item .pr{display:flex!important;align-items:baseline!important;gap:7px!important;flex-wrap:nowrap!important}
+body .sec-item .pr .p{font-size:17px!important;font-weight:900!important;white-space:nowrap!important}
+body .sec-item .pr .offer-was{font-size:15px!important}
+/* 3 most-ordered: buttons block, spans full width */
+body #sh135Items .sh135-hot{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important}
+body #sh135Items .sh135-hot button{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;text-align:right!important;justify-self:stretch!important}
+body #sh135Items .sh135-hot .nm,body #sh135Items .sh135-hot small,body #sh135Items .sh135-hot .pr{display:block!important;width:100%!important;overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important}
+body #sh135Items .sh135-hot .pr{white-space:nowrap!important}
+/* 7 section list: name right beside image, currency baseline */
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .t{text-align:right!important;justify-self:stretch!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{justify-content:flex-start!important;text-align:right!important;align-items:baseline!important}
+body #secScreenItems .sec-item .pr small,body .sec-item .pr small{display:inline!important;font-size:.75em!important;vertical-align:baseline!important;line-height:1!important}
+/* 11 steppers: search screen + home dropdown, no green oval, centered */
+body .sh1473-stepper{background:transparent!important;border:0!important;border-radius:0!important;gap:6px!important;padding:0!important}
+body .sh1473-stepper button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;font-size:20px!important;line-height:1!important;padding:0!important;display:grid!important;place-items:center!important;background:#0a2f73!important;color:#fff!important;border:0!important;border-radius:10px!important}
+body .sh1473-stepper b{min-width:24px!important;text-align:center!important;font-size:16px!important}
+body .sh1498-ctl{background:transparent!important;border:0!important}
+body .sh1498-btn{width:38px!important;height:36px!important;min-width:38px!important;min-height:36px!important;font-size:20px!important;line-height:1!important;padding:0!important;display:grid!important;place-items:center!important}
+body .sh1498-qty{height:36px!important}
+/* 12 search EN + thumbs fill */
+body .sh1498-en{font-size:13px!important;color:#33475f!important;font-weight:700!important}
+body .sh-row-thumb,body .sh-sel-thumb,body .sh1498-thumb{position:relative!important;padding:0!important;overflow:hidden!important}
+body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important;margin:0!important}
+/* 13 cart EN + less gap before totals */
+body #cartLines .sh-ci-main small{color:#33475f!important;font-size:13px!important;font-weight:700!important}
+body .sh-cart-sheet{padding-bottom:24px!important}
+body .sh-cart-sheet #cartEstimate{margin-top:6px!important}
+body .sh-cart-sheet #cartLines{margin-bottom:0!important}
+/* 15 points */
+body .sh14116-pts b{font-size:28px!important;line-height:1.15!important;vertical-align:baseline!important}
+body .sh14116-pts span{font-size:16px!important;vertical-align:baseline!important}
+/* 18 orders currency baseline (card .sh142-price and done row .pr) */
+body .sh142-price,body .sh142-row .pr{display:inline-flex!important;align-items:baseline!important;gap:3px!important}
+body .sh142-price small,body .sh142-row .pr small{display:inline!important;font-size:.75em!important;vertical-align:baseline!important;line-height:1!important}
+/* 19 floating cart smaller, clear of content */
+body #cartFab{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;opacity:.94!important}
+body #cartFabWrap{padding:0 10px!important}
+/* 22 course change pill not clipped */
+body .sh-cu-active.sel{overflow:visible!important;padding-inline:12px!important;box-sizing:border-box!important}
+body .sh-cu-change{flex:0 0 auto!important;float:none!important;margin-inline-start:2px!important;white-space:nowrap!important}
+/* 24 section avatar/chips not clipped at right edge */
+body #shSecChipsEl{padding-inline:6px!important}
+body #homeSections .sec-head,body #guestHomeCats .sec-head{padding-inline:2px!important;overflow:visible!important}
+body #homeSections .sec-head h2,body #guestHomeCats .sec-head h2{overflow:visible!important}
+/* 25 no stray sheet edge in search */
+body #md:empty{display:none!important}
 </style>
