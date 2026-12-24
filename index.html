@@ -23627,7 +23627,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.145';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.146';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25542,7 +25542,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.145'}}catch(e){}
+try{window.appVersion=function(){return '1.4.146'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26348,7 +26348,7 @@ window.itemsV=function(openSecArg){
     pool.forEach(function(x){
       if(hot.children.length>=3||seen[String(x.it.id)])return;seen[String(x.it.id)]=1;
       var b=document.createElement('button');b.type='button';
-      b.innerHTML='<span class="nm">'+E(x.it.t)+'</span><small>'+E(x.sec.name||'')+'</small><span class="pr">'+E(x.it.p)+' ج.م</span>';
+      b.innerHTML='<span class="nm">'+E(x.it.t)+'</span><small>'+E(x.sec.name||'')+'</small><span class="pr">'+E(x.it.p)+' ج</span>';
       b.addEventListener('click',function(){openSec(x.sec.id)});
       hot.appendChild(b);
     });
@@ -26935,3 +26935,51 @@ body #homeSections .sec-head h2,body #guestHomeCats .sec-head h2{overflow:visibl
 /* 25 no stray sheet edge in search */
 body #md:empty{display:none!important}
 </style>
+
+<style id="sh146-visual">
+/* 1+2 actual home price element is .icard-price .now/.was (block spans) */
+body .icard-price,body .hero-price{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:baseline!important;gap:8px!important;text-align:right!important}
+body .icard-price .now,body .hero-price .now{display:inline!important;font-size:20px!important;font-weight:900!important;white-space:nowrap!important}
+body .icard-price .was,body .hero-price .was{display:inline!important;font-size:16px!important;font-weight:800!important;text-decoration:line-through!important;white-space:nowrap!important;opacity:1!important}
+body .icard-body .icard-price .now{color:#0b2a6f!important}
+body .icard-body .icard-price .was{color:#8a4b12!important}
+body .icard-cap .icard-price .was,body .hero-cap .hero-price .was{color:#ffe9c9!important}
+html.dark body .icard-body .icard-price .now{color:#bcd0ff!important}
+html.dark body .icard-body .icard-price .was{color:#f0c48a!important}
+/* 7 section list: text column right-aligned beside image, currency on line */
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq{direction:rtl!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .t,body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .sh135-brand{grid-column:2!important;text-align:right!important;justify-self:stretch!important;width:100%!important}
+body #secScreenItems:not(.sec-grid) .sec-item.sec-sq .pr{grid-column:2!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:right!important;width:100%!important}
+body #secScreenItems .sec-item .pr small{display:inline-block!important;font-size:.8em!important;line-height:1!important;vertical-align:middle!important;transform:translateY(-2px)!important}
+/* 11 steppers: bigger glyph, optically centered */
+body .sh1473-stepper button,body .sh1498-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;font-size:27px!important;font-weight:900!important;line-height:.85!important;padding:0 0 5px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+body .sh1498-qty{height:40px!important;display:flex!important;align-items:center!important}
+/* 12 thumbs: zoom past baked-in white margins so pack fills box */
+body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{transform:scale(1.38)!important;object-fit:cover!important}
+/* 13 cart: tighten blocks between lines and total */
+body .sh-cart-sheet>*{margin-top:4px!important;margin-bottom:4px!important}
+body .sh-cart-sheet #cartLines>.card{margin:4px 0!important}
+body .sh-cart-sheet .profile-field{padding:8px 12px!important;margin:4px 0!important;min-height:0!important}
+body .sh-cart-sheet #cartEstimate{margin:4px 0!important;padding:10px 14px!important}
+body .sh-cart-sheet #cartNotes{min-height:52px!important}
+body .sh-cart-sheet #cartPay{margin-top:4px!important}
+/* 18 orders currency optically on price line */
+body .sh142-price,body .sh142-row .pr{display:inline-flex!important;align-items:center!important;gap:3px!important}
+body .sh142-price small,body .sh142-row .pr small{display:inline-block!important;font-size:.8em!important;line-height:1!important;vertical-align:middle!important;transform:translateY(-2px)!important}
+/* 19 floating cart: smaller; hidden on search/orders via body class */
+body #cartFab{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important}
+body.sh146-nofab #cartFabWrap{display:none!important}
+/* 27 course change pill readable */
+body .sh-cu-change{background:#0f3d91!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:5px 13px!important;opacity:1!important}
+</style>
+<script>
+/* sh146: hide floating cart where it covers controls (search/orders) */
+(function(){
+  function fix(){
+    var v='';try{v=(typeof V!=='undefined'&&V)||''}catch(e){}
+    document.body.classList.toggle('sh146-nofab',['search','dd','mine','list'].indexOf(v)>-1);
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,900);fix();
+})();
+</script>
