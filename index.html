@@ -23637,7 +23637,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.152';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.153';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25552,7 +25552,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.152'}}catch(e){}
+try{window.appVersion=function(){return '1.4.153'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27342,5 +27342,44 @@ body #searchRes .sh1473-stepper,body #guestSearchRes .sh1473-stepper{align-items
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,600);fix();
   try{if(typeof window.__shImgMapLoad==='function')window.__shImgMapLoad().then(fix)}catch(e){}
+})();
+</script>
+
+<style id="sh153-visual">
+/* 11 cart stepper: glyph color explicit, never white on white */
+body #cartLines .sh-ci-qty button{color:#0b3d91!important;background:#fff!important}
+body #cartLines .sh-ci-qty button.sh-plus{color:#0b3d91!important;border-color:#2b6cb0!important;background:linear-gradient(180deg,#fff,#eef4ff)!important}
+body #cartLines .sh-ci-qty button svg{color:#0b3d91!important;stroke:#0b3d91!important}
+body #cartLines .sh-ci-qty button svg path{stroke:#0b3d91!important}
+html.dark body #cartLines .sh-ci-qty button{color:#8fc0ff!important;background:#14213d!important}
+html.dark body #cartLines .sh-ci-qty button svg,html.dark body #cartLines .sh-ci-qty button svg path{color:#8fc0ff!important;stroke:#8fc0ff!important}
+/* 38 search thumbs: most of pack visible, mild zoom only */
+body .sh-row-thumb img,body .sh-sel-thumb img,body .sh1498-thumb img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:scale(1.35)!important}
+body img.sh1498-thumb{object-fit:cover!important;object-position:center!important;transform:scale(1.3)!important}
+</style>
+<script>
+/* sh153: cart stepper glyphs forced with explicit stroke color */
+(function(){
+  var PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="#0b3d91" stroke-width="5" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+  var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="#0b3d91" stroke-width="5" stroke-linecap="round"><path d="M2 12h20"/></svg>';
+  function fix(){
+    try{
+      document.querySelectorAll('#cartLines .sh-ci-qty button').forEach(function(b){
+        var a=b.getAttribute('aria-label')||'';
+        if(a.indexOf('حذف')>-1||/🗑/.test(b.textContent||''))return;
+        var oc=b.getAttribute('onclick')||'';
+        var plus=a.indexOf('زيادة')>-1||oc.indexOf(',1)')>-1||b.classList.contains('sh-plus');
+        var want=plus?'M12 4v16M4 12h16':'M2 12h20';
+        var p=b.querySelector('svg path');
+        if(!p){b.innerHTML=(plus?PLUS:MINUS);return}
+        if(p.getAttribute('d')!==want)p.setAttribute('d',want);
+        var svg=b.querySelector('svg');
+        if(svg){svg.setAttribute('stroke','#0b3d91');svg.setAttribute('stroke-width','5')}
+        p.setAttribute('stroke','#0b3d91');
+      });
+    }catch(e){}
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,600);fix();
 })();
 </script>
