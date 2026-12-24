@@ -17712,7 +17712,7 @@ function decorateCard(card){
   minus.dataset.sh140Minus='1';
   var q=qtyOf(card);
   /* 1.4.6: الناقص يفضل ناقص (باهت ومقفول عند 1 زي الصورة)، والسلة زرار لوحده */
-  if(minus.textContent!=='−')minus.textContent='−';
+  if(!minus.querySelector('svg')&&minus.textContent!=='−')minus.textContent='−';
   minus.classList.remove('sh-ci-minus-trash');
   if(minus.getAttribute('aria-label')!=='تقليل')minus.setAttribute('aria-label','تقليل');
   if(minus.title)minus.title='';
@@ -18163,7 +18163,7 @@ function decorate(){
       if(window.__sh146FixNames)window.__sh146FixNames(card,'.sh-ci-main');
       var inp=qty.querySelector('input'),q=inp?parseInt(inp.value,10)||1:1;
       var btns=qty.querySelectorAll('button:not(.sh-ci-del)');
-      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
+      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(!btns[0].querySelector('svg')&&btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
       if(btns[1])btns[1].classList.add('sh-plus');
     });
     document.querySelectorAll('.sh-sel-row').forEach(function(row){
@@ -18173,7 +18173,7 @@ function decorate(){
       if(window.__sh146FixNames)window.__sh146FixNames(row,'.sh-sel-names');
       var inp=qty.querySelector('input'),q=inp?parseInt(inp.value,10)||1:1;
       var btns=qty.querySelectorAll('button:not(.sh-sel-del)');
-      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
+      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(!btns[0].querySelector('svg')&&btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
       if(btns[1])btns[1].classList.add('sh-plus');
     });
   }catch(e){}
@@ -23637,7 +23637,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.153';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.154';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25552,7 +25552,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.153'}}catch(e){}
+try{window.appVersion=function(){return '1.4.154'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27376,6 +27376,41 @@ body img.sh1498-thumb{object-fit:cover!important;object-position:center!importan
         var svg=b.querySelector('svg');
         if(svg){svg.setAttribute('stroke','#0b3d91');svg.setAttribute('stroke-width','5')}
         p.setAttribute('stroke','#0b3d91');
+      });
+    }catch(e){}
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,600);fix();
+})();
+</script>
+
+<style id="sh154-visual">
+/* 12 cart minus: big red glyph, centered, visible even disabled */
+body #cartLines .sh-ci-qty button.sh-minus{color:#d32f2f!important;background:#fff!important;border-color:#f0b4b4!important}
+body #cartLines .sh-ci-qty button.sh-minus svg{width:32px!important;height:32px!important;display:block!important;margin:0!important;color:#d32f2f!important;stroke:#d32f2f!important}
+body #cartLines .sh-ci-qty button.sh-minus svg path{stroke:#d32f2f!important;stroke-width:5!important}
+body #cartLines .sh-ci-qty button.sh-minus:disabled{opacity:.55!important;color:#d32f2f!important}
+html.dark body #cartLines .sh-ci-qty button.sh-minus{background:#14213d!important;border-color:#6b2b36!important;color:#ff9aa5!important}
+html.dark body #cartLines .sh-ci-qty button.sh-minus svg,html.dark body #cartLines .sh-ci-qty button.sh-minus svg path{color:#ff9aa5!important;stroke:#ff9aa5!important}
+</style>
+<script>
+/* sh154: cart minus glyph forced red SVG, never wiped to text */
+(function(){
+  var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linecap="round"><path d="M2 12h20"/></svg>';
+  function fix(){
+    try{
+      document.querySelectorAll('#cartLines .sh-ci-qty button').forEach(function(b){
+        var a=b.getAttribute('aria-label')||'';
+        if(a.indexOf('حذف')>-1||b.classList.contains('sh-ci-del'))return;
+        var oc=b.getAttribute('onclick')||'';
+        var minus=b.classList.contains('sh-minus')||a.indexOf('تقليل')>-1||oc.indexOf(',-1)')>-1;
+        if(!minus)return;
+        var p=b.querySelector('svg path');
+        if(!p){b.innerHTML=MINUS;return}
+        if(p.getAttribute('d')!=='M2 12h20')p.setAttribute('d','M2 12h20');
+        var svg=b.querySelector('svg');
+        if(svg){svg.setAttribute('stroke','#d32f2f');svg.setAttribute('stroke-width','5')}
+        p.setAttribute('stroke','#d32f2f');
       });
     }catch(e){}
   }
