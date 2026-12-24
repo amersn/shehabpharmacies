@@ -23637,7 +23637,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.156';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.157';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25552,7 +25552,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.156'}}catch(e){}
+try{window.appVersion=function(){return '1.4.157'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26311,11 +26311,12 @@ window.itemsV=function(openSecArg){
     +'</div><div id="sh138Body" hidden><h2 class="sh135-title">أقسام الصيدلية</h2><div class="card">جاري التحميل…</div></div></div>');
   try{if(typeof navSync==='function')navSync()}catch(e){}
   try{syncNav()}catch(e){}
+  /* 1.4.157: شاشة الأقسام تفتح فوق خالص والزرارين باينين، من غير نزول لتحت */
+  try{if(window.__shTop)window.__shTop()}catch(e){}
   var loaded=false;
   function showSecs(){
     var body=G('sh138Body');if(!body)return;
     body.hidden=false;
-    try{body.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
     if(loaded)return;loaded=true;
     secsData().then(renderSecs);
   }
