@@ -23628,7 +23628,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.142';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.143';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25543,7 +25543,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.142'}}catch(e){}
+try{window.appVersion=function(){return '1.4.143'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26733,5 +26733,93 @@ function sh142Draw(){
   ls.innerHTML=html;
 }
 if(prevDraw){draw=sh142Draw;window.draw=sh142Draw;}
+})();
+</script>
+
+<style id="sh143-visual">
+/* 1+2 home prices: readable old price, aligned price baseline */
+s,.old-pr,.pr s,.sh1498-price s{font-size:13px!important;color:#8a4b12!important;opacity:1!important;font-weight:700!important}
+.sec-item .t,.offer-card .t,.item-card .t{min-height:2.7em!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sec-item,.offer-card,.item-card{display:flex!important;flex-direction:column!important}
+.sec-item .pr,.offer-card .pr,.item-card .pr{margin-top:auto!important;align-items:baseline!important;white-space:nowrap!important}
+/* 3 most-ordered: two columns, no squeezed words */
+.sh135-hot{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.sh135-hot .nm{overflow-wrap:normal!important;word-break:normal!important;min-height:38px!important}
+.sh135-hot .pr{white-space:nowrap!important}
+/* 4 category counts readable */
+.sh135-tile small,.sh135-bcard small{color:#42557a!important;font-size:13px!important;font-weight:800!important}
+html.dark .sh135-tile small{color:#c7d7f5!important}
+/* 6 filter counts on dark chips */
+.sh135-tools .chip small,.chip .n,.sh142-chip .n{color:#0b2a6f!important;background:#fff!important;font-weight:900!important}
+.sh142-chip.on .n{background:#f7b731!important;color:#3d2a00!important}
+/* 7 section list view align start, currency on baseline */
+.sec-item.sec-list,.sec-item[data-layout="list"]{text-align:right!important;align-items:stretch!important}
+.sec-item .pr small,.pr .cur,.sh142-price small{font-size:.72em!important;vertical-align:baseline!important;color:inherit!important}
+/* 8+9+10 courses */
+.sh-cu-opt.sel{min-height:0!important}
+.sh-cu-note,.sh-cu-hint,.sh-cu-instr{color:#33475f!important;font-size:14px!important}
+.sh-cu-bottom{bottom:calc(84px + env(safe-area-inset-bottom))!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+.sh-cu-bottom b{white-space:nowrap!important}
+.sh-cu-add{flex:0 0 auto!important;white-space:nowrap!important}
+.sh-cu-cancel:disabled{background:#dbe4f2!important;color:#42557a!important;opacity:1!important}
+body.sh143-course #cartFabWrap{display:none!important}
+/* 11+12 search stepper centered, readable EN, uniform thumbs */
+.sh1498-btn{width:32px!important;height:30px!important;min-width:32px!important;font-size:17px!important;line-height:1!important}
+.sh1498-en{font-size:11.5px!important;color:#42557a!important}
+.sh1498-thumb{width:46px!important;height:46px!important;flex:0 0 46px!important;object-fit:cover!important;background:#fff!important}
+.sh1498-thumb img{width:100%!important;height:100%!important;object-fit:cover!important}
+/* 13 cart readable, payment one line, less gap */
+.sh-ci-en,.sh-ci-note{color:#42557a!important;font-size:13px!important}
+[data-pay] button{white-space:nowrap!important;font-size:13.5px!important}
+#cartLines{margin-bottom:6px!important}
+/* 14 empty cart contrast */
+.sh-empty-cart small,.empty-cart small{color:#33475f!important;font-size:14.5px!important}
+.sh-empty-cart button.g,.empty-cart button.g{background:#0a7a42!important;color:#fff!important;font-weight:900!important}
+/* 15+16 account */
+.sh14116-head{width:100vw!important;margin:-16px calc(50% - 50vw) 0!important;background:linear-gradient(180deg,#0d3f8f,#0a2f6e)!important;color:#fff!important}
+.sh14116-phone{color:#243b5e!important;font-size:15.5px!important;font-weight:800!important}
+.sh14116-stat-num,.ly-badge{font-variant-numeric:normal!important}
+.sh14116-admin{display:block!important;margin:12px auto 0!important;min-height:40px!important;font-size:14.5px!important;padding:8px 22px!important}
+.sh14116-stat-top,.sh14116-tool b{color:#12233f!important;font-weight:900!important}
+.sh14116-tool small{color:#42557a!important}
+html.dark .sh14116-stat-top,html.dark .sh14116-tool b{color:#e8eff9!important}
+.sh14116-tools .sh14116-tool:last-child{grid-column:1/-1!important;width:100%!important}
+/* 17 favorites empty */
+.sh14130-empty{color:#33475f!important;font-size:15px!important;padding:22px 16px!important}
+.sh14130-all:disabled{background:#dbe4f2!important;color:#42557a!important;opacity:1!important}
+/* 18 orders */
+.sh142-chip{background:#eef3fa!important;color:#243b5e!important}
+.sh142-chip.on{background:#0b2a6f!important;color:#fff!important;box-shadow:0 0 0 2px #f7b731 inset!important}
+.sh142-meta,.sh142-id{color:#42557a!important;font-size:13.5px!important}
+.sh142-copy{width:34px!important;height:34px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important}
+.sh142-copy svg{width:17px!important;height:17px!important}
+/* 19 bottom nav + floating cart clearance */
+.nav-item{color:#3d4f6e!important}
+.nav-item .lbl{font-size:12.5px!important;font-weight:800!important}
+html.dark .nav-item{color:#c7d7f5!important}
+#app{padding-bottom:150px!important}
+#cartFabWrap{bottom:calc(env(safe-area-inset-bottom) + 78px)!important}
+</style>
+<script>
+/* sh143-visual: hide empty-state when items exist (5), disable fav-all
+   when empty (17), hide floating cart over course bar (9/19). */
+(function(){
+  function fix(){
+    document.querySelectorAll('#app .card').forEach(function(c){
+      if(/مفيش أصناف في القسم ده/.test(c.textContent||'')){
+        var box=c.parentElement;
+        var has=box&&box.querySelector('.sec-item[data-id]');
+        c.style.display=has?'none':'';
+        if(has)c.style.gridColumn='1/-1';
+      }
+    });
+    var all=document.getElementById('sh14130All');
+    if(all){var empty=document.querySelector('.sh14130-empty');
+      var hasCard=document.querySelector('.sh14130-card,.sh14130-row');
+      all.style.display=(empty&&!hasCard)?'none':'';}
+    document.body.classList.toggle('sh143-course',!!document.querySelector('.sh-cu-bottom'));
+  }
+  if(window.__shHub)window.__shHub(fix);
+  setInterval(fix,1500);fix();
 })();
 </script>
