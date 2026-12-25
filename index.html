@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.194';
+  var _cv='',_fullAt=0,_appVer='1.4.195';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -23833,7 +23833,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.194';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.195';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25727,7 +25727,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.194'}}catch(e){}
+try{window.appVersion=function(){return '1.4.195'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28056,5 +28056,151 @@ fix();
   }
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,700);fix();
+})();
+</script>
+<script>
+/* 1.4.195: ربط الصور الموجودة أصلًا بمكانها الصح (حصر 2026-12-25):
+   خريطة الصور القديمة كانت بالمفتاح الرقمي بس، فصنف البحث اللي صورته
+   في قسم/عرض بنفس الاسم ما كانش بياخدها، وكارت القسم اللي خانة
+   صورته في الشيت فاضية ما كانش بياخد صورة الدواء المنشورة، وبديل
+   الكورس باسمه المختصر ما كانش بيوصل لصورة الصنف الأصلي. هنا فهرس
+   بالاسم المطبّع من الأقسام والعروض + جدول بدائل الكورسات، وملء
+   الخانات الفاضية بس في البحث والأقسام وكارت الصنف والكورسات. */
+(function(){
+'use strict';
+var ALIAS={"quick slim 30": ["كويك-سلم 30 كبسولات", "Quick slim  30 CAPS"], "tolango slim 30": ["تولانجو سليم 30 قرص", "Tulango-slim 30 tab"], "top ging 30": ["توب جنج 30كبسولة", "TOP GING 30/CAP"], "chromax 60": ["كروماكس 60كبسولة", "Chromax 60cap"], "chromium picolinate 20": ["كروميوم بيكولينات 200 مجم 20", "CHROMIUM 200 MCG 20"], "l carnitine كبسول 20": ["ال-كارنيتين 20 كبسولة", "L-CARNITINE   20/CAP"], "omega 3 plus 30": ["اوميجا 3بلس 30 كبسولة", "OMEGA 3PLUS  30CAPS"], "daily omega 3 30": ["دايلي اوميجا 3 اسينشيال 30 كبسولة", "Daily Omega 3 Essential 30"], "limitless omega fish oil": ["ليمتلس اوميجا -3 فيش اويل 2000", "Limitless Omega -3 Fish Oil"], "omegal ultra 30": ["اوميجال الترا 30 كبسولة", "Omegal Ultra 30 Capsules"], "triactin اقراص 20": ["ترايكتين 20 قرص", "TRIACTIN 4mg  20/TAB"], "digestozym 20": ["دايجستوزيم 20 قرص", "Digestozyme 20/TAB"], "digest eze 20": ["دايجست ايزى 20 كبسولة", "DIGEST EZE  20/CAP"], "limitless digest now 30": ["ليمتليس دايجست ناو 30 قرص", "Limitless Digest now 30 tab"], "rotadigest 30": ["روتادايجست 30 كبسوله", "Rotadigest 30 cap"], "immuno mash اقراص 30": ["اميونو-ماش 30 قرص", "Immuno-mash 30 tab"], "c zinc كبسول 30": ["سي زنك 30 كبسولة", "C zinc 30 cap"], "limitless c zinc original اقراص 30": ["ليمتلس سي زنك اوريجينال 30 قرص", "Limitless c-zinc original 30"], "immulant كبسول 20": ["اميولانت 20 كبسولة", "IMMULANT   20/CAP"], "davalindi 5000 iu اقراص 30": ["دافاليندي 5000 و.د 30 قرص", "Davalindi  5000 iu 30 tab"], "vita d3 4000 iu فيلم 20": ["فيتا د3 4000 وحده 20 فيلم", "Vita D3 4000 IU 20 Film"], "davalindi 200 000 iu 2 امبول": ["دافاليندى 200.000 2 امبول", "Davalindi 200.000 2 amp"], "devarol s 200 000 iu امبول": ["ديفارول -اس 200000 و.د", "Devarol-s-200000 I.U"], "decapreno 200 000 iu 2 امبول": ["ديكابرينو 2 امبول", "Decapreno amp"], "limitless man max 30": ["ليمتليس مان ماكس 30 قرص", "Limitless Man Max 30 cap"], "limitless man max 100": ["ليمتليس مان ماكس 100 قرص", "Limitless man max 100 tab"], "wellman original 30": ["ويلمان اوريجينال 30 قرص", "Wellman Original 30 tab"], "vitamount men 15": ["فيتاماونت للرجال 15 كبسولات", "VITAMOUNT FOR MEN 15"], "vitamount women 15": ["فيتاماونت للسيدات 15 كبسوله", "Vitamount for women 15"], "centrum silver 50 30": ["سنترم سيلفر كبار +50 30 قرص", "Centrum silver adult +50 30"], "limitless b complex odf فيلم 30": ["ليمتلس بي كومبلكس او دي اف 30", "Limitless B Complex Odf 30"], "methyltechno فيلم 30": ["ميثايلتكو 30فيلم", "Methyltechno 30 dissolvable"], "milga اقراص 40": ["ميلجا 40  قرص", "Milga 40 tab"], "limitless magnesium 150 30": ["ليمتلس ماغنسيوم 150 مجم 30 قرص", "Limitless Magniusm 150 mg"], "cal mag 30": ["كال-ماج 900 جم 30 قرص", "CAL-MAG 900mg 30/TAB"], "magnesium plus 30": ["مغنسيوم بلس 30 كبسولة", "Magnesium Plus 30tab"], "jointguard 30": ["جوينت جارد 30 كبسول", "Jointguard 30 cap"], "janojoint 30": ["جانوجوينت 30 قرص", "Janojoint 30 tab"], "sulfax joint 30": ["سلفاكس جوينت 30اقراص", "Sulfax joint 30 tab"], "joint plus 60": ["جوينت بلس 60 قرص", "Joint Plus 60 tab"], "dr oxygen calcium 30": ["دكتور اكسجين كالسيوم 30 قرص", "Dr Oxygen Calcium 30 tab"], "totacal 30": ["توتاكال كالسيوم 30 قرص", "Totacal Calcium 30 tab"], "calcimax 600 30": ["كالسي ماكس 600 30 قرص", "Calcimax 600 mg 30 tab"], "feroglobin 30": ["فيروجلوبين 30 كبسولة", "FEROGLOBIN B12"], "aviron 30": ["افيسن افيرون 30 كبسوله", "Avicn Aviron 30 cap"], "ferrotron 30": ["فيروترون 30كبسولة", "FERROTRON  30/CAP"], "ferrotron forte 30": ["فيروتون فورت 30 كبسوله", "Ferrotron Forte 30 cap"], "methyltechno film 30": ["ميثايلتكو 30فيلم", "Methyltechno 30 dissolvable"], "sanso b12 28": ["سانسو بي 12 1000 مكجم 28 قرص", "Sanso B12 1000mcg 28 tab"], "deltavit b12 30": ["دلتافيت بى12   1مجم30قرص", "DELTAVIT B12 30/TAB"], "limitless power max 30": ["ليمتلس باور ماكس 30 قرص", "limitless power max 30 tab"], "limitless ashwagandha 30": ["ليمتليس اشواجندا 600 مجم 30 قرص", "Limitless Ashwagandha 600"], "cetal cold flu 20": ["سيتال كولد اند فلو 20 قرص", "Cetal cold & flu 20 tab"], "panadol acute 20": ["بانادول اكيوت هيد كولد 20 قرص", "Panadol Acute Head Cold"], "limitless c zinc اقراص 30": ["ليمتلس سي زنك اوريجينال 30 قرص", "Limitless c-zinc original 30"], "pectol نعناع او برتقال شريط 8": ["بكتول نعناع 1 شريط 8 قطعه", "Pectol eucaluptys mint 1"], "candy عسل وليمون او برتقال 24": ["كاندي عسل و ليمون 12 قرص", "Candy honey&lemon 12"], "larypro 20": ["لارى برو 20قرص", "LARYPRO  20tab"], "coloverin sr 200 30": ["كولوفيرين اس-ار 200مجم 30كبسولة", "COLOVERIN SR 200mg"], "coloverin 30": ["كولوفيرين 30قرص", "Coloverin 30tab"], "gasiflatyl 40mg 30": ["جاسيفلاتيل 30 قرص مضغ", "Gasiflatyl 30/TAB CHEW"], "spasulance 62 5mg 20": ["سبازيولانس", "Spasulance film"], "flaticon 62 5mg 30": ["فلاتيكون 62.5 مجم 30 قرص", "Flaticon 62.5 mg 30 film"], "eucarbon 30": ["اوكاربون 30 قرص", "EUCARBON  30/TAB"], "rennie 24": ["رينى  24 قرص", "RENNIE PEPPERMINT 24"], "fritzu 20 كيس": ["فريتزو 20 كيس", "Fritzu 20 sach"], "gaviscon 24 كيس": ["جافسكون 24 كيس", "Gaviscon 24 sticks"], "famotin 40 20": ["فاموتين 40 مجم 20 قرص", "FAMOTIN  40MG  20/TAB"], "gastrodomina 40 30": ["جاسترودومينا 40مجم 30قرص", "GASTRODOMINA  40mg"], "antodine 40 30": ["انتودين 40 جم 30قرص", "Antodine 40mg 30/TAB"], "pepzol 20 14": ["بيبزول 20 مجم 14 كبسول", "PEPZOL 20 MG  14 CAP"], "napizole 20 14": ["نابيزول  20مجم  14 قرص", "NAPIZOLE 20mg 14  CAP"], "downoprazol 20 14": ["داونوبرازول 20 مجم 14كبسوله", "Downoprazol 20 mg cap"], "downoprazol 40 14": ["داونوبرازول 40 مجم 14كبسوله", "Downoprazol 40 mg 14cap"], "perloc 40 14": ["بيرلوك 40مجم 14قرص", "perloc 40mg 14 tab"], "pantoprazole 40 14": ["بانتوبرازول 40مجم 14قرص", "PANTOPRAZOLE 40mg"], "pantopi 40 14": ["بانتوبي 40مجم 14 اقراص", "Pantopi 40mg 14 tab"], "pantoloc 40 14": ["بانتولوك 40 مجم اقراص 14اقراص", "PANTOLOC 40 MG 14 TAB"], "nexicure 40 20": ["نيكسيكيور 40مج 20 قرص", "Nexicure 40mg 20 tab"], "esomeprazole eva 40 20": ["ايزوميبرازول - ايفا فارما 40 مجم 20", "Esomeprazole-Eva 40mg"], "gesomezol 40 14": ["جيزوميزول 40 مجم 14 كبسوله", "gesomezol 40 mg 14 cap"], "esmopump 40 14": ["ايزموبامب 40 مجم 14 قرص", "ESMOPUMP 40 MG 14TAB"], "rabeprakyrl 20 30": ["رابيبراكيرل 20 مجم 30 قرص", "Rabeprakyrl 20 mg 30 tab"], "bepra 20 28": ["بيبرا 20 مجم 28 قرص", "Bepra 20 mg 28 tab"], "vonaspire 10 14": ["فوناسبير 10 مجم 14 قرص", "Vonaspire 10 mg 14 tab"], "vonseca 20 14": ["فونسيكا 20 جم 14 اقراص", "Vonseca 20 mg 14 tab"], "vonafut 20 30": ["فونافوت 20 مجم 30 قرص", "Vonafut 20 mg 30 Tab"], "vonopravin 20 28": ["فونوبرافين 20 مجم 28 قرص", "Vonopravin 20 mg 28 tab"], "limitless kids شراب 140مل": ["ليمتلس كيدز شراب 140 مل", "Limitless kids 140 ml syrup"], "chicks vit شراب 250مل": ["تشكس فيت 250 مل شراب", "Chicks Vit 250 ml Syrup"], "sansovit iron شراب 120جم": ["سانسوفيت بالحديد 120جم شرب", "Sansovit wth iron 120g"], "limitless kids gummies 90": ["ليمتلس كيدز مالتى جاميز 90 قطعه", "Limitless Kids 90 gummies"], "ennervita kids مضغ 30": ["اينرفيتا كيدز 30 قرص مضغ", "Ennervita kids 30 chew.tab"], "chicks growee شراب 250مل": ["شيكس جروي 250 مل شراب", "Chicks Growee 250 ml syp"], "immulant شراب 120مل": ["اميولانت ان 120مل شراب", "IMMULANT N 120ML"], "chicks immune شراب 250مل": ["تشكس مناعه للاطفال 250 مل شراب", "Chicks immune kids 250 ml"], "digenorm شراب 120مل": ["ديجينورم 120مل شراب", "DIGENORM 120ML SYRUP"]};
+function norm(t){return String(t||'').toLowerCase()
+ .replace(/[٠-٩]/g,function(c){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))})
+ .replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+ .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').replace(/\s+/g,' ').trim()}
+var IDX={};
+function addItem(it){
+ if(!it)return;var ic=it.ic||it.img||it.image;if(!ic)return;
+ [it.t,it.name,it.title,it.ar,it.en,it.x].forEach(function(n){
+  var k=norm(n);if(k&&!IDX[k])IDX[k]=ic;});
+}
+function absorb(secs,offs){
+ (secs||[]).forEach(function(s){((s&&s.items)||[]).forEach(addItem)});
+ (offs||[]).forEach(addItem);
+}
+function buildLocal(){
+ try{if(typeof SEC_CACHE!=='undefined'&&Array.isArray(SEC_CACHE))absorb(SEC_CACHE,[])}catch(e){}
+ try{if(typeof OF!=='undefined'&&Array.isArray(OF))absorb([],OF)}catch(e){}
+ try{if(typeof cGet==='function'){var a=cGet('sections'),b=cGet('offers');absorb(a&&a.v,b&&b.v)}}catch(e){}
+}
+function drug(ar,en){
+ try{if(typeof window.__shAnyDrugImg==='function')return window.__shAnyDrugImg(ar||'',en||'')||''}catch(e){}
+ return '';
+}
+function pick(ar,en){
+ var k=norm(ar),ke=norm(en);
+ if(k&&IDX[k])return IDX[k];
+ if(ke&&IDX[ke])return IDX[ke];
+ var d=drug(ar,en);if(d)return d;
+ var al=ALIAS[k]||ALIAS[ke];
+ if(al)return IDX[norm(al[0])]||IDX[norm(al[1])]||drug(al[0],al[1]);
+ return '';
+}
+window.__sh14195Img=pick;
+function nameOf(el){
+ var ar=el.getAttribute&&(el.getAttribute('data-sh1498-ar')||el.getAttribute('data-sh-cu-name')||'');
+ var en=el.getAttribute&&(el.getAttribute('data-sh1498-en')||'');
+ if(!ar){var n=el.querySelector('.icard-name,.sh-ci-main b,b');if(n)ar=n.textContent}
+ if(!en){var sm=el.querySelector('.sh-drug-en,small');if(sm)en=sm.textContent}
+ return[ar||'',en||''];
+}
+function emptyThumb(th){
+ if(!th)return false;
+ var img=th.tagName==='IMG'?th:th.querySelector('img');
+ if(!img)return true;
+ var src=img.getAttribute('src')||'';
+ return !src||src.indexOf('data:image/svg')===0;
+}
+function setImg(th,src){
+ var img=th.tagName==='IMG'?th:th.querySelector('img');
+ if(img){img.setAttribute('src',src);return}
+ th.innerHTML='<img src="'+src+'" alt="" loading="lazy">';
+}
+var ROWS='#searchRes [data-i],#guestSearchRes [data-i],.sh1498-row,#cartLines .card,.sh-sel-row,.sec-item,.icard,#shDrugDetail,.sh-cu-active.sel,.sh-cu-opt';
+var THUMBS='.sh-row-thumb,.sh1498-thumb,.sh-ci-thumb,.sh-sel-thumb,.sh-cu-thumb,.icard-img,.icard-media,.sh-drug-media,.sh-drug-placeholder,img';
+function fix(){
+ try{
+  buildLocal();
+  document.querySelectorAll(ROWS).forEach(function(row){
+   var th=row.querySelector(THUMBS);
+   if(!th||!emptyThumb(th))return;
+   var nm=nameOf(row),src=pick(nm[0],nm[1]);
+   if(src)setImg(th,src);
+  });
+  try{(window.__sdPRes||[]).forEach(function(x){if(x&&!x.ic){var s=pick(x.t,x.en);if(s)x.ic=s}})}catch(e){}
+  try{(window.__sdDrugRes||[]).forEach(function(d){if(d&&!d.img&&!d.ic){var s=pick(d.ar,d.en);if(s){d.img=s;d.ic=s}}})}catch(e){}
+  try{(typeof CART!=='undefined'&&Array.isArray(CART)?CART:[]).forEach(function(x){if(x&&!x.ic){var s=pick(x.t,x.en);if(s)x.ic=s}})}catch(e){}
+ }catch(e){}
+}
+buildLocal();fix();
+try{if(typeof callC==='function'){
+ Promise.all([callC('sections').catch(function(){return[]}),callC('offers').catch(function(){return[]})])
+  .then(function(b){absorb(b[0],b[1]);fix()}).catch(function(){});
+}}catch(e){}
+if(window.__shHub)window.__shHub(fix);
+setInterval(fix,900);
+})();
+</script>
+<script>
+/* 1.4.195: كل زرار أيقونة واحدة بس في كل الأماكن. طبقات قديمة كانت
+   بترجع إيموجي/أيقونة تانية جنب الـSVG أو وراه، فالزرار يبان بأكتر
+   من أيقونة. هنا أول أيقونة تفضل والباقي يتشال، والإيموجي النصي
+   يتشال لو فيه أيقونة مرسومة. صور المنتجات مش أيقونات وما بتتلمسش. */
+(function(){
+'use strict';
+var EMOJI=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}\u{2764}]/gu;
+function ownIcons(btn){
+ var out=[];
+ btn.querySelectorAll('svg,img,[class*="icon"],[class*="emoji"],i.fa,span.sh-ic').forEach(function(el){
+  if(el.closest&&el.closest('button')!==btn)return;
+  if(el.tagName==='IMG'){
+   if(el.closest('.sh-row-thumb,.sh1498-thumb,.sh-ci-thumb,.sh-sel-thumb,.sh-cu-thumb,.icard-img,.icard-media,.sh-drug-media,.sec-item,.sh-thumb'))return;
+   var w=parseInt(el.getAttribute('width')||'0',10);
+   if(w>48)return;
+  }
+  for(var i=0;i<out.length;i++)if(out[i].contains(el))return;
+  out.push(el);
+ });
+ return out;
+}
+function textNodes(node,btn,out){
+ (node.childNodes||[]).forEach(function(n){
+  if(n.nodeType===3)out.push(n);
+  else if(n.nodeType===1&&!(n.tagName==='BUTTON'&&n!==btn))textNodes(n,btn,out);
+ });
+ return out;
+}
+function fixBtn(btn){
+ try{
+  var icons=ownIcons(btn);
+  for(var i=1;i<icons.length;i++)icons[i].remove();
+  var texts=textNodes(btn,btn,[]);
+  if(icons.length){
+   texts.forEach(function(t){
+    var v=t.nodeValue.replace(EMOJI,'');
+    if(v!==t.nodeValue)t.nodeValue=v;
+   });
+  }else{
+   var seen=false;
+   texts.forEach(function(t){
+    var v=t.nodeValue.replace(EMOJI,function(m){
+     if(seen)return '';seen=true;return m;
+    });
+    if(v!==t.nodeValue)t.nodeValue=v;
+   });
+  }
+ }catch(e){}
+}
+function fix(){
+ try{document.querySelectorAll('button').forEach(fixBtn)}catch(e){}
+}
+fix();
+if(window.__shHub)window.__shHub(fix);
+setInterval(fix,900);
 })();
 </script>
