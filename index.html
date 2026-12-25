@@ -892,35 +892,8 @@ cartRender=function(){_ucoRenderPrev();try{var box=$('cartLines');if(!box)return
       var lt=document.createElement('b');lt.style.display='block';lt.textContent='طلبك المكتوب';card.appendChild(lt);var l1=document.createElement('div');l1.style.cssText='white-space:pre-wrap;word-break:break-word';l1.textContent=C.item;card.appendChild(l1);var ls=document.createElement('small');ls.style.cssText='display:block;color:var(--muted);margin-top:4px';ls.textContent='الإجمالي بيتحدد بعد مراجعة الصيدلية';card.appendChild(ls);box.appendChild(card);
     }
   }
-  /* 1.4.45 (2): كل مرفق وكل طلب مكتوب سطر لوحده وبزرار «حذف» واضح.
-     الحذف بيشيل الخانة من ccGet().slots، فالطلب اللي بيتبعت مش فيه المرفق. */
-  (C.slots||[]).forEach(function(s){
-    var isImg=(s.kind==='camera'||s.kind==='upload');
-    var isAud=(s.kind==='record'||s.kind==='audioUpload');
-    var isWr=(s.kind==='written');
-    if(!isImg&&!isAud&&!isWr)return;
-    var r2=document.createElement('div');r2.className='card sh-att-row';r2.setAttribute('data-slot',String(s.id));
-    r2.style.cssText='display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-right:8px solid '+(isImg?'#2e9e4f':(isAud?'#8a50d6':'#B08A4F'))+';border-radius:12px;margin:6px 0;background:var(--card,#fff)';
-    if(isWr){
-      var wic=document.createElement('div');wic.style.cssText='font-size:1.4em;flex:0 0 auto';wic.textContent='✍️';r2.appendChild(wic);
-      var wt=document.createElement('div');wt.style.cssText='flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-weight:700';wt.textContent=String(s.text||'طلب مكتوب');r2.appendChild(wt);
-    }else if(isImg){
-      var im=document.createElement('img');im.src=s.data;im.alt='صورة مرفقة';im.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:10px;cursor:zoom-in;flex:0 0 auto';im.onclick=function(){try{shZoomDL(s.data,'raqm-orderid.png')}catch(e){}};r2.appendChild(im);
-      var lb=document.createElement('b');lb.style.cssText='flex:1;min-width:0';lb.textContent=(s.kind==='camera'?'📷 صورة من الكاميرا':'🖼️ صورة مرفقة');r2.appendChild(lb);
-    }else{
-      var ic=document.createElement('div');ic.style.cssText='font-size:1.6em;flex:0 0 auto';ic.textContent='🎙️';r2.appendChild(ic);
-      var au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=s.data;au.style.cssText='flex:1;min-width:0;height:40px';r2.appendChild(au);
-      var lb2=document.createElement('b');lb2.style.cssText='flex:0 0 auto';lb2.textContent=(s.kind==='record'?'تسجيل صوتي':'تسجيل مرفوع');r2.appendChild(lb2);
-    }
-    var adb=document.createElement('button');adb.type='button';adb.className='g sh-att-del';
-    adb.style.cssText='width:auto!important;min-width:0!important;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px!important;border-radius:12px;color:#d32f2f;border:1.5px solid #f0b4b4;background:transparent;font-weight:800;font-size:14px';
-    adb.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>حذف</span>';
-    adb.title='حذف '+(isWr?'الطلب المكتوب':(isImg?'الصورة':'التسجيل'));
-    adb.setAttribute('aria-label',adb.title);
-    adb.onclick=function(){try{window.__shCartDropSlot(s.id)}catch(e){}};
-    r2.appendChild(adb);
-    box.appendChild(r2);
-  });
+  /* 1.4.170: المرفقات بتتعرض مرة واحدة بس من خانات shSlotsCart —
+     صفوف «صورة مرفقة/حذف» الحمرا المكررة اتشالت من هنا. */
   if(C.notes){var n1=document.createElement('small');n1.style.cssText='display:block;color:var(--muted);padding:4px 2px';n1.textContent='📝 ملاحظات: '+C.notes;box.appendChild(n1)}
   /* كارت الإجمالي (يليه الإلغاء في الكود اللي بعده) */
   var card=document.createElement('div');card.className='card';card.style.cssText='padding:10px 12px;border:1.5px solid var(--line);border-right:8px solid #B08A4F;border-radius:12px;background:var(--card,#fff)';
@@ -3969,7 +3942,7 @@ html.dark .search-card img.ic{background:#141c30}
   function ensureZoom(){
     var z=G('imgZoom'); if(z)return z;
     z=document.createElement('div'); z.id='imgZoom'; z.hidden=true;
-    z.innerHTML='<button type="button" id="imgZoomClose" aria-label="إغلاق">✕</button><img id="imgZoomPic" alt=""><button type="button" id="imgZoomDL" aria-label="تحميل الصورة" hidden>⬇️ تحميل الصورة</button>';
+    z.innerHTML='<button type="button" id="imgZoomClose" aria-label="إغلاق">✕</button><img id="imgZoomPic" alt="">';
     document.body.appendChild(z);
     var dlb=G('imgZoomDL');
     if(dlb&&!dlb.__shDl){
@@ -3983,7 +3956,7 @@ html.dark .search-card img.ic{background:#141c30}
     z.addEventListener('click',function(){ z.hidden=true; var p=G('imgZoomPic'); if(p)p.removeAttribute('src'); });
     return z;
   }
-  function zoomImg(src,alt,dlName){ if(!src)return; var z=ensureZoom(); G('imgZoomPic').src=src; G('imgZoomPic').alt=alt||''; var dl=G('imgZoomDL'); if(dl){ dl.setAttribute('data-name',dlName||'shehab-photo.jpg'); dl.hidden=false } z.hidden=false; }
+  function zoomImg(src,alt,dlName){ if(!src)return; var z=ensureZoom(); G('imgZoomPic').src=src; G('imgZoomPic').alt=alt||'';  z.hidden=false; }
   window.zoomImg=zoomImg;
   document.addEventListener('click',function(e){
     var t=e.target;
@@ -10462,8 +10435,8 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     }
     function draw(){
       var unpriced=window.__shUnpriced&&window.__shUnpriced();
-      row.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-pay-opt')!=='cod')b.style.display=unpriced?'none':''});
-      if(unpriced){info.style.display='block';info.innerHTML='<small style="display:block;color:var(--muted,#7b8495);line-height:1.6">المبلغ النهائي بيظهر بعد ما الصيدلية تسعّر الطلب وتأكد السعر.</small>';row.querySelectorAll('button').forEach(function(b){var on=b.getAttribute('data-pay-opt')==='cod';b.style.cssText='width:auto!important;flex:1 1 28%;border-radius:12px;padding:9px 6px;font-weight:800;cursor:pointer;border:1.5px solid '+(on?'#0f3d91':'var(--line,#e6ecf5)')+';background:'+(on?'#0f3d91':'var(--card,#fff)')+'!important;color:'+(on?'#fff':'#0f3d91')+'!important'});return}
+      if(unpriced){info.style.display='block';info.innerHTML='<small style="display:block;color:var(--muted,#7b8495);line-height:1.6">المبلغ النهائي بيظهر بعد ما الصيدلية تسعّر الطلب وتأكد السعر.</small>';row.querySelectorAll('button').forEach(function(b){var on=b.getAttribute('data-pay-opt')==='cod';b.style.cssText='width:auto!important;flex:1 1 28%;border-radius:12px;padding:9px 6px;font-weight:800;cursor:pointer;border:1.5px solid '+(on?'#0f3d91':'var(--line,#e6ecf5)')+';background:'+(on?'#0f3d91':'var(--card,#fff)')+'!important;color:'+(on?'#fff':'#0f3d91')+'!important'+(on?'':';display:none!important')});return}
+      row.querySelectorAll('button').forEach(function(b){b.style.display='' });
       var cur=window.__paySel();
       row.querySelectorAll('button').forEach(function(b){
         var on=b.getAttribute('data-pay-opt')===cur;
@@ -11399,7 +11372,7 @@ html.dark .sh-ci-qty input{color:#dbe7ff}
    while(card.firstChild)card.removeChild(card.firstChild);
    card.appendChild(thumb);
    card.appendChild(main);
-   if(del){del.classList.add('sh-ci-del');del.removeAttribute('style');del.setAttribute('aria-label','إلغاء الصنف');card.appendChild(del)}
+   if(del){del.classList.add('sh-ci-del');del.removeAttribute('style');del.setAttribute('aria-label','إلغاء الصنف');qty.insertBefore(del,qty.firstChild)}
   }
   function scan(){
    var box=document.getElementById('cartLines');if(!box)return;
@@ -18773,25 +18746,7 @@ function decorate1416(){
       }
     }
 
-    /* 9) تنبيه العنوان المحفوظ */
-    var addr=G('cartAddr'),zone=G('cartZone');
-    var _hint0=G('shSavedAddrHint');
-    if(addr&&_hint0){
-      var _av=String(addr.value||'').trim(),_zv=zone?String(zone.value||'').trim():'';
-      var _ht='📍 هتوصل على العنوان المحفوظ'+(_zv?' ('+_zv+')':'')+(_av?' — '+_av:'')+'؟ راجعه قبل الإرسال لو اتغير.';
-      if(_hint0.textContent!==_ht)_hint0.textContent=_ht;
-    }
-    if(addr&&!G('shSavedAddrHint')){
-      var av=String(addr.value||'').trim(),zv=zone?String(zone.value||'').trim():'';
-      if(av||zv){
-        var hint=document.createElement('div');
-        hint.id='shSavedAddrHint';
-        hint.style.cssText='font-size:12.5px;color:var(--muted,#667);margin:4px 2px 0';
-        hint.textContent='📍 هتوصل على العنوان المحفوظ'+(zv?' ('+zv+')':'')+(av?' — '+av:'')+'؟ راجعه قبل الإرسال لو اتغير.';
-        addr.parentNode&&addr.parentNode.insertBefore(hint,addr.nextSibling);
-      }
-    }
-
+    /* 1.4.170: تنبيه «هتوصل على العنوان المحفوظ» اتشال بطلب صاحب الصيدلية */
     /* 10) الصيدلية مقفولة: الطلب بيتسجل ويتنفذ الصبح */
     if(app&&!G('shClosedHint')){
       var els=app.querySelectorAll('div,span,small,p');
@@ -19723,7 +19678,7 @@ function G(id){return document.getElementById(id)}
 function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}}
 function T(m,k){try{if(typeof toast==='function')toast(m,k||'ok')}catch(e){}}
 var LIMITS={camera:3,upload:5,audio:3};
-var KIND_LABEL={written:'✍️ طلب مكتوب',camera:'📷 صورة من الكاميرا',upload:'🖼️ صورة مرفوعة',record:'🎙️ تسجيل صوتي',audioUpload:'🎵 تسجيل مرفوع'};
+var KIND_LABEL={written:'✍️ طلب مكتوب',camera:'📷 صورة من الكاميرا',upload:'🖼️ صورة مرفقة',record:'🎙️ تسجيل صوتي',audioUpload:'🎵 تسجيل مرفوع'};
 function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 /* ---------- نموذج الخانات ---------- */
@@ -20254,6 +20209,15 @@ try{
     clearTimeout(scanT);scanT=setTimeout(scan,150);
   });
 }catch(e){}
+/* 1.4.170: خانات المرفقات ترجع فورًا بعد كل رسم للسلة،
+   بدل ما تستنى مسح الـhub فتختفي بعد دوسة + أو − */
+try{
+  var prevCartSlots=window.cartRender;
+  if(typeof prevCartSlots==='function'&&!prevCartSlots.__sh170slots){
+    var cartSlotsWrap=function(){var r=prevCartSlots.apply(this,arguments);try{if(G('cartLines'))decorateCart()}catch(e){}return r};
+    cartSlotsWrap.__sh170slots=1;window.cartRender=cartSlotsWrap;try{cartRender=cartSlotsWrap}catch(e){}
+  }
+}catch(e){}
 scan();
 
 })();
@@ -20654,7 +20618,7 @@ function fixCi(card){
     main.appendChild(bottom);
     while(card.firstChild)card.removeChild(card.firstChild);
     card.appendChild(thumb);card.appendChild(main);
-    if(del){del.classList.add('sh-ci-del');del.removeAttribute('style');del.setAttribute('aria-label','إلغاء الصنف');card.appendChild(del)}
+    if(del){del.classList.add('sh-ci-del');del.removeAttribute('style');del.setAttribute('aria-label','إلغاء الصنف');qty.insertBefore(del,qty.firstChild)}
   }catch(e){}
 }
 function fixAll(){
@@ -23703,7 +23667,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.169';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.170';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24245,27 +24209,6 @@ function fix(){
     });
     var addr=G('cartAddr'),lines=G('cartLines'),pay=G('cartPay');
     if(!addr||!lines){hintSpaceAt=0;hintGaveUp=false;return}
-    /* (ب1) حجز مكان تنبيه العنوان المحفوظ قبل ما يتحقن: نسخة مخفية بنفس
-       النص المتوقع ونفس التنسيق، تتشال لحظة ظهور التنبيه الحقيقي. */
-    var hint=G('shSavedAddrHint'),space=G('sh1482HintSpace');
-    if(hint){
-      if(space)space.remove();
-      hintSpaceAt=0;
-    }else if(!space&&!hintGaveUp&&(typeof CART_MODE==='undefined'||CART_MODE==='delivery')){
-      var sz=savedAddrZone();
-      if(sz.addr||sz.zone){
-        space=document.createElement('div');
-        space.id='sh1482HintSpace';
-        space.setAttribute('aria-hidden','true');
-        space.style.cssText='font-size:12.5px;color:var(--muted,#667);margin:4px 2px 0';
-        space.textContent='📍 هتوصل على العنوان المحفوظ'+(sz.zone?' ('+sz.zone+')':'')+(sz.addr?' — '+sz.addr:'')+'؟ راجعه قبل الإرسال لو اتغير.';
-        if(addr.parentNode)addr.parentNode.insertBefore(space,addr.nextSibling);
-        hintSpaceAt=Date.now();
-      }
-    }else if(hintSpaceAt&&Date.now()-hintSpaceAt>6000){
-      /* التنبيه ما ظهرش (مفيش عنوان محفوظ فعليًا): شيل الحجز */
-      space.remove();hintSpaceAt=0;hintGaveUp=true;
-    }
     /* (ب2) كارت السعر: مكان محجوز من أول لحظة طول ما السلة فيها أصناف،
        وبعد ما يتملى يتثبت على ارتفاعه الحقيقي فمفيش قفزة. */
     if(pay&&lines.querySelector('.sh-ci,.sh-sel-row')){
@@ -25618,7 +25561,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.169'}}catch(e){}
+try{window.appVersion=function(){return '1.4.170'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27370,7 +27313,7 @@ body #searchRes .sh1473-stepper,body #guestSearchRes .sh1473-stepper{align-items
   function glyphs(){
     document.querySelectorAll(BTN).forEach(function(b){
       var a=b.getAttribute('aria-label')||'';
-      if(a.indexOf('حذف')>-1||/🗑/.test(b.textContent||''))return;
+      if(a.indexOf('حذف')>-1||b.classList.contains('sh-ci-del')||/🗑/.test(b.textContent||''))return;
       var want=isPlus(b)?PLUS:MINUS;
       if(b.innerHTML!==want)b.innerHTML=want;
     });
@@ -27454,7 +27397,7 @@ body img.sh1498-thumb{object-fit:cover!important;object-position:center!importan
     try{
       document.querySelectorAll('#cartLines .sh-ci-qty button').forEach(function(b){
         var a=b.getAttribute('aria-label')||'';
-        if(a.indexOf('حذف')>-1||/🗑/.test(b.textContent||''))return;
+        if(a.indexOf('حذف')>-1||b.classList.contains('sh-ci-del')||/🗑/.test(b.textContent||''))return;
         var oc=b.getAttribute('onclick')||'';
         var plus=a.indexOf('زيادة')>-1||oc.indexOf(',1)')>-1||b.classList.contains('sh-plus');
         var want=plus?'M12 4v16M4 12h16':'M2 12h20';
@@ -27606,4 +27549,10 @@ html.dark body .sh169-en{color:#9fb0cc!important}
 body .qty-mini.sh169-qtybar{direction:rtl!important}
 body .qty-mini.sh169-qtybar button.sh169-plus svg,body .qty-mini.sh169-qtybar button.sh169-minus svg{width:28px!important;height:28px!important;display:block!important;margin:auto!important}
 body .qty-mini.sh169-qtybar button.sh169-trash svg{width:24px!important;height:24px!important;display:block!important;margin:auto!important}
+</style>
+
+<style id="sh-14170">
+/* 1.4.170: زرار + و− في السلة أصغر شوية، وسلة المهملات زي ما هي */
+body #cartLines .sh-ci-qty button:not(.sh-ci-del){width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;flex:0 0 32px!important}
+body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty button.sh-minus svg{width:20px!important;height:20px!important}
 </style>
