@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.188';
+  var _cv='',_fullAt=0,_appVer='1.4.189';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -16635,6 +16635,15 @@ function ddSave(C,list){
   try{cartBadge()}catch(e){}
 }
 function hideResults(){['searchRes','guestSearchRes','ddDrop'].forEach(function(id){var b=document.getElementById(id);if(b){b.innerHTML='';b.style.display='none'}})}
+/* 1.4.189: دوسة + في شاشة البحث تمسح اسم الصنف من خانة البحث
+   والقائمة المنسدلة تختفي، وتظهر لما يكتب بحث جديد */
+function clearSearchAfterAdd(){
+  var q=document.getElementById('searchQ');if(!q)return;
+  q.value='';try{window.__shLastSearch=''}catch(e){}
+  var box=document.getElementById('searchRes');
+  if(box){box.innerHTML='';box.style.display='none'}
+  try{q.focus({preventScroll:true})}catch(e){}
+}
 var openProd=window.sdSearchPick,openDrug=window.sdSearchPickD;
 window.__shSearchAddP=function(i){
   var x=(window.__sdPRes||[])[i];if(!x)return;
@@ -16645,7 +16654,7 @@ window.__shSearchAddP=function(i){
     else CART.push({id:String(x.id),qty:1,t:x.t||'',p:(x.p==null?'':x.p),w:(x.w==null?'':x.w),ic:x.ic||''});
     cartPersist();cartBadge();
   }catch(e){}
-  toastOk();try{window.__sdRerun&&window.__sdRerun()}catch(e){}
+  toastOk();clearSearchAfterAdd()
   try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
 };
 window.__shSearchAddD=function(di){
@@ -16657,7 +16666,7 @@ window.__shSearchAddD=function(di){
   if(fi>-1){var y=list.splice(fi,1)[0];y.qty=Math.max(1,(+y.qty||1))+1;y.pr=d.pr||y.pr||'';y.t=Date.now();list.unshift(y)}
   else list.unshift({ar:ar,en:en,pr:d.pr||'',man:d.man||'',qty:1,t:Date.now()});
   ddSave(o.C,list);
-  toastOk();try{window.__sdRerun&&window.__sdRerun()}catch(e){}
+  toastOk();clearSearchAfterAdd()
   try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
 };
 /* صف النتيجة: الصورة زرار لوحدها يفتح الكارت، وباقي الصف يضيف */
@@ -23611,7 +23620,13 @@ document.addEventListener('click',function(ev){
     }
   }catch(e){}
   try{window.sdPendingRender&&window.sdPendingRender()}catch(e){}
-  try{window.__sdRerun&&window.__sdRerun()}catch(e){}
+  if(delta>0&&b.closest('#searchRes')){
+    /* 1.4.189: + الكمية في قائمة البحث تمسح خانة البحث وتخفي القائمة */
+    var _q=G('searchQ');if(_q){_q.value='';try{window.__shLastSearch=''}catch(e){}try{_q.focus({preventScroll:true})}catch(e){}}
+    var _box=G('searchRes');if(_box){_box.innerHTML='';_box.style.display='none'}
+  }else{
+    try{window.__sdRerun&&window.__sdRerun()}catch(e){}
+  }
   setTimeout(fix,90);
 },true);
 /* عدد طلبك: أصناف ووحدات */
@@ -23759,7 +23774,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.188';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.189';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25653,7 +25668,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.188'}}catch(e){}
+try{window.appVersion=function(){return '1.4.189'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
