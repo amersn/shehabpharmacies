@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.183';
+  var _cv='',_fullAt=0,_appVer='1.4.184';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -23747,7 +23747,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.183';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.184';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25091,7 +25091,7 @@ html:not(.dark) #app{background:#ffffff!important}
 #nav.sh1486-nav .nav-item{color:#5f718c!important}
 #nav.sh1486-nav .nav-item .icn{display:inline-flex!important;visibility:visible!important;opacity:1!important;width:28px!important;height:28px!important;color:inherit!important;align-items:center!important;justify-content:center!important}
 #nav.sh1486-nav .nav-item .icn svg{display:block!important;visibility:visible!important;opacity:1!important;width:26px!important;height:26px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.1!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#nav.sh1486-nav .nav-item.active,#nav.sh1486-nav .nav-item.on{color:#0a2f73!important}
+#nav.sh1486-nav .nav-item.active,#nav.sh1486-nav .nav-item.on{color:#0a2f73!important;background:#d6eaff!important;border-radius:14px!important}
 /* محفوظة من طبقة 1.3.8: لسه هي اللي بتكسب في الليلي */
 html.dark #nav .nav-item.active{background:#1b2f57!important}
 html.dark #nav .nav-item.active .lbl{color:#cfeaff!important}
@@ -25641,7 +25641,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.183'}}catch(e){}
+try{window.appVersion=function(){return '1.4.184'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
