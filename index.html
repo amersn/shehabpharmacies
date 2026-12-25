@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.178';
+  var _cv='',_fullAt=0,_appVer='1.4.179';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -23733,7 +23733,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.178';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.179';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25627,7 +25627,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.178'}}catch(e){}
+try{window.appVersion=function(){return '1.4.179'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27633,3 +27633,190 @@ body .qty-mini button:not(.qty-add){font-size:28px!important;line-height:1!impor
 body .qty-mini button:not(.qty-add) svg{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;display:block!important;margin:auto!important;flex:0 0 auto!important}
 body .qty-mini.sh169-qtybar button.sh169-trash svg{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}
 </style>
+
+<script>
+/* 1.4.179: تولانجو-سليم صنف واحد بس بسعر 345.
+   نفس الصنف كان بيظهر مكرر (نسخة الصيدلية 345 ونسخة تانية بسعر قديم من
+   مصدر تاني، واختلاف شرطة الاسم الإنجليزي كان بيعدّي من منع التكرار).
+   هنا: النسخة اللي بسعر 345 هي اللي تفضل ظاهرة، وأي نسخة تانية تتخفي
+   من البحث والقائمة والأقسام والعروض، ولو دخلت السلة أو قائمة الأدوية
+   المختارة بسعر قديم تندمج في سطر واحد بسعر 345 — فالمكرر لا يظهر ولا يتباع. */
+(function(){
+'use strict';
+var PRICE=345;
+function norm(s){return String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[-_]/g,' ').replace(/\s+/g,' ').trim()}
+function isTulango(name){
+  var n=norm(name);
+  return ((n.indexOf('تولانجو')>-1||n.indexOf('تولانغو')>-1)&&n.indexOf('سليم')>-1)||
+         ((n.indexOf('tulango')>-1||n.indexOf('tolango')>-1)&&n.indexOf('slim')>-1);
+}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''));return isFinite(n)?n:NaN}
+function rank(price,isDrug){return (price===PRICE?0:2)+(isDrug?1:0)}
+function setPriceText(el){
+  if(!el)return;
+  var t=String(el.textContent||'');
+  if(num(t)===PRICE)return;
+  var nt=t.replace(/[0-9]+(?:\.[0-9]+)?/,String(PRICE));
+  if(nt!==t)el.textContent=nt;
+  else el.textContent=PRICE+' ج';
+}
+/* مجموعة عناصر لنفس الصنف: يفضل واحد بس (345 الأول، ونسخة الصيدلية قبل الدواء) */
+function keepOne(list){
+  if(!list.length)return null;
+  var best=list[0];
+  list.forEach(function(x){if(x.rank<best.rank)best=x});
+  list.forEach(function(x){
+    if(x===best){if(x.el.style.display==='none')x.el.style.display='';x.el.removeAttribute('data-sh14179-dup')}
+    else{x.el.style.display='none';x.el.setAttribute('data-sh14179-dup','1')}
+  });
+  return best;
+}
+/* 1) نتائج البحث (أصناف الصيدلية + أصناف الدواء) */
+function fixSearchBox(box){
+  if(!box)return;
+  var list=[];
+  box.querySelectorAll('.sh169-row').forEach(function(row){
+    var oc=row.getAttribute('onclick')||'';
+    var m=oc.match(/(sdSearchPickD|sdSearchPick)\((\d+)\)/);
+    var isDrug=!!(m&&m[1]==='sdSearchPickD'),data=null,name='',price=NaN;
+    if(m){
+      data=isDrug?(window.__sdDrugRes||[])[+m[2]]:(window.__sdPRes||[])[+m[2]];
+      if(data){name=(data.t||data.ar||'')+' '+(data.en||data.x||'');price=num(isDrug?data.pr:data.p)}
+    }
+    if(!isTulango(name)&&!isTulango(row.textContent))return;
+    if(!(price>0))price=num((row.querySelector('.sh169-price')||{}).textContent);
+    list.push({el:row,data:data,isDrug:isDrug,rank:rank(price,isDrug)});
+  });
+  var best=keepOne(list);
+  if(best){
+    if(best.data){if(best.isDrug)best.data.pr=PRICE;else{best.data.p=PRICE;if(num(best.data.w)<=PRICE)best.data.w=''}}
+    var sp=best.el.querySelector('.sh169-price span');
+    if(sp)setPriceText(sp);
+    var was=best.el.querySelectorAll('.sh169-price span')[1];
+    if(was&&num(was.textContent)<=PRICE)was.style.display='none';
+  }
+  /* عنوان قسم بقى من غير صفوف ظاهرة يختفي */
+  var header=null,any=false;
+  function flush(){if(header){var want=any?'':'none';if(header.style.display!==want)header.style.display=want}}
+  Array.prototype.forEach.call(box.children,function(ch){
+    var isRow=ch.classList&&ch.classList.contains('sh169-row');
+    if(!isRow&&/أصناف الصيدلية|أصناف الدواء/.test(ch.textContent||'')){flush();header=ch;any=false}
+    else if(isRow&&header&&ch.style.display!=='none')any=true;
+  });
+  flush();
+}
+/* 2) قائمة بحث الرئيسية */
+function fixDrop(){
+  document.querySelectorAll('.sh1496-drop').forEach(function(drop){
+    var list=[];
+    drop.querySelectorAll('.sh1496-row').forEach(function(row){
+      var name=((row.querySelector('.sh1496-ar')||{}).textContent||'')+' '+((row.querySelector('.sh1496-en')||{}).textContent||'');
+      if(!isTulango(name)&&!isTulango(row.textContent))return;
+      var price=num((row.querySelector('.sh1496-price')||{}).textContent);
+      list.push({el:row,rank:rank(price,false)});
+    });
+    var best=keepOne(list);
+    if(best)setPriceText(best.el.querySelector('.sh1496-price b'));
+  });
+}
+/* 3) كروت الأقسام والعروض والمقترحات: مكرر واحد بس في نفس القائمة */
+function fixCards(){
+  var parents=[],groups=[];
+  document.querySelectorAll('.sec-item,.offer-card,.sh-sug-card').forEach(function(card){
+    var nameEl=card.querySelector('.t,.icard-name,.sh-sug-name');
+    var name=nameEl?nameEl.textContent:'';
+    if(!isTulango(name))return;
+    var priceEl=card.querySelector('.pr .p,.icard-price .now,.sh-sug-price');
+    var gi=parents.indexOf(card.parentNode);
+    if(gi<0){parents.push(card.parentNode);groups.push([]);gi=groups.length-1}
+    groups[gi].push({el:card,priceEl:priceEl,rank:rank(num(priceEl?priceEl.textContent:''),false)});
+  });
+  groups.forEach(function(g){
+    var best=keepOne(g);
+    if(best)setPriceText(best.priceEl);
+  });
+}
+/* 4) كارت الصنف المفتوح: السعر الظاهر 345 */
+function fixDetail(){
+  document.querySelectorAll('.icard-name').forEach(function(nameEl){
+    if(!isTulango(nameEl.textContent))return;
+    var card=nameEl.parentNode;
+    while(card&&!(card.querySelector&&card.querySelector('.icard-price .now')&&card.querySelectorAll('.icard-name').length===1))card=card.parentNode;
+    if(!card||!card.querySelector)return;
+    setPriceText(card.querySelector('.icard-price .now'));
+    var was=card.querySelector('.icard-price .was');
+    if(was&&num(was.textContent)<=PRICE)was.style.display='none';
+  });
+}
+/* 5) السلة وقائمة الأدوية المختارة: سطر واحد بسعر 345، والمكرر يندمج فيه */
+var cartBusy=false;
+function fixCart(){
+  if(cartBusy)return;
+  var changed=false;
+  try{
+    if(typeof CART!=='undefined'&&Array.isArray(CART)){
+      var keep=null;
+      for(var i=CART.length-1;i>=0;i--){
+        var x=CART[i];
+        if(!x||!isTulango(x.t))continue;
+        if(!keep){keep=x}
+        else{keep.qty=(+keep.qty||1)+(+x.qty||1);CART.splice(i,1);changed=true}
+      }
+      if(keep&&(num(keep.p)!==PRICE||(keep.w&&num(keep.w)<=PRICE))){keep.p=PRICE;keep.w='';changed=true}
+    }
+  }catch(e){}
+  try{
+    var C=(typeof ccGet==='function')?ccGet():null;
+    if(C&&Array.isArray(C.ddItems)){
+      var dk=null,dc=false;
+      for(var j=C.ddItems.length-1;j>=0;j--){
+        var d=C.ddItems[j];
+        if(!d||!isTulango((d.ar||'')+' '+(d.en||'')))continue;
+        if(!dk){dk=d}
+        else{dk.qty=(+dk.qty||1)+(+d.qty||1);C.ddItems.splice(j,1);dc=true}
+      }
+      if(dk&&num(dk.pr)!==PRICE){dk.pr=PRICE;dc=true}
+      if(dc&&typeof ccSet==='function'){ccSet(C);changed=true}
+    }
+  }catch(e){}
+  if(changed){
+    cartBusy=true;
+    try{if(typeof cartPersist==='function')cartPersist()}catch(e){}
+    try{if(typeof cartBadge==='function')cartBadge()}catch(e){}
+    try{if(document.getElementById('cartLines')&&typeof cartRender==='function')cartRender()}catch(e){}
+    cartBusy=false;
+  }
+}
+/* فتح الكارت أو الإضافة من نتيجة بحث: البيانات نفسها تبقى 345 قبل ما تتحرك */
+function wrapPick(name,isDrug){
+  var prev=window[name];
+  if(typeof prev!=='function'||prev.__sh14179)return;
+  var fn=function(i){
+    try{
+      var x=isDrug?(window.__sdDrugRes||[])[i]:(window.__sdPRes||[])[i];
+      if(x&&isTulango((x.t||x.ar||'')+' '+(x.en||x.x||''))){
+        if(isDrug)x.pr=PRICE;else{x.p=PRICE;if(num(x.w)<=PRICE)x.w=''}
+      }
+    }catch(e){}
+    return prev.apply(this,arguments);
+  };
+  fn.__sh14179=1;
+  window[name]=fn;
+}
+var busy=false;
+function fix(){
+  if(busy)return;busy=true;
+  try{
+    wrapPick('sdSearchPick',false);wrapPick('sdSearchPickD',true);
+    wrapPick('__shSearchAddP',false);wrapPick('__shSearchAddD',true);
+    fixSearchBox(document.getElementById('searchRes'));
+    fixSearchBox(document.getElementById('guestSearchRes'));
+    fixDrop();fixCards();fixDetail();fixCart();
+  }catch(e){}
+  busy=false;
+}
+try{window.__shHub(function(){fix()})}catch(e){}
+[100,500,1500,3000].forEach(function(ms){setTimeout(fix,ms)});
+fix();
+})();
+</script>
