@@ -256,7 +256,7 @@ __idbOpen().then(function(db){if(!db){fin=true;done();return}__IDB_KEYS.forEach(
 function lsSet(a,o){try{__idbPut(a,o)}catch(e){}try{const s=JSON.stringify(o);if(s&&s.length<2500000)localStorage.setItem('shc_'+a,s)}catch(e){}}
 function lsDel(a){try{__idbDel(a)}catch(e){}try{localStorage.removeItem('shc_'+a)}catch(e){}}
 function cGet(a){return RC[a]||lsGet(a)}
-function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem','subSave','subDel','subAssign'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');/* 1.4.174: القراءة الناجحة ما تمسحش الكاش — كانت بتمسح sections/offers بعد كل جلب، فالفتح اللي بعده يستنى الخادم من الصفر */if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
+function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem','subSave','subDel','subAssign'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');/* 1.4.175: القراءة الناجحة ما تمسحش الكاش — كانت بتمسح sections/offers بعد كل جلب، فالفتح اللي بعده يستنى الخادم من الصفر */if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
 function refreshMine(){bustCaches('mine');mineV()}
 async function callC(a,o){const e=cGet(a);if(e&&Date.now()-e.t<45000)return e.v;try{const v=await call(a,o);const ent={t:Date.now(),v};RC[a]=ent;lsSet(a,ent);return v}catch(x){if(e)return e.v;throw x}}
 /* perf: نداء واحد لبيانات الرئيسية (تحقّق الجلسة + العروض + الأقسام + المفضلة) — بدل 4 نداءات، لتقليل زمن الفتح */
@@ -15136,7 +15136,7 @@ async function decorateSecScreen(){
     if(!sec)return;
     var subs=(sec.subs||[]).filter(function(x){return x&&x.active!==false});
     var subOf=sh165Classify(sec,subs);
-    /* 1.4.174: الكاش الجزئي أصنافه ناقصة، فالصنف اللي مش في البيانات يتصنف
+    /* 1.4.175: الكاش الجزئي أصنافه ناقصة، فالصنف اللي مش في البيانات يتصنف
        من اسم الكارت نفسه — الفلتر يشتغل صح من أول مرة من غير انتظار الكامل */
     var _rules=SH165_RULES[String(sec.name||'').trim()]||[],_byName={};
     subs.forEach(function(x){_byName[String(x.name||'').trim()]=String(x.id)});
@@ -23676,7 +23676,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.174';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.175';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25570,7 +25570,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.174'}}catch(e){}
+try{window.appVersion=function(){return '1.4.175'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27567,7 +27567,7 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty
 </style>
 
 <style id="sh-14173">
-/* 1.4.174: عرض تحديث بدوسة واحدة (شارة الإصدار اتشالت) */
+/* 1.4.175: عرض تحديث بدوسة واحدة (شارة الإصدار اتشالت) */
 #shVerOffer{position:fixed;right:10px;left:10px;bottom:118px;z-index:9991;display:none;align-items:center;gap:8px;background:var(--card,#fff);color:var(--ink,#16233f);border:1.5px solid #0f3d91;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);direction:rtl}
 #shVerOffer b{flex:1;font-size:14px;line-height:1.5}
 #shVerOffer button{width:auto!important;flex:0 0 auto;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
@@ -27575,13 +27575,13 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty
 #shVerLater{background:transparent!important;color:var(--muted,#7b8495)!important;border:1.5px solid var(--line,#e6ecf5)}
 </style>
 <script>
-/* 1.4.174: لو فيه نسخة منشورة أحدث يظهر
+/* 1.4.175: لو فيه نسخة منشورة أحدث يظهر
    عرض تحديث بدوسة واحدة. التحديث اختياري عمره ما إجباري، وبيشيل كاش
    الملفات بس ويلغي عامل الخدمة — تسجيل الدخول والسلة والمفضلة وبيانات
    الطلبات ما بتتلمسش. */
 (function(){
 'use strict';
-var CUR='1.4.174';
+var CUR='1.4.175';
 function parse(t){var m=String(t||'').match(/shehab-(1\.4\.\d+)/);return m?m[1]:''}
 function cmp(a,b){
   var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
