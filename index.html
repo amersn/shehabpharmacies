@@ -17081,11 +17081,8 @@ function rowFor(kind,key){
 function syncRow(row,q){
   if(!row)return;
   var inp=row.querySelector('.sh-sel-qty input');if(inp&&document.activeElement!==inp)inp.value=String(q);
-  var btns=row.querySelectorAll('.sh-sel-qty button');
-  if(btns[0]){
-    if(q<=1){btns[0].textContent='🗑️';btns[0].setAttribute('aria-label','حذف الصنف')}
-    else{btns[0].textContent='−';btns[0].setAttribute('aria-label','تقليل')}
-  }
+  var minus=row.querySelector('.sh-sel-qty button:not(.sh-sel-del)');
+  if(minus){minus.disabled=(q<=1);minus.setAttribute('aria-label','تقليل')}
 }
 function afterDelete(){
   var left=document.querySelectorAll('.sh-sel-row').length;
@@ -20123,7 +20120,7 @@ function fixQtyRows(){
     var qty=row.querySelector('.sh-sel-qty');if(!qty)return;
     /* الزبالة جوه سطر الكمية أول زرار — الناقص هو أول زرار غيرها */
     var minus=qty.querySelector('button:not(.sh-sel-del)');if(!minus)return;
-    if(minus.textContent.trim()!=='−')minus.textContent='−';
+    if(!minus.querySelector('svg')&&minus.textContent.trim()!=='−')minus.textContent='−';
     minus.setAttribute('aria-label','تقليل');
     var inp=qty.querySelector('input'),b=qty.querySelector('b');
     var q=parseInt(inp?inp.value:(b?b.textContent:'1'),10)||1;
@@ -23693,7 +23690,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.167';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.168';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25608,7 +25605,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.167'}}catch(e){}
+try{window.appVersion=function(){return '1.4.168'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27570,6 +27567,10 @@ body #app .sh-cu-active.sel .sh-cu-main{display:block!important;min-width:0!impo
 })();
 </script>
 
+<style id="sh168-visual">
+/* 1.4.168: علامات + و− أصغر شوية في كارت «طلبك» بس، والسلة زي ما هي */
+body #sdPending .sh-sel-qty button:not(.sh-sel-del) svg,body #ddPending .sh-sel-qty button:not(.sh-sel-del) svg{width:22px!important;height:22px!important}
+</style>
 <style id="sh156-visual">
 /* Hi Panthen Plus 60g: wide pack shot must not be cover-cropped/scaled
    in thumbs (was near-blank white); show the whole box+tube. */
