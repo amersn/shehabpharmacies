@@ -256,7 +256,7 @@ __idbOpen().then(function(db){if(!db){fin=true;done();return}__IDB_KEYS.forEach(
 function lsSet(a,o){try{__idbPut(a,o)}catch(e){}try{const s=JSON.stringify(o);if(s&&s.length<2500000)localStorage.setItem('shc_'+a,s)}catch(e){}}
 function lsDel(a){try{__idbDel(a)}catch(e){}try{localStorage.removeItem('shc_'+a)}catch(e){}}
 function cGet(a){return RC[a]||lsGet(a)}
-function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem','subSave','subDel','subAssign'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');if(a=='mine'||a=='list'||a=='offers'||a=='sections')cls.push(a);if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
+function bustCaches(a){const cls=[];if(['corder','cartOrder','add','upd','cancelOrder','deleteOrder','reset','broadcast'].indexOf(a)>-1)cls.push('list','mine');if(['osave','odel','feature','rate','offerToSec','secItemOffer'].indexOf(a)>-1)cls.push('offers');if(['secSave','secItemSave','secDel','secSetActive','secItemMove','secItemDel','secItemOffer','offerToSec','rateItem','subSave','subDel','subAssign'].indexOf(a)>-1)cls.push('sections','sectionsAdmin');/* 1.4.174: القراءة الناجحة ما تمسحش الكاش — كانت بتمسح sections/offers بعد كل جلب، فالفتح اللي بعده يستنى الخادم من الصفر */if(cls.indexOf('offers')>-1||cls.indexOf('sections')>-1){try{window.__shBustHome&&window.__shBustHome()}catch(e){}}cls.forEach(k=>{delete RC[k];lsDel(k)})}
 function refreshMine(){bustCaches('mine');mineV()}
 async function callC(a,o){const e=cGet(a);if(e&&Date.now()-e.t<45000)return e.v;try{const v=await call(a,o);const ent={t:Date.now(),v};RC[a]=ent;lsSet(a,ent);return v}catch(x){if(e)return e.v;throw x}}
 /* perf: نداء واحد لبيانات الرئيسية (تحقّق الجلسة + العروض + الأقسام + المفضلة) — بدل 4 نداءات، لتقليل زمن الفتح */
@@ -2892,12 +2892,12 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     if(!logged()){
       /* ===== مسار الزائر: الكاش فورًا (سرعة)، والخادم العام (pubBrowse) خلفية لو الكاش ناقص ===== */
       try{
-        try{box.innerHTML=secSkeletonHTML()}catch(e){box.innerHTML='<div class="card">جاري تحميل العروض والأقسام…</div>'}
+        try{if(!cGet('sections')&&!cGet('homesec'))box.innerHTML=secSkeletonHTML()}catch(e){}
         var _gr=document.querySelector('.greet-row');
         if(_gr)try{_gr.innerHTML='<h2 style="margin:0">مرحبًا بيك في صيدليات شهاب 👋</h2><button type="button" class="g" onclick="authV()">🧾 دخول / حساب جديد</button><span class="sh-open-pill" data-sh-open></span>'}catch(e){}
         var got=false;
         try{ var so=cGet('offers'); if(so&&so.v&&so.v.length&&!OF.length){OF=so.v;got=true} }catch(e){}
-        try{ var ssg=cGet('sections'); if(ssg&&ssg.v&&ssg.v.length&&!SEC_READY){SEC_CACHE=ssg.v;SEC_READY=true;got=true} }catch(e){}
+        try{ var ssg=cGet('sections')||cGet('homesec'); if(ssg&&ssg.v&&ssg.v.length&&!SEC_READY){SEC_CACHE=ssg.v;SEC_READY=true;got=true;if(!cGet('sections'))window.__shSecPartial=1} }catch(e){}
         /* رسم فوري من الكاش قبل أي انتظار للخادم */
         var _secDrawn=false;
         if(SEC_READY&&Array.isArray(SEC_CACHE)&&SEC_CACHE.length){renderHomeSections(box,SEC_CACHE);_secDrawn=true;try{shSecChips(box,SEC_CACHE)}catch(e){}}
@@ -2911,7 +2911,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
             }
             if(gd&&typeof gd==='object'){
               if(Array.isArray(gd.offers)&&gd.offers.length&&!OF.length){OF=gd.offers;got=true;try{RC.offers={t:Date.now(),v:OF};lsSet('offers',RC.offers)}catch(e){}}
-              if(Array.isArray(gd.sections)&&gd.sections.length&&!SEC_READY){SEC_CACHE=gd.sections;SEC_READY=true;got=true;try{RC.sections={t:Date.now(),v:SEC_CACHE};lsSet('sections',RC.sections)}catch(e){}}
+              if(Array.isArray(gd.sections)&&gd.sections.length&&!SEC_READY){SEC_CACHE=gd.sections;SEC_READY=true;got=true;try{var _gk=gd.partial?'homesec':'sections';window.__shSecPartial=gd.partial?1:0;RC[_gk]={t:Date.now(),v:SEC_CACHE};lsSet(_gk,RC[_gk])}catch(e){}}
             }
           }catch(e){}
         }
@@ -2977,8 +2977,8 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var b=G('homeSections'); if(!b)return;
     try{ var ce=cGet('secchips'); if(ce&&Array.isArray(ce.v)&&ce.v.length)shSecChips(b,ce.v) }catch(e){}
     try{
-      var sc=cGet('sections');
-      if(sc&&Array.isArray(sc.v)&&sc.v.length&&!SEC_READY){SEC_CACHE=sc.v;SEC_READY=true;renderHomeSections(b,SEC_CACHE);try{shSecChips(b,SEC_CACHE)}catch(e){}}
+      var sc=cGet('sections')||cGet('homesec');
+      if(sc&&Array.isArray(sc.v)&&sc.v.length&&!SEC_READY){SEC_CACHE=sc.v;SEC_READY=true;if(!cGet('sections'))window.__shSecPartial=1;renderHomeSections(b,SEC_CACHE);try{shSecChips(b,SEC_CACHE)}catch(e){}}
     }catch(e){}
   }
   /* رس شريط الأقسام فورًا: كاش خفيف + نداء خفيف pubChips قبل بيانات الأقسام الثقيلة */
@@ -3031,7 +3031,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       var full=null;for(var i=0;i<list.length;i++)if(String(list[i].id)===String(id))full=list[i];
       var box=G('secScreenItems');if(!full||!box)return;
       var have={};box.querySelectorAll('.sec-item[data-id]').forEach(function(el){have[el.getAttribute('data-id')]=1});
-      (full.items||[]).forEach(function(it){if(!have[String(it.id)])box.appendChild(secItemCard(it,full.id,true))});
+      var _fr2=document.createDocumentFragment();(full.items||[]).forEach(function(it){if(!have[String(it.id)])_fr2.appendChild(secItemCard(it,full.id,true))});box.appendChild(_fr2);
       applySecLayout();
     }catch(e){}
   }
@@ -3045,7 +3045,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var items=G('secScreenItems'),arr=(sec.items||[]);
     if(items&&items.parentNode)items.parentNode.insertBefore(secLayoutBar(),items);
     if(!arr.length){ if(items)items.innerHTML='<div class="card">مفيش أصناف في القسم ده لسه.</div>'; }
-    else if(items)arr.forEach(function(it){ items.appendChild(secItemCard(it,sec.id,true)) });
+    else if(items){var _fr=document.createDocumentFragment();arr.forEach(function(it){_fr.appendChild(secItemCard(it,sec.id,true))});items.appendChild(_fr)}
     applySecLayout();
     var bk=G('secScreenBack'); if(bk)bk.addEventListener('click',function(){homeV()});
     var sab=G('secScreenAdd'); if(sab)sab.addEventListener('click',function(){ try{ secItemEditor(String((sec&&sec.id)||id||'')) }catch(e){} });
@@ -15094,21 +15094,21 @@ function findSec(list,id,title){
    الفرعي يجيب أصنافه الصح (أكل أطفال = سيريلاك وهيرو فود، مش اللبن)،
    حتى لو تعيين الصنف في البيانات قديم أو غلط. */
 var SH165_RULES={
- 'أطفال ورضع':[['أكل أطفال',/سيريلاك|بيبي فود|هيرو.*فود/],['اللبن',/بيبيلاك|نان |ابتاميل|لبن|حليب|هيرو بيبي(?! فود)/],['كريم حفاض وترطيب',/كريم حفاض|زنك اوليف|لوشن ترطيب|بانثينول أطفال|كريم مرطب اطفال/],['حفاضات',/حفاض|بامبرز|مولفيكس|بيبي جوي/],['ببرونات وأدوات رضاعة',/ببرونة|عضاضة|سكاتة|وسادات صدر|كوب بشاليموه|معلقة|شفاط انف|فرشاة اسنان سيليكون/],['كريم شعر أطفال',/كريم شعر/],['شامبو واستحمام',/شامبو|استحمام|شاور|هيد تو تو|زيت اطفال|بودرة اطفال/],['فيتامينات أطفال',/فيتامين|اوميجا|مناعة|اينرفيتا|دي دروب|د3/],['مناديل وعناية',/مناديل|فيزيومير|دنتينوكس/]],
- 'تساقط الشعر':[['شامبو',/شامبو/],['فيتامينات الشعر',/كبسولة|قرص|هيرتونيك|بانتوجار|برفكتيل/],['لوشن وسبراي',/.*/]],
- 'قشرة الشعر':[['صابون طبي',/صابون/],['لوشن وكريم',/لوشن|كريم/],['شامبو ضد القشرة',/.*/]],
- 'ترطيب البشرة':[['يوريا وجفاف شديد',/يوريا|كارباميد/],['سيكا وترميم',/سيكا/],['يد وقدم',/لليد|للقدمين|قدم/],['ماسك وسيرم',/ماسك|سيرم|تونر|قناع/],['كريمات مرطبة',/.*/]],
- 'حب الشباب':[['ماسك',/ماسك/],['غسول وصابون',/غسول|صابون|منظف|كلنسر/],['كريم وجل',/.*/]],
- 'فيتامينات':[['أوميجا',/اوميجا|أوميجا/],['تخسيس ونحافة',/اورل|كويك سليم|تولانجو|توب جنج|كروماكس|كارنيتين|ترايكتين|دايجستوزيم|بروتين|جروث فورميولا|كرياتين/],['حديد وأنيميا',/حديد|فيروجلوبين|هيرفوجين|افيرون/],['زنك ومناعة',/زنك|سي زنك/],['فيتامين د وكالسيوم',/دي\. ديب|د3|د٣|كالسيوم|اوسوفورتين|اوستيودينس|توتاكال|كالدين|فيتاسيد/],['عظام ومفاصل',/جوينت|ام اس ام|ماغنسيوم|مغنسيوم/],['تركيز وطاقة',/جينكو|اشواجندا|بي كومبلكس|باور|ميثيل فولات|ميلاتونين|بي اي ايه|الزايم|دايجست ناو|فورتاليز|روتابيوتين/],['مالتي فيتامين',/.*/]],
- 'ترطيب الشعر':[['حمام كريم وماسك',/حمام كريم|ماسك/],['بلسم وليف إن',/ليف ان|بلسم/],['تصفيف وواكس',/واكس|هيرواكس/],['شامبو',/شامبو/],['كريم وبديل زيت',/بديل الزيت|بديل زيت|كريم شعر|هيرفود/],['زيت وسيرم',/زيت|سيرم|لوسيون/],['كريم وبديل زيت',/.*/]],
- 'تفتيح البشرة':[['مناطق حساسة وداكنة',/مناطق|الداكنة/],['ماسك',/ماسك/],['سيرم',/سيرم/],['غسول',/غسول|كلنسر/],['كريم تفتيح',/.*/]],
- 'تنقية البشرة':[['ماء ورد وميسيلار',/ميسيلار|ماء ورد/],['ماسك وسكراب',/ماسك|صنفرة|قناع|مقشر|بلاستر/],['صابون',/صابون/],['غسول وجه',/.*/]],
- 'مستحضرات أخري':[['عدسات وعيون',/عدسات/],['أدوات عناية بالبشرة',/.*/]],
- 'صن بلوك':[['جل',/جل/],['لوشن وسبراي',/لوشن|سبراي|اسبراي/],['كريم',/.*/]],
- 'فم وأسنان':[['أطفال',/اطفال|أطفال|للاطفال/],['مضمضة',/مضمضة|غسول فم|غرغرة/],['فرش وخيط',/فرشاة|خيط/],['عناية خاصة',/كوريغا|بودرة اسنان|سبراي للفم/],['معجون أسنان',/.*/]],
- 'أجهزة ودعامات':[['تنفس ونبيولايزر',/نبيولايزر|سباسير/],['قياس وحرارة',/ترمومتر|شرائط سكر|ميزان/],['إسعافات وكمادات',/ماسك 48|بلاستر|قربة|كمادات/],['أحزمة وشراب دوالي',/حزام|شراب دوالي/],['دعامات مفاصل',/.*/]],
- 'عناية نسائية':[['فوط يومية',/يومية/],['غسول نسائي',/غسول/],['إزالة شعر',/فيت كريم/],['تفتيح مناطق حساسة',/تفتيح/],['فوط صحية',/.*/]],
- 'عناية شخصية':[['مرطب شفايف',/شفاه|شفايف/],['حفاضات كبار',/حفاضات كبار/],['مناديل وقطن',/مناديل|قطن/],['حلاقة',/حلاقة|ماكينة/],['عطور وبودي سبلاش',/بودي سبلاش|بادي سبلاش|عطر|كولونيا/],['شاور وصابون',/شاور|صابون|هاند ووش/],['مزيل عرق وسبراي',/.*/]]
+ 'أطفال ورضع':[['أكل أطفال',/سيريلاك|بيبي فود|هيرو.*فود|أكل أطفال|اكل اطفال|بسكويت أطفال|بسكويت اطفال/],['اللبن',/بيبيلاك|ابتاميل|سيميلاك|انفاميل|فريزولاك|بريمالاك|نورسي|لبن|حليب|هيرو بيبي(?! فود)|(^| )نان( |$)/],['كريم حفاض وترطيب',/كريم حفاض|تسلخات|زنك اوليف|لوشن ترطيب|بانثينول أطفال|بانثينول اطفال|كريم مرطب اطفال|كريم مرطب أطفال/],['حفاضات',/حفاضات|حفاض |بامبرز|مولفيكس|بيبي جوي|فاين بيبي|جود كير/],['ببرونات وأدوات رضاعة',/ببرونة|عضاضة|سكاتة|وسادات صدر|كوب بشاليموه|معلقة|شفاط انف|فرشاة اسنان سيليكون/],['كريم شعر أطفال',/كريم شعر/],['شامبو واستحمام',/شامبو|استحمام|شاور|هيد تو تو|زيت اطفال|بودرة اطفال/],['فيتامينات أطفال',/فيتامين|اوميجا|مناعة|اينرفيتا|دي دروب|د3/],['مناديل وعناية',/مناديل|فيزيومير|دنتينوكس/]],
+ 'تساقط الشعر':[['شامبو',/شامبو/],['فيتامينات الشعر',/كبسولة|قرص|هيرتونيك|بانتوجار|برفكتيل/],['لوشن وسبراي',/لوشن|سبراي|اسبراي|تونك|امبول|أمبول|سيروم|سيرم|زيت|كريم|ماسك|جل|محلول/]],
+ 'قشرة الشعر':[['صابون طبي',/صابون/],['لوشن وكريم',/لوشن|كريم/],['شامبو ضد القشرة',/شامبو/]],
+ 'ترطيب البشرة':[['يوريا وجفاف شديد',/يوريا|كارباميد/],['سيكا وترميم',/سيكا/],['يد وقدم',/لليد|للقدمين|قدم/],['ماسك وسيرم',/ماسك|سيرم|تونر|قناع/],['كريمات مرطبة',/كريم|لوشن|مرطب|جل|زبدة|فازلين|بانثينول|زيت جسم/]],
+ 'حب الشباب':[['ماسك',/ماسك/],['غسول وصابون',/غسول|صابون|منظف|كلنسر/],['كريم وجل',/كريم|جل|لوشن|سيروم|سيرم|تونر|محلول/]],
+ 'فيتامينات':[['أوميجا',/اوميجا|أوميجا/],['تخسيس ونحافة',/اورل|كويك سليم|تولانجو|توب جنج|كروماكس|كارنيتين|ترايكتين|دايجستوزيم|بروتين|جروث فورميولا|كرياتين/],['حديد وأنيميا',/حديد|فيروجلوبين|هيرفوجين|افيرون/],['زنك ومناعة',/زنك|سي زنك/],['فيتامين د وكالسيوم',/دي\. ديب|د3|د٣|كالسيوم|اوسوفورتين|اوستيودينس|توتاكال|كالدين|فيتاسيد/],['عظام ومفاصل',/جوينت|ام اس ام|ماغنسيوم|مغنسيوم/],['تركيز وطاقة',/جينكو|اشواجندا|بي كومبلكس|باور|ميثيل فولات|ميلاتونين|بي اي ايه|الزايم|دايجست ناو|فورتاليز|روتابيوتين/],['مالتي فيتامين',/مالتي|فيتامين|فيتا|سنترم|سوبرافيت|ثيروفايتس|رويال|جينسنج|غذاء ملكات/]],
+ 'ترطيب الشعر':[['حمام كريم وماسك',/حمام كريم|ماسك/],['بلسم وليف إن',/ليف ان|بلسم/],['تصفيف وواكس',/واكس|هيرواكس/],['شامبو',/شامبو/],['كريم وبديل زيت',/بديل الزيت|بديل زيت|كريم شعر|هيرفود/],['زيت وسيرم',/زيت|سيرم|لوسيون/],['كريم وبديل زيت',/كريم|بديل|هيرفود|زبدة|ليف/]],
+ 'تفتيح البشرة':[['مناطق حساسة وداكنة',/مناطق|الداكنة/],['ماسك',/ماسك/],['سيرم',/سيرم/],['غسول',/غسول|كلنسر/],['كريم تفتيح',/كريم|لوشن|جل|صابون|تونر/]],
+ 'تنقية البشرة':[['ماء ورد وميسيلار',/ميسيلار|ماء ورد/],['ماسك وسكراب',/ماسك|صنفرة|قناع|مقشر|بلاستر/],['صابون',/صابون/],['غسول وجه',/غسول|كلنسر|منظف|جل|فوم/]],
+ 'مستحضرات أخري':[['عدسات وعيون',/عدسات|محلول عدسات/],['رياضة وبروتين',/بروتين|كرياتين|رياضة|واي|جينر|امينو|أمينو/],['أدوات عناية بالبشرة',/فرشاة|مشط|مقص|ملقاط|اسفنجة|إسفنجة|ليفة|حجر|مبرد|قطن|مناديل|شفرة|ماكينة/]],
+ 'صن بلوك':[['جل',/جل/],['لوشن وسبراي',/لوشن|سبراي|اسبراي/],['كريم',/كريم|صن بلوك|واقي|spf/i]],
+ 'فم وأسنان':[['أطفال',/اطفال|أطفال|للاطفال/],['مضمضة',/مضمضة|غسول فم|غرغرة/],['فرش وخيط',/فرشاة|خيط/],['عناية خاصة',/كوريغا|بودرة اسنان|سبراي للفم/],['معجون أسنان',/معجون|جل اسنان|جل أسنان/]],
+ 'أجهزة ودعامات':[['تنفس ونبيولايزر',/نبيولايزر|سباسير/],['قياس وحرارة',/ترمومتر|شرائط سكر|ميزان/],['إسعافات وكمادات',/ماسك 48|بلاستر|قربة|كمادات/],['أحزمة وشراب دوالي',/حزام|شراب دوالي/],['دعامات مفاصل',/دعامة|ركبة|كاحل|معصم|كوع|جبيرة|رباط ضاغط|مشط قدم/]],
+ 'عناية نسائية':[['فوط يومية',/يومية/],['غسول نسائي',/غسول/],['إزالة شعر',/فيت كريم/],['تفتيح مناطق حساسة',/تفتيح/],['فوط صحية',/فوط|سوفي|اولويز|أولويز|برايفت|حفاض/]],
+ 'عناية شخصية':[['مرطب شفايف',/شفاه|شفايف/],['حفاضات كبار',/حفاضات كبار/],['مناديل وقطن',/مناديل|قطن/],['حلاقة',/حلاقة|ماكينة/],['عطور وبودي سبلاش',/بودي سبلاش|بادي سبلاش|عطر|كولونيا/],['شاور وصابون',/شاور|صابون|هاند ووش/],['مزيل عرق وسبراي',/مزيل|ديودرنت|رول اون|رول أون|سبراي|اسبراي|بودرة جسم/]]
 };
 function sh165Classify(sec,subs){
   var rules=SH165_RULES[String(sec.name||'').trim()]||[];
@@ -15136,8 +15136,19 @@ async function decorateSecScreen(){
     if(!sec)return;
     var subs=(sec.subs||[]).filter(function(x){return x&&x.active!==false});
     var subOf=sh165Classify(sec,subs);
+    /* 1.4.174: الكاش الجزئي أصنافه ناقصة، فالصنف اللي مش في البيانات يتصنف
+       من اسم الكارت نفسه — الفلتر يشتغل صح من أول مرة من غير انتظار الكامل */
+    var _rules=SH165_RULES[String(sec.name||'').trim()]||[],_byName={};
+    subs.forEach(function(x){_byName[String(x.name||'').trim()]=String(x.id)});
+    function classifyCard(c){
+      var id=c.getAttribute('data-id');
+      if(subOf[id])return subOf[id];
+      var tEl=c.querySelector('.t'),t=tEl?tEl.textContent:'';
+      for(var i=0;i<_rules.length;i++){if(_byName[_rules[i][0]]&&_rules[i][1].test(t)){subOf[id]=_byName[_rules[i][0]];return subOf[id]}}
+      return '';
+    }
     var counts={};
-    cards.forEach(function(c){var sb=subOf[c.getAttribute('data-id')]||'';if(sb)counts[sb]=(counts[sb]||0)+1});
+    cards.forEach(function(c){var sb=classifyCard(c);if(sb)counts[sb]=(counts[sb]||0)+1});
     var live=subs.filter(function(x){return counts[x.id]>0});
     /* القسم الفرعي الفاضي ما يظهرش، والشريط كله بس لو قسمين فيهم أصناف
        على الأقل والقسم نفسه فيه أصناف كفاية (صن بلوك 3 أصناف مثلًا لا) */
@@ -15157,7 +15168,7 @@ async function decorateSecScreen(){
         box.setAttribute('data-sh165sub',subId);
         var shown=0;
         itemsBox.querySelectorAll('.sec-item[data-id]').forEach(function(c){
-          var ok=!subId||String(subOf[c.getAttribute('data-id')]||'')===subId;
+          var ok=!subId||String(classifyCard(c)||'')===subId;
           c.setAttribute('data-sh135sub',ok?'1':'0');
           if(ok)c.setAttribute('data-sh137','1');
           c.style.display=ok?'':'none';if(ok)shown++;
@@ -15185,8 +15196,9 @@ async function decorateSecScreen(){
       box.__sh165Obs=new MutationObserver(function(){
         var act=box.getAttribute('data-sh165sub')||'';
         itemsBox.querySelectorAll('.sec-item[data-id]').forEach(function(c){
-          var ok=!act||String(subOf[c.getAttribute('data-id')]||'')===act;
+          var ok=!act||String(classifyCard(c)||'')===act;
           c.setAttribute('data-sh135sub',ok?'1':'0');
+          if(act)c.style.display=ok?'':'none';
         });
       });
       box.__sh165Obs.observe(itemsBox,{childList:true});
@@ -23664,7 +23676,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.173';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.174';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25558,7 +25570,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.173'}}catch(e){}
+try{window.appVersion=function(){return '1.4.174'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27555,7 +27567,7 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty
 </style>
 
 <style id="sh-14173">
-/* 1.4.173: عرض تحديث بدوسة واحدة (شارة الإصدار اتشالت) */
+/* 1.4.174: عرض تحديث بدوسة واحدة (شارة الإصدار اتشالت) */
 #shVerOffer{position:fixed;right:10px;left:10px;bottom:118px;z-index:9991;display:none;align-items:center;gap:8px;background:var(--card,#fff);color:var(--ink,#16233f);border:1.5px solid #0f3d91;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);direction:rtl}
 #shVerOffer b{flex:1;font-size:14px;line-height:1.5}
 #shVerOffer button{width:auto!important;flex:0 0 auto;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
@@ -27563,13 +27575,13 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty
 #shVerLater{background:transparent!important;color:var(--muted,#7b8495)!important;border:1.5px solid var(--line,#e6ecf5)}
 </style>
 <script>
-/* 1.4.173: لو فيه نسخة منشورة أحدث يظهر
+/* 1.4.174: لو فيه نسخة منشورة أحدث يظهر
    عرض تحديث بدوسة واحدة. التحديث اختياري عمره ما إجباري، وبيشيل كاش
    الملفات بس ويلغي عامل الخدمة — تسجيل الدخول والسلة والمفضلة وبيانات
    الطلبات ما بتتلمسش. */
 (function(){
 'use strict';
-var CUR='1.4.173';
+var CUR='1.4.174';
 function parse(t){var m=String(t||'').match(/shehab-(1\.4\.\d+)/);return m?m[1]:''}
 function cmp(a,b){
   var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
