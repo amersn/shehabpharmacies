@@ -10435,14 +10435,13 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
     }
     function draw(){
       var unpriced=window.__shUnpriced&&window.__shUnpriced();
-      if(unpriced){info.style.display='block';info.innerHTML='<small style="display:block;color:var(--muted,#7b8495);line-height:1.6">المبلغ النهائي بيظهر بعد ما الصيدلية تسعّر الطلب وتأكد السعر.</small>';row.querySelectorAll('button').forEach(function(b){var on=b.getAttribute('data-pay-opt')==='cod';b.style.cssText='width:auto!important;flex:1 1 28%;border-radius:12px;padding:9px 6px;font-weight:800;cursor:pointer;border:1.5px solid '+(on?'#0f3d91':'var(--line,#e6ecf5)')+';background:'+(on?'#0f3d91':'var(--card,#fff)')+'!important;color:'+(on?'#fff':'#0f3d91')+'!important'+(on?'':';display:none!important')});return}
       row.querySelectorAll('button').forEach(function(b){b.style.display='' });
       var cur=window.__paySel();
       row.querySelectorAll('button').forEach(function(b){
         var on=b.getAttribute('data-pay-opt')===cur;
         b.style.cssText='width:auto!important;flex:1 1 28%;border-radius:12px;padding:9px 6px;font-weight:800;cursor:pointer;border:1.5px solid '+(on?'#0f3d91':'var(--line,#e6ecf5)')+';background:'+(on?'#0f3d91':'var(--card,#fff)')+'!important;color:'+(on?'#fff':'#0f3d91')+'!important';
       });
-      if(cur==='cod'){info.style.display='none';info.innerHTML='';return}
+      if(cur==='cod'){if(unpriced){info.style.display='block';info.innerHTML='<small style="display:block;color:var(--muted,#7b8495);line-height:1.6">المبلغ النهائي بيظهر بعد ما الصيدلية تسعّر الطلب وتأكد السعر.</small>'}else{info.style.display='none';info.innerHTML=''}return}
       info.style.display='block';
       info.innerHTML='';
       if(cur==='instapay'){
@@ -10454,7 +10453,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
         info.appendChild(ip);
         var ipNote=document.createElement('small');
         ipNote.style.cssText='display:block;margin-top:6px;color:var(--muted,#7b8495);line-height:1.6';
-        ipNote.textContent='ادفع من الرابط وبعدين أكد الطلب.';
+        ipNote.textContent='حوّل من الرابط ده، وبعدين ابعت صورة تأكيد التحويل واتساب من الزرار اللي تحت.'+(unpriced?' المبلغ النهائي بيظهر بعد ما الصيدلية تسعّر الطلب وتأكد السعر، فاستنى تأكيد السعر قبل التحويل.':'');
         info.appendChild(ipNote);
         info.appendChild(waBtn(cur));
         return;
@@ -10476,7 +10475,7 @@ html.dark .svc-health{background:#3a2f10;color:#ffd98a;border-color:#6b5518}
       info.appendChild(line);
       var note=document.createElement('small');
       note.style.cssText='display:block;margin-top:6px;color:var(--muted,#7b8495);line-height:1.6';
-      note.textContent='حوّل على الرقم ده بـ'+window.__payLabel(cur)+' وبعدين أكد الطلب.';
+      note.textContent='حوّل على الرقم ده بـ'+window.__payLabel(cur)+'، وبعدين ابعت صورة تأكيد التحويل واتساب من الزرار اللي تحت.'+(unpriced?' المبلغ النهائي بيظهر بعد ما الصيدلية تسعّر الطلب وتأكد السعر، فاستنى تأكيد السعر قبل التحويل.':'');
       info.appendChild(note);
       info.appendChild(waBtn(cur));
     }
@@ -19591,8 +19590,6 @@ function decorate(){
    var box=G('cartLines')||est.parentNode;
    /* delivery fee line from zone select */
   }
-  /* 9 hide payment links when unpriced written-only */
-  try{var cc2=(typeof ccGet==='function')?ccGet():null;var priced=(typeof CART!=='undefined'&&CART.length&&CART.every(function(x){return x.p!==''&&x.p!=null}));if(cc2&&(cc2.item||cc2.image||cc2.audio)&&!priced){document.querySelectorAll('a[href*="instapay"],[id*=pay i]').forEach(function(el){if(/انستا|اتصالات|تحويل/i.test(el.textContent||''))el.style.display='none'})}}catch(e){}
  }catch(e){}
 }
 var t=null;try{window.__shHub(function(){clearTimeout(t);t=setTimeout(decorate,120)})}catch(e){}
@@ -23667,7 +23664,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.170';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.171';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25561,7 +25558,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.170'}}catch(e){}
+try{window.appVersion=function(){return '1.4.171'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
