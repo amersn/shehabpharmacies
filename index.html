@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.189';
+  var _cv='',_fullAt=0,_appVer='1.4.190';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -12182,7 +12182,10 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
    if(!b)return;
    var row=b.closest('[data-sh-cart-idx]');if(!row||typeof CART==='undefined')return;
    var idx=Number(row.dataset.shCartIdx),x=CART[idx];if(!x)return;
-   var t=(b.textContent||'').trim(),d=(t==='+'||t==='＋')?1:((t==='−'||t==='-')?-1:0);
+   /* 1.4.190: علامة +/− بقت رسم svg فالنص فاضي، فاختيار الاتجاه بالنص
+      كان بيقع والتحديث في المكان ما يشتغلش، والدوسة ترجع لإعادة رسم
+      السلة كلها فالزراير التلاتة تهتز. الاتجاه من الكلاس/الاسم/الترتيب. */
+   var t=(b.textContent||'').trim(),_al=b.getAttribute('aria-label')||'',_qw=b.closest('.sh-ci-qty'),_btns=_qw?Array.prototype.slice.call(_qw.querySelectorAll('button:not(.sh-ci-del)')):[],d=(t==='+'||t==='＋'||b.classList.contains('sh-plus')||_al.indexOf('زيادة')>-1||_btns.indexOf(b)===1)?1:((t==='−'||t==='-'||b.classList.contains('sh-minus')||_al.indexOf('تقليل')>-1||_btns.indexOf(b)===0)?-1:0);
    if(!d)return;
    var q=(Number(x.qty)||1)+d;
    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
@@ -12305,8 +12308,10 @@ div:has(>button[onclick*="ddQty("]),div:has(>button[onclick*="sdCardQty("]),div:
    var card=b.closest('.card');if(!card||card.hasAttribute('data-sh-cart-idx'))return;
    markDrugRows();
    if(card.dataset.shDrugIdx==null)return;
-   var t=(b.textContent||'').trim();
-   var d=(t==='+'||t==='＋')?1:((t==='−'||t==='-')?-1:0);
+   /* 1.4.190: علامة +/− بقت رسم svg فالنص فاضي، فاختيار الاتجاه بالنص
+      كان بيقع والتحديث في المكان ما يشتغلش، والدوسة ترجع لإعادة رسم
+      السلة كلها فالزراير التلاتة تهتز. الاتجاه من الكلاس/الاسم/الترتيب. */
+   var t=(b.textContent||'').trim(),_al=b.getAttribute('aria-label')||'',_qw=b.closest('.sh-ci-qty'),_btns=_qw?Array.prototype.slice.call(_qw.querySelectorAll('button:not(.sh-ci-del)')):[],d=(t==='+'||t==='＋'||b.classList.contains('sh-plus')||_al.indexOf('زيادة')>-1||_btns.indexOf(b)===1)?1:((t==='−'||t==='-'||b.classList.contains('sh-minus')||_al.indexOf('تقليل')>-1||_btns.indexOf(b)===0)?-1:0);
    if(!d)return;
    var inp=card.querySelector('input[type="number"]');
    var cur=inp?parseInt(inp.value,10):NaN;
@@ -23774,7 +23779,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.189';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.190';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25668,7 +25673,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.189'}}catch(e){}
+try{window.appVersion=function(){return '1.4.190'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
