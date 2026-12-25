@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.176';
+  var _cv='',_fullAt=0,_appVer='1.4.177';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -23733,7 +23733,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.176';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.177';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25627,7 +25627,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.176'}}catch(e){}
+try{window.appVersion=function(){return '1.4.177'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27638,7 +27638,7 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty
    الطلبات ما بتتلمسش. */
 (function(){
 'use strict';
-var CUR='1.4.176';
+var CUR='1.4.177';
 function parse(t){var m=String(t||'').match(/shehab-(1\.4\.\d+)/);return m?m[1]:''}
 function cmp(a,b){
   var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
@@ -27688,3 +27688,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
+
+<style id="sh-14177">
+/* 1.4.177: أيقونات + و− وسلة المهملات واضحة ومتناسبة مع الزراير.
+   السبب: قاعدة عامة font-size:0 على زراير الكمية، والأيقونة مربوطة
+   بحجم الخط (1.15em) فبانت صغيرة جدًا جوه زرار كبير. */
+body .sh-sug-add{font-size:34px!important;line-height:1!important}
+body .sh-sug-add svg{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;display:block!important;margin:auto!important}
+body .qty-mini button:not(.qty-add){font-size:28px!important;line-height:1!important}
+body .qty-mini button:not(.qty-add) svg{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;display:block!important;margin:auto!important;flex:0 0 auto!important}
+body .qty-mini.sh169-qtybar button.sh169-trash svg{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}
+</style>
