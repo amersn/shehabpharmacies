@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.179';
+  var _cv='',_fullAt=0,_appVer='1.4.180';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -2680,7 +2680,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     if(compact){
       el.innerHTML='<div class="tile">'+(it.ic?'<img class="ic" loading="lazy" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">':'')+'<div class="acts"></div></div><div class="t">'+E(it.t||'')+'</div><div class="pr">'+(it.p?'<span class="p">'+E(it.p)+' <small>ج</small></span>':'')+(it.w?'<span class="offer-was">'+E(it.w)+' ج</span>':'')+'</div>';
       el.style.cursor='pointer';
-      el.addEventListener('click',function(){try{secItemV(it.id)}catch(e){}});
+      el.addEventListener('click',function(){try{secItemV(it.id,it)}catch(e){}});
       var acts=el.querySelector('.acts');
       acts.appendChild(secAct(SEC_ICONS.cart,'إضافة للسلة',function(e){e.stopPropagation();secItemAddCart(it)}));
       return el;
@@ -2691,7 +2691,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     if(it.p||it.w)h+='<div class="pr">'+(it.p?'<span class="p">'+E(it.p)+' <small>جنيه</small></span>':'')+(it.w?'<span class="offer-was">'+E(it.w)+' جنيه</span>':'')+'</div>';
     el.innerHTML=h;
     el.style.cursor='pointer';
-    el.addEventListener('click',function(){try{secItemV(it.id)}catch(e){}});
+    el.addEventListener('click',function(){try{secItemV(it.id,it)}catch(e){}});
     el.appendChild(favHeart(it.id));
     var sh=document.createElement('button');sh.type='button';sh.className='share-ico';sh.setAttribute('aria-label','مشاركة');sh.title='مشاركة';sh.innerHTML=ICON;
     sh.addEventListener('click',function(e){e.stopPropagation();shareSecItem(it)});
@@ -3115,7 +3115,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     }
     return null;
   }
-  function secItemV(id){
+  function secItemV(id,preset){
     var _from=(typeof V!=='undefined')?String(V||''):'';
     V='secItem'; try{window.__shLastSecItemId=String(id||'')}catch(e){}
     try{window.__shSecItemFrom=(_from==='favorites')?'favorites':((_from==='sec')?'sec':'')}catch(e){}
@@ -3123,8 +3123,30 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     run('<div id="secItemBox">جاري التحميل…</div>');
     var f=findSecItem(id);
     if(f){renderSecItem(f.it,f.sec);return}
+    /* 1.4.180: الصنف اللي اتداس عليه بياناته مع الدوسة أصلًا (اسم/سعر/صورة)
+       فالكارت يفتح فورًا منها، بدل انتظار جلب الأقسام الكاملة من الخادم
+       لمجرد إن كاش الأقسام الجزئي ما فيهوش الصنف ده. */
+    if(preset&&String(preset.id)===String(id)&&(preset.t||preset.ic)){renderSecItem(preset,{name:preset.secName||''});return}
     var _fb=window.__shSearchItemFallback;
     if(_fb&&String(_fb.id)===String(id)){renderSecItem(_fb,{name:_fb.secName||''});return}
+    /* أي مصدر محلي تاني قبل الشبكة: كاش الأقسام المحفوظ، مختصر الرئيسية،
+       العروض، والسلة نفسها */
+    try{
+      var _ce=(typeof cGet==='function')?cGet('sections'):null;
+      if(_ce&&Array.isArray(_ce.v)&&_ce.v.length){SEC_CACHE=_ce.v;var _g=findSecItem(id);if(_g){renderSecItem(_g.it,_g.sec);return}}
+    }catch(e){}
+    try{
+      var _hs=(typeof cGet==='function')?cGet('homesec'):null;
+      var _hl=(_hs&&Array.isArray(_hs.v))?_hs.v:[];
+      for(var _hi=0;_hi<_hl.length;_hi++){var _hits=(_hl[_hi]&&_hl[_hi].items)||[];
+        for(var _hj=0;_hj<_hits.length;_hj++)if(String(_hits[_hj].id)===String(id)){renderSecItem(_hits[_hj],_hl[_hi]);return}}
+    }catch(e){}
+    try{
+      var _of=(typeof OF!=='undefined'&&Array.isArray(OF))?OF.find(function(o){return String(o.id)===String(id)}):null;
+      if(_of&&(_of.t||_of.ic)){renderSecItem(_of,{name:''});return}
+      var _ct=(typeof CART!=='undefined'&&Array.isArray(CART))?CART.find(function(o){return String(o.id)===String(id)}):null;
+      if(_ct&&(_ct.t||_ct.ic)){renderSecItem(_ct,{name:''});return}
+    }catch(e){}
     (async function(){
       try{ var l=await callC('sections'); SEC_CACHE=Array.isArray(l)?l:[]; SEC_READY=true; var g=findSecItem(id); renderSecItem(g?g.it:null,g?g.sec:null) }
       catch(e){ var b=G('secItemBox'); if(b)b.innerHTML='<div class="err">'+E(EM(e))+'</div>' }
@@ -11314,7 +11336,7 @@ html.dark .sh-sug-price{color:#dbe7ff}
        +'<div class="sh-sug-name">'+E(it.t||'')+'</div>'
        +'<div class="sh-sug-row"><span>'+(it.p?'<span class="sh-sug-price">'+E(it.p)+' ج</span> ':'')+(it.w?'<span class="sh-sug-was">'+E(it.w)+' ج</span>':'')+'</span>'
        +'<button type="button" class="sh-sug-add" aria-label="إضافة للسلة" title="إضافة للسلة">+</button></div>';
-      c.addEventListener('click',function(){try{if(typeof window.secItemV==='function')window.secItemV(it.id)}catch(e){}});
+      c.addEventListener('click',function(){try{if(typeof window.secItemV==='function')window.secItemV(it.id,it)}catch(e){}});
       c.querySelector('.sh-sug-add').addEventListener('click',function(e){e.stopPropagation();addCart(it)});
       grid.appendChild(c);
      });
@@ -11834,7 +11856,7 @@ html.dark .sh-course-admin-row small,html.dark .sh-pick-row small{color:#cbd5e1}
           +(it.note?'<div class="sh-course-note">'+E(it.note)+'</div>':'')
           +'<div class="sh-course-row"><span class="sh-course-price">'+(it.p?E(it.p)+' ج':'')+'</span>'
           +'<button type="button" class="sh-course-add" aria-label="إضافة للسلة" title="إضافة للسلة">+</button></div>';
-        c.addEventListener('click',function(){try{if(typeof window.secItemV==='function')window.secItemV(it.id)}catch(e){}});
+        c.addEventListener('click',function(){try{if(typeof window.secItemV==='function')window.secItemV(it.id,it)}catch(e){}});
         c.querySelector('.sh-course-add').addEventListener('click',function(e){e.stopPropagation();addCart(it)});
         grid.appendChild(c);
       });
@@ -12469,7 +12491,7 @@ html.dark .sh-drug-placeholder{background:#1c2744;border-color:#2c3b5f}
       return false;
     }
     window.__shSearchItemFallback=x;
-    if(typeof window.secItemV==='function'){window.secItemV(x.id);return true}
+    if(typeof window.secItemV==='function'){window.secItemV(x.id,x);return true}
     return false;
   }
   window.sdSearchPick=function(i){openSearchItem((window.__sdPRes||[])[i])};
@@ -18507,23 +18529,14 @@ function inOffers(id){
 async function openCartItem(x){
  if(!x||x.id==null)return;
  var id=String(x.id);
- if(findInSecs(id)&&typeof window.secItemV==='function'){window.secItemV(id);return}
- /* كاش الأقسام ممكن يكون مختصر الرئيسية (أول ٧ من كل قسم) — هات الكاملة */
- try{
-  if(typeof call==='function'){
-   var list=await call('sections');
-   if(Array.isArray(list)&&list.length){
-    try{SEC_CACHE=list;SEC_READY=true;window.__shSecPartial=0}catch(e){}
-    try{if(typeof RC!=='undefined'){RC.sections={t:Date.now(),v:list};if(typeof lsSet==='function')lsSet('sections',RC.sections)}}catch(e){}
-   }
-  }
- }catch(e){}
- if(findInSecs(id)&&typeof window.secItemV==='function'){window.secItemV(id);return}
+ /* 1.4.180: الكارت يفتح فورًا من بيانات الصنف اللي في السلة/طلبك،
+    من غير انتظار جلب الأقسام الكاملة من الخادم (كان بياخد ثواني طويلة
+    كل مرة الصنف مش في كاش الأقسام الجزئي). */
+ if(typeof window.secItemV==='function'){window.secItemV(id,x);return}
  if(!inOffers(id)){
   try{if(typeof OF!=='undefined'&&Array.isArray(OF))OF.push({id:id,t:x.t||'',p:(x.p==null?'':x.p),w:(x.w==null?'':x.w),ic:x.ic||''})}catch(e){}
  }
  if(typeof offerV==='function'){offerV(id);return}
- if(typeof window.secItemV==='function')window.secItemV(id);
 }
 window.__shSelOpenP=function(id){
  var x=null;
@@ -23733,7 +23746,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.179';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.180';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25627,7 +25640,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.179'}}catch(e){}
+try{window.appVersion=function(){return '1.4.180'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26032,7 +26045,7 @@ function removeFav(it,btn){
 function openItem(it){
   try{
     if(it.src==='offer'&&typeof offerV==='function')offerV(it.id);
-    else if(typeof window.secItemV==='function')window.secItemV(it.id);
+    else if(typeof window.secItemV==='function')window.secItemV(it.id,it);
   }catch(e){}
 }
 function priceHtml(it){
@@ -27085,7 +27098,7 @@ body .sh-cu-change{background:#0f3d91!important;color:#fff!important;font-size:1
 (function(){
   function fix(){
     var v='';try{v=(typeof V!=='undefined'&&V)||''}catch(e){}
-    document.body.classList.toggle('sh146-nofab',['search','dd','mine','list'].indexOf(v)>-1);
+    document.body.classList.toggle('sh146-nofab',['dd','mine','list'].indexOf(v)>-1);
   }
   if(window.__shHub)window.__shHub(fix);
   setInterval(fix,900);fix();
@@ -27131,8 +27144,8 @@ body .offer-was,body .icard-price .was,body .hero-price .was,body .sh142-price,b
   function fix(){
     var v='';try{v=(typeof V!=='undefined'&&V)||''}catch(e){}
     var h=(location.hash||'').toLowerCase();
-    var search=['search','dd'].indexOf(v)>-1||h.indexOf('search')>-1||
-      !!document.querySelector('.sh1498-drop,.sh-dd,.sd-results,#sdCard .sd-row');
+    var search=(v==='dd')||(v!=='search'&&h.indexOf('search')>-1)||
+      !!document.querySelector('.sh1498-drop,.sh-dd');
     document.body.classList.toggle('sh147-nofab',search);
   }
   if(window.__shHub)window.__shHub(fix);
