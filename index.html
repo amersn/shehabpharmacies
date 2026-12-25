@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.180';
+  var _cv='',_fullAt=0,_appVer='1.4.181';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -15103,7 +15103,7 @@ try{
 
 <style id="sh-subcats-v107">
 /* v107: الأقسام الفرعية جوه كل قسم — شريط بيتسحب زي عناوين الكورسات */
-#secScreenItems .sec-item[data-sh135sub="0"]{display:none!important}
+html body #secScreenItems .sec-item[data-sh135sub="0"],html body #secScreenItems .sec-item.sec-sq[data-sh135sub="0"]{display:none!important}
 .sh-sub-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sh-sub-strip::-webkit-scrollbar{display:none}
 .sh-sub-strip button{flex:0 0 auto;width:auto!important;border-radius:999px!important;padding:8px 16px!important;font-weight:800;border:1.5px solid #0f3d91!important;background:var(--card,#fff)!important;color:#0f3d91!important;white-space:nowrap}
@@ -23746,7 +23746,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.180';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.181';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25640,7 +25640,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.180'}}catch(e){}
+try{window.appVersion=function(){return '1.4.181'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
