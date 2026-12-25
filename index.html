@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.184';
+  var _cv='',_fullAt=0,_appVer='1.4.185';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -17832,21 +17832,26 @@ function decorateCard(card){
     if(inp.getAttribute('aria-label')!=='الكمية')inp.setAttribute('aria-label','الكمية');
     if(inp.title!=='اكتب العدد')inp.title='اكتب العدد';
   }
-  var btns=box.querySelectorAll('button'),minus=null;
+  /* 1.4.185: السلة أول زرار في سطر الكمية، وعلامة الناقص بقت رسم svg
+     فاختيار الناقص بالنص كان بيقع ويرجع لأول زرار (السلة) ويقفلها
+     عند كمية 1 ويسميها «تقليل». الناقص هو أول زرار غير السلة. */
+  var delBtn=box.querySelector('button.sh-ci-del');
+  if(delBtn){delBtn.disabled=false;delBtn.setAttribute('aria-label','إلغاء الصنف');delete delBtn.dataset.sh140Minus}
+  var btns=box.querySelectorAll('button:not(.sh-ci-del)'),minus=null;
   btns.forEach(function(b){
     var t=(b.textContent||'').trim();
-    if(t==='−'||t==='-'||t==='🗑️'||b.dataset.sh140Minus)minus=b;
+    if(t==='−'||t==='-'||b.dataset.sh140Minus||b.classList.contains('sh-minus'))minus=b;
   });
   if(!minus&&btns.length)minus=btns[0];
   if(!minus)return;
   minus.dataset.sh140Minus='1';
   var q=qtyOf(card);
-  /* 1.4.6: الناقص يفضل ناقص (باهت ومقفول عند 1 زي الصورة)، والسلة زرار لوحده */
+  /* 1.4.185: الناقص شغال عند كمية 1 كمان (دوسة تشيل الصنف)، والسلة زرار لوحده */
   if(!minus.querySelector('svg')&&minus.textContent!=='−')minus.textContent='−';
   minus.classList.remove('sh-ci-minus-trash');
   if(minus.getAttribute('aria-label')!=='تقليل')minus.setAttribute('aria-label','تقليل');
   if(minus.title)minus.title='';
-  minus.disabled=(q<=1);
+  minus.disabled=false;
 }
 var observed=null;
 function decorate(){
@@ -18293,7 +18298,7 @@ function decorate(){
       if(window.__sh146FixNames)window.__sh146FixNames(card,'.sh-ci-main');
       var inp=qty.querySelector('input'),q=inp?parseInt(inp.value,10)||1:1;
       var btns=qty.querySelectorAll('button:not(.sh-ci-del)');
-      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=(q<=1);if(!btns[0].querySelector('svg')&&btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
+      if(btns[0]){btns[0].classList.add('sh-minus');btns[0].disabled=false;if(!btns[0].querySelector('svg')&&btns[0].textContent.trim()!=='−')btns[0].textContent='−'}
       if(btns[1])btns[1].classList.add('sh-plus');
     });
     document.querySelectorAll('.sh-sel-row').forEach(function(row){
@@ -20017,7 +20022,14 @@ function slotRow(s,idx){
     row.innerHTML='<span class="sh-slot-ic">✍️</span><div class="sh-slot-tx"><small>'+E(label)+'</small>'+E(s.text)+'</div>';
   }else if(s.kind==='camera'||s.kind==='upload'){
     row.innerHTML='<img class="sh-slot-thumb" alt="'+E(label)+'"><div class="sh-slot-tx">'+E(label)+'<small>هيتسعّر مع الطلب</small></div>';
-    row.querySelector('img').src=s.data;
+    var thumbImg=row.querySelector('img');thumbImg.src=s.data;
+    /* 1.4.185: دوسة الصورة المرفقة تفتحها كبيرة من مكان إنشائها،
+       بدل انتظار مسح لاحق ممكن ما يلحقش الخانة بعد إعادة الرسم. */
+    thumbImg.style.cursor='zoom-in';thumbImg.title='دوس لفتح الصورة';
+    thumbImg.addEventListener('click',function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      try{if(typeof window.zoomImg==='function')window.zoomImg(s.data,label,'shehab-photo.jpg')}catch(e){}
+    });
   }else{
     row.innerHTML='<span class="sh-slot-ic">'+(s.kind==='record'?'🎙️':'🎵')+'</span><div class="sh-slot-tx" style="flex:0 0 auto">'+E(label)+'</div>';
     var au=document.createElement('audio');au.controls=true;au.preload='metadata';au.src=s.data;
@@ -23747,7 +23759,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.184';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.185';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25641,7 +25653,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.184'}}catch(e){}
+try{window.appVersion=function(){return '1.4.185'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27838,3 +27850,12 @@ try{window.__shHub(function(){fix()})}catch(e){}
 fix();
 })();
 </script>
+
+<style id="sh-14185">
+/* 1.4.185: سعر صنف السلة ينزل سطر تحت جنب سلة المهملات (بشوية)،
+   واسم الصنف ياخد السطر كامل من غير ما السعر يزحمه فوق. */
+#app #cartLines .sh-ci-main{padding-left:0!important}
+#app #cartLines .sh-ci-main>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+#app #cartLines .sh-ci-bottom{gap:10px!important;align-items:center!important}
+#app #cartLines .sh-ci-price{position:static!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;text-align:right!important;direction:rtl!important;white-space:nowrap!important}
+</style>
