@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.177';
+  var _cv='',_fullAt=0,_appVer='1.4.178';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -23733,7 +23733,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.177';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.178';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25627,7 +25627,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.177'}}catch(e){}
+try{window.appVersion=function(){return '1.4.178'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27622,72 +27622,6 @@ body .qty-mini.sh169-qtybar button.sh169-trash svg{width:24px!important;height:2
 body #cartLines .sh-ci-qty button:not(.sh-ci-del){width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;flex:0 0 32px!important}
 body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty button.sh-minus svg{width:20px!important;height:20px!important}
 </style>
-
-<style id="sh-14173">
-/* 1.4.175: عرض تحديث بدوسة واحدة (شارة الإصدار اتشالت) */
-#shVerOffer{position:fixed;right:10px;left:10px;bottom:118px;z-index:9991;display:none;align-items:center;gap:8px;background:var(--card,#fff);color:var(--ink,#16233f);border:1.5px solid #0f3d91;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);direction:rtl}
-#shVerOffer b{flex:1;font-size:14px;line-height:1.5}
-#shVerOffer button{width:auto!important;flex:0 0 auto;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
-#shVerGo{background:#0f3d91!important;color:#fff!important;border:1.5px solid #0f3d91}
-#shVerLater{background:transparent!important;color:var(--muted,#7b8495)!important;border:1.5px solid var(--line,#e6ecf5)}
-</style>
-<script>
-/* 1.4.175: لو فيه نسخة منشورة أحدث يظهر
-   عرض تحديث بدوسة واحدة. التحديث اختياري عمره ما إجباري، وبيشيل كاش
-   الملفات بس ويلغي عامل الخدمة — تسجيل الدخول والسلة والمفضلة وبيانات
-   الطلبات ما بتتلمسش. */
-(function(){
-'use strict';
-var CUR='1.4.177';
-function parse(t){var m=String(t||'').match(/shehab-(1\.4\.\d+)/);return m?m[1]:''}
-function cmp(a,b){
-  var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
-  for(var i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1}
-  return 0;
-}
-function newer(latest){return !!latest&&cmp(latest,CUR)>0}
-var root=(typeof window!=='undefined')?window:this;
-root.__shVer={cur:CUR,parse:parse,cmp:cmp,newer:newer};
-if(typeof document==='undefined')return;
-
-function offer(latest){
-  try{if(sessionStorage.getItem('sh_ver_later')===latest)return}catch(e){}
-  var box=document.getElementById('shVerOffer');
-  if(!box){
-    box=document.createElement('div');box.id='shVerOffer';
-    var b=document.createElement('b');b.id='shVerOfferTxt';box.appendChild(b);
-    var go=document.createElement('button');go.type='button';go.id='shVerGo';go.textContent='حدّث دلوقتي';
-    go.addEventListener('click',function(){refresh(go)});
-    var later=document.createElement('button');later.type='button';later.id='shVerLater';later.textContent='بعدين';
-    later.addEventListener('click',function(){
-      try{sessionStorage.setItem('sh_ver_later',latest)}catch(e){}
-      box.style.display='none';
-    });
-    box.appendChild(go);box.appendChild(later);
-    document.body.appendChild(box);
-  }
-  document.getElementById('shVerOfferTxt').textContent='فيه نسخة أحدث ('+latest+') — دوس تحديث وهتتحمل على طول، دخولك وسلتك زي ما هم.';
-  box.style.display='flex';
-}
-async function refresh(btn){
-  if(btn){btn.disabled=true;btn.textContent='جاري التحديث…'}
-  try{if(window.caches){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}}catch(e){}
-  try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister()}))}}catch(e){}
-  var u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString());
-}
-root.__shVer.refresh=refresh;
-function check(){
-  if(location.protocol!=='https:')return;
-  fetch('https://api.github.com/repos/amersn/shehabpharmacies/contents/sw.js',{headers:{'Accept':'application/vnd.github.raw'},cache:'no-store'})
-    .then(function(r){return r.ok?r.text():''})
-    .then(function(t){var latest=parse(t);if(newer(latest))offer(latest)})
-    .catch(function(){});
-}
-function start(){check()}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
-})();
-</script>
 
 <style id="sh-14177">
 /* 1.4.177: أيقونات + و− وسلة المهملات واضحة ومتناسبة مع الزراير.
