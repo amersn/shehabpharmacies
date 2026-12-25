@@ -266,7 +266,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.192';
+  var _cv='',_fullAt=0,_appVer='1.4.193';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -13521,7 +13521,10 @@ html.dark .sh192-head p{color:#a9b8d0}
 .sh192-foot{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card,#fff)}
 .sh192-from{flex:0 0 auto;background:#f4e2b0;color:#6b4e00;font-weight:900;font-size:14px;padding:7px 14px;border-radius:999px;white-space:nowrap}
 html.dark .sh192-from{background:#4a3a12;color:#f4e2b0}
-.sh192-chip{flex:0 1 auto;min-width:0;max-width:150px;background:#eef2f7;color:#33415e;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+.sh192-chips{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.sh192-chips::-webkit-scrollbar{display:none}
+.sh192-chips .sh192-chip:first-child{margin-left:auto}
+.sh192-chip{flex:0 0 auto;background:#eef2f7;color:#33415e;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap;direction:ltr;text-align:left}
 html.dark .sh192-chip{background:#1b2745;color:#c9d7f2}
 .sh192-chev{margin-inline-start:auto;color:#9db0ca;font-size:18px;font-weight:900;flex:0 0 auto}
 </style>
@@ -13704,7 +13707,7 @@ window.coursesV=function(){
       slots.push(x);
       (x.alts||[]).forEach(function(a){var pr=Number(a.price);if(pr>0&&(!min||pr<min))min=pr});
     })});
-    var chips=slots.slice(0,2).map(function(x){return '<span class="sh192-chip">'+E(x.active||'')+'</span>'}).join('');
+    var chips='<span class="sh192-chips">'+slots.map(function(x){return '<span class="sh192-chip">'+E(x.active||'')+'</span>'}).join('')+'</span>';
     return '<button type="button" class="sh192-card" data-ci="'+i+'">'
      +'<span class="sh192-hero" style="display:block"><img loading="lazy" decoding="async" src="'+CIMG[i]+'" alt="'+E(c.name)+'">'
      +'<span class="sh192-badge" style="background:'+CBADGE[i]+'">'+slots.length+' '+(slots.length===1?'صنف':'أصناف')+'</span>'
@@ -23824,7 +23827,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.192';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.193';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25718,7 +25721,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.192'}}catch(e){}
+try{window.appVersion=function(){return '1.4.193'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
