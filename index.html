@@ -23664,7 +23664,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.172';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.173';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25558,7 +25558,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.172'}}catch(e){}
+try{window.appVersion=function(){return '1.4.173'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27554,9 +27554,8 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del){width:32px!important;height:32
 body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty button.sh-minus svg{width:20px!important;height:20px!important}
 </style>
 
-<style id="sh-14172">
-/* 1.4.172: رقم النسخة باين على طول + عرض تحديث بدوسة واحدة */
-#shVerChip{position:fixed;right:10px;bottom:86px;z-index:9990;pointer-events:none;background:rgba(15,61,145,.92);color:#fff;font-size:12px;font-weight:800;line-height:1;padding:7px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);direction:rtl}
+<style id="sh-14173">
+/* 1.4.173: عرض تحديث بدوسة واحدة (شارة الإصدار اتشالت) */
 #shVerOffer{position:fixed;right:10px;left:10px;bottom:118px;z-index:9991;display:none;align-items:center;gap:8px;background:var(--card,#fff);color:var(--ink,#16233f);border:1.5px solid #0f3d91;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.2);direction:rtl}
 #shVerOffer b{flex:1;font-size:14px;line-height:1.5}
 #shVerOffer button{width:auto!important;flex:0 0 auto;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
@@ -27564,13 +27563,13 @@ body #cartLines .sh-ci-qty button:not(.sh-ci-del) svg,body #cartLines .sh-ci-qty
 #shVerLater{background:transparent!important;color:var(--muted,#7b8495)!important;border:1.5px solid var(--line,#e6ecf5)}
 </style>
 <script>
-/* 1.4.172: رقم النسخة اللي شغالة باين، ولو فيه نسخة منشورة أحدث يظهر
+/* 1.4.173: لو فيه نسخة منشورة أحدث يظهر
    عرض تحديث بدوسة واحدة. التحديث اختياري عمره ما إجباري، وبيشيل كاش
    الملفات بس ويلغي عامل الخدمة — تسجيل الدخول والسلة والمفضلة وبيانات
    الطلبات ما بتتلمسش. */
 (function(){
 'use strict';
-var CUR='1.4.172';
+var CUR='1.4.173';
 function parse(t){var m=String(t||'').match(/shehab-(1\.4\.\d+)/);return m?m[1]:''}
 function cmp(a,b){
   var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
@@ -27582,11 +27581,6 @@ var root=(typeof window!=='undefined')?window:this;
 root.__shVer={cur:CUR,parse:parse,cmp:cmp,newer:newer};
 if(typeof document==='undefined')return;
 
-function chip(){
-  if(document.getElementById('shVerChip'))return;
-  var d=document.createElement('div');d.id='shVerChip';d.textContent='الإصدار '+CUR;
-  document.body.appendChild(d);
-}
 function offer(latest){
   try{if(sessionStorage.getItem('sh_ver_later')===latest)return}catch(e){}
   var box=document.getElementById('shVerOffer');
@@ -27620,7 +27614,7 @@ function check(){
     .then(function(t){var latest=parse(t);if(newer(latest))offer(latest)})
     .catch(function(){});
 }
-function start(){chip();check()}
+function start(){check()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
