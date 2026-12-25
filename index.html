@@ -241,7 +241,7 @@ const call=(a,o={})=>{
 const RC={};
 function lsGet(a){try{const s=localStorage.getItem('shc_'+a);if(!s)return null;const o=JSON.parse(s);return(o&&o.v!==undefined)?o:null}catch(e){return null}}
 /* ---- IndexedDB cache لبيانات الرئيسية (صور base64 بتعدي حد localStorage) ---- */
-const __IDB_KEYS=['offers','sections','banners'];
+const __IDB_KEYS=['offers','sections','banners','homesec']; /* 1.4.169: الأقسام الجزئية كمان تتخزن في IndexedDB عشان ما تضيعش لو عدّت حد localStorage */
 let __idbP=null;
 function __idbOpen(){if(__idbP)return __idbP;__idbP=new Promise(function(res){try{if(!window.indexedDB)return res(null);const r=indexedDB.open('shehab-home-cache',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)};r.onblocked=function(){res(null)}}catch(e){res(null)}});return __idbP}
 function __idbPut(k,v){if(__IDB_KEYS.indexOf(k)<0)return;__idbOpen().then(function(db){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}).catch(function(){})}
@@ -249,7 +249,10 @@ function __idbDel(k){if(__IDB_KEYS.indexOf(k)<0)return;__idbOpen().then(function
 /* بصمة خفيفة لمعرفة هل البيانات اتغيرت فعلًا قبل إعادة الرسم */
 window.__shDataSig=function(v){try{if(!Array.isArray(v))return String(v);let h=v.length+'|';for(const x of v){if(!x)continue;h+=(x.id||'')+':'+(x.name||x.t||'')+':'+(x.p||'')+':'+((x.ic||x.img||'').length)+';';if(Array.isArray(x.items))for(const it of x.items)h+=(it.id||'')+':'+(it.t||'')+':'+(it.p||'')+':'+((it.ic||'').length)+','}return h}catch(e){return ''}};
 /* تحميل الكاش في الذاكرة أول ما التطبيق يفتح، ورسم فوري لو الرئيسية ظاهرة */
-__idbOpen().then(function(db){if(!db)return;__IDB_KEYS.forEach(function(k){try{const rq=db.transaction('kv','readonly').objectStore('kv').get(k);rq.onsuccess=function(){try{const ent=rq.result;if(ent&&ent.v!==undefined&&(!RC[k]||(ent.t||0)>(RC[k].t||0))){RC[k]=ent;try{if(document.getElementById('homeSections')&&typeof window.loadHomeSections==='function')window.loadHomeSections()}catch(e){}try{if(k==='offers'&&document.getElementById('of')&&typeof OF!=='undefined'&&!OF.length){OF=ent.v;drawHero()}}catch(e){}try{if(k==='banners'&&document.getElementById('homeBanners')&&window.__shDrawBanners)window.__shDrawBanners()}catch(e){}}}catch(e){}}}catch(e){}})}).catch(function(){});
+/* 1.4.169: وعد بيخلص لما كاش IndexedDB يتحمّل في الذاكرة، عشان شاشة الأقسام
+   تستنى الكاش اللي عندها بدل ما تطلب من السيرفر على طول وهي لسه ما وصلتش */
+window.__shCacheReady=new Promise(function(done){var left=__IDB_KEYS.length,fin=false;function tick(){if(fin)return;if(--left<=0){fin=true;done()}}setTimeout(function(){if(!fin){fin=true;done()}},1500);
+__idbOpen().then(function(db){if(!db){fin=true;done();return}__IDB_KEYS.forEach(function(k){try{const rq=db.transaction('kv','readonly').objectStore('kv').get(k);rq.onsuccess=function(){try{const ent=rq.result;if(ent&&ent.v!==undefined&&(!RC[k]||(ent.t||0)>(RC[k].t||0))){RC[k]=ent;try{if(document.getElementById('homeSections')&&typeof window.loadHomeSections==='function')window.loadHomeSections()}catch(e){}try{if(k==='offers'&&document.getElementById('of')&&typeof OF!=='undefined'&&!OF.length){OF=ent.v;drawHero()}}catch(e){}try{if(k==='banners'&&document.getElementById('homeBanners')&&window.__shDrawBanners)window.__shDrawBanners()}catch(e){}}}catch(e){}tick()};rq.onerror=function(){tick()}}catch(e){tick()}})}).catch(function(){fin=true;done()});});
 function lsSet(a,o){try{__idbPut(a,o)}catch(e){}try{const s=JSON.stringify(o);if(s&&s.length<2500000)localStorage.setItem('shc_'+a,s)}catch(e){}}
 function lsDel(a){try{__idbDel(a)}catch(e){}try{localStorage.removeItem('shc_'+a)}catch(e){}}
 function cGet(a){return RC[a]||lsGet(a)}
@@ -2502,24 +2505,27 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         b.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,1);render();TO('تم الإضافة للسلة ✓','ok')});
         w.appendChild(b);return;
       }
-      var minus=document.createElement('button');minus.type='button';minus.className='g';minus.textContent='−';
+      var minus=document.createElement('button');minus.type='button';minus.className='g sh169-minus';minus.textContent='−';
       minus.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,q-1);render()});
-      var input=document.createElement('input');input.type='number';input.min='0';input.max='9999';input.step='1';input.value=String(q);input.inputMode='numeric';
+      var input=document.createElement('input');input.className='sh169-qty';input.type='number';input.min='0';input.max='9999';input.step='1';input.value=String(q);input.inputMode='numeric';
       input.addEventListener('click',function(e){e.stopPropagation()});
       input.addEventListener('change',function(){var v=Math.floor(Number(input.value)||0);cartUpsert(id,meta,v);render()});
-      var plus=document.createElement('button');plus.type='button';plus.className='g';plus.textContent='+';
+      var plus=document.createElement('button');plus.type='button';plus.className='g sh169-plus';plus.textContent='+';
       plus.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,q+1);render()});
       if(withTrash){
         /* 1.4.164: كارت الصنف — موجب وسالب بأيقونة صريحة (كانوا بيطلعوا سالبين)
            وسلة مهملات جنب السالب بتشيل الصنف من السلة خالص */
         minus.setAttribute('aria-label','تقليل الكمية');plus.setAttribute('aria-label','زيادة الكمية');
-        minus.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/></svg>';
-        plus.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
-        var trash=document.createElement('button');trash.type='button';trash.className='g';trash.setAttribute('aria-label','إزالة من السلة');trash.title='إزالة من السلة';
+        minus.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/></svg>';
+        plus.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
+        var trash=document.createElement('button');trash.type='button';trash.className='g sh169-trash';trash.setAttribute('aria-label','إزالة من السلة');trash.title='إزالة من السلة';
         trash.style.color='#d32f2f';
-        trash.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+        trash.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
         trash.addEventListener('click',function(e){e.stopPropagation();cartUpsert(id,meta,0);render()});
-        w.appendChild(trash);
+        /* 1.4.169: الترتيب + الرقم − سلة المهملات */
+        w.classList.add('sh169-qtybar');
+        w.appendChild(plus);w.appendChild(input);w.appendChild(minus);w.appendChild(trash);
+        return;
       }
       w.appendChild(minus);w.appendChild(input);w.appendChild(plus);
     }
@@ -4099,7 +4105,7 @@ html.dark .search-card img.ic{background:#141c30}
     var res2=res.slice(0,10);
     window.__sdPRes=res2;
     function prow(x,i){
-      return (window.shDDRow||function(){}).call(null,{i:i,fn:'sdSearchPick',t:x.t,p:x.p,w:x.w,ic:x.ic});
+      return (window.shDDRow||function(){}).call(null,{i:i,fn:'sdSearchPick',t:x.t,en:x.en||x.x||'',p:x.p,w:x.w,ic:x.ic});
     }
     var sec1=res2.length?'<div style="color:var(--muted);font-size:.8em;margin:6px 2px 2px">🛒 أصناف الصيدلية</div>'+res2.map(function(x,i){return prow(x,i)}).join(''):'';
     var sec2='';
@@ -15089,7 +15095,11 @@ async function sectionsData(){
   if(_fetching)return _fetching;
   _fetching=(async function(){
     var list=null;
-    try{list=await callC('sections')}catch(e){}
+    /* 1.4.169: لو الكاش لسه بيتحمّل من IndexedDB استناه وارجع شوفه قبل السيرفر */
+    try{if(window.__shCacheReady){await Promise.race([window.__shCacheReady,new Promise(function(r){setTimeout(r,1200)})]);
+      var _c2=(typeof cGet==='function')?(cGet('sections')||cGet('homesec')):null;
+      if(_c2&&Array.isArray(_c2.v)&&_c2.v.length){list=_c2.v;try{callC('sections').then(function(l){if(Array.isArray(l)&&l.length){_data=l;_dataAt=Date.now()}}).catch(function(){})}catch(e){}}}}catch(e){}
+    if(!Array.isArray(list)||!list.length){try{list=await callC('sections')}catch(e){}}
     if(!Array.isArray(list)||!list.some(function(s){return s&&Array.isArray(s.subs)})){
       try{list=await call('sections')}catch(e){}
     }
@@ -16594,15 +16604,18 @@ if(typeof prevRow==='function'){
     var addFn=o.fn;
     if(o.fn==='sdSearchPick')addFn='__shSearchAddP';
     else if(o.fn==='sdSearchPickD')addFn='__shSearchAddD';
-    var h='<div data-i="'+o.i+'" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card,#fff);cursor:pointer" onclick="'+o.fn+'('+o.i+')">'
+    /* 1.4.169: العربي سطر واخد السطر، والسعر تحته، والإنجليزي تحته باهت */
+    var _ar=o.t||o.en||'', _en=(o.en&&o.en!==_ar)?o.en:'';
+    var h='<div class="sh169-row" data-i="'+o.i+'" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card,#fff);cursor:pointer" onclick="'+o.fn+'('+o.i+')">'
       +'<button type="button" class="sh-row-thumb" aria-label="فتح كارت الصنف" title="فتح كارت الصنف" onclick="event.stopPropagation();'+o.fn+'('+o.i+')">'+(o.ic?'<img src="'+esc(o.ic)+'" alt="" loading="lazy">':'💊')+'</button>'
-      +'<div style="flex:1 1 auto;min-width:0;cursor:pointer" onclick="event.stopPropagation();'+o.fn+'('+o.i+')">'
-      +'<b style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word;line-height:1.45">'+esc(o.t)+'</b>'
-      +(o.en?'<small dir="ltr" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#33475f;font-size:13px;font-weight:700;white-space:normal;word-break:break-word;text-align:left">'+esc(o.en)+'</small>':'')
-      +'<div style="display:flex;align-items:center;gap:6px;margin-top:2px">'
+      +'<div class="sh169-main" style="flex:1 1 auto;min-width:0;cursor:pointer" onclick="event.stopPropagation();'+o.fn+'('+o.i+')">'
+      +'<b class="sh169-ar">'+esc(_ar)+'</b>'
+      +'<div class="sh169-price">'
       +(o.p?'<span style="font-weight:800;color:var(--shpr,#0b2a6f);white-space:nowrap">'+esc(o.p)+' ج</span>':'')
       +(o.w?'<span style="color:var(--muted);text-decoration:line-through;font-size:.85em;white-space:nowrap">'+esc(o.w)+' ج</span>':'')
-      +'</div></div>'
+      +'</div>'
+      +(_en?'<small class="sh169-en" dir="ltr">'+esc(_en)+'</small>':'')
+      +'</div>'
       +'<button type="button" aria-label="أضف للسلة" title="أضف للسلة" style="flex:0 0 auto;width:36px;height:36px;min-width:36px;border-radius:50%;border:0;background:#2e9e4f;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900;line-height:1;cursor:pointer" onclick="event.stopPropagation();'+addFn+'('+o.i+')">+</button>'
       +'</div>';
     return h;
@@ -23690,7 +23703,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.168';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.169';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25605,7 +25618,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.168'}}catch(e){}
+try{window.appVersion=function(){return '1.4.169'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26327,7 +26340,11 @@ function secsData(){
   if(_fetching)return _fetching;
   _fetching=(async function(){
     var list=null;
-    try{list=await callC('sections')}catch(e){}
+    /* 1.4.169: لو الكاش لسه بيتحمّل من IndexedDB استناه وارجع شوفه قبل السيرفر */
+    try{if(window.__shCacheReady){await Promise.race([window.__shCacheReady,new Promise(function(r){setTimeout(r,1200)})]);
+      var _c2=(typeof cGet==='function')?(cGet('sections')||cGet('homesec')):null;
+      if(_c2&&Array.isArray(_c2.v)&&_c2.v.length){list=_c2.v;try{callC('sections').then(function(l){if(Array.isArray(l)&&l.length)_secs=l.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)})}).catch(function(){})}catch(e){}}}}catch(e){}
+    if(!Array.isArray(list)||!list.length){try{list=await callC('sections')}catch(e){}}
     if(!Array.isArray(list)||!list.length){try{var pb=await call('pubBrowse',{});list=(pb&&pb.sections)||[]}catch(e){}}
     _secs=(Array.isArray(list)?list:[]).filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)});
     _fetching=null;return _secs;
@@ -27575,4 +27592,18 @@ body #sdPending .sh-sel-qty button:not(.sh-sel-del) svg,body #ddPending .sh-sel-
 /* Hi Panthen Plus 60g: wide pack shot must not be cover-cropped/scaled
    in thumbs (was near-blank white); show the whole box+tube. */
 body #app img.sh155-hi,body img.sh155-hi{object-fit:contain!important;object-position:center!important;transform:none!important;background:#fff!important}
+</style>
+<style id="sh-14169">
+/* 1.4.169: بحث — العربي سطر كامل، السعر تحته، الإنجليزي تحته باهت */
+body .sh169-row{direction:rtl!important}
+body .sh169-main{display:flex!important;flex-direction:column!important;align-items:stretch!important;flex:1 1 auto!important;min-width:0!important;text-align:right!important;visibility:visible!important;opacity:1!important}
+body .sh169-ar{display:block!important;width:100%!important;color:#0b2a6f!important;font-size:16px!important;font-weight:800!important;line-height:1.45!important;white-space:normal!important;word-break:break-word!important;visibility:visible!important;opacity:1!important}
+html.dark body .sh169-ar{color:#dbe7ff!important}
+body .sh169-price{display:flex!important;align-items:center!important;gap:6px!important;margin-top:2px!important;min-height:20px!important;visibility:visible!important;opacity:1!important}
+body .sh169-en{display:block!important;width:100%!important;color:#8a97ad!important;font-size:12.5px!important;font-weight:600!important;line-height:1.4!important;white-space:normal!important;word-break:break-word!important;text-align:right!important;visibility:visible!important;opacity:.75!important}
+html.dark body .sh169-en{color:#9fb0cc!important}
+/* 1.4.169: كارت الصنف — أيقونات + و− أكبر، والترتيب + الرقم − سلة المهملات */
+body .qty-mini.sh169-qtybar{direction:rtl!important}
+body .qty-mini.sh169-qtybar button.sh169-plus svg,body .qty-mini.sh169-qtybar button.sh169-minus svg{width:28px!important;height:28px!important;display:block!important;margin:auto!important}
+body .qty-mini.sh169-qtybar button.sh169-trash svg{width:24px!important;height:24px!important;display:block!important;margin:auto!important}
 </style>
