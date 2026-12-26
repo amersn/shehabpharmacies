@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.201';
+  var _cv='',_fullAt=0,_appVer='1.4.202';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -1354,7 +1354,7 @@ function monthlyAdminV(){if(S&&S.r==='customer'){monthlyV();return}V='monthlyAll
 async function repeatOrder(id,b){if(!confirm('أعمل طلب جديد بنفس أصناف الطلب ده؟'))return;try{b.disabled=true;b.textContent='جاري الإرسال…';await call('repeat',{id:id});try{window.__shMarkOrdered&&window.__shMarkOrdered()}catch(_mo3){}toast('تم إنشاء طلب جديد بنفس الأصناف ✔','ok');setTimeout(function(){try{if(V=='list')refreshOrders();else if(V=='mine')mineV()}catch(e){}},600)}catch(x){toast(em(x),'bad');b.disabled=false;b.textContent='🔁 إعادة الطلب'}}
 function injectRepeat(){try{if(V!='list'&&V!='mine')return;var done='تم التسليم للعميل';try{if(typeof ST!=='undefined'&&ST.done&&ST.done[0])done=ST.done[0]}catch(e){}var cards=document.querySelectorAll('#ls .card[data-oid]');for(var i=0;i<cards.length;i++){var c=cards[i];if(c.querySelector('.repeat-btn'))continue;var chip=c.querySelector('.chip');if(!chip||String(chip.textContent||'').trim()!=done)continue;var b=document.createElement('button');b.type='button';b.className='g repeat-btn';b.textContent='🔁 إعادة الطلب';(function(bb,oid){bb.addEventListener('click',function(ev){ev.stopPropagation();repeatOrder(oid,bb)})})(b,c.getAttribute('data-oid'));c.appendChild(b)}}catch(e){}}
 window.monthlyV=monthlyV;window.monthlyAdminV=monthlyAdminV;
-/* 1.4.201: مالك شريط التنقل القديم اتشال من جذوره (باني أيقونات SVG + navSync القديم اللي كان بيخانق على الحالة النشطة مع كل تغيير في الشاشة). المالك الوحيد دلوقتي: buildNav2 + طبقة 1.4.95 للأيقونات + v59 للحالة النشطة. */
+/* 1.4.202: مالك شريط التنقل القديم اتشال من جذوره (باني أيقونات SVG + navSync القديم اللي كان بيخانق على الحالة النشطة مع كل تغيير في الشاشة). المالك الوحيد دلوقتي: buildNav2 + طبقة 1.4.95 للأيقونات + v59 للحالة النشطة. */
 /* ===== دليل الأدوية المصري (قاعدة مفتوحة CC0 — 25070 دواء) لكل المستخدمين + طلب مباشر ===== */
 let DD_DATA=null,DD_LOAD=null,DD_T=null;
 const DD_URL='https://raw.githubusercontent.com/karem505/egyptian-drug-database/main/data/egyptian-drugs.json';
@@ -16800,20 +16800,24 @@ window.sdPendingRender=function(){
     +'<button type="button" class="g" style="width:auto;min-width:0;padding:4px 10px;color:#d32f2f" onclick="sdPendingClear()">🗑️ مسح الكل</button></div>';
   h+=cart.map(function(x){
     var id=esc(String(x.id));
-    return '<div class="sh-sel-row">'
+    var up=parseFloat(String(x.p==null?'':x.p).replace(/[^0-9.]/g,''));
+    var lp=isFinite(up)?Math.round(up*Math.max(1,+x.qty||1)*100)/100:null;
+    return '<div class="sh-sel-row"'+(lp!=null?' data-sh-unit="'+up+'"':'')+'>'
       +'<button type="button" class="sh-sel-thumb" aria-label="فتح كارت الصنف" onclick="__shSelOpenP(\''+id+'\')">'+(x.ic?'<img src="'+esc(x.ic)+'" alt="" loading="lazy">':'💊')+'</button>'
       +'<div class="sh-sel-names"><b>'+esc(x.t||'')+'</b></div>'
-      +'<div class="sh-sel-side">'+(x.p?'<span class="sh-sel-price">'+esc(x.p)+' ج</span>':'')
+      +'<div class="sh-sel-side">'+(x.p?'<span class="sh-sel-price">'+esc(lp!=null?lp:x.p)+' ج</span>':'')
       +'<span class="sh-sel-qty"><button type="button" class="g" aria-label="تقليل" onclick="__shSelQtyP(\''+id+'\',-1)">−</button><b>'+Math.max(1,+x.qty||1)+'</b><button type="button" class="g" aria-label="زيادة" onclick="__shSelQtyP(\''+id+'\',1)">+</button></span></div>'
       +'<button type="button" class="sh-sel-del" aria-label="حذف الصنف" title="حذف" onclick="__shSelDelP(\''+id+'\')">🗑️</button>'
       +'</div>';
   }).join('');
   h+=dd.map(function(x,i){
     var img=x.img||x.image||'';
-    return '<div class="sh-sel-row sh-pending-row">'
+    var up=parseFloat(String(x.pr==null?'':x.pr).replace(/[^0-9.]/g,''));
+    var lp=isFinite(up)?Math.round(up*Math.max(1,+x.qty||1)*100)/100:null;
+    return '<div class="sh-sel-row sh-pending-row"'+(lp!=null?' data-sh-unit="'+up+'"':'')+'>'
       +'<button type="button" class="sh-sel-thumb sh-pending-thumb" aria-label="فتح كارت الصنف" onclick="__shSelOpenD('+i+')">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'💊')+'</button>'
       +'<div class="sh-sel-names"><b class="sh-pending-ar">'+esc(x.ar||x.en)+'</b>'+(x.en?'<small class="sh-pending-en" dir="ltr">'+esc(x.en)+'</small>':'')+'</div>'
-      +'<div class="sh-sel-side">'+(x.pr?'<span class="sh-sel-price">'+esc(x.pr)+' ج</span>':'')
+      +'<div class="sh-sel-side">'+(x.pr?'<span class="sh-sel-price">'+esc(lp!=null?lp:x.pr)+' ج</span>':'')
       +'<span class="sh-sel-qty"><button type="button" class="g" aria-label="تقليل" onclick="__shSelQtyD('+i+',-1)">−</button><b>'+Math.max(1,+x.qty||1)+'</b><button type="button" class="g" aria-label="زيادة" onclick="__shSelQtyD('+i+',1)">+</button></span></div>'
       +'<button type="button" class="sh-sel-del" aria-label="حذف الصنف" title="حذف" onclick="__shSelDelD('+i+')">🗑️</button>'
       +'</div>';
@@ -23839,7 +23843,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.201';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.202';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25734,7 +25738,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.201'}}catch(e){}
+try{window.appVersion=function(){return '1.4.202'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -27411,8 +27415,7 @@ body .sh-hc-track:empty{min-height:118px!important;border-radius:16px!important;
           var pr=r.querySelector('.sh-sel-price');
           if(pr){
             var cur=num(pr.textContent);
-            if(!r.getAttribute('data-sh150-unit')&&cur>0)r.setAttribute('data-sh150-unit',String(cur/q));
-            var unit=parseFloat(r.getAttribute('data-sh150-unit')||'0');
+            var unit=parseFloat(r.getAttribute('data-sh-unit')||'0');
             if(unit>0){
               var want=Math.round(unit*q*100)/100;
               if(Math.abs(cur-want)>0.01)pr.innerHTML=want+' <span class="sh149-cur">ج</span>';
