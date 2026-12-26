@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.200';
+  var _cv='',_fullAt=0,_appVer='1.4.201';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -1293,7 +1293,7 @@ h1,h2,h3,.sec-head h2,.lux-title{font-family:'El Messiri',Almarai,system-ui,Taho
 .hero-mini{width:34px;height:34px;min-width:34px;padding:0;margin:0;font-size:20px;line-height:1;border-radius:50%}
 #nav{max-width:520px;margin:0 auto;position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:center;align-items:center;gap:6px;height:62px;padding:0 6px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -3px 14px #0000001f}
 #nav[hidden]{display:none!important}
-.nav-item{position:relative;background:none;border:0;box-shadow:none;color:var(--muted);flex:1 1 0;min-width:48px;max-width:132px;padding:4px 2px;margin:0;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;transition:background .18s,color .18s}
+.nav-item{position:relative;background:none;border:0;box-shadow:none;color:var(--muted);flex:1 1 0;min-width:48px;max-width:132px;padding:4px 2px;margin:0;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;transition:none}
 .nav-item .icn{display:inline-flex;position:relative;align-items:center;justify-content:center}
 .nav-item .lbl{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px}
 html.dark .nav-item.active{background:#1c2744}
@@ -1345,22 +1345,16 @@ function monthlyRender(){var box=q('mList');if(!box)return;var l=MON||[];var c=q
 async function monthlyDel(i){var it=MON[i];if(!it)return;if(MON_SERVER&&it.id){try{await call('monthlyRemove',{id:it.id})}catch(x){toast(em(x),'bad');return}}MON.splice(i,1);if(!MON_SERVER)monthlyLocalSave(MON);monthlyRender();toast('اتحذف من القائمة','ok')}
 async function monthlyAdd(){var nm=q('mName'),n=String(nm&&nm.value||'').trim(),u=q('mUnit')?q('mUnit').value:'علبة',qv=Math.floor(Number((q('mQty')&&q('mQty').value)||1)),btn=q('mAdd');if(!n){q('mErr').textContent='اكتب اسم الصنف الأول';return}if(!(qv>=1&&qv<=999)){q('mErr').textContent='راجع الكمية (من 1 لـ 999)';return}try{btn.disabled=true;var row={n:n,u:u,q:qv};if(MON_SERVER){row=await call('monthlyAdd',{name:n,unit:u,qty:qv})}MON.push({id:(row&&row.id)||'',n:(row&&row.n)||n,u:(row&&row.u)||u,q:Number((row&&row.q)||qv)});if(!MON_SERVER)monthlyLocalSave(MON);nm.value='';var qq=q('mQty');if(qq)qq.value='1';q('mErr').textContent='';monthlyRender();toast('اتضاف للقائمة ✔','ok')}catch(x){q('mErr').textContent=em(x)}finally{btn.disabled=false}}
 async function monthlyLoadItems(){try{var l=await call('monthlyList');MON_SERVER=true;return (Array.isArray(l)?l:[]).map(function(x){return{id:String(x.id||''),n:x.n,u:x.u,q:Number(x.q)||1}})}catch(e){MON_SERVER=false;return monthlyLocalLoad()}}
-function monthlyV(){V='monthly';app(`<div class='list-head'><h2>🗓️ علاجي الشهري</h2><span class='chip' id='mCount'>0</span></div><small>سجّل علاجك الشهري (الاسم + الوحدة + الكمية) وهيتحفظ على حسابك وتشوفه الصيدلية — وتقدر تطلبه في أي وقت.</small><div class='card'><label class="svc-lbl">اسم الصنف</label><input id='mName' maxlength='120' placeholder='مثال: كونكور 5 مجم'><div class='row' style='align-items:flex-end'><div><label>الوحدة</label><select id='mUnit'><option value='علبة'>علبة</option><option value='شريط'>شريط</option></select></div><div><label>الكمية</label><input id='mQty' type='number' min='1' max='999' step='1' value='1' inputmode='numeric'></div></div><button id='mAdd'>➕ إضافة للقائمة</button><div class='err' id='mErr'></div></div><div id='mList'>جاري التحميل…</div><button class='g' onclick='profileV()'>⬅️ رجوع لحسابي</button>`);q('mAdd').addEventListener('click',function(){monthlyAdd()});q('mName').addEventListener('keydown',function(ev){if(ev.key==='Enter')monthlyAdd()});navSync();(async function(){MON=await monthlyLoadItems();monthlyRender()})()}
+function monthlyV(){V='monthly';app(`<div class='list-head'><h2>🗓️ علاجي الشهري</h2><span class='chip' id='mCount'>0</span></div><small>سجّل علاجك الشهري (الاسم + الوحدة + الكمية) وهيتحفظ على حسابك وتشوفه الصيدلية — وتقدر تطلبه في أي وقت.</small><div class='card'><label class="svc-lbl">اسم الصنف</label><input id='mName' maxlength='120' placeholder='مثال: كونكور 5 مجم'><div class='row' style='align-items:flex-end'><div><label>الوحدة</label><select id='mUnit'><option value='علبة'>علبة</option><option value='شريط'>شريط</option></select></div><div><label>الكمية</label><input id='mQty' type='number' min='1' max='999' step='1' value='1' inputmode='numeric'></div></div><button id='mAdd'>➕ إضافة للقائمة</button><div class='err' id='mErr'></div></div><div id='mList'>جاري التحميل…</div><button class='g' onclick='profileV()'>⬅️ رجوع لحسابي</button>`);q('mAdd').addEventListener('click',function(){monthlyAdd()});q('mName').addEventListener('keydown',function(ev){if(ev.key==='Enter')monthlyAdd()});try{window.navSync&&window.navSync()}catch(e){};(async function(){MON=await monthlyLoadItems();monthlyRender()})()}
 /* ---- القوائم الشهرية للصيدلية (للموظفين) ---- */
 async function monthlyAdminOrder(c,b){if(!c)return;var item=(c.items||[]).map(function(it){return it.n+' — '+it.u+' × '+it.q}).join('\n');if(!item)return;if(!confirm('أعمل أوردر بالأصناف دي للعميل '+(c.name||c.phone)+'؟'))return;try{b.disabled=true;b.textContent='جاري الإرسال…';await call('add',{item:item,cust:c.name||c.phone,cph:c.phone});toast('اتعمل أوردر جديد ✔','ok');setTimeout(function(){try{listV()}catch(e){}},700)}catch(x){toast(em(x),'bad');b.disabled=false;b.textContent='🛒 عمل أوردر'}}
 function monthlyAdminRender(list){var box=q('mAll');if(!box)return;if(!list.length){box.innerHTML=`<div class='card'>مفيش قوائم شهرية مسجّلة لحد الآن.</div>`;return}box.innerHTML=list.map(function(c,i){return `<div class='card'><b>${esc(c.name||'عميل')}</b><div class='rating-note'>${esc(c.phone)} · ${(c.items||[]).length} صنف</div>${(c.items||[]).map(function(it){return `<div class='rating-note'>• ${esc(it.n)} — ${esc(it.u)} × ${it.q}</div>`}).join('')}<button class='g' data-i='${i}' data-act='order'>🛒 عمل أوردر</button></div>`}).join('');var bs=box.querySelectorAll('[data-act="order"]');for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){monthlyAdminOrder(list[Number(this.getAttribute('data-i'))],this)})}
-function monthlyAdminV(){if(S&&S.r==='customer'){monthlyV();return}V='monthlyAll';app(`<div class='list-head'><h2>🗓️ القوائم الشهرية</h2></div><small>قوائم علاج العملاء الشهرية — تقدر تعمل أوردر بأصناف أي عميل بضغطة.</small><div id='mAll'>جاري التحميل…</div><button class='g' onclick='profileV()'>⬅️ رجوع لحسابي</button>`);navSync();(async function(){try{var l=await call('monthlyAll');monthlyAdminRender(Array.isArray(l)?l:[])}catch(x){var box=q('mAll');if(box)box.textContent=em(x)}})()}
+function monthlyAdminV(){if(S&&S.r==='customer'){monthlyV();return}V='monthlyAll';app(`<div class='list-head'><h2>🗓️ القوائم الشهرية</h2></div><small>قوائم علاج العملاء الشهرية — تقدر تعمل أوردر بأصناف أي عميل بضغطة.</small><div id='mAll'>جاري التحميل…</div><button class='g' onclick='profileV()'>⬅️ رجوع لحسابي</button>`);try{window.navSync&&window.navSync()}catch(e){};(async function(){try{var l=await call('monthlyAll');monthlyAdminRender(Array.isArray(l)?l:[])}catch(x){var box=q('mAll');if(box)box.textContent=em(x)}})()}
 /* ---- زرار إعادة الطلب لكل المستخدمين (للطلبات اللي اتسلّمت) ---- */
 async function repeatOrder(id,b){if(!confirm('أعمل طلب جديد بنفس أصناف الطلب ده؟'))return;try{b.disabled=true;b.textContent='جاري الإرسال…';await call('repeat',{id:id});try{window.__shMarkOrdered&&window.__shMarkOrdered()}catch(_mo3){}toast('تم إنشاء طلب جديد بنفس الأصناف ✔','ok');setTimeout(function(){try{if(V=='list')refreshOrders();else if(V=='mine')mineV()}catch(e){}},600)}catch(x){toast(em(x),'bad');b.disabled=false;b.textContent='🔁 إعادة الطلب'}}
 function injectRepeat(){try{if(V!='list'&&V!='mine')return;var done='تم التسليم للعميل';try{if(typeof ST!=='undefined'&&ST.done&&ST.done[0])done=ST.done[0]}catch(e){}var cards=document.querySelectorAll('#ls .card[data-oid]');for(var i=0;i<cards.length;i++){var c=cards[i];if(c.querySelector('.repeat-btn'))continue;var chip=c.querySelector('.chip');if(!chip||String(chip.textContent||'').trim()!=done)continue;var b=document.createElement('button');b.type='button';b.className='g repeat-btn';b.textContent='🔁 إعادة الطلب';(function(bb,oid){bb.addEventListener('click',function(ev){ev.stopPropagation();repeatOrder(oid,bb)})})(b,c.getAttribute('data-oid'));c.appendChild(b)}}catch(e){}}
 window.monthlyV=monthlyV;window.monthlyAdminV=monthlyAdminV;
-var I={home:`<svg viewBox='0 0 24 24'><path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V21h14V9.5'/><path d='M9.5 21v-6h5v6'/></svg>`,pct:`<svg viewBox='0 0 24 24'><line x1='19' y1='5' x2='5' y2='19'/><circle cx='7.5' cy='7.5' r='2.5'/><circle cx='16.5' cy='16.5' r='2.5'/></svg>`,pill:`<svg viewBox='0 0 24 24'><path d='m10.5 20.5 10-10a5 5 0 0 0-7-7l-10 10a5 5 0 0 0 7 7Z'/><path d='m8.5 8.5 7 7'/></svg>`,basket:`<svg viewBox='0 0 24 24'><path d='M4 6h16l-1.6 11a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z'/><path d='M9 6 12 2.5 15 6'/><path d='M9.5 11.5v4M14.5 11.5v4'/></svg>`,user:`<svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='3.6'/><path d='M4.8 20a7.2 7.2 0 0 1 14.4 0'/></svg>`};
-function buildNav(){if(q('nav'))return;var nav=document.createElement('nav');nav.id='nav';function item(t,icon,label){var b=document.createElement('button');b.className='nav-item';b.setAttribute('data-t',t);b.setAttribute('aria-label',label);var ic=document.createElement('span');ic.className='icn';ic.innerHTML=icon;var lb=document.createElement('span');lb.className='lbl';lb.textContent=label;b.appendChild(ic);b.appendChild(lb);b.addEventListener('click',function(){navGo(t)});return b}var mine=item('mine',I.basket,'طلباتي');mine.querySelector('.lbl').id='navMineLbl';var fab=document.createElement('button');fab.className='nav-fab';fab.setAttribute('aria-label','عمل أوردر');fab.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5.5v13M5.5 12h13'></path></svg>";fab.addEventListener('click',function(){navFab()});nav.appendChild(item('home',I.home,'الرئيسية'));nav.appendChild(item('dd',I.pill,'قسم الأدوية'));nav.appendChild(fab);var gap=document.createElement('span');gap.className='nav-gap';nav.appendChild(gap);nav.appendChild(mine);nav.appendChild(item('profile',I.user,'حسابي'));document.body.appendChild(nav)}
-function navGo(t){try{if(t==='home')homeV();else if(t==='dd')ddV();else if(t==='off')offV();else if(t==='mine'){if(S.r==='customer')mineV();else listV()}else if(t==='profile')profileV()}catch(e){}navSync()}
-function navFab(){try{if(S.r==='customer')ordV();else addV()}catch(e){}navSync()}
-function navCount(){}
-function navSync(){var n=q('nav');if(!n)return;var logged=false;try{logged=!!(S&&S.t)}catch(e){}n.hidden=!logged;if(!logged)return;var staff=false;try{staff=(S.r!=='customer')}catch(e){}var lbl=q('navMineLbl');if(lbl)lbl.textContent=staff?'الطلبات':'طلباتي';var v='';try{v=V||''}catch(e){}var cur={home:'home',off:'dd',offer:'dd',dd:'dd',mine:'mine',list:'mine',profile:'profile',monthly:'profile',monthlyAll:'profile',cart:'dd',sec:'dd',secItem:'dd',mydata:'profile',notifSettings:'profile',settings:'profile',adminDash:'home',itemsAdmin:'home',search:'search',items:'items',courses:'items',course:'items',allsec:'items',adminDash:'home',itemsAdmin:'home',coursesAdmin:'home',courseEdit:'home',bannersAdmin:'home',couponAdmin:'home',zonesAdmin:'home',tipsAdmin:'home',expAdmin:'home',botAdmin:'home',auditAdmin:'home',secadmin:'home',ddprice:'home',ddImport:'home',shipCpn:'home',loyaltySettings:'home',tgchan:'home',broadcast:'home',notify:'home',notifications:'home',requests:'home',add:'home',services:'home',medAlarm:'home',ord:'home',}[v]||'';var it=n.querySelectorAll('.nav-item');for(var i=0;i<it.length;i++)it[i].classList.toggle('active',it[i].getAttribute('data-t')===cur);navCount()}
-window.navGo=navGo;window.navFab=navFab;window.navSync=navSync;
+/* 1.4.201: مالك شريط التنقل القديم اتشال من جذوره (باني أيقونات SVG + navSync القديم اللي كان بيخانق على الحالة النشطة مع كل تغيير في الشاشة). المالك الوحيد دلوقتي: buildNav2 + طبقة 1.4.95 للأيقونات + v59 للحالة النشطة. */
 /* ===== دليل الأدوية المصري (قاعدة مفتوحة CC0 — 25070 دواء) لكل المستخدمين + طلب مباشر ===== */
 let DD_DATA=null,DD_LOAD=null,DD_T=null;
 const DD_URL='https://raw.githubusercontent.com/karem505/egyptian-drug-database/main/data/egyptian-drugs.json';
@@ -1536,8 +1530,7 @@ function ddOrder(i,qty){
   try{cartToast('طلب دواء','تم الإضافة للسلة ✓')}catch(e){}
 }
 try{window.ddV=ddV;window.ddSearch=ddSearch;window.ddOrder=ddOrder;window.ddLoad=ddLoad}catch(e){}
-try{var cbBase=cartBadge;cartBadge=function(){cbBase();navCount()}}catch(e){}
-function watchApp(){var ap=q('app');if(!ap||!window.MutationObserver)return;window.__shHub(function(){navSync()});var t=0;window.__shHub(function(){if(t)return;t=setTimeout(function(){t=0;injectRepeat()},90)})}
+function watchApp(){var ap=q('app');if(!ap||!window.MutationObserver)return;var t=0;window.__shHub(function(){if(t)return;t=setTimeout(function(){t=0;injectRepeat()},90)})}
 function heroDisc(o){try{var p=Number(String(o.p||'').replace(',','.')),w=Number(String(o.w||'').replace(',','.'));return (o.p&&o.w&&isFinite(p)&&isFinite(w)&&w>p&&p>=0)?Math.round((w-p)/w*100):0}catch(e){return 0}}
 var HERO=null,heroMoved=0,HERO_PH='<svg viewBox="0 0 48 48" width="86" height="86" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" style="color:#c2ccdd"><path d="M20 7h8v5l3 4v21a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V16l3-4z"/><line x1="18" y1="24" x2="30" y2="24"/><line x1="18" y1="30" x2="30" y2="30"/></svg>';
 var HSL={i:0,paused:false,timer:0,pt:0};
@@ -1565,7 +1558,7 @@ try{drawHero=function(){var e=q('of');if(!e)return;if((typeof OF==='undefined'||
 var OFF_Q='';
 try{var drawOBase=drawO;drawO=function(){if(!OFF_Q){drawOBase();return}var all=OF;try{OF=all.filter(function(o){return String(o.t||'').toLowerCase().indexOf(OFF_Q)>-1||String(o.x||'').toLowerCase().indexOf(OFF_Q)>-1})}catch(e){}drawOBase();OF=all};var offVBase=offV;offV=async function(){var _p=offVBase.apply(this,arguments),_ins=function(){var ap=q('app');var hd=ap?ap.querySelector('h2'):null;if(!hd||q('offSearch'))return;OFF_Q='';var box=document.createElement('div');box.innerHTML=`<input id='offSearch' placeholder='🔍 دوّر على عرض بالاسم' autocomplete='off'>`;hd.insertAdjacentElement('afterend',box.firstChild);var inp=q('offSearch');inp.value='';inp.addEventListener('input',function(){OFF_Q=String(inp.value||'').trim().toLowerCase();try{drawO()}catch(e){}})};_ins();await _p;_ins()}}catch(e){}
 try{var ovBase=offerV;offerV=function(id,fromCache){ovBase(id,fromCache);try{if(!S||S.r!=='customer')return;var ap=q('app');if(!ap||!ap.querySelector)return;var card=ap.querySelector('.card');if(!card)return;var btns=card.querySelectorAll('button');var cartBtn=null;for(var i=0;i<btns.length;i++){if(String(btns[i].textContent||'').indexOf('سلة')>-1){cartBtn=btns[i];break}}if(!cartBtn)return;var bar=document.createElement('div');bar.className='offer-actionbar';cartBtn.parentNode.removeChild(cartBtn);bar.appendChild(cartBtn);ap.appendChild(bar)}catch(e){}}}catch(e){}
-function boot(){buildNav();watchApp();navSync();themeSyncUI()}
+function boot(){watchApp();themeSyncUI()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
@@ -8964,7 +8957,7 @@ html.dark{--btext:#bcd0ff;--bg:#0e1424;--bg2:#0b101f;--fg:#e8ecf5;--muted:#9aa6b
 body{background:var(--bg);color:var(--fg);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 /* Buttons: one primary, one secondary, consistent size */
 button{min-height:48px;padding:12px 18px;border-radius:12px;font-size:15px;font-weight:700;background:var(--b);color:#fff;border:0;box-shadow:0 4px 12px rgba(15,61,145,.18);transition:opacity .12s,background .12s;cursor:pointer}
-button:active{transform:none}
+button:not(.nav-fab):active{transform:none}
 button.g{background:var(--soft);color:var(--btext);border:1px solid var(--line);box-shadow:none}
 button:disabled{opacity:.55;box-shadow:none}
 /* Small/icon buttons keep compact sizes */
@@ -23846,7 +23839,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.200';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.201';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24744,7 +24737,7 @@ function topHtml(msg){
     +'<div class="topbar sh1486-header">'
       +'<div class="sh1486-head-side"><button type="button" class="sh1486-icon-btn" data-sh1486-act="search" aria-label="بحث">'+ICONS.search+'</button></div>'
       +'<img class="lg sh1486-logo" src="'+LOGO_URL+'" alt="صيدليات شهاب">'
-      +'<span class="sh1486-loc">سماليج - تلا<br>المــنوفــيــة</span>'
+      +'<span class="sh1486-loc">سماليج - تلا <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><br>المــنوفــيــة</span>'
       +'<div class="sh1486-head-side end">'
         +(isMgr?'<button type="button" id="shHardRefresh" class="sh1486-icon-btn" data-sh1486-act="refresh" aria-label="تحديث" title="تحديث التطبيق">'+ICONS.refresh+'</button>':'')
         +'<button type="button" class="sh1486-icon-btn" data-sh1486-act="bell" aria-label="الإشعارات">'+ICONS.bell+'<span class="sh1486-bell-dot" data-sh1486-bell-dot></span></button>'
@@ -25741,7 +25734,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.200'}}catch(e){}
+try{window.appVersion=function(){return '1.4.201'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28223,7 +28216,7 @@ function fixBtn(btn){
  }catch(e){}
 }
 function fix(){
- try{document.querySelectorAll('button').forEach(fixBtn)}catch(e){}
+ try{document.querySelectorAll('button').forEach(function(b){if(b.closest&&b.closest('#nav'))return;fixBtn(b)})}catch(e){}
 }
 fix();
 if(window.__shHub)window.__shHub(fix);
