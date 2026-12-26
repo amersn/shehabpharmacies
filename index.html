@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.199';
+  var _cv='',_fullAt=0,_appVer='1.4.200';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -23846,7 +23846,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.199';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.200';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -24744,7 +24744,7 @@ function topHtml(msg){
     +'<div class="topbar sh1486-header">'
       +'<div class="sh1486-head-side"><button type="button" class="sh1486-icon-btn" data-sh1486-act="search" aria-label="بحث">'+ICONS.search+'</button></div>'
       +'<img class="lg sh1486-logo" src="'+LOGO_URL+'" alt="صيدليات شهاب">'
-      +'<span class="sh1486-loc">📍سماليج - تلا - المنوفية</span>'
+      +'<span class="sh1486-loc">سماليج - تلا<br>المــنوفــيــة</span>'
       +'<div class="sh1486-head-side end">'
         +(isMgr?'<button type="button" id="shHardRefresh" class="sh1486-icon-btn" data-sh1486-act="refresh" aria-label="تحديث" title="تحديث التطبيق">'+ICONS.refresh+'</button>':'')
         +'<button type="button" class="sh1486-icon-btn" data-sh1486-act="bell" aria-label="الإشعارات">'+ICONS.bell+'<span class="sh1486-bell-dot" data-sh1486-bell-dot></span></button>'
@@ -25741,7 +25741,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.199'}}catch(e){}
+try{window.appVersion=function(){return '1.4.200'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28233,7 +28233,7 @@ setInterval(fix,900);
 
 <style id="sh-14197">
 /* 1.4.197: العنوان فوق جنب اللوجو في الهيدر */
-.sh1486-header .sh1486-loc{flex:1 1 auto;min-width:0;text-align:right;font-size:13px;font-weight:800;color:#0f3d91;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:8px}
+.sh1486-header .sh1486-loc{flex:1 1 auto;min-width:0;text-align:right;font-size:13px;font-weight:800;color:#0f3d91;white-space:normal;line-height:1.3;overflow:hidden;padding-inline:8px}
 html.dark .sh1486-header .sh1486-loc{color:#bcd7ff}
 @media(max-width:380px){.sh1486-header .sh1486-loc{font-size:12px;padding-inline:5px}}
 </style>
