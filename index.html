@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.204';
+  var _cv='',_fullAt=0,_appVer='1.4.205';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -5587,6 +5587,7 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
       +it('📜','سجل التعديلات','مين عمل إيه وامتى — آخر 150 حركة','auditAdminV')
       +it('🗓️','القوائم الشهرية','قوائم علاج العملاء','monthlyAdminV')
       +it('📊','لوحة الإحصائيات','المبيعات والطلبات والأصناف الناقصة','statsV')
+      +it('📦','المخزون والتكلفة','الكمية والتكلفة وسعر الجمهور — للمدير فقط','stockAdminV')
       +it('💰','مصاريف وإيرادات','تسجيل المصاريف اليومية وصافي الربح','expAdminV')
       +'<h3 class="adm-h">🎟️ الخصومات والعملاء</h3>'
       +it('🎟️','أكواد الخصم','إنشاء وإيقاف الأكواد + الكود الترحيبي','couponAdminV')
@@ -6410,6 +6411,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
         +'<div style="flex:1 1 auto;min-width:0">'
         +'<b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E2(d.ar||d.en)+'</b>'
         +(d.ar&&d.en?'<small dir="ltr" style="display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E2(d.en)+'</small>':'')
+        +(d.stk===0?'<small style="display:block;color:#c46a00;font-weight:800">بالطلب</small>':'')
         +'</div>'
         +(d.pr?'<span style="flex:0 0 auto;color:var(--shpr,#0b2a6f);font-weight:800;white-space:nowrap">'+E2(d.pr)+' ج</span>':'<span style="flex:0 0 auto;color:var(--muted)">-</span>')
         +'</div>';
@@ -23861,7 +23863,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.204';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.205';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25740,7 +25742,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.204'}}catch(e){}
+try{window.appVersion=function(){return '1.4.205'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28238,3 +28240,99 @@ html.dark .sh1486-header .sh1486-loc-div{background:#33507e}
 html.dark .sh1486-header .sh1486-loc{color:#bcd7ff}
 @media(max-width:380px){.sh1486-header .sh1486-loc{font-size:12px}.sh1486-header .sh1486-loc-div{margin-inline:7px}}
 </style>
+
+<style>
+.stk-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stk-card{background:var(--card,#fff);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.stk-card b{display:block;font-size:17px;color:var(--b)}
+.stk-card small{color:var(--muted);font-weight:700}
+.stk-row{background:var(--card,#fff);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.stk-row b{display:block}
+.stk-row small{display:block;color:var(--muted)}
+.stk-nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.stk-nums span{background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:3px 8px;font-size:12.5px;font-weight:700}
+html.dark .stk-card,html.dark .stk-row{background:#16264a}
+</style>
+<script>
+/* ===== مخزون e-Stock: الكمية والتكلفة للمدير فقط (2026-12-27) ===== */
+(function(){
+  function G(id){return document.getElementById(id)}
+  function E(x){try{return esc(String(x==null?'':x))}catch(e){return String(x==null?'':x)}}
+  function fmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+  function qtyFmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:3})}
+  window.stockAdminV=function(){
+    try{V='profile'}catch(e){}
+    app('<h2>📦 المخزون والتكلفة</h2>'
+      +'<small>للمدير فقط. الكمية رصيد بالعلبة الكسرية زي ما هي في برنامج الصيدلية.</small>'
+      +'<div id="stkTotals"><div class="rating-note">جاري التحميل…</div></div>'
+      +'<input id="stkQ" type="search" placeholder="دوّر باسم الصنف أو الكود…" style="width:100%;box-sizing:border-box;margin:8px 0">'
+      +'<div id="stkList"></div>'
+      +'<h3 class="adm-h">⬆️ تحديث المخزون اليومي</h3>'
+      +'<small>ارفع ملف CSV المنضف (code,name_en,name_ar,company,unit,quantity,cost,sale_price). الصنف اللي مش في الملف رصيده صفر وبيظهر للعميل بالطلب، ومش بيتمسح من التطبيق.</small>'
+      +'<input id="stkFile" type="file" accept=".csv,text/csv">'
+      +'<div id="stkMsg" class="rating-note"></div>');
+    var q=G('stkQ'),timer=null;
+    function load(){
+      var query=q?q.value.trim():'';
+      call('stockAdmin',{q:query,limit:100}).then(function(d){
+        var t=d.totals||{};
+        var tb=G('stkTotals');if(!tb)return;
+        tb.innerHTML='<div class="stk-cards">'
+          +'<div class="stk-card"><b>'+fmt(t.items)+'</b><small>صنف في الشيت</small></div>'
+          +'<div class="stk-card"><b>'+qtyFmt(t.qty)+'</b><small>إجمالي الكمية (علبة كسرية)</small></div>'
+          +'<div class="stk-card"><b>'+fmt(t.cost)+' ج</b><small>إجمالي التكلفة</small></div>'
+          +'<div class="stk-card"><b>'+fmt(t.sale)+' ج</b><small>إجمالي سعر الجمهور</small></div>'
+          +'</div><small>'+fmt(t.frac)+' صنف كميته كسرية · '+fmt(t.zero)+' رصيده صفر</small>';
+        var lb=G('stkList');if(!lb)return;
+        lb.innerHTML='<small>ظاهر '+(d.items||[]).length+' من '+fmt(d.total)+'</small>'
+          +(d.items||[]).map(function(x){
+            return '<div class="stk-row"><b>'+E(x.ar||x.en)+'</b>'
+              +'<small dir="ltr" style="text-align:right">'+E(x.en)+'</small>'
+              +'<small>كود '+E(x.code)+(x.company?' · '+E(x.company):'')+'</small>'
+              +'<div class="stk-nums"><span>الكمية '+qtyFmt(x.qty)+' '+E(x.unit||'علبة')+'</span>'
+              +'<span>التكلفة '+fmt(x.cost)+' ج</span><span>الجمهور '+fmt(x.sale)+' ج</span>'
+              +'<span>إجمالي التكلفة '+fmt(x.totalCost)+' ج</span></div></div>';
+          }).join('');
+      }).catch(function(e){
+        var tb=G('stkTotals');if(tb)tb.innerHTML='<div class="err">'+E(typeof e==='string'?e:'حصل خطأ')+'</div>';
+      });
+    }
+    if(q)q.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(load,350)});
+    load();
+    var f=G('stkFile');
+    if(f)f.addEventListener('change',function(){
+      var file=f.files&&f.files[0];if(!file)return;
+      var msg=G('stkMsg');if(msg)msg.textContent='جاري قراءة الملف…';
+      file.text().then(function(text){
+        var lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(l){return l.trim()});
+        var head=lines[0].split(',').map(function(h){return h.trim()});
+        function ix(name){return head.indexOf(name)}
+        var ci=ix('code'),ei=ix('name_en'),ai=ix('name_ar'),coi=ix('company'),ui=ix('unit'),
+            qi=ix('quantity'),csi=ix('cost'),spi=ix('sale_price');
+        if(ci<0||qi<0||csi<0||spi<0)throw 'أعمدة الملف مش مظبوطة';
+        function parse(line){
+          var out=[],cur='',qq=false;
+          for(var i=0;i<line.length;i++){var ch=line[i];
+            if(qq){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else qq=false}else cur+=ch}
+            else if(ch==='"')qq=true;
+            else if(ch===','){out.push(cur);cur=''}
+            else cur+=ch;
+          }
+          out.push(cur);return out;
+        }
+        var rows=lines.slice(1).map(function(l){var c=parse(l);return{
+          code:c[ci],en:ei>-1?c[ei]:'',ar:ai>-1?c[ai]:'',company:coi>-1?c[coi]:'',
+          unit:ui>-1?c[ui]:'علبة',qty:Number(c[qi])||0,cost:Number(c[csi])||0,sale:Number(c[spi])||0}});
+        var chain=Promise.resolve(),done=0;
+        for(var i=0;i<rows.length;i+=400){
+          (function(chunk,first){
+            chain=chain.then(function(){return call('stockImport',{rows:chunk,first:first})})
+              .then(function(){done+=chunk.length;if(msg)msg.textContent='اترفع '+done+' من '+rows.length});
+          })(rows.slice(i,i+400),i===0);
+        }
+        return chain.then(function(){if(msg)msg.textContent='تم تحديث المخزون ✔';load()});
+      }).catch(function(e){if(msg)msg.textContent=typeof e==='string'?e:'حصل خطأ في الرفع'});
+    });
+  };
+})();
+</script>
