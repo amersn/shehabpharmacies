@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.206';
+  var _cv='',_fullAt=0,_appVer='1.4.207';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -5588,6 +5588,7 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
       +it('🗓️','القوائم الشهرية','قوائم علاج العملاء','monthlyAdminV')
       +it('📊','لوحة الإحصائيات','المبيعات والطلبات والأصناف الناقصة','statsV')
       +it('📦','المخزون والتكلفة','الكمية والتكلفة وسعر الجمهور — للمدير فقط','stockAdminV')
+      +it('📈','تقارير الأصناف','الكميات والربح وأعلى وأقل ربح وسعر وكمية — للمدير فقط','stockReportsV')
       +it('💰','مصاريف وإيرادات','تسجيل المصاريف اليومية وصافي الربح','expAdminV')
       +'<h3 class="adm-h">🎟️ الخصومات والعملاء</h3>'
       +it('🎟️','أكواد الخصم','إنشاء وإيقاف الأكواد + الكود الترحيبي','couponAdminV')
@@ -5634,6 +5635,8 @@ html.dark .cp-welcome{background:linear-gradient(135deg,#241f12,#1c1810);border-
             else if(f==='settingsV'&&window.settingsV)window.settingsV();
             else if(f==='tipsAdminV'&&window.tipsAdminV)window.tipsAdminV();
             else if(f==='bannersAdminV'&&window.bannersAdminV)window.bannersAdminV();
+            else if(f==='stockAdminV'&&window.stockAdminV)window.stockAdminV();
+            else if(f==='stockReportsV'&&window.stockReportsV)window.stockReportsV();
           }catch(e){TO(EM(e),'bad')}
         });
       })(its[i]);
@@ -23863,7 +23866,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.206';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.207';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25742,7 +25745,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.206'}}catch(e){}
+try{window.appVersion=function(){return '1.4.207'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28332,6 +28335,100 @@ html.dark .stk-card,html.dark .stk-row{background:#16264a}
         }
         return chain.then(function(){if(msg)msg.textContent='تم تحديث المخزون ✔';load()});
       }).catch(function(e){if(msg)msg.textContent=typeof e==='string'?e:'حصل خطأ في الرفع'});
+    });
+  };
+})();
+</script>
+<style>
+.rep-sec{margin:16px 0}
+.rep-bar-row{margin:7px 0}
+.rep-bar-row small{display:flex;justify-content:space-between;gap:8px}
+.rep-bar{height:14px;border-radius:8px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:3px}
+.rep-bar i{display:block;height:100%;background:#1d7ed6;border-radius:8px}
+.rep-bar.profit i{background:#1f9d63}
+.rep-bar.qty i{background:#e8a13a}
+html.dark .rep-bar{background:#16264a}
+</style>
+<script>
+/* ===== تقارير الأصناف (2026-12-27): كميات وربح وأعلى/أقل وcharts — للمدير فقط ===== */
+(function(){
+  function G(id){return document.getElementById(id)}
+  function E(x){try{return esc(String(x==null?'':x))}catch(e){return String(x==null?'':x)}}
+  function fmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+  function qtyFmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:3})}
+  function row(x,main){
+    return '<div class="stk-row"><b>'+E(x.ar||x.en)+'</b>'
+      +'<small dir="ltr" style="text-align:right">'+E(x.en)+'</small>'
+      +'<small>كود '+E(x.code)+(x.company?' · '+E(x.company):'')+'</small>'
+      +'<div class="stk-nums"><span>'+main+'</span>'
+      +'<span>الكمية '+qtyFmt(x.qty)+' '+E(x.unit||'علبة')+'</span>'
+      +'<span>التكلفة '+fmt(x.cost)+' ج</span><span>الجمهور '+fmt(x.sale)+' ج</span>'
+      +'<span>ربح العلبة '+fmt(x.unitProfit)+' ج ('+fmt(x.margin)+'%)</span>'
+      +'<span>إجمالي الربح '+fmt(x.totalProfit)+' ج</span>'
+      +'<span>قيمة المخزون '+fmt(x.totalCost)+' ج</span></div></div>';
+  }
+  function sec(title,list,mainFn){
+    if(!list||!list.length)return '';
+    return '<div class="rep-sec"><h3 class="adm-h">'+title+'</h3>'
+      +list.map(function(x){return row(x,mainFn(x))}).join('')+'</div>';
+  }
+  function bars(title,list,valFn,labelFn,cls){
+    if(!list||!list.length)return '';
+    var max=0;list.forEach(function(x){var v=Math.abs(valFn(x));if(v>max)max=v});
+    if(!max)max=1;
+    return '<div class="rep-sec"><h3 class="adm-h">'+title+'</h3>'
+      +list.slice(0,10).map(function(x){
+        var v=valFn(x),w=Math.max(2,Math.round(Math.abs(v)/max*100));
+        return '<div class="rep-bar-row"><small><b>'+E(x.ar||x.en||x.company)+'</b><span>'+labelFn(x)+'</span></small>'
+          +'<div class="rep-bar '+(cls||'')+'"><i style="width:'+w+'%"></i></div></div>';
+      }).join('')+'</div>';
+  }
+  window.stockReportsV=function(){
+    try{V='profile'}catch(e){}
+    app('<h2>📈 تقارير الأصناف</h2>'
+      +'<small>للمدير فقط. الربح = سعر الجمهور − التكلفة، وإجمالي الربح = الكمية × ربح العلبة. الكمية رصيد بالعلبة الكسرية.</small>'
+      +'<div id="repBody"><div class="rating-note">جاري التحميل…</div></div>');
+    call('stockReports',{}).then(function(d){
+      var b=G('repBody');if(!b)return;
+      var t=d.totals||{};
+      var html='<div class="stk-cards">'
+        +'<div class="stk-card"><b>'+fmt(t.items)+'</b><small>صنف في الشيت</small></div>'
+        +'<div class="stk-card"><b>'+qtyFmt(t.qty)+'</b><small>إجمالي الكمية (علبة كسرية)</small></div>'
+        +'<div class="stk-card"><b>'+fmt(t.cost)+' ج</b><small>قيمة المخزون بالتكلفة</small></div>'
+        +'<div class="stk-card"><b>'+fmt(t.sale)+' ج</b><small>قيمة المخزون بسعر الجمهور</small></div>'
+        +'<div class="stk-card"><b>'+fmt(t.profit)+' ج</b><small>إجمالي ربح المخزون ('+fmt(t.margin)+'%)</small></div>'
+        +'<div class="stk-card"><b>'+fmt(t.zero)+'</b><small>رصيده صفر · '+fmt(t.loss)+' بيخسر · '+fmt(t.frac)+' كميته كسرية</small></div>'
+        +'</div>'
+        +'<button class="g" type="button" id="repChartsBtn" style="width:100%;margin:8px 0">📊 عرض charts</button>'
+        +'<div id="repCharts" style="display:none"></div>'
+        +sec('🏆 أعلى ربح (إجمالي ربح المخزون)',d.topProfit,function(x){return 'إجمالي الربح '+fmt(x.totalProfit)+' ج'})
+        +sec('🏆 أعلى ربح للعلبة',d.topUnitProfit,function(x){return 'ربح العلبة '+fmt(x.unitProfit)+' ج'})
+        +sec('🏆 أعلى سعر جمهور',d.topPrice,function(x){return 'الجمهور '+fmt(x.sale)+' ج'})
+        +sec('🏆 أعلى كمية',d.topQty,function(x){return 'الكمية '+qtyFmt(x.qty)})
+        +sec('🏆 أعلى قيمة مخزون بالتكلفة',d.topValue,function(x){return 'قيمة المخزون '+fmt(x.totalCost)+' ج'})
+        +sec('🏆 أعلى هامش ربح %',d.topMargin,function(x){return 'الهامش '+fmt(x.margin)+'%'})
+        +sec('🔻 أقل ربح (إجمالي ربح المخزون)',d.lowProfit,function(x){return 'إجمالي الربح '+fmt(x.totalProfit)+' ج'})
+        +sec('🔻 أقل ربح للعلبة',d.lowUnitProfit,function(x){return 'ربح العلبة '+fmt(x.unitProfit)+' ج'})
+        +sec('🔻 أقل سعر جمهور',d.lowPrice,function(x){return 'الجمهور '+fmt(x.sale)+' ج'})
+        +sec('🔻 أقل كمية (موجودة)',d.lowQty,function(x){return 'الكمية '+qtyFmt(x.qty)})
+        +sec('🔻 أقل هامش ربح %',d.lowMargin,function(x){return 'الهامش '+fmt(x.margin)+'%'})
+        +sec('⚠️ أصناف بتخسر (الجمهور أقل من التكلفة)',d.lossItems,function(x){return 'ربح العلبة '+fmt(x.unitProfit)+' ج'})
+        +sec('⛔ رصيده صفر (أعلى سعر)',d.zeroItems,function(x){return 'الجمهور '+fmt(x.sale)+' ج'});
+      b.innerHTML=html;
+      var btn=G('repChartsBtn'),box=G('repCharts');
+      if(btn&&box)btn.addEventListener('click',function(){
+        if(box.style.display==='none'){
+          box.innerHTML=
+            bars('📊 أعلى ربح (إجمالي)',d.topProfit,function(x){return x.totalProfit},function(x){return fmt(x.totalProfit)+' ج'},'profit')
+            +bars('📊 أعلى كمية',d.topQty,function(x){return x.qty},function(x){return qtyFmt(x.qty)},'qty')
+            +bars('📊 أعلى سعر جمهور',d.topPrice,function(x){return x.sale},function(x){return fmt(x.sale)+' ج'},'')
+            +bars('📊 قيمة المخزون بالتكلفة حسب الشركة',d.companies,function(x){return x.cost},function(x){return fmt(x.cost)+' ج'},'')
+            +bars('📊 ربح المخزون حسب الشركة',d.companies.slice().sort(function(a,b2){return b2.profit-a.profit}),function(x){return x.profit},function(x){return fmt(x.profit)+' ج'},'profit');
+          box.style.display='block';btn.textContent='📊 إخفاء charts';
+        }else{box.style.display='none';btn.textContent='📊 عرض charts'}
+      });
+    }).catch(function(e){
+      var b=G('repBody');if(b)b.innerHTML='<div class="err">'+E(typeof e==='string'?e:'حصل خطأ')+'</div>';
     });
   };
 })();
