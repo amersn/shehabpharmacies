@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.208';
+  var _cv='',_fullAt=0,_appVer='1.4.209';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -17422,16 +17422,18 @@ setTimeout(tag,400);
 #md.sh137 .sh137-custrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
 #md.sh137 .sh137-custrow small{display:block;color:#66738f;font-size:13px;line-height:1.6}
 #md.sh137 .sh137-chip{flex:0 0 auto;background:#0f766e;color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800;white-space:nowrap}
-#md.sh137 .sh137-steps{display:flex;align-items:center;gap:2px;margin:16px 0 4px}
+#md.sh137 .sh137-steps{display:flex;align-items:flex-start;gap:2px;margin:16px 0 4px}
 #md.sh137 .sh137-step{flex:1;text-align:center;font-size:10.5px;color:#8a94ad;font-weight:700;line-height:1.35}
-#md.sh137 .sh137-step i{display:block;width:11px;height:11px;border-radius:50%;background:#d5ddef;margin:0 auto 4px}
+#md.sh137 .sh137-step i{display:block;box-sizing:border-box;width:11px;height:11px;border-radius:50%;background:#d5ddef;margin:0 auto 4px}
 #md.sh137 .sh137-step.done{color:#0f766e}
 #md.sh137 .sh137-step.done i{background:#0f766e}
 #md.sh137 .sh137-step.on{color:#0b2a6f}
-#md.sh137 .sh137-step.on i{background:#fff;border:3px solid #0b2a6f;width:13px;height:13px}
+#md.sh137 .sh137-step.on i{background:#fff;border:3px solid #0b2a6f;width:13px;height:13px;margin-top:-1px}
+#md.sh137 .sh137-step.bad.on{color:#c62828}
+#md.sh137 .sh137-step.bad.on i{background:#c62828;border-color:#c62828}
 #md.sh137 .sh137-step.bad{color:#c62828}
 #md.sh137 .sh137-step.bad i{background:#c62828}
-#md.sh137 .sh137-arrow{color:#c3cee6;font-size:11px;padding-bottom:16px}
+#md.sh137 .sh137-arrow{color:#c3cee6;font-size:11px;line-height:11px}
 #md.sh137 h3{font-size:15px;margin:18px 0 9px;color:#14213d}
 #md.sh137 .sh137-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #md.sh137 .sh137-opt{border:1.8px solid #d5ddef;background:#f7faff;border-radius:14px;padding:11px 3px 10px;font-size:13px;line-height:1.35;font-weight:800;color:#33415e;text-align:center;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;width:auto}
@@ -17510,15 +17512,15 @@ function titleQty(item){
 function stepsHTML(o){
   var st=norm(o.s);
   if(st==='unavailable'||st==='cancelled')
-    return '<div class="sh137-steps"><span class="sh137-step bad on"><i></i>'+E(LBL[st])+'</span></div>';
+    return '<div class="sh137-steps" data-delivery="'+(o.m==='delivery'?'1':'0')+'"><span class="sh137-step done"><i></i>'+E(LBL['new'])+'</span><span class="sh137-arrow">←</span><span class="sh137-step bad on"><i></i>'+E(LBL[st])+'</span></div>';
   if(st==='quote'||st==='quoted')
     return '<div class="sh137-steps"><span class="sh137-step on"><i></i>'+E(LBL[st])+'</span></div>';
   var flow=(o.m==='delivery')
     ? ['new','ordered','arrived','delivering','done']
-    : ['new','arrived','done'];
+    : ['new','ordered','arrived','done'];
   var cur=flow.indexOf(st); if(cur<0)cur=0;
-  var short={new:'جديد',ordered:'تم الطلب',arrived:'موجود في الصيدلية',delivering:'خرج مع المندوب',done:'تم التسليم'};
-  return '<div class="sh137-steps">'+flow.map(function(k,i){
+  var short={new:'جديد',ordered:'تم طلب الصنف من الشركة',arrived:'موجود في الصيدلية',delivering:'خرج مع المندوب',done:'تم التسليم'};
+  return '<div class="sh137-steps" data-delivery="'+(o.m==='delivery'?'1':'0')+'">'+flow.map(function(k,i){
     var c='sh137-step'+(i<cur?' done':(i===cur?' on':''));
     return '<span class="'+c+'"><i></i>'+E(short[k])+'</span>';
   }).join('<span class="sh137-arrow">←</span>')+'</div>';
@@ -22947,16 +22949,16 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
   /* (2) خطوات الحالة تتبع الحالة المختارة (الشيت بيستخدم sh137-step) */
   function stepsFor(stVal,isDelivery){
-    var flow=(typeof FLOW!=='undefined'&&FLOW&&FLOW.slice)?FLOW.slice():['new','arrived','done'];
-    if(!isDelivery)flow=flow.filter(function(x){return x!=='delivering'});
-    if(stVal&&flow.indexOf(stVal)<0){
-      var di=flow.indexOf('done');
-      if(stVal==='delivering'&&di>-1)flow.splice(di,0,stVal); else flow.push(stVal);
+    var flow;
+    if(stVal==='unavailable'||stVal==='cancelled')flow=['new',stVal];
+    else{
+      flow=isDelivery?['new','ordered','arrived','delivering','done']:['new','ordered','arrived','done'];
+      if(stVal==='delivering'&&flow.indexOf(stVal)<0)flow.splice(flow.indexOf('done'),0,stVal);
     }
     var cur=flow.indexOf(stVal); if(cur<0)cur=0;
     var L=(typeof ST!=='undefined'&&ST)?ST:((typeof LBL!=='undefined')?LBL:{});
-    return '<div class="sh137-steps">'+flow.map(function(k,i){
-      var cls='sh137-step'+(i<cur?' done':(i===cur?' on':''));
+    return '<div class="sh137-steps" data-delivery="'+(isDelivery?'1':'0')+'">'+flow.map(function(k,i){
+      var cls='sh137-step'+((k==='unavailable'||k==='cancelled')?' bad':'')+(i<cur?' done':(i===cur?' on':''));
       var lab=(L[k]&&L[k][0])||L[k]||k;
       return '<span class="'+cls+'"><i></i>'+lab+'</span>';
     }).join('<span class="sh137-arrow">←</span>')+'</div>';
@@ -22975,7 +22977,7 @@ body.sh-cu-on #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       var row=md.querySelector('.sh137-steps')||md.querySelector('.ord-steps');
       if(row){
         var steps=row.querySelectorAll('.sh137-step,.ord-step').length;
-        var isDelivery=(row.textContent.indexOf('مندوب')>-1)||steps>=4;
+        var isDelivery=row.dataset&&row.dataset.delivery!=null?row.dataset.delivery==='1':((row.textContent.indexOf('مندوب')>-1)||steps>=5);
         var box=document.createElement('div'); box.innerHTML=stepsFor(stVal,isDelivery);
         var fresh=box.firstElementChild;
         if(fresh)row.parentNode.replaceChild(fresh,row);
@@ -23866,7 +23868,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.208';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.209';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25745,7 +25747,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.208'}}catch(e){}
+try{window.appVersion=function(){return '1.4.209'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
