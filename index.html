@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.213';
+  var _cv='',_fullAt=0,_appVer='1.4.214';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -823,7 +823,7 @@ if(!GS&&'serviceWorker'in navigator&&location.protocol=='https:'){(function(){va
 try{gPairStore()}catch(_pe){}
 try{if(gIsWebView()){sessionStorage.removeItem('sh_gauth_pend');localStorage.removeItem('sh_gauth_pend')}else if(typeof gHandleRedirect==='function')gHandleRedirect()}catch(_ge){}
 try{if(!gIsWebView())setTimeout(function(){var _pc=gPairRead();if(_pc&&S.t)gPairMaybeComplete();else if(_pc){authV();var _e=$('e');if(_e)_e.textContent='سجّل دخولك بجوجل عشان نربط حسابك بالتطبيق.'}},800)}catch(_pe2){}
-(async()=>{if(!S.t){var _g=(function(){try{var q=location.search||'';var mo=q.match(/[?&]o=([^&]*)/);if(mo)return 'o'+decodeURIComponent(mo[1]);var mi=q.match(/[?&]i=([^&]*)/);if(mi)return 'i'+decodeURIComponent(mi[1]);}catch(e){}return ''})();if(_g){var _go=function(){try{(window.__shGuestView||authV)(_g)}catch(e){authV()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_go);else setTimeout(_go,0);return}try{localStorage.setItem('sh_guest','1')}catch(e){} var _gb=function(){try{window.shGuestHomeV()}catch(e){authV()}}; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_gb);else setTimeout(_gb,0); return}const _boot=async()=>{var _restored=false;try{_restored=!!(window.__shRestoreBoot&&window.__shRestoreBoot())}catch(e){}if(!_restored)homeV();try{await homeDataOnce()}catch(x){var _sx='';try{_sx=String((x&&x.message)?x.message:x)}catch(e){};if(_sx.indexOf('تسجيل الدخول')>-1){out();return}var _ok3=false;for(var _k=0;_k<2&&!_ok3;_k++){await new Promise(function(z){setTimeout(z,1200*(_k+1))});try{await homeDataOnce();_ok3=true}catch(e){}}if(!_ok3){try{toast('حصلت مشكلة مؤقتة في الاتصال — اعمل سحب للتحديث أو افتح التطبيق تاني','bad')}catch(e){}}}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{_boot()});else _boot()})();
+(async()=>{if(!S.t){var _g=(function(){try{var q=location.search||'';var mo=q.match(/[?&]o=([^&]*)/);if(mo)return 'o'+decodeURIComponent(mo[1]);var mi=q.match(/[?&]i=([^&]*)/);if(mi)return 'i'+decodeURIComponent(mi[1]);}catch(e){}return ''})();if(_g){var _go=function(){try{(window.__shGuestView||authV)(_g)}catch(e){authV()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_go);else setTimeout(_go,0);return}try{localStorage.setItem('sh_guest','1')}catch(e){} var _gb=function(){try{window.shGuestHomeV()}catch(e){authV()}}; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',_gb);else setTimeout(_gb,0); return}const _boot=async()=>{var _restored=false;try{_restored=!!(window.__shRestoreBoot&&window.__shRestoreBoot())}catch(e){}if(!_restored)homeV();try{await homeDataOnce()}catch(x){var _sx='';try{_sx=String((x&&x.message)?x.message:x)}catch(e){};if(_sx.indexOf('تسجيل الدخول')>-1){out();return}var _ok3=false;for(var _k=0;_k<2&&!_ok3;_k++){await new Promise(function(z){setTimeout(z,1200*(_k+1))});try{await homeDataOnce();_ok3=true}catch(e){}}if(!_ok3){var _hasCache=false;try{var _cs=cGet('sections')||cGet('homesec'),_co=cGet('offers');_hasCache=!!((_cs&&_cs.v&&_cs.v.length)||(_co&&_co.v&&_co.v.length))}catch(e){}if(!_hasCache){try{toast('حصلت مشكلة مؤقتة في الاتصال — اعمل سحب للتحديث أو افتح التطبيق تاني','bad')}catch(e){}}}}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{_boot()});else _boot()})();
 ;const CART_KEY=()=> 'shehab_cart_'+(S.t||'guest');let CART=(()=>{try{return JSON.parse(localStorage.getItem(CART_KEY())||'[]')}catch(e){return[]}})(),CART_MODE='';
 /* ===== الطلب الحر من زرار + واقف جوه السلة ===== */
 const CKEY=()=> 'shehab_custom_'+(S.t||'guest');
@@ -1166,9 +1166,9 @@ else if(v==='medAlarm'){try{window.medV&&window.medV()}catch(e){}}
 else if(v==='notifSettings'){try{notifSettingsV()}catch(e){}}
 else if(v==='guest'){try{renderGuest()}catch(e){}}
 else if(v==='tgchan'){try{window.tgChannelV&&window.tgChannelV()}catch(e){}}
-else if(v==='itemsAdmin'){try{if(typeof window.itemsAdminV==='function')window.itemsAdminV()}catch(e){}}else if(v==='adminDash'){try{if(typeof window.adminDashV==='function')window.adminDashV()}catch(e){}}
+else if(v==='courses'){try{window.coursesV()}catch(e){}}else if(v==='course'){try{if(window.__shLastCourseId&&typeof window.courseV==='function')window.courseV(window.__shLastCourseId);else window.coursesV()}catch(e){}}else if(v==='coursesAdmin'||v==='courseEdit'){try{window.coursesAdminV()}catch(e){}}else if(v==='items'||v==='allsec'){try{if(typeof window.itemsV==='function')window.itemsV();else if(typeof window.allSecV==='function')window.allSecV()}catch(e){}}else if(v==='requests'){try{if(typeof window.requestsV==='function')window.requestsV()}catch(e){}}else if(v==='services'){try{if(typeof window.servicesV==='function')window.servicesV()}catch(e){}}else if(v==='tips'){try{if(typeof window.tipsV==='function')window.tipsV()}catch(e){}}else if(v==='itemsAdmin'){try{if(typeof window.itemsAdminV==='function')window.itemsAdminV()}catch(e){}}else if(v==='adminDash'){try{if(typeof window.adminDashV==='function')window.adminDashV()}catch(e){}}
 else if(v==='bannersAdmin'){try{window.bannersAdminV()}catch(e){}}
-else if(v==='expAdmin'){try{window.expAdminV()}catch(e){}}else if(v==='zonesAdmin'){try{window.zonesAdminV()}catch(e){}}else if(v==='auditAdmin'){try{window.auditAdminV()}catch(e){}}}catch(e){}finally{try{if(window.ShehabAndroid&&ShehabAndroid.refreshDone)ShehabAndroid.refreshDone()}catch(e){}}}
+else if(v==='expAdmin'){try{window.expAdminV()}catch(e){}}else if(v==='zonesAdmin'){try{window.zonesAdminV()}catch(e){}}else if(v==='auditAdmin'){try{window.auditAdminV()}catch(e){}}else{try{if(window.__shBustHome)window.__shBustHome();await homeDataOnce()}catch(e){}}}catch(e){}finally{try{if(window.ShehabAndroid&&ShehabAndroid.refreshDone)ShehabAndroid.refreshDone()}catch(e){}}}
 /* ---- Shehab: share an offer + server-backed notification centre ---- */
 async function loadCartAddr(){try{const u=await call('profile');const a=$('cartAddr');if(a&&u&&u.address&&!a.value)a.value=u.address}catch(e){}}
 async function shareOffer(id){id=String(id||'');if(!id)return;const url=BC_LINK_BASE+'?o='+encodeURIComponent(id);if(typeof window.openShareSheet==='function'){try{window.openShareSheet({url:url,text:'شوف العرض ده في صيدليات شهاب',title:'صيدليات شهاب'});return}catch(e){}}try{if(navigator.share){await navigator.share({title:'صيدليات شهاب',text:'شوف العرض ده في صيدليات شهاب',url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);if(typeof showShehabPushToast==='function')showShehabPushToast('تم نسخ رابط العرض ✔');else alert('تم نسخ رابط العرض ✔')}catch(e){try{prompt('انسخ رابط العرض:',url)}catch(e2){}}}
@@ -2678,7 +2678,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
   function secItemCard(it,secId,compact){
     var el=document.createElement('div');el.className='sec-item'+(compact?' sec-sq':'');el.setAttribute('data-id',String(it.id));
     if(compact){
-      el.innerHTML='<div class="tile">'+(it.ic?'<img class="ic" loading="lazy" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">':'')+'<div class="acts"></div></div><div class="t">'+E(it.t||'')+'</div><div class="pr">'+(it.p?'<span class="p">'+E(it.p)+' <small>ج</small></span>':'')+(it.w?'<span class="offer-was">'+E(it.w)+' ج</span>':'')+'</div>';
+      el.innerHTML='<div class="tile">'+(it.ic?'<img class="ic" loading="eager" fetchpriority="high" decoding="async" src="'+E(it.ic)+'" alt="'+E(it.t||'')+'">':'')+'<div class="acts"></div></div><div class="t">'+E(it.t||'')+'</div><div class="pr">'+(it.p?'<span class="p">'+E(it.p)+' <small>ج</small></span>':'')+(it.w?'<span class="offer-was">'+E(it.w)+' ج</span>':'')+'</div>';
       el.style.cursor='pointer';
       el.addEventListener('click',function(){try{secItemV(it.id,it)}catch(e){}});
       var acts=el.querySelector('.acts');
@@ -2818,14 +2818,18 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var _keepScroll=_oldBar?_oldBar.scrollLeft:0;
     var _shSy0=(window.scrollY||window.pageYOffset||0);
     var _shBt0=box.getBoundingClientRect().top+_shSy0;
-    box.innerHTML='';
-    if(!secs.length){homeSecLoading(box);return}
+    if(!secs.length){box.innerHTML='';homeSecLoading(box);return}
     var sel=null;
     var want=String(selectedId||HOME_SEC_SELECTED||'');
     secs.forEach(function(sec){if(String(sec.id)===want)sel=sec});
     if(!sel)sel=secs[0];
     HOME_SEC_SELECTED=String(sel.id);
     HOME_SEC_SIG=secs.map(function(x){return String(x.id)}).join(',')+'|'+HOME_SEC_SELECTED+'|'+((sel.items||[]).length);
+    /* 1.4.214: نفس البيانات = ما نمسحش الصور المحملة ونعيد تحميلها */
+    var _sig214=HOME_SEC_SIG+'|'+secs.map(function(x){return String(x.id)+':'+(x.img||'')+':'+(x.name||'')}).join(',')+'|'+(sel.items||[]).slice(0,7).map(function(it){return String(it.id)+':'+(it.ic||'')+':'+(it.t||'')+':'+(it.p||'')}).join(',');
+    if(box.__shHomeSig214===_sig214&&box.querySelector('.sec-wrap')&&box.querySelector('#shSecChipsEl'))return;
+    box.__shHomeSig214=_sig214;
+    box.innerHTML='';
     var hd=document.createElement('div');hd.className='sh-sec-hdr row';
     var can=(typeof isStaff==='function')&&isStaff();
     hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ الأقسام</h2>';
@@ -2850,7 +2854,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       c.setAttribute('role','tab');
       c.setAttribute('aria-selected',String(sec.id)===HOME_SEC_SELECTED?'true':'false');
       c.setAttribute('data-sid',String(sec.id));
-      var im=document.createElement('img');im.alt='';im.loading='lazy';
+      var im=document.createElement('img');im.alt='';im.loading='eager';im.fetchPriority='high';
       if(sec.img)im.src=sec.img;im.onerror=function(){im.style.display='none'};
       var sp=document.createElement('span');sp.textContent=sec.name||'';
       c.appendChild(im);c.appendChild(sp);
@@ -2866,7 +2870,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var wrap=document.createElement('div');wrap.className='sec-wrap';
     wrap.setAttribute('data-sid',String(sel.id));
     var head=document.createElement('div');head.className='sec-head';
-    head.innerHTML='<h2>'+(sel.img?('<img class="sec-ico" loading="lazy" decoding="async" src="'+E(sel.img)+'" alt="'+E(sel.name||'')+'">'):'🗂️')+' '+E(sel.name||'')+'</h2>';
+    head.innerHTML='<h2>'+(sel.img?('<img class="sec-ico" loading="eager" fetchpriority="high" decoding="async" src="'+E(sel.img)+'" alt="'+E(sel.name||'')+'">'):'🗂️')+' '+E(sel.name||'')+'</h2>';
     var more=document.createElement('button');
     more.type='button';more.className='g sec-more';more.textContent='مشاهدة الكل';
     more.addEventListener('click',function(){secScreenV(sel.id)});
@@ -2883,20 +2887,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       var _cards=[];
       for(var _ci=0;_ci<_its.length;_ci++){try{_cards.push(secItemCard(_its[_ci],sel.id,true))}catch(e){}}
       _cards.forEach(function(c){row.appendChild(c)});
-      var _rowH=row.offsetHeight||0;
-      if(_cards.length>1&&_rowH>40){
-        for(var _ri=1;_ri<_cards.length;_ri++){try{row.removeChild(_cards[_ri])}catch(e){}}
-        row.style.minHeight=_rowH+'px';
-        var _rn=1;
-        (function _step(){
-          try{
-            if(!row.isConnected)return;
-            if(_rn>=_cards.length){row.style.minHeight='';return}
-            row.appendChild(_cards[_rn++]);
-            if(_rn<_cards.length)setTimeout(_step,60);else setTimeout(function(){try{row.style.minHeight=''}catch(e){}},80);
-          }catch(e){}
-        })();
-      }
+      /* 1.4.214: الكروت كلها مرة واحدة عشان صورها تحمل بالتوازي بدل ما تتشال وترجع */
     }else{
       row.innerHTML='<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>'
         +'<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>'
@@ -5542,7 +5533,7 @@ html.dark button.share-app-btn{box-shadow:0 8px 16px -8px #000}
     }
   }
   function topY(){try{return window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0}catch(e){return 0}}
-  function inModal(){try{return !!document.querySelector('.m,#shBotPop.open,#imgZoom,.sheet,[id$="Modal"],.sh-cart-sheet,.sh-cart-back')}catch(e){return false}}
+  function inModal(){try{var els=document.querySelectorAll('.m,#shBotPop.open,#imgZoom,.sheet,[id$="Modal"],.sh-cart-sheet,.sh-cart-back');for(var i=0;i<els.length;i++){var e=els[i],st=getComputedStyle(e);if(st.display!=='none'&&st.visibility!=='hidden'&&e.getClientRects().length)return true}return false}catch(e){return false}}
   document.addEventListener('touchstart',function(ev){
     if(busy)return;var t=ev.touches&&ev.touches[0];if(!t)return;
     if(inModal()||topY()>2){pulling=false;return}
@@ -23982,7 +23973,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.213';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.214';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25861,7 +25852,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.213'}}catch(e){}
+try{window.appVersion=function(){return '1.4.214'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
