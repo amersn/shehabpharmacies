@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.215';
+  var _cv='',_fullAt=0,_appVer='1.4.216';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -13634,7 +13634,7 @@ html.dark .sh210-alt-main small{color:#a9b8d0}
 html.dark .sh210-price{color:#4ade80}
 #app button.sh210-more{display:block!important;width:100%;background:var(--card,#fff)!important;border:0!important;border-top:1px solid #e3eaf4!important;border-radius:0!important;padding:12px!important;font-weight:900;font-size:14.5px;color:#10233f!important;cursor:pointer;min-height:44px}
 html.dark #app button.sh210-more{border-top-color:#2c3b5f!important;color:#e8eefc!important}
-/* 1.4.215: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
+/* 1.4.216: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
 .sh210-bottom{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));right:8px;left:auto;transform:none;width:min(260px,calc(50% - 12px));background:var(--card,#fff);border:1.5px solid #d5e1f0;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:8px;z-index:54}
 html.dark .sh210-bottom{border-color:#2c3b5f}
 .sh210-bottom .sh210-sum{flex:0 0 auto;text-align:right;white-space:nowrap;color:#5b6b82;font-weight:700;font-size:13px;line-height:1.5;padding:0 6px}
@@ -23974,7 +23974,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.215';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.216';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25853,7 +25853,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.215'}}catch(e){}
+try{window.appVersion=function(){return '1.4.216'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26570,7 +26570,7 @@ function secsData(){
   try{
     var _c=(typeof cGet==='function')?(cGet('sections')||cGet('homesec')):null;
     var _list=(_c&&Array.isArray(_c.v)&&_c.v.length)?_c.v:null;
-    if(_list){_secs=_list.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)});if(_secs.length){try{callC('sections').then(function(l){if(Array.isArray(l)&&l.length)_secs=l.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)})}).catch(function(){})}catch(e){}return Promise.resolve(_secs)}}
+    if(_list){_secs=_list.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)});if(_secs.length&&_secs.some(function(s){return s.img})){try{callC('sections').then(function(l){if(Array.isArray(l)&&l.length)_secs=l.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)})}).catch(function(){})}catch(e){}return Promise.resolve(_secs)}_secs=null}
   }catch(e){}
   if(_fetching)return _fetching;
   _fetching=(async function(){
@@ -26578,7 +26578,7 @@ function secsData(){
     /* 1.4.169: لو الكاش لسه بيتحمّل من IndexedDB استناه وارجع شوفه قبل السيرفر */
     try{if(window.__shCacheReady){await Promise.race([window.__shCacheReady,new Promise(function(r){setTimeout(r,1200)})]);
       var _c2=(typeof cGet==='function')?(cGet('sections')||cGet('homesec')):null;
-      if(_c2&&Array.isArray(_c2.v)&&_c2.v.length){list=_c2.v;try{callC('sections').then(function(l){if(Array.isArray(l)&&l.length)_secs=l.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)})}).catch(function(){})}catch(e){}}}}catch(e){}
+      if(_c2&&Array.isArray(_c2.v)&&_c2.v.length&&_c2.v.some(function(s){return s&&s.img})){list=_c2.v;try{callC('sections').then(function(l){if(Array.isArray(l)&&l.length)_secs=l.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)})}).catch(function(){})}catch(e){}}}}catch(e){}
     if(!Array.isArray(list)||!list.length){try{list=await callC('sections')}catch(e){}}
     if(!Array.isArray(list)||!list.length){try{var pb=await call('pubBrowse',{});list=(pb&&pb.sections)||[]}catch(e){}}
     _secs=(Array.isArray(list)?list:[]).filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)});
@@ -26644,7 +26644,7 @@ window.itemsV=function(openSecArg){
     if(!loaded){
       var cached=_secs;
       if(!cached){try{var _cc=(typeof cGet==='function')?(cGet('sections')||cGet('homesec')):null;if(_cc&&Array.isArray(_cc.v)&&_cc.v.length)cached=_cc.v.filter(function(x){return x&&((x.items&&x.items.length)||Number(x.count)>0)})}catch(e){}}
-      if(cached&&cached.length){loaded=true;renderSecs(cached);try{secsData()}catch(e){}}
+      if(cached&&cached.length&&cached.some(function(s){return s.img})){loaded=true;renderSecs(cached);try{secsData()}catch(e){}}
     }
     if(scroll)scrollToSecs();
     if(loaded)return;loaded=true;
@@ -26662,7 +26662,7 @@ window.itemsV=function(openSecArg){
     /* 1.4.167: الكارت الكبير بقى شريط أفقي، نفس الكارت بيتكرر لكل قسم
        بهاشتاج ترتيبه (#١، #٢…) بدل «الأكثر طلبًا»، والدوسة تدخّل القسم */
     h+='<div class="sh165-featstrip">'+sorted.map(function(feat,i){
-      return '<div class="sh135-feat" data-sh165sec="'+E(feat.id)+'">'+(feat.img?'<img loading="lazy" src="'+E(feat.img)+'" alt="">':'')
+      var _fimg=feat.img||(((feat.items||[]).find(function(x){return x&&x.ic})||{}).ic||'');return '<div class="sh135-feat" data-sh165sec="'+E(feat.id)+'">'+(_fimg?'<img loading="eager" fetchpriority="high" src="'+E(_fimg)+'" alt="">':'')
         +'<div class="tx"><span class="sh135-badge">#'+ar(i+1)+'</span><h3>'+E(feat.name||'')+'</h3>'
         +'<small>'+ar(cnt(feat))+' صنف</small>'
         +'<button type="button">اتفرج على القسم ‹</button></div></div>';
