@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.214';
+  var _cv='',_fullAt=0,_appVer='1.4.215';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -13634,15 +13634,16 @@ html.dark .sh210-alt-main small{color:#a9b8d0}
 html.dark .sh210-price{color:#4ade80}
 #app button.sh210-more{display:block!important;width:100%;background:var(--card,#fff)!important;border:0!important;border-top:1px solid #e3eaf4!important;border-radius:0!important;padding:12px!important;font-weight:900;font-size:14.5px;color:#10233f!important;cursor:pointer;min-height:44px}
 html.dark #app button.sh210-more{border-top-color:#2c3b5f!important;color:#e8eefc!important}
-.sh210-bottom{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 16px));background:var(--card,#fff);border:1.5px solid #d5e1f0;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;align-items:center;gap:12px;z-index:54}
+/* 1.4.215: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
+.sh210-bottom{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));right:8px;left:auto;transform:none;width:min(260px,calc(50% - 12px));background:var(--card,#fff);border:1.5px solid #d5e1f0;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:8px;z-index:54}
 html.dark .sh210-bottom{border-color:#2c3b5f}
-.sh210-bottom .sh210-sum{flex:0 0 auto;text-align:right;color:#5b6b82;font-weight:700;font-size:13px;line-height:1.5;padding-inline-start:6px}
+.sh210-bottom .sh210-sum{flex:0 0 auto;text-align:right;white-space:nowrap;color:#5b6b82;font-weight:700;font-size:13px;line-height:1.5;padding:0 6px}
 html.dark .sh210-bottom .sh210-sum{color:#a9b8d0}
 .sh210-bottom .sh210-sum b{color:#10233f;font-size:17px}
 html.dark .sh210-bottom .sh210-sum b{color:#e8eefc}
 .sh210-bottom .sh210-sum .sh210-total{color:#0a7a42;font-weight:900;font-size:16px}
 html.dark .sh210-bottom .sh210-sum .sh210-total{color:#4ade80}
-#app button.sh210-add{flex:1 1 auto;background:#0a7a42!important;color:#fff!important;border:0!important;border-radius:16px!important;padding:15px 12px!important;font-weight:900;font-size:16.5px;min-height:54px;cursor:pointer}
+#app button.sh210-add{flex:0 0 auto;width:100%;white-space:nowrap;background:#0a7a42!important;color:#fff!important;border:0!important;border-radius:16px!important;padding:14px 8px!important;font-weight:900;font-size:15.5px;min-height:52px;cursor:pointer}
 #app button.sh210-add:disabled{opacity:.45}
 </style>
 <script>
@@ -23973,7 +23974,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.214';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.215';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25852,7 +25853,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.214'}}catch(e){}
+try{window.appVersion=function(){return '1.4.215'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
