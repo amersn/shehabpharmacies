@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.217';
+  var _cv='',_fullAt=0,_appVer='1.4.218';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -2866,7 +2866,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       bar.appendChild(c);
     });
     box.appendChild(bar);
-    try{window.__shKeepChipVisible(bar,(typeof sel!=='undefined'&&sel&&sel.id)||HOME_SEC_SELECTED)}catch(e){if(_keepScroll){bar.scrollLeft=_keepScroll}}
+    if(_oldBar){bar.scrollLeft=_keepScroll}else{try{window.__shKeepChipVisible(bar,(typeof sel!=='undefined'&&sel&&sel.id)||HOME_SEC_SELECTED)}catch(e){}}
     var wrap=document.createElement('div');wrap.className='sec-wrap';
     wrap.setAttribute('data-sid',String(sel.id));
     var head=document.createElement('div');head.className='sec-head';
@@ -8376,7 +8376,7 @@ function decorate(){
             bar.appendChild(c);
           });
           cats.appendChild(bar);
-          try{window.__shKeepChipVisible(bar,GB_SEC_SELECTED)}catch(e){if(_keepScroll){bar.scrollLeft=_keepScroll}}
+          if(_oldBar){bar.scrollLeft=_keepScroll}else{try{window.__shKeepChipVisible(bar,GB_SEC_SELECTED)}catch(e){}}
           var wrap=document.createElement('div');wrap.className='sec-wrap';
           wrap.setAttribute('data-sid',String(sel.id));
           var head=document.createElement('div');head.className='sec-head';
@@ -13634,7 +13634,7 @@ html.dark .sh210-alt-main small{color:#a9b8d0}
 html.dark .sh210-price{color:#4ade80}
 #app button.sh210-more{display:block!important;width:100%;background:var(--card,#fff)!important;border:0!important;border-top:1px solid #e3eaf4!important;border-radius:0!important;padding:12px!important;font-weight:900;font-size:14.5px;color:#10233f!important;cursor:pointer;min-height:44px}
 html.dark #app button.sh210-more{border-top-color:#2c3b5f!important;color:#e8eefc!important}
-/* 1.4.217: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
+/* 1.4.218: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
 .sh210-bottom{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));right:8px;left:auto;transform:none;width:min(260px,calc(50% - 12px));background:var(--card,#fff);border:1.5px solid #d5e1f0;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:8px;z-index:54}
 html.dark .sh210-bottom{border-color:#2c3b5f}
 .sh210-bottom .sh210-sum{flex:0 0 auto;text-align:right;white-space:nowrap;color:#5b6b82;font-weight:700;font-size:13px;line-height:1.5;padding:0 6px}
@@ -22272,10 +22272,10 @@ window.__shKeepChipVisible=function(bar,sid){
       if(!on)on=bar.querySelector('.sh-chip.sh-chip-on')||bar.querySelector('.sh-chip[aria-selected="true"]');
       if(!on)return;
       var br=bar.getBoundingClientRect(),or=on.getBoundingClientRect();
-      if((or.left<br.left+2)||(or.right>br.right-2)){ if(on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'}) }
+      if(or.left<br.left+2){bar.scrollLeft-= (br.left+2-or.left)}else if(or.right>br.right-2){bar.scrollLeft+= (or.right-(br.right-2))}
     }catch(e){}
   }
-  go();requestAnimationFrame(go);setTimeout(go,80);setTimeout(go,300);
+  go();requestAnimationFrame(go);
 };
 })();
 </script>
@@ -23974,7 +23974,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.217';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.218';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25853,7 +25853,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.217'}}catch(e){}
+try{window.appVersion=function(){return '1.4.218'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28565,7 +28565,7 @@ body.sh-item-open #shBotFab,body.sh-v70-bar #shBotFab{bottom:calc(env(safe-area-
 </style>
 
 <style id="sh217-cart-simple">
-/* 1.4.217: اهتزاز شاشة السلة — السبب طبقات قديمة (sh149/151/152/153/154)
+/* 1.4.218: اهتزاز شاشة السلة — السبب طبقات قديمة (sh149/151/152/153/154)
    كانت بتعيد كتابة أيقونة SVG للزائد والناقص كل 500-700ms، وsh152
    مقارنة innerHTML عمرها ما بتطابق فبتعيد الرسم كل مرة وبتشغّل مراقب
    التغييرات. اتشالت السلة من الطبقات دي واتحذفت طبقتا السلة، والعلامات
@@ -28582,4 +28582,19 @@ html.dark body #app #cartLines .sh-ci-qty button:not(.sh-ci-del){color:#bcd0ff!i
 html.dark body #app #cartLines .sh-ci-qty button.sh-minus{color:#ff9aa5!important}
 #cartLines,#cartLines>.card{overflow-anchor:none}
 #cartLines>.card{transform:none!important;transition:none!important;animation:none!important}
+</style>
+
+<style id="sh218-itembar-sections">
+/* 1.4.218: شريط «أضف للسلة» في كارت الصنف مرفوع لتلت الشاشة من تحت،
+   ثابت وينزل مع السكرول، طالع من الجنب اليمين (الحتة البيضاء لازقة في
+   اليمين ومدورة من الشمال بس)، والسلة العائمة مختفية طول ما الكارت مفتوح.
+   والأصناف بره: مفيش هزة ولا تكبير عند التنقل بين الأقسام. */
+#app .item-addbar.sh212-bar{left:auto!important;right:0!important;width:min(94vw,496px);max-width:496px;margin:0!important;bottom:33dvh!important;border-right:0!important;border-radius:18px 0 0 18px!important}
+body.sh-item-open #cartFabWrap{display:none!important}
+body.sh-item-open #shBotFab{bottom:calc(33dvh + 88px)!important}
+#homeSections,#guestHomeCats,#homeSections .sec-home-grid,#guestHomeCats .sec-home-grid{overflow-anchor:none}
+#homeSections .sec-item,#guestHomeCats .sec-item,#shSecChipsEl .sh-chip,#homeSections .sec-item .tile img.ic,#guestHomeCats .sec-item .tile img.ic{transform:none!important;transition:none!important;animation:none!important}
+#shSecChipsEl{scroll-behavior:auto!important;scroll-snap-type:none!important}
+.sec-home-grid{scroll-snap-type:none!important}
+.sec-home-grid .sec-item{scroll-snap-align:none!important}
 </style>
