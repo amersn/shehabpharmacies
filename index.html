@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.224';
+  var _cv='',_fullAt=0,_appVer='1.4.225';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -13639,7 +13639,7 @@ html.dark .sh210-alt-main small{color:#a9b8d0}
 html.dark .sh210-price{color:#4ade80}
 #app button.sh210-more{display:block!important;width:100%;background:var(--card,#fff)!important;border:0!important;border-top:1px solid #e3eaf4!important;border-radius:0!important;padding:12px!important;font-weight:900;font-size:14.5px;color:#10233f!important;cursor:pointer;min-height:44px}
 html.dark #app button.sh210-more{border-top-color:#2c3b5f!important;color:#e8eefc!important}
-/* 1.4.224: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
+/* 1.4.225: شريط الكورس على اليمين واخد نص الشاشة، المختار والسعر سطر والزرار سطر تحته */
 .sh210-bottom{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));right:8px;left:auto;transform:none;width:min(260px,calc(50% - 12px));background:var(--card,#fff);border:1.5px solid #d5e1f0;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:8px;z-index:54}
 html.dark .sh210-bottom{border-color:#2c3b5f}
 .sh210-bottom .sh210-sum{flex:0 0 auto;text-align:right;white-space:nowrap;color:#5b6b82;font-weight:700;font-size:13px;line-height:1.5;padding:0 6px}
@@ -13796,7 +13796,7 @@ function renderCourse(ci,keepScroll){
  var _oldStrip=document.querySelector('.sh221-courses');
  var _keepStrip=_oldStrip?_oldStrip.scrollLeft:null;
  app(h);
- /* 1.4.224: شريط الكورسات يفضل ثابت عند الكورس المختار وما يرجعش لأول كورس */
+ /* 1.4.225: شريط الكورسات يفضل ثابت عند الكورس المختار وما يرجعش لأول كورس */
  (function(){
   var strip=document.querySelector('.sh221-courses');if(!strip)return;
   function go(){
@@ -24001,7 +24001,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.224';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.225';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25880,7 +25880,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.224'}}catch(e){}
+try{window.appVersion=function(){return '1.4.225'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26582,7 +26582,7 @@ html.dark .sh135-tile .nm,html.dark .sh135-hot .nm,html.dark .sh135-title,html.d
 #sh135All button.sh135-bcard small,#sh135AllOld button.sh135-bcard small{color:#cfe0ff!important;overflow-wrap:normal!important;word-break:normal!important}
 html.dark #sh135Items button.sh135-tile,html.dark #sh135Items .sh135-hot button{background:#16213a!important;border-color:#26355c!important}
 html.dark #sh135Items button.sh135-tile .nm,html.dark #sh135Items .sh135-hot .nm{color:#bcd0ff!important}
-/* 1.4.224: عدد الأصناف أثناء التحميل blur بدل رقم غلط */
+/* 1.4.225: عدد الأصناف أثناء التحميل blur بدل رقم غلط */
 .sh222-cntload{display:inline-block;filter:blur(4px);opacity:.55;animation:sh222pulse .8s ease-in-out infinite alternate}
 @keyframes sh222pulse{from{opacity:.35}to{opacity:.7}}
 </style>
@@ -26596,7 +26596,7 @@ function E(s){try{return esc(s==null?'':s)}catch(e){return String(s==null?'':s)}
 function ar(n){try{return Number(n).toLocaleString('ar-EG')}catch(e){return String(n)}}
 var _secs=null,_fetching=null,_partial=false;
 function _fullArrived(l){if(!Array.isArray(l)||!l.length)return;_secs=l.filter(function(s){return s&&((s.items&&s.items.length)||Number(s.count)>0)});_partial=false;
-  /* 1.4.224: العدد الحقيقي وصل — حدّثه في مكانه بس، من غير إعادة رسم الشاشة */
+  /* 1.4.225: العدد الحقيقي وصل — حدّثه في مكانه بس، من غير إعادة رسم الشاشة */
   var byId={};_secs.forEach(function(x){byId[String(x.id)]=x});
   document.querySelectorAll('[data-sh222cnt]').forEach(function(el){var sec=byId[el.getAttribute('data-sh222cnt')];if(!sec)return;el.classList.remove('sh222-cntload');el.removeAttribute('aria-label');el.textContent=ar(cnt(sec))+' صنف'+(el.getAttribute('data-sh222suffix')||'')});
 }
@@ -26625,7 +26625,7 @@ function secsData(){
   return _fetching;
 }
 function cnt(s){var n=(s.items&&s.items.length)||0,c=Number(s.count)||0;return Math.max(n,c)}
-/* 1.4.224: العدد معروف لو البيانات كاملة، أو count أكبر من الأصناف المبعوتة
+/* 1.4.225: العدد معروف لو البيانات كاملة، أو count أكبر من الأصناف المبعوتة
    (بيانات جزئية بعدد حقيقي). غير كده الرقم اللي عندنا ممكن يكون 7 بتاعة
    المعاينة، فما يظهرش: blur لحد ما العدد الحقيقي يوصل ويتحدث في مكانه. */
 function cntKnown(s){return !_partial||(Number(s.count)||0)>((s.items&&s.items.length)||0)}
@@ -27072,8 +27072,6 @@ window.sh142ToggleCanc=function(){CANC_OPEN=!CANC_OPEN;draw()};
 function ensureChips(counts){
   var q=document.getElementById('q');if(!q)return;
   q.placeholder='بحث: اسم / تليفون / رقم الطلب';
-  var row=q.parentNode.querySelector('.row');
-  if(row&&row.querySelector('#fl'))row.style.display='none';
   var chips=document.getElementById('sh142Chips');
   if(!chips){
     chips=document.createElement('div');chips.id='sh142Chips';chips.className='sh142-chips';
@@ -27087,15 +27085,26 @@ function ensureChips(counts){
 var prevDraw=(typeof draw!=='undefined')?draw:null;
 function sh142Draw(){
   if(typeof V==='undefined'||V!=='list')return;
+  if(window.__kbOn&&prevDraw)return prevDraw.apply(this,arguments);
   var ls=document.getElementById('ls');if(!ls)return;
   var all=(typeof O!=='undefined'&&Array.isArray(O))?O.slice():[];
-  all.sort(function(a,b){return (b.d||0)-(a.d||0)});
+  var flEl=document.getElementById('fl'),fv=flEl?flEl.value:'';
+  var soEl=document.getElementById('so'),sv=soEl?soEl.value:'d';
+  var ks=(typeof ST!=='undefined')?Object.keys(ST):[];
+  all.sort(function(a,b){
+    if(sv==='o')return (a.d||0)-(b.d||0);
+    if(sv==='c')return String(a.c||'').localeCompare(String(b.c||''),'ar');
+    if(sv==='p')return String(a.p||'').localeCompare(String(b.p||''));
+    if(sv==='s')return ks.indexOf(a.s)-ks.indexOf(b.s);
+    return (b.d||0)-(a.d||0);
+  });
   var counts={all:all.length,need:0,waiting:0,cancelled:0};
   all.forEach(function(o){var g=grp(o);if(counts[g]!=null)counts[g]++});
   ensureChips(counts);
   var qEl=document.getElementById('q');
   var q=qEl?qEl.value.trim().toLowerCase():'';
   var L=all.filter(function(o){
+    if(fv&&o.s!==fv)return false;
     if(FILTER!=='all'&&grp(o)!==FILTER)return false;
     if(q&&String((o.i||'')+' '+(o.c||'')+' '+(o.p||'')+' '+(o.id||'')).toLowerCase().indexOf(q)<0)return false;
     return true;
@@ -27107,7 +27116,7 @@ function sh142Draw(){
     var items=L.filter(function(o){return grp(o)===g});
     if(!items.length)return;
     if(g==='done'||g==='cancelled'){
-      var open=g==='done'?DONE_OPEN:CANC_OPEN;
+      var open=fv?true:(g==='done'?DONE_OPEN:CANC_OPEN);
       var fn=g==='done'?'sh142ToggleDone()':'sh142ToggleCanc()';
       html+='<div class="sh142-done"><div class="sh142-done-head" onclick="'+fn+'"><b>'+label+' <span>· '+items.length+' طلبات</span></b><span>'+(open?'⌃':'⌄')+'</span></div>';
       if(open)html+=items.map(doneRow).join('');
@@ -28609,7 +28618,7 @@ body.sh-item-open #shBotFab,body.sh-v70-bar #shBotFab{bottom:calc(env(safe-area-
 </style>
 
 <style id="sh217-cart-simple">
-/* 1.4.224: اهتزاز شاشة السلة — السبب طبقات قديمة (sh149/151/152/153/154)
+/* 1.4.225: اهتزاز شاشة السلة — السبب طبقات قديمة (sh149/151/152/153/154)
    كانت بتعيد كتابة أيقونة SVG للزائد والناقص كل 500-700ms، وsh152
    مقارنة innerHTML عمرها ما بتطابق فبتعيد الرسم كل مرة وبتشغّل مراقب
    التغييرات. اتشالت السلة من الطبقات دي واتحذفت طبقتا السلة، والعلامات
@@ -28629,7 +28638,7 @@ html.dark body #app #cartLines .sh-ci-qty button.sh-minus{color:#ff9aa5!importan
 </style>
 
 <style id="sh218-itembar-sections">
-/* 1.4.224: شريط «أضف للسلة» في كارت الصنف مرفوع لتلت الشاشة من تحت،
+/* 1.4.225: شريط «أضف للسلة» في كارت الصنف مرفوع لتلت الشاشة من تحت،
    ثابت وينزل مع السكرول، طالع من الجنب اليمين (الحتة البيضاء لازقة في
    اليمين ومدورة من الشمال بس)، والسلة العائمة مختفية طول ما الكارت مفتوح.
    والأصناف بره: مفيش هزة ولا تكبير عند التنقل بين الأقسام. */
@@ -28644,7 +28653,7 @@ body.sh-item-open #shBotFab{bottom:calc(33dvh + 88px)!important}
 </style>
 
 <style id="sh219-itembar-cart">
-/* 1.4.224: شريط أضف للسلة كبر سنة، واتضاف له زرار سلة جنب السالب
+/* 1.4.225: شريط أضف للسلة كبر سنة، واتضاف له زرار سلة جنب السالب
    بعد ما السالب اتنقل مكان الموجب. */
 #app .item-addbar.sh212-bar{padding:14px 14px!important;gap:12px}
 #app .item-addbar.sh212-bar .sh212-add{min-height:58px;font-size:18px}
@@ -28659,12 +28668,12 @@ body.sh-item-open #shBotFab{bottom:calc(33dvh + 88px)!important}
 </style>
 
 <style id="sh220-itembar-trash">
-/* 1.4.224: سلة المهملات جنب زرار السالب في شريط أضف للسلة */
+/* 1.4.225: سلة المهملات جنب زرار السالب في شريط أضف للسلة */
 #app .item-addbar.sh212-bar .sh220-trash{color:#d32f2f!important}
 </style>
 
 <style id="sh221-course-top">
-/* 1.4.224: جوه الكورس كل الكورسات فوق جنب بعضها في مربعات، والعنوان تحتها */
+/* 1.4.225: جوه الكورس كل الكورسات فوق جنب بعضها في مربعات، والعنوان تحتها */
 .sh221-courses{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 0 6px;-webkit-overflow-scrolling:touch}
 .sh221-courses::-webkit-scrollbar{display:none}
 #app button.sh221-course{flex:0 0 auto;width:104px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--card,#fff)!important;border:1.5px solid #d5e1f0!important;border-radius:16px!important;padding:10px 6px!important;margin:0;font-size:13px;font-weight:900;line-height:1.4;color:#10233f!important;cursor:pointer;transform:none!important;transition:none!important;animation:none!important}
