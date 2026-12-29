@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.225';
+  var _cv='',_fullAt=0,_appVer='1.4.226';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -24001,7 +24001,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.225';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.226';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25880,7 +25880,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.225'}}catch(e){}
+try{window.appVersion=function(){return '1.4.226'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28655,15 +28655,25 @@ body.sh-item-open #shBotFab{bottom:calc(33dvh + 88px)!important}
 <style id="sh219-itembar-cart">
 /* 1.4.225: شريط أضف للسلة كبر سنة، واتضاف له زرار سلة جنب السالب
    بعد ما السالب اتنقل مكان الموجب. */
-#app .item-addbar.sh212-bar{padding:14px 14px!important;gap:12px}
-#app .item-addbar.sh212-bar .sh212-add{min-height:58px;font-size:18px}
-#app .item-addbar.sh212-bar .sh212-step{width:40px;min-width:40px;height:46px;min-height:46px;font-size:22px}
-#app .item-addbar.sh212-bar .sh212-qty{min-width:32px;font-size:18px}
-#app .item-addbar.sh212-bar .sh219-cart{font-size:20px}
+/* 1.4.226: ظبط زراير الشريط — حشو button.g العام (10px 16px !important)
+   كان بيخنق محتوى الزراير الصغيرة فعلامة السلة وسلة المهملات اختفوا،
+   ومجموع العروض الثابتة كان أكبر من الشريط فكلمة «أضف للسلة» اتقصت.
+   الحشو اتصفّر بـ!important والعروض اتظبطت عشان الكل يبان جوه الشاشة. */
+#app .item-addbar.sh212-bar{width:min(98vw,496px)!important;padding:10px!important;gap:6px!important;box-sizing:border-box!important}
+#app .item-addbar.sh212-bar .sh212-price{flex:0 0 auto!important}
+#app .item-addbar.sh212-bar .sh212-price b{font-size:20px!important}
+#app .item-addbar.sh212-bar .sh212-stepper{flex:0 0 auto!important;gap:0!important;padding:2px!important}
+#app .item-addbar.sh212-bar .sh212-step{flex:0 0 auto!important;width:32px!important;min-width:32px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:20px!important;line-height:1!important;overflow:visible!important}
+#app .item-addbar.sh212-bar .sh212-step svg{width:20px!important;height:20px!important;display:block!important;margin:auto!important;flex:0 0 auto!important}
+#app .item-addbar.sh212-bar .sh212-qty{min-width:22px!important;font-size:16px!important}
+#app .item-addbar.sh212-bar .sh219-cart{font-size:18px!important}
+#app .item-addbar.sh212-bar .sh212-add{flex:1 1 auto!important;min-width:0!important;width:auto!important;min-height:50px!important;padding:0 8px!important;font-size:15.5px!important;line-height:1.2!important;white-space:nowrap!important;overflow:visible!important}
 @media (max-width:380px){
-#app .item-addbar.sh212-bar{padding:12px 10px!important;gap:8px}
-#app .item-addbar.sh212-bar .sh212-add{min-height:54px;font-size:16px}
-#app .item-addbar.sh212-bar .sh212-step{width:36px;min-width:36px;height:42px;min-height:42px}
+#app .item-addbar.sh212-bar{padding:8px!important;gap:5px!important}
+#app .item-addbar.sh212-bar .sh212-price b{font-size:18px!important}
+#app .item-addbar.sh212-bar .sh212-step{width:30px!important;min-width:30px!important;height:42px!important;min-height:42px!important}
+#app .item-addbar.sh212-bar .sh212-qty{min-width:20px!important}
+#app .item-addbar.sh212-bar .sh212-add{min-height:48px!important;padding:0 6px!important;font-size:14.5px!important}
 }
 </style>
 
