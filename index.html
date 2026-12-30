@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.227';
+  var _cv='',_fullAt=0,_appVer='1.4.228';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -24001,7 +24001,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.227';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.228';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25880,7 +25880,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.227'}}catch(e){}
+try{window.appVersion=function(){return '1.4.228'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28638,13 +28638,14 @@ html.dark body #app #cartLines .sh-ci-qty button.sh-minus{color:#ff9aa5!importan
 </style>
 
 <style id="sh218-itembar-sections">
-/* 1.4.225: شريط «أضف للسلة» في كارت الصنف مرفوع لتلت الشاشة من تحت،
+/* 1.4.228: شريط «أضف للسلة» في كارت الصنف نزل لتحت فوق شريط التنقل بشوية
+   (100px من تحت: التنقل 76px وزرار + طالع 20px فوقه، فالشريط فوقهم من غير ما يغطيهم)،
    ثابت وينزل مع السكرول، طالع من الجنب اليمين (الحتة البيضاء لازقة في
    اليمين ومدورة من الشمال بس)، والسلة العائمة مختفية طول ما الكارت مفتوح.
    والأصناف بره: مفيش هزة ولا تكبير عند التنقل بين الأقسام. */
-#app .item-addbar.sh212-bar{left:auto!important;right:0!important;width:min(94vw,496px);max-width:496px;margin:0!important;bottom:33dvh!important;border-right:0!important;border-radius:18px 0 0 18px!important}
+#app .item-addbar.sh212-bar{left:auto!important;right:0!important;width:min(94vw,496px);max-width:496px;margin:0!important;bottom:calc(env(safe-area-inset-bottom) + 100px)!important;border-right:0!important;border-radius:18px 0 0 18px!important}
 body.sh-item-open #cartFabWrap{display:none!important}
-body.sh-item-open #shBotFab{bottom:calc(33dvh + 88px)!important}
+body.sh-item-open #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 188px)!important}
 #homeSections,#guestHomeCats,#homeSections .sec-home-grid,#guestHomeCats .sec-home-grid{overflow-anchor:none}
 #homeSections .sec-item,#guestHomeCats .sec-item,#shSecChipsEl .sh-chip,#homeSections .sec-item .tile img.ic,#guestHomeCats .sec-item .tile img.ic{transform:none!important;transition:none!important;animation:none!important}
 #shSecChipsEl{scroll-behavior:auto!important;scroll-snap-type:none!important}
