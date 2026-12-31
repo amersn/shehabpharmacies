@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.228';
+  var _cv='',_fullAt=0,_appVer='1.4.229';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -3327,12 +3327,10 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         var plusB=document.createElement('button');plusB.type='button';plusB.className='g sh212-step';plusB.textContent='+';plusB.setAttribute('aria-label','زيادة الكمية');
         minusB.addEventListener('click',function(e){e.stopPropagation();_qty=Math.max(1,_qty-1);qtyNum.textContent=String(_qty)});
         plusB.addEventListener('click',function(e){e.stopPropagation();_qty=Math.min(9999,_qty+1);qtyNum.textContent=String(_qty)});
-        var cartB=document.createElement('button');cartB.type='button';cartB.className='g sh212-step sh219-cart';cartB.textContent='🛒';cartB.setAttribute('aria-label','فتح السلة');cartB.title='السلة';
-        cartB.addEventListener('click',function(e){e.stopPropagation();try{cartV()}catch(x){}});
         var trashB=document.createElement('button');trashB.type='button';trashB.className='g sh212-step sh220-trash';trashB.setAttribute('aria-label','إزالة من السلة');trashB.title='إزالة من السلة';
         trashB.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
         trashB.addEventListener('click',function(e){e.stopPropagation();try{cartUpsert(m.id,{t:m.t,p:m.p,ic:m.ic},0)}catch(x){}_qty=1;qtyNum.textContent='1';if(typeof TO==='function')TO('اتشال من السلة','ok')});
-        stepper.appendChild(plusB);stepper.appendChild(qtyNum);stepper.appendChild(minusB);stepper.appendChild(trashB);stepper.appendChild(cartB);
+        stepper.appendChild(plusB);stepper.appendChild(qtyNum);stepper.appendChild(minusB);stepper.appendChild(trashB);
         var addB=document.createElement('button');addB.type='button';addB.className='g sh212-add';addB.textContent='أضف للسلة';
         addB.addEventListener('click',function(e){e.stopPropagation();try{cartUpsert(m.id,{t:m.t,p:m.p,ic:m.ic},_qty)}catch(x){}if(typeof TO==='function')TO('تم الإضافة للسلة ✓','ok')});
         bar.appendChild(priceBox);bar.appendChild(stepper);bar.appendChild(addB);
@@ -24001,7 +23999,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.228';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.229';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25880,7 +25878,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.228'}}catch(e){}
+try{window.appVersion=function(){return '1.4.229'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28644,8 +28642,11 @@ html.dark body #app #cartLines .sh-ci-qty button.sh-minus{color:#ff9aa5!importan
    اليمين ومدورة من الشمال بس)، والسلة العائمة مختفية طول ما الكارت مفتوح.
    والأصناف بره: مفيش هزة ولا تكبير عند التنقل بين الأقسام. */
 #app .item-addbar.sh212-bar{left:auto!important;right:0!important;width:min(94vw,496px);max-width:496px;margin:0!important;bottom:calc(env(safe-area-inset-bottom) + 100px)!important;border-right:0!important;border-radius:18px 0 0 18px!important}
-body.sh-item-open #cartFabWrap{display:none!important}
-body.sh-item-open #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 188px)!important}
+/* 1.4.229: زرار السلة العائم رجع تحت المساعد، والاتنين فوق شريط «أضف للسلة»
+   (الشريط عند 100 وآخره ~172، السلة 180 وارتفاعها 54، والمساعد 242 فوقها).
+   :not([hidden]) عشان حاكم إخفاء السلة (زائر سلته فاضية/شاشة السلة) يفضل شغال. */
+body.sh-item-open #cartFabWrap#cartFabWrap:not([hidden]){display:flex!important;bottom:calc(env(safe-area-inset-bottom) + 180px)!important}
+body.sh-item-open #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 242px)!important}
 #homeSections,#guestHomeCats,#homeSections .sec-home-grid,#guestHomeCats .sec-home-grid{overflow-anchor:none}
 #homeSections .sec-item,#guestHomeCats .sec-item,#shSecChipsEl .sh-chip,#homeSections .sec-item .tile img.ic,#guestHomeCats .sec-item .tile img.ic{transform:none!important;transition:none!important;animation:none!important}
 #shSecChipsEl{scroll-behavior:auto!important;scroll-snap-type:none!important}
@@ -28667,7 +28668,6 @@ body.sh-item-open #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 188px)!imp
 #app .item-addbar.sh212-bar .sh212-step{flex:0 0 auto!important;width:32px!important;min-width:32px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:20px!important;line-height:1!important;overflow:visible!important}
 #app .item-addbar.sh212-bar .sh212-step svg{width:20px!important;height:20px!important;display:block!important;margin:auto!important;flex:0 0 auto!important}
 #app .item-addbar.sh212-bar .sh212-qty{min-width:22px!important;font-size:16px!important}
-#app .item-addbar.sh212-bar .sh219-cart{font-size:18px!important}
 #app .item-addbar.sh212-bar .sh212-add{flex:1 1 auto!important;min-width:0!important;width:auto!important;min-height:50px!important;padding:0 8px!important;font-size:15.5px!important;line-height:1.2!important;white-space:nowrap!important;overflow:visible!important}
 @media (max-width:380px){
 #app .item-addbar.sh212-bar{padding:8px!important;gap:5px!important}
