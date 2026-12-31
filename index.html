@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.232';
+  var _cv='',_fullAt=0,_appVer='1.4.233';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -2818,7 +2818,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var _keepScroll=_oldBar?_oldBar.scrollLeft:0;
     var _shSy0=(window.scrollY||window.pageYOffset||0);
     var _shBt0=box.getBoundingClientRect().top+_shSy0;
-    if(!secs.length){box.innerHTML='';homeSecLoading(box);return}
+    if(!secs.length){if(!box.querySelector('.sec-wrap'))homeSecLoading(box);return} /* 1.4.233: قائمة فاضية ما تمسحش أقسام معروضة وتقصّر الصفحة وهو نازل لتحت */
     var sel=null;
     var want=String(selectedId||HOME_SEC_SELECTED||'');
     secs.forEach(function(sec){if(String(sec.id)===want)sel=sec});
@@ -2829,7 +2829,13 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     var _sig214=HOME_SEC_SIG+'|'+secs.map(function(x){return String(x.id)+':'+(x.img||'')+':'+(x.name||'')}).join(',')+'|'+(sel.items||[]).slice(0,7).map(function(it){return String(it.id)+':'+(it.ic||'')+':'+(it.t||'')+':'+(it.p||'')}).join(',');
     if(box.__shHomeSig214===_sig214&&box.querySelector('.sec-wrap')&&box.querySelector('#shSecChipsEl'))return;
     box.__shHomeSig214=_sig214;
-    box.innerHTML='';
+    /* 1.4.233: الحل الجذري لشاشة الفراغ وهو نازل لتحت — المحتوى الجديد
+       بيتبني بره الشاشة في fragment وبيتبدل مرة واحدة، وارتفاع الصندوق
+       القديم بيتحجز وقت التبديل، فالصفحة ما تقصرش فجأة والسكرول ما
+       يفضلش واقف تحت آخر المحتوى. حارس 1.4.232 يفضل شبكة أمان بس. */
+    var _shOldH=box.getBoundingClientRect().height||0;
+    var _shFrag=document.createDocumentFragment();
+    if(_shOldH>0)box.style.minHeight=_shOldH+'px';
     var hd=document.createElement('div');hd.className='sh-sec-hdr row';
     var can=(typeof isStaff==='function')&&isStaff();
     hd.innerHTML='<h2 class="sh-sec-title" style="margin:8px 0 2px">🗂️ الأقسام</h2>';
@@ -2843,7 +2849,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       ab.addEventListener('click',function(){try{window.secAdminV()}catch(e){}});
       hd.appendChild(ab);
     }
-    box.appendChild(hd);
+    _shFrag.appendChild(hd);
     var bar=document.createElement('div');
     bar.className='sh-chips';bar.id='shSecChipsEl';
     bar.setAttribute('role','tablist');bar.setAttribute('aria-label','أقسام الصيدلية');
@@ -2865,8 +2871,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       });
       bar.appendChild(c);
     });
-    box.appendChild(bar);
-    if(_oldBar){bar.scrollLeft=_keepScroll}else{try{window.__shKeepChipVisible(bar,(typeof sel!=='undefined'&&sel&&sel.id)||HOME_SEC_SELECTED)}catch(e){}}
+    _shFrag.appendChild(bar);
     var wrap=document.createElement('div');wrap.className='sec-wrap';
     wrap.setAttribute('data-sid',String(sel.id));
     var head=document.createElement('div');head.className='sec-head';
@@ -2878,7 +2883,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
     wrap.appendChild(head);
     var row=document.createElement('div');row.className='sec-home-grid';
     wrap.appendChild(row);
-    box.appendChild(wrap);
+    _shFrag.appendChild(wrap);
     if(sel.items&&sel.items.length){
       /* 1.4.50: القسم بيتعمّر كارت كارت بترتيبه بدل ما يظهر كله مرة واحدة، عشان
          الرئيسية تبان بتفتح قدام العميل. المساحة بتتحجز بمقاس الكروت الحقيقي
@@ -2894,13 +2899,22 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         +'<div class="sec-item"><div class="skel skel-card" style="margin:0;height:92px"></div><div class="skel skel-line" style="width:72%"></div></div>';
       homeSecFetch(sel.id);
     }
+    box.replaceChildren(_shFrag);
+    if(_oldBar){bar.scrollLeft=_keepScroll}else{try{window.__shKeepChipVisible(bar,(typeof sel!=='undefined'&&sel&&sel.id)||HOME_SEC_SELECTED)}catch(e){}}
+    try{ if(window.__shHomeCoursesStrip)window.__shHomeCoursesStrip(box) }catch(e){}
+    /* فك حجز الارتفاع بعد ما الجديد اتركّب (وشريط الكورسات اتحط مكانه)،
+       ولو السكرول بقى تحت آخر المحتوى نرجّعه لآخره على طول بدل فراغ. */
+    try{
+      box.style.minHeight='';
+      var _shMaxY=Math.max(0,(document.documentElement.scrollHeight||0)-(window.innerHeight||0));
+      if((window.scrollY||0)>_shMaxY)window.scrollTo(0,_shMaxY);
+    }catch(e){}
     try{
       var _shNy0=(window.scrollY||window.pageYOffset||0);
       var _shNt0=box.getBoundingClientRect().top+_shNy0;
       var _shD0=_shNt0-_shBt0;
       if(_shD0)window.scrollTo(0,Math.max(0,_shSy0+_shD0));
     }catch(e){}
-    try{ if(window.__shHomeCoursesStrip)window.__shHomeCoursesStrip(box) }catch(e){}
   }
   function updateFavHearts(){
     try{
@@ -24000,7 +24014,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.232';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.233';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25879,7 +25893,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.232'}}catch(e){}
+try{window.appVersion=function(){return '1.4.233'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
