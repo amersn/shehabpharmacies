@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.229';
+  var _cv='',_fullAt=0,_appVer='1.4.230';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -3321,6 +3321,7 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
       }else{
         var _inCart=null;try{_inCart=(typeof findCart==='function')?findCart(m.id):null}catch(e){}
         var _qty=_inCart?Math.max(1,Number(_inCart.qty)||1):1;
+        if(!_inCart)bar.classList.add('sh230-notincart');
         var stepper=document.createElement('div');stepper.className='sh212-stepper';
         var minusB=document.createElement('button');minusB.type='button';minusB.className='g sh212-step';minusB.textContent='−';minusB.setAttribute('aria-label','تقليل الكمية');
         var qtyNum=document.createElement('span');qtyNum.className='sh212-qty';qtyNum.textContent=String(_qty);
@@ -3329,10 +3330,10 @@ html.dark #cartFab{box-shadow:0 6px 18px #00000080}
         plusB.addEventListener('click',function(e){e.stopPropagation();_qty=Math.min(9999,_qty+1);qtyNum.textContent=String(_qty)});
         var trashB=document.createElement('button');trashB.type='button';trashB.className='g sh212-step sh220-trash';trashB.setAttribute('aria-label','إزالة من السلة');trashB.title='إزالة من السلة';
         trashB.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
-        trashB.addEventListener('click',function(e){e.stopPropagation();try{cartUpsert(m.id,{t:m.t,p:m.p,ic:m.ic},0)}catch(x){}_qty=1;qtyNum.textContent='1';if(typeof TO==='function')TO('اتشال من السلة','ok')});
+        trashB.addEventListener('click',function(e){e.stopPropagation();try{cartUpsert(m.id,{t:m.t,p:m.p,ic:m.ic},0)}catch(x){}_qty=1;qtyNum.textContent='1';bar.classList.add('sh230-notincart');if(typeof TO==='function')TO('اتشال من السلة','ok')});
         stepper.appendChild(plusB);stepper.appendChild(qtyNum);stepper.appendChild(minusB);stepper.appendChild(trashB);
         var addB=document.createElement('button');addB.type='button';addB.className='g sh212-add';addB.textContent='أضف للسلة';
-        addB.addEventListener('click',function(e){e.stopPropagation();try{cartUpsert(m.id,{t:m.t,p:m.p,ic:m.ic},_qty)}catch(x){}if(typeof TO==='function')TO('تم الإضافة للسلة ✓','ok')});
+        addB.addEventListener('click',function(e){e.stopPropagation();try{cartUpsert(m.id,{t:m.t,p:m.p,ic:m.ic},_qty)}catch(x){}bar.classList.remove('sh230-notincart');if(typeof TO==='function')TO('تم الإضافة للسلة ✓','ok')});
         bar.appendChild(priceBox);bar.appendChild(stepper);bar.appendChild(addB);
       }
     }
@@ -23999,7 +24000,7 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 function versionTag(){
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.229';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.230';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25878,7 +25879,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.229'}}catch(e){}
+try{window.appVersion=function(){return '1.4.230'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -28681,6 +28682,14 @@ body.sh-item-open #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 242px)!imp
 <style id="sh220-itembar-trash">
 /* 1.4.225: سلة المهملات جنب زرار السالب في شريط أضف للسلة */
 #app .item-addbar.sh212-bar .sh220-trash{color:#d32f2f!important}
+</style>
+
+<style id="sh230-itembar-notincart">
+/* 1.4.230: طول ما الصنف مش مضاف في السلة، جزء الزائد والناقص والرقم
+   وسلة المهملات مختفي، وزرار «أضف للسلة» واخد الشريط كله لحد السعر
+   (flex:1 أصلًا). أول ما يتضغط الزرار بيصغر على جنب والجزء ده يظهر
+   زي الشكل الحالي، ولو اتشال بالتراش يرجع الشكل الأول. */
+#app .item-addbar.sh212-bar.sh230-notincart .sh212-stepper{display:none!important}
 </style>
 
 <style id="sh221-course-top">
