@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.234';
+  var _cv='',_fullAt=0,_appVer='1.4.235';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -818,7 +818,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;hint()});
 addEventListener('appinstalled',()=>{DP=null;const b=$('ib');if(b)b.hidden=true});
 async function inst(){if(!DP)return;DP.prompt();await DP.userChoice;DP=null;const b=$('ib');if(b)b.hidden=true}
 if(!GS&&'serviceWorker'in navigator&&location.protocol=='https:'){(function(){var hadController=!!navigator.serviceWorker.controller;/* 1.4.194: تحديث الخدمة ما يعيدش تحميل الصفحة اللي المستخدم واقف عليها؛
-   النسخة الجديدة بتتطبق مع الفتح الجاي من كاش الخدمة الجديد. */navigator.serviceWorker.register('sw.js').then(function(reg){try{reg.update()}catch(e){}}).catch(function(){})})()}
+   النسخة الجديدة بتتطبق مع الفتح الجاي من كاش الخدمة الجديد. */navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}}).catch(function(){})})()}
 /* لو رجعنا من ريدِرَكت جوجل (تسجيل دخول بجوجل) عالج الناتج مهما كانت الشاشة */
 try{gPairStore()}catch(_pe){}
 try{if(gIsWebView()){sessionStorage.removeItem('sh_gauth_pend');localStorage.removeItem('sh_gauth_pend')}else if(typeof gHandleRedirect==='function')gHandleRedirect()}catch(_ge){}
@@ -6752,25 +6752,6 @@ html.dark .sh-push-hint{background:#1D4FA8}
   };
 
   try{window.sdData=sdData;window.sdLocal=sdLocal;window.sdType=sdType}catch(e){}
-  /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
-  
-  function sdVersionTag(){
-    return; /* 1.4.234: رقم الإصدار اتنقل لشاشة حسابي تحت تسجيل الخروج */
-    try{
-      if((V||'')!=='home')return;
-      var ap=G2('app');
-      if(!ap||G2('appVerTag')||ap.querySelector('#appVerTag'))return;
-      var el=document.createElement('small');
-      el.id='appVerTag';
-      el.style.cssText='display:block;text-align:center;color:var(--muted);margin:10px 0 4px;font-size:11px';
-      el.textContent='الإصدار '+window.appVersion();
-      ap.appendChild(el);
-    }catch(e){}
-  }
-  try{
-    window.__shHub(function(){sdVersionTag()});
-    sdVersionTag();
-  }catch(e){}
 })();
 </script>
 <script>
@@ -23997,8 +23978,6 @@ body.sh1474-wait #cartEstimate,body.sh1474-wait #cartAddrWrap{visibility:hidden!
 /* 4) سعر الوحدة كامل من غير قص */
 #cartLines .sh-ci-price{min-width:118px!important;width:auto!important;max-width:48%!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important}
 #cartLines .sh-ci-price .sh1473-unit{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;direction:rtl;text-align:left;line-height:1.5}
-#appVerTag{display:none!important}
-.sh1474-ver{display:none!important}
 </style>
 <script>
 /* 1.4.74: بحث «ليفز» نتيجة واحدة، زرار التسعير ما يغطيش الشرح،
@@ -24012,15 +23991,6 @@ function num(s){var m=String(s||'').replace(/[٠-٩]/g,function(d){return '٠١�
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return false}}
 
-/* ---------- رقم الإصدار 1.4.74 (من غير خناقة مع طبقات قبلها) ---------- */
-function versionTag(){
-  return; /* 1.4.234: رقم الإصدار اتنقل لشاشة حسابي تحت تسجيل الخروج */
-  document.querySelectorAll('#appVerTag').forEach(function(el){
-    if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.234';
-    el.parentNode.insertBefore(s,el.nextSibling);
-  });
-}
 
 /* ---------- 1) البحث: نفس الصنف من مصدرين = نتيجة واحدة بسعر الصيدلية ---------- */
 var FORMS=['كريم','شامبو','لوشن','زيت','جل','سيروم','شراب','اقراص','كبسولات','امبول','نقط','بخاخ','مرهم','صابون','غسول','ماسك','بلسم'];
@@ -24141,7 +24111,7 @@ function unitPrice(){
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
-  try{versionTag();dedupeSearch();cartGate();unitPrice()}catch(e){}
+  try{dedupeSearch();cartGate();unitPrice()}catch(e){}
   busy=false;
 }
 /* مراقبة فورية من غير تأخير عشان مفيش فلاش يبان */
@@ -25896,7 +25866,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.234'}}catch(e){}
+try{window.appVersion=function(){return '1.4.235'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -26161,7 +26131,7 @@ function build(oldProfile){
   +'</div>'
   +'<div class="sh14116-upd" id="sh14116Upd"></div>'
   +'<button type="button" class="sh14116-logout" onclick="sh14116Act(\'logout\')">تسجيل خروج '+IC.exit+'</button>'
-  +'<small class="sh14116-ver">الإصدار رقم 1.4.234</small>'
+  +'<small class="sh14116-ver">الإصدار رقم 1.4.235</small>'
   +'</div>';
   var appEl=G('app');if(!appEl)return;
   appEl.innerHTML=html;
@@ -28737,7 +28707,7 @@ html.dark #app button.sh221-course{background:#131b30!important;border-color:#2c
       var kids=app.children;
       for(var i=0;i<kids.length;i++){
         var el=kids[i];
-        if(!el||el.id==='appVerTag'||(el.className&&String(el.className).indexOf('sh1474-ver')>-1))continue;
+        if(!el)continue;
         var r=el.getBoundingClientRect();
         if(!r||r.height<=0)continue;
         if(r.bottom<=0||r.top>=vh)continue;
