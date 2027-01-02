@@ -271,7 +271,7 @@ function homeDataOnce(){
   __homePT=Date.now();
   var _so=cGet('sections')||cGet('homesec'),_oo=cGet('offers');
   var _hasCat=!!(_so&&Array.isArray(_so.v)&&_so.v.length&&_oo&&Array.isArray(_oo.v)&&_oo.v.length);
-  var _cv='',_fullAt=0,_appVer='1.4.233';
+  var _cv='',_fullAt=0,_appVer='1.4.234';
   try{_cv=localStorage.getItem('sh_catver')||'';_fullAt=+localStorage.getItem('sh_catfull_at')||0;if(typeof window.appVersion==='function')_appVer=window.appVersion()}catch(e){}
   /* 1.4.176: بصمة الكتالوج ما تتبعتش لو الكاش نفسه اتمسح، وإلا الخادم يرد
      same والواجهة تفضل مستنية أقسام مش موجودة. وتعديل السعر يدويًا في
@@ -1261,7 +1261,7 @@ h1,h2,h3,.sec-head h2,.lux-title{font-family:'El Messiri',Almarai,system-ui,Taho
 .card{border-radius:16px;box-shadow:0 12px 26px -22px rgba(11,42,111,.55)}
 .sec-head h2{display:flex;align-items:center;gap:8px;font-size:17px}
 .sec-head h2::before{content:'';width:4px;height:18px;border-radius:3px;background:linear-gradient(180deg,#E9D6A6,#C39A57);flex:0 0 auto}
-.sec-home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 2px}.sec-wrap{content-visibility:auto;contain-intrinsic-size:auto 240px}.sec-item .tile{background:var(--soft2,#eef2f9)}
+.sec-home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 2px}.sec-wrap{content-visibility:visible} /* 1.4.234: content-visibility كان بيخلي حتة فاضية وانت بتقلب */.sec-item .tile{background:var(--soft2,#eef2f9)}
 .sec-item.sec-sq{width:auto;min-width:0;padding:8px;gap:5px;border-radius:14px}
 .sec-item.sec-sq .tile{position:relative;aspect-ratio:1;border-radius:11px;background:#fff;border:1px solid var(--line,#e3e8f2);display:grid;place-items:center;padding:6px;overflow:hidden}
 .sec-item.sec-sq .tile img.ic{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}
@@ -6755,6 +6755,7 @@ html.dark .sh-push-hint{background:#1D4FA8}
   /* رقم الإصدار ظاهر تحت الرئيسية — للتأكد إن التحديث وصل */
   
   function sdVersionTag(){
+    return; /* 1.4.234: رقم الإصدار اتنقل لشاشة حسابي تحت تسجيل الخروج */
     try{
       if((V||'')!=='home')return;
       var ap=G2('app');
@@ -23631,7 +23632,8 @@ fix();
 .hero-off{inset-inline-start:12px!important;inset-inline-end:auto!important;max-width:calc(100% - 24px)!important;box-sizing:border-box!important}
 .hero-cap{padding-inline:14px!important;box-sizing:border-box!important}
 /* البحث ياخد الشاشة بدل صندوق قصير */
-#searchRes,#guestSearchRes{position:static!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;margin-top:8px!important;background:transparent!important}
+/* 1.4.234: قائمة نتائج البحث تغطي زرار المساعد وزرار السلة العائمين تمامًا */
+#searchRes,#guestSearchRes{position:relative!important;z-index:70!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;margin-top:8px!important;background:var(--bg,#f5f7fb)!important}
 #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 .sh1473-sugg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .sh1473-sugg button{width:auto!important;min-width:0!important;padding:8px 14px!important;border-radius:99px!important}
@@ -23996,7 +23998,7 @@ body.sh1474-wait #cartEstimate,body.sh1474-wait #cartAddrWrap{visibility:hidden!
 #cartLines .sh-ci-price{min-width:118px!important;width:auto!important;max-width:48%!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important}
 #cartLines .sh-ci-price .sh1473-unit{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;direction:rtl;text-align:left;line-height:1.5}
 #appVerTag{display:none!important}
-.sh1474-ver{display:block;text-align:center;color:var(--muted);margin:10px 0 4px;font-size:11px}
+.sh1474-ver{display:none!important}
 </style>
 <script>
 /* 1.4.74: بحث «ليفز» نتيجة واحدة، زرار التسعير ما يغطيش الشرح،
@@ -24012,9 +24014,10 @@ function logged(){try{return !!(typeof S!=='undefined'&&S&&S.t)}catch(e){return 
 
 /* ---------- رقم الإصدار 1.4.74 (من غير خناقة مع طبقات قبلها) ---------- */
 function versionTag(){
+  return; /* 1.4.234: رقم الإصدار اتنقل لشاشة حسابي تحت تسجيل الخروج */
   document.querySelectorAll('#appVerTag').forEach(function(el){
     if(el.nextElementSibling&&el.nextElementSibling.className==='sh1474-ver')return;
-    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.233';
+    var s=document.createElement('small');s.className='sh1474-ver';s.textContent='الإصدار 1.4.234';
     el.parentNode.insertBefore(s,el.nextSibling);
   });
 }
@@ -25893,7 +25896,7 @@ fixAll();
 /* 1.4.99: إزالة زرار السلة من صفوف القائمة وتحديث رقم الإصدار */
 (function(){
 'use strict';
-try{window.appVersion=function(){return '1.4.233'}}catch(e){}
+try{window.appVersion=function(){return '1.4.234'}}catch(e){}
 var busy=false;
 function fix(){
   if(busy)return;busy=true;
@@ -25984,6 +25987,7 @@ fix();
 .sh14116-contact b{font-size:13.5px;line-height:1.35}
 #app .sh14116-logout{margin-top:18px;width:100%!important;min-width:0;box-sizing:border-box;min-height:52px!important;border-radius:16px!important;background:#fff!important;border:1px solid #f0d9d9!important;color:#c62828!important;font-size:15.5px!important;font-weight:800!important;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(13,47,110,.05)!important}
 .sh14116-logout svg{width:19px;height:19px;stroke:#c62828}
+.sh14116-ver{display:block;text-align:center;color:var(--muted,#7c8aa0);margin:14px 0 4px;font-size:12px}
 .sh14116-upd{margin-top:14px}
 .sh14116-old{display:none!important}
 html.dark .sh14116{background:#0e1624}
@@ -26157,6 +26161,7 @@ function build(oldProfile){
   +'</div>'
   +'<div class="sh14116-upd" id="sh14116Upd"></div>'
   +'<button type="button" class="sh14116-logout" onclick="sh14116Act(\'logout\')">تسجيل خروج '+IC.exit+'</button>'
+  +'<small class="sh14116-ver">الإصدار رقم 1.4.234</small>'
   +'</div>';
   var appEl=G('app');if(!appEl)return;
   appEl.innerHTML=html;
@@ -28662,7 +28667,7 @@ html.dark body #app #cartLines .sh-ci-qty button.sh-minus{color:#ff9aa5!importan
    :not([hidden]) عشان حاكم إخفاء السلة (زائر سلته فاضية/شاشة السلة) يفضل شغال. */
 body.sh-item-open #cartFabWrap#cartFabWrap:not([hidden]){display:flex!important;bottom:calc(env(safe-area-inset-bottom) + 180px)!important}
 body.sh-item-open #shBotFab{bottom:calc(env(safe-area-inset-bottom) + 242px)!important}
-#homeSections,#guestHomeCats,#homeSections .sec-home-grid,#guestHomeCats .sec-home-grid{overflow-anchor:none}
+/* 1.4.234: اتشال overflow-anchor:none بتاع 1.4.218 — كان مانع المتصفح يعوّض تغيّر ارتفاع المحتوى فوق الشاشة (صور/شريط كورسات بيحمّلوا) فتظهر حتة فاضية وانت بتقلب */
 #homeSections .sec-item,#guestHomeCats .sec-item,#shSecChipsEl .sh-chip,#homeSections .sec-item .tile img.ic,#guestHomeCats .sec-item .tile img.ic{transform:none!important;transition:none!important;animation:none!important}
 #shSecChipsEl{scroll-behavior:auto!important;scroll-snap-type:none!important}
 .sec-home-grid{scroll-snap-type:none!important}
@@ -28745,6 +28750,7 @@ html.dark #app button.sh221-course{background:#131b30!important;border-color:#2c
     }catch(e){return false}
   }
   function check(){
+    return; /* 1.4.234: حارس إعادة الرسم اتوقف — السبب اتصلح من جذره ومفيش تحميل زيادة */
     try{
       var v=(typeof V!=='undefined')?V:'';
       if(v!=='home'&&v!=='guestHome'){blankSince=0;return}
